@@ -1,0 +1,19 @@
+flutter_native_splash:
+
+# Steps to make this work:
+# 1. Customize the parameters below.
+# 2. run the following command in the terminal:
+# dart run flutter_native_splash:create
+
+  background_image:  "assets/app_images/app_logo.png"
+  background_image_dark: "assets/app_images/app_logo.png"
+
+#  image: "assets/app_images/splash_img.png"
+#  image_dark: "assets/app_images/splash_img.png"
+
+  fullscreen: true
+
+#! ANDROID 12+ configuration:
+  android_12:
+
+     image:  "assets/app_images/app_logo.png"
