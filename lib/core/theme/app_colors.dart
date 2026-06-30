@@ -7,18 +7,20 @@ import 'package:flutter/material.dart';
 /// Supports full light/dark mode theming.
 class AppColors {
   // Primary Color
-  static const Color primaryLight = Color(0XFFf2c200);
-  static const Color primaryDark = Color(0XFFdbb200);
+  static const Color primaryLight = Color(0xfff2c200);
+  static const Color primaryDark = Color(0xffdbb200);
 
   // Secondary Color
-  static const Color secondaryLight = Color(0XFF1a1c1e);
-  static const Color secondaryDark = Color(0XFF42474e);
+  static const Color secondaryLight = Color(0xff1a1c1e);
+  static const Color secondaryDark = Color(0xff42474e);
 
   // Tertiary Color
-  static const Color tertiaryLight = Color(0XFFe8f0fe);
-  static const Color tertiaryDark = Color(0XFF58d6ff);
+  static const Color tertiaryLight = Color(0xffffffff);
+  static const Color tertiaryDark = Color(0xff58d6ff);
 
   // Neutral Color
-  static const Color neutralLight = Color(0XFF75777a);
-  static const Color neutralDark = Color(0XFF7d7668);
+  static const Color neutral = Color(0xff49454F);
+
+  // Onboarding Colors
+  static const Color onboardingLight = Color(0xffffd040);
 }
