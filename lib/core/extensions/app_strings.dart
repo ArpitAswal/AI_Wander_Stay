@@ -173,6 +173,9 @@ class AppStrings {
   String get verificationEmailResent =>
       AppLocale.verificationEmailResent.getString(_context);
 
+  /// Cancel or Log out button text.
+  String get cancelLogOut => AppLocale.cancelLogOut.getString(_context);
+
   // ── Validation Error Getters ──────────────────────────────────────────────
 
   /// Error message when email input is empty.

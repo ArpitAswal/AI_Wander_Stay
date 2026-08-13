@@ -20,6 +20,8 @@ class SignUpRequested extends AuthEvent {
 
 class GoogleSignInRequested extends AuthEvent {}
 
+class AppleSignInRequested extends AuthEvent {}
+
 class ForgotPasswordRequested extends AuthEvent {
   final String email;
   ForgotPasswordRequested(this.email);

@@ -1,29 +1,50 @@
 import 'package:flutter/material.dart';
 
-/// Centralized color system for AI Voice Genie.
+/// Centralized color system for WanderStay.
 ///
 /// All colors are defined as named constants here.
 /// No color should ever be hardcoded anywhere else in the codebase.
 /// Supports full light/dark mode theming.
 class AppColors {
-  // Primary Color
-  static const Color primaryLight = Color(0xfff2c200);
-  static const Color primaryDark = Color(0xffdbb200);
+  // ── Light Theme Colors ──────────────────────────────────────────────────
+  static const Color primaryLight = Color(0xFF745B00);
+  static const Color primaryContainerLight = Color(0xFFF2C200);
+  static const Color onPrimaryLight = Color(0xFFFFFFFF);
+  static const Color backgroundLight = Color(0xFFFAF9F6);
+  static const Color surfaceLight = Color(0xFFFAF9F6);
+  static const Color onSurfaceLight = Color(0xFF1A1C1A);
+  static const Color onSurfaceVariantLight = Color(0xFF4E4632);
+  static const Color secondaryLight = Color(0xFF5D5E61);
+  static const Color outlineLight = Color(0xFF807660);
+  static const Color outlineVariantLight = Color(0xFFD1C5AB);
+  static const Color tertiaryLight = Color(0xFF006780);
+  static const Color tertiaryContainerLight = Color(0xFF58D6FF);
+  static const Color glassBgLight = Color(0x80FFFFFF); // rgba(255, 255, 255, 0.5)
+  static const Color glassBorderLight = Color(0x33FFFFFF);
 
-  // Secondary Color
-  static const Color secondaryLight = Color(0xff1a1c1e);
-  static const Color secondaryDark = Color(0xff42474e);
+  // ── Dark Theme Colors ───────────────────────────────────────────────────
+  static const Color primaryDark = Color(0xFFFFE190);
+  static const Color primaryContainerDark = Color(0xFFF2C200);
+  static const Color onPrimaryDark = Color(0xFF3D2F00);
+  static const Color backgroundDark = Color(0xFF131313);
+  static const Color surfaceDark = Color(0xFF131313);
+  static const Color onSurfaceDark = Color(0xFFE5E2E1);
+  static const Color onSurfaceVariantDark = Color(0xFFD1C5AB);
+  static const Color secondaryDark = Color(0xFF57D5FE);
+  static const Color outlineDark = Color(0xFF9A9078);
+  static const Color outlineVariantDark = Color(0xFF4E4632);
+  static const Color tertiaryDark = Color(0xFFFFE290);
+  static const Color glassBgDark = Color(0x601A1C1E); // rgba(26, 28, 30, 0.38)
+  static const Color glassBorderDark = Color(0x1AFFFFFF); // #FFFFFF1A
+  
+  // Custom Gradient/Ambient Colors
+  static const Color midnightBlue = Color(0xFF0A0E17);
+  static const Color charcoalBlack = Color(0xFF121212);
+  static const Color deepObsidian = Color(0xFF171717);
+  static const Color mutedMetallic = Color(0xFFA3A3A3);
 
-  // Tertiary Color
-  static const Color tertiaryLight = Color(0xffffffff);
-  static const Color tertiaryDark = Color(0xff58d6ff);
-
-  // Neutral Color
-  static const Color neutral = Color(0xff49454F);
-
-  // Onboarding Colors
-  static const Color onboardingLight = Color(0xffffd040);
-
-  static const Color scaffoldLight = Color(0xffffffff);
-  static const Color scaffoldDark = Color(0xff171717);
+  // Deprecated/Legacy colors preserved for Onboarding compatibility
+  static const Color neutral = Color(0xFF49454F);
+  static const Color onboardingLight = Color(0xFFFFD040);
 }
+

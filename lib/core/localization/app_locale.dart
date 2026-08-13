@@ -145,6 +145,9 @@ abstract class AppLocale {
   /// Toast message when verification email is resent.
   static const String verificationEmailResent = 'verification_email_resent';
 
+  /// Cancel or Log out button text.
+  static const String cancelLogOut = 'cancel_log_out';
+
   // ── Validation Error Keys ──────────────────────────────────────────────────
 
   /// Error key when email field is empty.
@@ -236,7 +239,7 @@ abstract class AppLocale {
 
     // Auth UI
     welcomeTitle: 'Welcome Back',
-    helperText: 'Login to your account to continue your journey',
+    helperText: "Let's find your next cozy getaway.",
     rememberMe: 'Remember Me',
     forgotPassword: 'Forgot Password?',
     continueWith: 'or continue with',
@@ -250,16 +253,17 @@ abstract class AppLocale {
     alreadyHaveAccount: 'Already have an account?',
     resetPassword: 'Reset Password',
     resetPasswordInstructions:
-        'Enter your registered email address and we will send you a link to reset your password.',
-    sendRecoveryLink: 'Send Recovery Link',
+        'Enter your email address. If the email is registered, you will receive a link to reset your password.',
+    sendRecoveryLink: 'Send Reset Link',
     passwordResetSent:
         'If the given email is registered, you will receive a link to reset your password.',
-    verifyEmail: 'Verify Email',
+    verifyEmail: 'Verify Your Email',
     verificationLinkSentTo: 'We sent a verification link to:',
     verifyEmailInstructions:
-        'Check your email and click the link to verify your account. The app will update automatically when you return.',
-    resendEmail: 'Resend Email',
+        "We've sent a verification link to your email address. Please check your inbox to activate your account.",
+    resendEmail: 'Resend Verification Link',
     verificationEmailResent: 'Verification email resent!',
+    cancelLogOut: 'Cancel / Log Out',
 
     // Validation Errors
     emailRequired: 'Email is required',
@@ -319,7 +323,7 @@ abstract class AppLocale {
 
     // Auth UI
     welcomeTitle: 'वापसी पर स्वागत है',
-    helperText: 'अपनी यात्रा जारी रखने के लिए अपने खाते में लॉगिन करें',
+    helperText: 'आइए आपके अगले आरामदायक प्रवास को खोजें।',
     rememberMe: 'मुझे याद रखें',
     forgotPassword: 'पासवर्ड भूल गए?',
     continueWith: 'या इसके साथ जारी रखें',
@@ -333,16 +337,17 @@ abstract class AppLocale {
     alreadyHaveAccount: 'क्या आपके पास पहले से एक खाता मौजूद है?',
     resetPassword: 'पासवर्ड रीसेट करें',
     resetPasswordInstructions:
-        'अपना पंजीकृत ईमेल पता दर्ज करें और हम आपको अपना पासवर्ड रीसेट करने के लिए एक लिंक भेजेंगे।',
-    sendRecoveryLink: 'रिकवरी लिंक भेजें',
+        'अपना ईमेल पता दर्ज करें। यदि ईमेल पंजीकृत है, तो आपको अपना पासवर्ड रीसेट करने के लिए एक लिंक प्राप्त होगा।',
+    sendRecoveryLink: 'रीसेट लिंक भेजें',
     passwordResetSent:
         'यदि दिया गया ईमेल पंजीकृत है, तो आपको अपना पासवर्ड रीसेट करने के लिए एक लिंक प्राप्त होगा।',
-    verifyEmail: 'ईमेल सत्यापित करें',
+    verifyEmail: 'अपना ईमेल सत्यापित करें',
     verificationLinkSentTo: 'हमने इस पर एक सत्यापन लिंक भेजा है:',
     verifyEmailInstructions:
-        'अपना ईमेल जांचें और अपना खाता सत्यापित करने के लिए लिंक पर क्लिक करें। आपके वापस आने पर ऐप स्वतः अपडेट हो जाएगा।',
-    resendEmail: 'ईमेल पुनः भेजें',
+        'हमने आपके ईमेल पते पर एक सत्यापन लिंक भेजा है। कृपया अपना खाता सक्रिय करने के लिए अपना इनबॉक्स देखें।',
+    resendEmail: 'सत्यापन लिंक पुनः भेजें',
     verificationEmailResent: 'सत्यापन ईमेल पुनः भेज दिया गया!',
+    cancelLogOut: 'रद्द करें / लॉग आउट करें',
 
     // Validation Errors
     emailRequired: 'ईमेल आवश्यक है',

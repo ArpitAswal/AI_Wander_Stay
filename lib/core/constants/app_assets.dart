@@ -31,4 +31,10 @@ class AppAssets {
 
   /// Hero image for onboarding slide 3 — "Travel Your Way".
   static const String ONBOARDING_3 = 'assets/app_images/onboarding_third.png';
+
+  /// Google Logo for social login buttons.
+  static const String GOOGLE_LOGO = 'assets/app_images/google_logo.png';
+
+  /// Apple Logo for social login buttons.
+  static const String APPLE_LOGO = 'assets/app_images/apple_logo.png';
 }

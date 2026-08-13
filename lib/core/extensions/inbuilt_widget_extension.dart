@@ -62,36 +62,20 @@ extension WidgetExtensions on BuildContext {
       decoration: InputDecoration(
         labelText: label,
         hintText: hint,
-        hintStyle: theme.textTheme.bodyMedium,
-        labelStyle: theme.textTheme.titleSmall,
         errorText: errorText,
         counterText: maxLength != null ? null : '',
         prefixIcon: prefixIcon != null
             ? Icon(
                 prefixIcon,
-                color: theme.colorScheme.primary.withValues(alpha: 0.7),
               )
             : null,
         suffixIcon: suffixIcon,
-        filled: true,
-        // fillColor: isDark ? AppColors.cardDark : AppColors.cardLight,
-        border:
-            border ??
-            OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
-        enabledBorder:
-            border ??
-            OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
-        focusedBorder:
-            border ??
-            OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
-        errorBorder:
-            border ??
-            OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
-        focusedErrorBorder:
-            border ??
-            OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
-        contentPadding:
-            contentPad ?? const EdgeInsets.symmetric(horizontal: 16),
+        border: border,
+        enabledBorder: border,
+        focusedBorder: border,
+        errorBorder: border,
+        focusedErrorBorder: border,
+        contentPadding: contentPad,
       ),
     );
   }
@@ -122,6 +106,7 @@ extension WidgetExtensions on BuildContext {
 
     return SizedBox(
       width: width ?? double.infinity,
+      height: height ?? 56.0,
       child: ElevatedButton(
         onPressed: isLoading ? null : onPressed,
         style:
@@ -138,14 +123,14 @@ extension WidgetExtensions on BuildContext {
             : theme.elevatedButtonTheme.style,
         child: Row(
           mainAxisSize: MainAxisSize.min,
-          mainAxisAlignment: MainAxisAlignment.start,
+          mainAxisAlignment: MainAxisAlignment.center,
           children: [
             if (icon != null) ...[
               Icon(icon),
-              SizedBox(width: horizontalPadding),
+              const SizedBox(width: 8),
             ] else if (faIcon != null) ...[
               FaIcon(faIcon),
-              SizedBox(width: horizontalPadding),
+              const SizedBox(width: 8),
             ] else if (imgIcon != null) ...[
               ImageView(
                 image: ImageViewData.asset(imgIcon),
@@ -153,7 +138,7 @@ extension WidgetExtensions on BuildContext {
                 width: isTablet ? 32 : 28,
                 color: imgColor,
               ),
-              SizedBox(width: horizontalPadding),
+              const SizedBox(width: 8),
             ],
             Text(label, overflow: TextOverflow.ellipsis),
           ],
@@ -174,37 +159,28 @@ extension WidgetExtensions on BuildContext {
     Color? color,
   }) {
     final theme = Theme.of(this);
-    height = isTablet ? 62 : 44;
+    height = height ?? 48;
 
     return SizedBox(
       width: width ?? double.infinity,
       height: height,
       child: OutlinedButton(
         onPressed: onPressed,
-        style: OutlinedButton.styleFrom(
-          foregroundColor: color ?? theme.colorScheme.primary,
-          side: BorderSide(
-            color:
-                color?.withValues(alpha: 0.4) ??
-                theme.colorScheme.primary.withValues(alpha: isDark ? 0.8 : 0.4),
-            width: 1.5,
-          ),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(14),
-          ),
+        style: theme.outlinedButtonTheme.style?.copyWith(
+          foregroundColor: color != null ? WidgetStatePropertyAll(color) : null,
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
+          mainAxisAlignment: MainAxisAlignment.center,
           children: [
             if (icon != null) ...[
-              Icon(icon, size: isTablet ? 32 : 21),
+              Icon(icon, size: isTablet ? 28 : 21),
               const SizedBox(width: 8),
             ],
             Text(
               label,
               style: theme.textTheme.titleSmall?.copyWith(
                 fontWeight: FontWeight.w600,
-                color: color ?? theme.colorScheme.primary,
               ),
             ),
           ],

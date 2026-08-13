@@ -25,6 +25,9 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     // Register handler for Google sign in request event
     on<GoogleSignInRequested>(_onGoogleSignInRequested);
 
+    // Register handler for Apple sign in request event
+    on<AppleSignInRequested>(_onAppleSignInRequested);
+
     // Register handler for password reset request event
     on<ForgotPasswordRequested>(_onForgotPasswordRequested);
 
@@ -94,6 +97,20 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       emit(AuthSuccess(user));
     } on Failure catch (e) {
       // Emit failure state storing the localized messageKey from Failure
+      emit(AuthFailureState(e.messageKey));
+    }
+  }
+
+  /// Handles Apple Sign-In requests.
+  Future<void> _onAppleSignInRequested(
+    AppleSignInRequested event,
+    Emitter<AuthState> emit,
+  ) async {
+    emit(AuthLoading());
+    try {
+      final user = await _authRepository.signInWithApple();
+      emit(AuthSuccess(user));
+    } on Failure catch (e) {
       emit(AuthFailureState(e.messageKey));
     }
   }
