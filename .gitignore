@@ -26,8 +26,8 @@ firebase.json
 # Local project operating docs stay off the public repository.
 *.md
 !/README.md
-!/app_flow.md
-!/app_summary.md
+!/.ai/app_summary.md
+!/.ai/app_implementation.md
 
 # ===============================
 # 🧱 Flutter / Dart

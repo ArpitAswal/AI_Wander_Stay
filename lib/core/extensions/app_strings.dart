@@ -5,10 +5,8 @@ import '../localization/app_locale.dart';
 
 /// BuildContext extension that exposes the `AppStrings` helper via `context.strings`.
 ///
-/// Why an extension instead of a static helper:
-/// - Extension syntax reads more naturally at the call site: `context.strings.appTitle`
-///   rather than `AppStrings.get(context).appTitle`.
-/// - Keeps the context dependency implicit while remaining easy to discover.
+/// Provides clean, readable access to localized strings:
+/// Example: `context.strings.appTitle`
 extension LocalizationContextExtension on BuildContext {
   /// Returns an `AppStrings` instance bound to the current [BuildContext],
   /// which resolves all localization keys against the active locale.
@@ -17,31 +15,21 @@ extension LocalizationContextExtension on BuildContext {
 
 /// Type-safe localization accessor for all user-facing strings in WanderStay.
 ///
-/// Why type-safe getters instead of raw key strings at call sites:
-/// - Prevents typo bugs at compile time (a mistyped getter is a compile error;
-///   a mistyped raw string silently falls back to the key itself at runtime).
-/// - Provides a single place to rename/audit all string references.
-///
-/// Usage:
-/// ```dart
-/// Text(context.strings.appTitle)
-/// Text(context.strings.onboardingTitle1)
-/// ```
+/// Prevents typo bugs at compile time by using typed getters and standard keys.
 class AppStrings {
   /// The BuildContext used to resolve the active locale's translation map.
   final BuildContext _context;
 
-  // Private named constructor — only created via the `context.strings` extension.
+  /// Private constructor initialized via the `context.strings` extension.
   AppStrings._(this._context);
 
-  // ── Dynamic operator ──────────────────────────────────────────────────────
+  // ── Dynamic Operator ──────────────────────────────────────────────────────
 
-  /// Fallback operator for runtime-dynamic key access, e.g. when a key is
-  /// held in a variable (as in `context.strings[page.titleKey]`).
-  /// Prefer typed getters below for all static call sites.
+  /// Fallback operator for runtime-dynamic key access.
+  /// Resolves any localization key string dynamically against the current context.
   String operator [](String key) => key.getString(_context);
 
-  // ── Global getters ────────────────────────────────────────────────────────
+  // ── Global Getters ────────────────────────────────────────────────────────
 
   /// Application title — shown in OS task switcher and browser tab.
   String get appTitle => AppLocale.appTitle.getString(_context);
@@ -52,13 +40,36 @@ class AppStrings {
   /// "Change Language" label for the locale picker action.
   String get changeLanguage => AppLocale.changeLanguage.getString(_context);
 
-  /// Generic welcome/placeholder message used on debug screens.
+  /// Generic welcome/placeholder message used on debug presentation.
   String get helloMessage => AppLocale.helloMessage.getString(_context);
 
-  // ── Onboarding getters ────────────────────────────────────────────────────
-  // Each getter corresponds to one key in AppLocale. The split between title
-  // and body mirrors the two text areas displayed by flutter_overboard's
-  // PageModel (title → large headline, body → descriptive subtitle).
+  /// Label for Email Address input field.
+  String get emailAddress => AppLocale.emailAddress.getString(_context);
+
+  /// Label for Password input field.
+  String get password => AppLocale.password.getString(_context);
+
+  /// Label for Confirm Password input field.
+  String get confirmPassword => AppLocale.confirmPassword.getString(_context);
+
+  /// Label for Full Name input field.
+  String get fullName => AppLocale.fullName.getString(_context);
+
+  /// Home screen app title.
+  String get homeTitle => AppLocale.homeTitle.getString(_context);
+
+  /// Welcome banner text for home screen.
+  String get welcomeMessage => AppLocale.welcomeMessage.getString(_context);
+
+  /// Header text for initialization failure error dialogs.
+  String get initializationError =>
+      AppLocale.initializationError.getString(_context);
+
+  /// Detailed message for critical subsystem initialization errors.
+  String get criticalSubsystemError =>
+      AppLocale.criticalSubsystemError.getString(_context);
+
+  // ── Onboarding Getters ────────────────────────────────────────────────────
 
   /// Headline for onboarding slide 1.
   String get onboardingTitle1 => AppLocale.onboardingTitle1.getString(_context);
@@ -87,4 +98,144 @@ class AppStrings {
   /// Label for the primary CTA button on the final onboarding slide.
   String get onboardingGetStarted =>
       AppLocale.onboardingGetStarted.getString(_context);
+
+  // ── Auth UI Getters ────────────────────────────────────────────────────────
+
+  /// Title header for the login view.
+  String get welcomeTitle => AppLocale.welcomeTitle.getString(_context);
+
+  /// Subtitle helper text for login.
+  String get helperText => AppLocale.helperText.getString(_context);
+
+  /// Checkbox text for saving login credentials.
+  String get rememberMe => AppLocale.rememberMe.getString(_context);
+
+  /// Link label for forgotten password screen.
+  String get forgotPassword => AppLocale.forgotPassword.getString(_context);
+
+  /// Text separator for alternative authentication providers.
+  String get continueWith => AppLocale.continueWith.getString(_context);
+
+  /// Label for sign in action button.
+  String get signIn => AppLocale.signIn.getString(_context);
+
+  /// Label for sign up action button.
+  String get signUp => AppLocale.signUp.getString(_context);
+
+  /// Screen title for registration form.
+  String get createAccount => AppLocale.createAccount.getString(_context);
+
+  /// Provider name string for Google.
+  String get google => AppLocale.google.getString(_context);
+
+  /// Provider name string for Apple.
+  String get apple => AppLocale.apple.getString(_context);
+
+  /// Social sign in button text for Google.
+  String get signInWithGoogle => AppLocale.signInWithGoogle.getString(_context);
+
+  /// Question text for switching to sign up view.
+  String get dontHaveAccount => AppLocale.dontHaveAccount.getString(_context);
+
+  /// Question text for switching to sign in view.
+  String get alreadyHaveAccount =>
+      AppLocale.alreadyHaveAccount.getString(_context);
+
+  /// Screen title for password reset.
+  String get resetPassword => AppLocale.resetPassword.getString(_context);
+
+  /// Body explanation on how password reset works.
+  String get resetPasswordInstructions =>
+      AppLocale.resetPasswordInstructions.getString(_context);
+
+  /// Primary button label on password reset screen.
+  String get sendRecoveryLink => AppLocale.sendRecoveryLink.getString(_context);
+
+  /// Notification text confirming reset email dispatch.
+  String get passwordResetSent =>
+      AppLocale.passwordResetSent.getString(_context);
+
+  /// Screen title for email verification page.
+  String get verifyEmail => AppLocale.verifyEmail.getString(_context);
+
+  /// Description prefix for target verification email address.
+  String get verificationLinkSentTo =>
+      AppLocale.verificationLinkSentTo.getString(_context);
+
+  /// Instructions for completing email verification.
+  String get verifyEmailInstructions =>
+      AppLocale.verifyEmailInstructions.getString(_context);
+
+  /// Action button label to resend email verification.
+  String get resendEmail => AppLocale.resendEmail.getString(_context);
+
+  /// Notification text confirming verification email resend.
+  String get verificationEmailResent =>
+      AppLocale.verificationEmailResent.getString(_context);
+
+  // ── Validation Error Getters ──────────────────────────────────────────────
+
+  /// Error message when email input is empty.
+  String get emailRequired => AppLocale.emailRequired.getString(_context);
+
+  /// Error message when email format validation fails.
+  String get invalidEmailFormat =>
+      AppLocale.invalidEmailFormat.getString(_context);
+
+  /// Error message when password input is empty.
+  String get passwordRequired => AppLocale.passwordRequired.getString(_context);
+
+  /// Error message when password length is less than 6 characters.
+  String get passwordTooShort => AppLocale.passwordTooShort.getString(_context);
+
+  /// Error message when confirm password input is empty.
+  String get confirmPasswordRequired =>
+      AppLocale.confirmPasswordRequired.getString(_context);
+
+  /// Error message when passwords do not match.
+  String get passwordsDoNotMatch =>
+      AppLocale.passwordsDoNotMatch.getString(_context);
+
+  /// Error message when full name input is empty.
+  String get nameRequired => AppLocale.nameRequired.getString(_context);
+
+  // ── Failure & Exception Error Getters ─────────────────────────────────────
+
+  /// Localized text for invalid credentials failure.
+  String get invalidCredentialsError =>
+      AppLocale.invalidCredentialsError.getString(_context);
+
+  /// Localized text for email already registered failure.
+  String get emailAlreadyInUseError =>
+      AppLocale.emailAlreadyInUseError.getString(_context);
+
+  /// Localized text for weak password error.
+  String get weakPasswordError =>
+      AppLocale.weakPasswordError.getString(_context);
+
+  /// Localized text when no user account is found.
+  String get userNotFoundError =>
+      AppLocale.userNotFoundError.getString(_context);
+
+  /// Localized text for network issues.
+  String get networkError => AppLocale.networkError.getString(_context);
+
+  /// Localized text for generic unknown authentication errors.
+  String get unknownAuthError => AppLocale.unknownAuthError.getString(_context);
+
+  /// Localized text when Google sign in is aborted.
+  String get googleSignInAbortedError =>
+      AppLocale.googleSignInAbortedError.getString(_context);
+
+  /// Localized text when Google sign in credential creation fails.
+  String get googleSignInFailedError =>
+      AppLocale.googleSignInFailedError.getString(_context);
+
+  /// Localized text when Google ID token is missing.
+  String get missingGoogleTokenError =>
+      AppLocale.missingGoogleTokenError.getString(_context);
+
+  /// Localized text when Apple sign in is not supported on platform.
+  String get appleSignInNotSupportedError =>
+      AppLocale.appleSignInNotSupportedError.getString(_context);
 }

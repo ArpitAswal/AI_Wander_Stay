@@ -11,7 +11,7 @@ import '../entities/onboarding_page.dart';
 ///   networking, storage, or the real data source.
 ///
 /// Implementors: [OnboardingRepositoryImpl] in
-/// `features/onboarding/data/repositories/`.
+/// `features/onboarding/data/repositoryImpl/`.
 abstract class OnboardingRepository {
   /// Returns the ordered list of [OnboardingPage] domain entities to display
   /// during the onboarding flow.

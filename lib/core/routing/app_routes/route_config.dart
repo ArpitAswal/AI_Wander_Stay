@@ -11,16 +11,22 @@
 /// The application's GoRouter instance — the SOLE navigation mechanism.
 ///
 /// Import this in main.dart: `routerConfig: router`
-/// Navigate in screens: `context.go(homeRoute)` — never Navigator.push.
+/// Navigate in presentation: `context.go(homeRoute)` — never Navigator.push.
 library;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:wander_stay/features/splash/presentation/splash_screen.dart';
+import 'package:wander_stay/features/auth/presentation/screens/auth_forgot_password.dart';
+import 'package:wander_stay/features/splash/presentation/screens/splash_screen.dart';
 
+import '../../../features/auth/domain/repositories/auth_repository.dart';
+import '../../../features/auth/presentation/bloc/auth_bloc.dart';
+import '../../../features/auth/presentation/screens/auth_email_verify.dart';
+import '../../../features/auth/presentation/screens/auth_sign_in.dart';
+import '../../../features/auth/presentation/screens/auth_sign_up.dart';
 import '../../../features/home/presentation/home_screen.dart';
-import '../../../features/onboarding/data/repositories/onboarding_repository_impl.dart';
+import '../../../features/onboarding/data/repositoryImpl/onboarding_repository_impl.dart';
 import '../../../features/onboarding/presentation/cubit/onboarding_cubit.dart';
 import '../../../features/onboarding/presentation/screens/onboarding_screen.dart';
 
@@ -48,6 +54,24 @@ const String homeRoute = '/home';
 /// Named identifier for the home route.
 const String homeRouteName = 'home_screen';
 
+/// Path for the Login screen — shown to new users after the splash.
+const String signInRoute = '/sign_in';
+
+/// Named identifier for the login route.
+const String signInRouteName = 'sign_in_screen';
+
+const String signUpRoute = '/sign_up';
+
+const String signUpRouteName = 'sign_up_screen';
+
+const String forgotRoute = '/forgot';
+
+const String forgotRouteName = 'forgot_screen';
+
+const String verifyEmailRoute = '/verify_email';
+
+const String verifyEmailRouteName = 'verify_email_screen';
+
 // ── GoRouter instance ─────────────────────────────────────────────────────────
 
 final GoRouter router = GoRouter(
@@ -56,10 +80,36 @@ final GoRouter router = GoRouter(
   // startup logic (remove native splash, delay, then navigate to onboarding).
   initialLocation: splashRoute,
 
+  // ── Root-level Navigation Logger ──────────────────────────────────────────
+  // Intercepts navigation events globally to print uniform terminal logs.
+  redirect: (BuildContext context, GoRouterState state) {
+    final path = state.uri.path;
+    String screenName = '';
+
+    if (path.contains('sign_up')) {
+      screenName = 'AuthSignUpScreen';
+    } else if (path.contains('forgot')) {
+      screenName = 'AuthForgotPasswordScreen';
+    } else if (path.contains('sign_in')) {
+      screenName = 'AuthSignInScreen';
+    } else if (path.contains('verify_email')) {
+      screenName = 'AuthEmailVerifyScreen';
+    } else if (path.contains('onboarding')) {
+      screenName = 'OnboardingScreen';
+    } else if (path.contains('home')) {
+      screenName = 'HomeScreen';
+    } else if (path == splashRoute) {
+      screenName = 'SplashScreen';
+    }
+
+    debugPrint('[Router Navigator] 🚀 Navigating to $screenName ($path)');
+    return null;
+  },
+
   // ── Debug diagnostics ─────────────────────────────────────────────────────
   // Prints every navigation event to the console during development.
   // Remove or set to false before submitting a production build.
-  debugLogDiagnostics: true,
+  debugLogDiagnostics: false,
 
   // ── 404 error handler ─────────────────────────────────────────────────────
   // Shown when the user (or code) navigates to a URL with no matching GoRoute.
@@ -84,7 +134,7 @@ final GoRouter router = GoRouter(
             const SizedBox(height: 24),
             ElevatedButton(
               onPressed: () => context.go(splashRoute),
-              child: const Text('Go Home'),
+              child: const Text('Re Route'),
             ),
           ],
         ),
@@ -118,7 +168,8 @@ final GoRouter router = GoRouter(
         // construction, triggering the Loading → Loaded state transition
         // before the first frame is painted.
         return BlocProvider(
-          create: (_) => OnboardingCubit(OnboardingRepositoryImpl())..loadPages(),
+          create: (_) =>
+              OnboardingCubit(OnboardingRepositoryImpl())..loadPages(),
           child: const OnboardingScreen(),
         );
       },
@@ -129,14 +180,46 @@ final GoRouter router = GoRouter(
       path: homeRoute,
       name: homeRouteName,
       builder: (BuildContext context, GoRouterState state) {
-        // Placeholder — HomeScreen is built in a later phase.
-        return const HomeScreen();
+        return BlocProvider(
+          create: (_) =>
+              AuthBloc(authRepository: context.read<AuthRepository>()),
+          child: const HomeScreen(),
+        );
       },
     ),
 
-    // ── Future routes ─────────────────────────────────────────────────────────
-    // Auth, search, place-details, wishlist, booking, chat, settings, and
-    // profile routes are added in their respective feature phases.
-    // Stubs or redirects can be registered here as each phase lands.
+    // - Auth route ───────────────────────────────────────────────────────────
+    GoRoute(
+      path: signInRoute,
+      name: signInRouteName,
+      builder: (context, state) => BlocProvider(
+        create: (_) => AuthBloc(authRepository: context.read<AuthRepository>()),
+        child: const AuthSignInScreen(),
+      ),
+    ),
+    GoRoute(
+      path: signUpRoute,
+      name: signUpRouteName,
+      builder: (context, state) => BlocProvider(
+        create: (_) => AuthBloc(authRepository: context.read<AuthRepository>()),
+        child: const AuthSignUpScreen(),
+      ),
+    ),
+    GoRoute(
+      path: forgotRoute,
+      name: forgotRouteName,
+      builder: (context, state) => BlocProvider(
+        create: (_) => AuthBloc(authRepository: context.read<AuthRepository>()),
+        child: const AuthForgotPasswordScreen(),
+      ),
+    ),
+    GoRoute(
+      path: verifyEmailRoute,
+      name: verifyEmailRouteName,
+      builder: (context, state) => BlocProvider(
+        create: (_) => AuthBloc(authRepository: context.read<AuthRepository>()),
+        child: const AuthEmailVerifyScreen(),
+      ),
+    ),
   ],
 );

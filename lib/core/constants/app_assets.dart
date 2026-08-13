@@ -18,7 +18,7 @@ class AppAssets {
   /// Full-screen background image shown during the native splash phase.
   static const String SPLASH_IMAGE = 'assets/app_images/splash_img.png';
 
-  /// WanderStay brand logo referenced across multiple screens.
+  /// WanderStay brand logo referenced across multiple presentation.
   static const String APP_LOGO = 'assets/app_images/app_logo.png';
 
   // ── Onboarding slide images ───────────────────────────────────────────────
@@ -27,10 +27,8 @@ class AppAssets {
   static const String ONBOARDING_1 = 'assets/app_images/onboarding_first.png';
 
   /// Hero image for onboarding slide 2 — "Book with Ease".
-  // TODO(owner): Replace placeholder file with real onboarding_2.png asset.
   static const String ONBOARDING_2 = 'assets/app_images/onboarding_second.png';
 
   /// Hero image for onboarding slide 3 — "Travel Your Way".
-  // TODO(owner): Replace placeholder file with real onboarding_3.png asset.
   static const String ONBOARDING_3 = 'assets/app_images/onboarding_third.png';
 }

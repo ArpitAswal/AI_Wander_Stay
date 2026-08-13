@@ -23,4 +23,7 @@ class AppColors {
 
   // Onboarding Colors
   static const Color onboardingLight = Color(0xffffd040);
+
+  static const Color scaffoldLight = Color(0xffffffff);
+  static const Color scaffoldDark = Color(0xff171717);
 }

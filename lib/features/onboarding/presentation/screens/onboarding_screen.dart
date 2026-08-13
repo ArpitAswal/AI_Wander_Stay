@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../core/extensions/app_strings.dart';
 import '../../../../core/routing/app_routes/route_config.dart';
+import '../../../../core/services/storage_service.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../domain/entities/onboarding_page.dart';
 import '../cubit/onboarding_cubit.dart';
@@ -104,16 +105,18 @@ class OnboardingScreen extends StatelessWidget {
 
               /// Called when the user taps the "Skip" button on any slide.
               skipCallback: () {
-                debugPrint('[OnboardingScreen] skip tapped — navigating to home');
-                context.go(homeRoute);
+                debugPrint(
+                  '[OnboardingScreen] skip tapped — navigating to login',
+                );
+                _onOnboardingCompleted(context);
               },
 
               /// Called when the user taps the CTA button on the final slide.
               finishCallback: () {
                 debugPrint(
-                  '[OnboardingScreen] finish tapped — navigating to home',
+                  '[OnboardingScreen] finish tapped — navigating to login',
                 );
-                context.go(homeRoute);
+                _onOnboardingCompleted(context);
               },
 
               // Customize button color
@@ -177,5 +180,22 @@ class OnboardingScreen extends StatelessWidget {
         doAnimateImage: page.doAnimate,
       );
     }).toList();
+  }
+
+  /// onboarding complete handler
+  void _onOnboardingCompleted(BuildContext context) async {
+    // 1. Read the service safely from the widget tree
+    final storageService = context.read<LocalStorageService>();
+
+    // 2. Update the local flag
+    await storageService.setHasSeenOnboarding();
+
+    // 3. Direct routing to the Login screen
+    // Since this is a fresh install, they have no active session.
+    if (context.mounted) {
+      context.go(signInRoute);
+    }
+
+    debugPrint('[OnboardingScreen] onboarding complete');
   }
 }

@@ -1,3 +1,4 @@
+import 'package:equatable/equatable.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_localization/flutter_localization.dart';
@@ -5,9 +6,12 @@ import 'package:flutter_localization/flutter_localization.dart';
 import 'app_locale.dart';
 
 /// Abstract parent representing state configurations.
-abstract class LocalizationState {
+abstract class LocalizationState extends Equatable {
   final Locale currentLocale;
   const LocalizationState(this.currentLocale);
+
+  @override
+  List<Object?> get props => [currentLocale];
 }
 
 /// Initial/Updated active states emitted to trigger rebuilding actions.

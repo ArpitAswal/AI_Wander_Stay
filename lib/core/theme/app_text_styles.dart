@@ -29,7 +29,7 @@ class AppTextStyles {
     displayMedium: TextStyle(
       fontFamily: fontFamily,
       fontSize: 32,
-      fontWeight: FontWeight.w700,
+      fontWeight: FontWeight.w600,
       letterSpacing: -0.02,
     ),
     displaySmall: TextStyle(
@@ -99,4 +99,6 @@ class AppTextStyles {
       fontWeight: FontWeight.w400,
     ),
   );
+
+  static const TextTheme darkTextTheme = TextTheme();
 }

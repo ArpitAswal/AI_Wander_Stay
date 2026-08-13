@@ -9,14 +9,8 @@ import 'package:flutter_localization/flutter_localization.dart';
 ///   translation is immediately visible as a gap in the map literal.
 /// - `supportedLocales` is the list passed to `FlutterLocalization.init()` and
 ///   `MaterialApp.supportedLocales` — keeping both in sync from one place.
-///
-/// Adding a new key:
-///   1. Declare a `static const String myKey = 'my_key';` constant here.
-///   2. Add `myKey: 'English text'` to the `en` map.
-///   3. Add `myKey: 'हिंदी पाठ'` to the `hi` map.
-///   4. Add a typed getter to `AppStrings` in `core/extensions/app_strings.dart`.
 abstract class AppLocale {
-  // ── Existing global keys ──────────────────────────────────────────────────
+  // ── Global Keys ────────────────────────────────────────────────────────────
 
   /// Application title shown in the OS task-switcher and browser tabs.
   static const String appTitle = 'app_title';
@@ -27,14 +21,34 @@ abstract class AppLocale {
   /// Label for the language picker action inside Settings.
   static const String changeLanguage = 'change_language';
 
-  /// Generic welcome message used on debug/placeholder screens.
+  /// Generic welcome message used on debug/placeholder presentation.
   static const String helloMessage = 'hello_message';
 
-  // ── Onboarding keys ───────────────────────────────────────────────────────
-  // One key-pair (title + body) per onboarding slide, plus shared button labels.
-  // These keys are stored in domain entities (OnboardingPage.titleKey /
-  // OnboardingPage.bodyKey) and resolved to real strings only in the View layer
-  // via `context.strings[page.titleKey]` — keeping the Cubit free of BuildContext.
+  /// Common input label for email.
+  static const String emailAddress = 'email_address';
+
+  /// Common input label for password.
+  static const String password = 'password';
+
+  /// Common input label for confirming password.
+  static const String confirmPassword = 'confirm_password';
+
+  /// Common input label for full name.
+  static const String fullName = 'full_name';
+
+  /// Home screen title.
+  static const String homeTitle = 'home_title';
+
+  /// Home screen welcome banner text.
+  static const String welcomeMessage = 'welcome_message';
+
+  /// Initialization error title.
+  static const String initializationError = 'initialization_error';
+
+  /// Critical subsystem loading failure error message.
+  static const String criticalSubsystemError = 'critical_subsystem_error';
+
+  // ── Onboarding Keys ────────────────────────────────────────────────────────
 
   /// Headline for onboarding slide 1.
   static const String onboardingTitle1 = 'onboarding_title_1';
@@ -63,77 +77,304 @@ abstract class AppLocale {
   /// Label for the CTA button on the final slide — begins the app journey.
   static const String onboardingGetStarted = 'onboarding_get_started';
 
-  // ── English translation map ───────────────────────────────────────────────
+  // ── Auth UI Keys ──────────────────────────────────────────────────────────
 
-  /// All English strings. Keys must match the static constants above exactly.
+  /// Header title for sign in screen.
+  static const String welcomeTitle = 'welcome_title';
+
+  /// Helper subtitle for login screen.
+  static const String helperText = 'helper_text';
+
+  /// Label for remember me checkbox.
+  static const String rememberMe = 'remember_me';
+
+  /// Label for forgot password link.
+  static const String forgotPassword = 'forgot_password';
+
+  /// Divider text between primary and social logins.
+  static const String continueWith = 'continue_with';
+
+  /// Label for sign in action button.
+  static const String signIn = 'sign_in';
+
+  /// Label for sign up action button.
+  static const String signUp = 'sign_up';
+
+  /// Title for account creation screen.
+  static const String createAccount = 'create_account';
+
+  /// Provider name for Google.
+  static const String google = 'google';
+
+  /// Provider name for Apple.
+  static const String apple = 'apple';
+
+  /// Button label for Google Sign-In.
+  static const String signInWithGoogle = 'sign_in_with_google';
+
+  /// Prompt text for users without an account.
+  static const String dontHaveAccount = 'dont_have_account';
+
+  /// Prompt text for users who already have an account.
+  static const String alreadyHaveAccount = 'already_have_account';
+
+  /// Title for password reset screen.
+  static const String resetPassword = 'reset_password';
+
+  /// Instructions for password recovery.
+  static const String resetPasswordInstructions = 'reset_password_instructions';
+
+  /// Button label to send password recovery link.
+  static const String sendRecoveryLink = 'send_recovery_link';
+
+  /// Confirmation toast when password reset email is sent.
+  static const String passwordResetSent = 'password_reset_sent';
+
+  /// Screen title for email verification.
+  static const String verifyEmail = 'verify_email';
+
+  /// Label indicating target verification email address.
+  static const String verificationLinkSentTo = 'verification_link_sent_to';
+
+  /// Detailed instructions for user email verification.
+  static const String verifyEmailInstructions = 'verify_email_instructions';
+
+  /// Button label for resending verification email.
+  static const String resendEmail = 'resend_email';
+
+  /// Toast message when verification email is resent.
+  static const String verificationEmailResent = 'verification_email_resent';
+
+  // ── Validation Error Keys ──────────────────────────────────────────────────
+
+  /// Error key when email field is empty.
+  static const String emailRequired = 'email_required';
+
+  /// Error key when email format is invalid.
+  static const String invalidEmailFormat = 'invalid_email_format';
+
+  /// Error key when password field is empty.
+  static const String passwordRequired = 'password_required';
+
+  /// Error key when password is under 6 characters.
+  static const String passwordTooShort = 'password_too_short';
+
+  /// Error key when confirmation password is empty.
+  static const String confirmPasswordRequired = 'confirm_password_required';
+
+  /// Error key when passwords do not match.
+  static const String passwordsDoNotMatch = 'passwords_do_not_match';
+
+  /// Error key when name field is empty.
+  static const String nameRequired = 'name_required';
+
+  // ── Failure & Exception Error Keys ─────────────────────────────────────────
+
+  /// Key for invalid credentials error.
+  static const String invalidCredentialsError = 'invalid_credentials_error';
+
+  /// Key for email already in use error.
+  static const String emailAlreadyInUseError = 'email_already_in_use_error';
+
+  /// Key for weak password error.
+  static const String weakPasswordError = 'weak_password_error';
+
+  /// Key for user not found error.
+  static const String userNotFoundError = 'user_not_found_error';
+
+  /// Key for network connection error.
+  static const String networkError = 'network_error';
+
+  /// Key for unknown authentication error.
+  static const String unknownAuthError = 'unknown_auth_error';
+
+  /// Key when user aborts Google sign in.
+  static const String googleSignInAbortedError = 'google_sign_in_aborted_error';
+
+  /// Key when Google sign in fails.
+  static const String googleSignInFailedError = 'google_sign_in_failed_error';
+
+  /// Key when Google ID token is missing.
+  static const String missingGoogleTokenError = 'missing_google_token_error';
+
+  /// Key when Apple sign in is not supported.
+  static const String appleSignInNotSupportedError =
+      'apple_sign_in_not_supported_error';
+
+  // ── English Translation Map ───────────────────────────────────────────────
+
+  /// All English strings map matching keys 1-to-1.
   static const Map<String, dynamic> en = {
     // Global
     appTitle: 'WanderStay',
     settings: 'Settings',
     changeLanguage: 'Change Language',
     helloMessage: 'Welcome back!',
+    emailAddress: 'Email Address',
+    password: 'Password',
+    confirmPassword: 'Confirm Password',
+    fullName: 'Full Name',
+    homeTitle: 'Home',
+    welcomeMessage: 'Welcome to WanderStay!',
+    initializationError: 'Initialization Error',
+    criticalSubsystemError:
+        'A critical subsystem failed to load. Please restart the app.',
 
-    // Onboarding — Slide 1
+    // Onboarding
     onboardingTitle1: 'Discover Amazing Places',
     onboardingBody1:
         'Explore thousands of handpicked hotels and stays around the world, tailored just for you.',
-
-    // Onboarding — Slide 2
     onboardingTitle2: 'Book with Ease',
     onboardingBody2:
         'Find the perfect stay in seconds. Seamless booking, real-time availability, and instant confirmation.',
-
-    // Onboarding — Slide 3
     onboardingTitle3: 'Travel Your Way',
     onboardingBody3:
         'From budget-friendly stays to luxury retreats — WanderStay has the right place for every journey.',
-
-    // Onboarding — Button labels
     onboardingSkip: 'Skip',
     onboardingNext: 'Next',
     onboardingGetStarted: 'Get Started',
+
+    // Auth UI
+    welcomeTitle: 'Welcome Back',
+    helperText: 'Login to your account to continue your journey',
+    rememberMe: 'Remember Me',
+    forgotPassword: 'Forgot Password?',
+    continueWith: 'or continue with',
+    signIn: 'Sign In',
+    signUp: 'Sign Up',
+    createAccount: 'Create Account',
+    google: 'Google',
+    apple: 'Apple',
+    signInWithGoogle: 'Sign in with Google',
+    dontHaveAccount: "Don't have an account?",
+    alreadyHaveAccount: 'Already have an account?',
+    resetPassword: 'Reset Password',
+    resetPasswordInstructions:
+        'Enter your registered email address and we will send you a link to reset your password.',
+    sendRecoveryLink: 'Send Recovery Link',
+    passwordResetSent:
+        'If the given email is registered, you will receive a link to reset your password.',
+    verifyEmail: 'Verify Email',
+    verificationLinkSentTo: 'We sent a verification link to:',
+    verifyEmailInstructions:
+        'Check your email and click the link to verify your account. The app will update automatically when you return.',
+    resendEmail: 'Resend Email',
+    verificationEmailResent: 'Verification email resent!',
+
+    // Validation Errors
+    emailRequired: 'Email is required',
+    invalidEmailFormat: 'Enter a valid email address',
+    passwordRequired: 'Password is required',
+    passwordTooShort: 'Password must be at least 6 characters long',
+    confirmPasswordRequired: 'Please confirm your password',
+    passwordsDoNotMatch: 'Passwords do not match',
+    nameRequired: 'Name is required',
+
+    // Failure & Exception Error Keys
+    invalidCredentialsError: 'Invalid email or password.',
+    emailAlreadyInUseError: 'This email is already registered. Please sign in.',
+    weakPasswordError: 'The password provided is too weak.',
+    userNotFoundError: 'No account found for this email.',
+    networkError: 'Network error. Please check your connection.',
+    unknownAuthError: 'An unknown authentication error occurred.',
+    googleSignInAbortedError: 'Google sign in aborted by user.',
+    googleSignInFailedError: 'Failed to sign in with Google credential.',
+    missingGoogleTokenError: 'Missing Google ID Token.',
+    appleSignInNotSupportedError:
+        'Apple Sign-In requires iOS Associated Domains configuration.',
   };
 
-  // ── Hindi translation map ─────────────────────────────────────────────────
+  // ── Hindi Translation Map ─────────────────────────────────────────────────
 
-  /// All Hindi (हिंदी) strings. Must have a 1-to-1 key correspondence with `en`.
-  // NOTE: Same placeholder approach applies — owner replaces values when ready.
+  /// All Hindi (हिंदी) strings map matching keys 1-to-1 with English.
   static const Map<String, dynamic> hi = {
     // Global
     appTitle: 'वंडरस्टे',
     settings: 'सेटिंग्स',
     changeLanguage: 'भाषा बदलें',
     helloMessage: 'आपका स्वागत है!',
+    emailAddress: 'ईमेल पता',
+    password: 'पासवर्ड',
+    confirmPassword: 'पासवर्ड की पुष्टि करें',
+    fullName: 'पूरा नाम',
+    homeTitle: 'होम',
+    welcomeMessage: 'वंडरस्टे में आपका स्वागत है!',
+    initializationError: 'प्रारंभीकरण त्रुटि',
+    criticalSubsystemError:
+        'एक महत्वपूर्ण उपप्रणाली लोड होने में विफल रही। कृपया ऐप पुनः प्रारंभ करें।',
 
-    // Onboarding — Slide 1
+    // Onboarding
     onboardingTitle1: 'अद्भुत जगहें खोजें',
     onboardingBody1:
         'दुनिया भर के हजारों बेहतरीन होटलों और स्टे को एक्सप्लोर करें, जो सिर्फ आपके लिए चुने गए हैं।',
-
-    // Onboarding — Slide 2
     onboardingTitle2: 'आसानी से बुक करें',
     onboardingBody2:
         'सेकंडों में परफेक्ट स्टे खोजें। आसान बुकिंग, रियल-टाइम उपलब्धता और तुरंत पुष्टि।',
-
-    // Onboarding — Slide 3
     onboardingTitle3: 'अपने तरीके से यात्रा करें',
     onboardingBody3:
         'बजट-फ्रेंडली स्टे से लेकर लक्ज़री रिट्रीट तक — WanderStay हर यात्रा के लिए सही जगह है।',
-
-    // Onboarding — Button labels
     onboardingSkip: 'छोड़ें',
     onboardingNext: 'आगे',
     onboardingGetStarted: 'शुरू करें',
+
+    // Auth UI
+    welcomeTitle: 'वापसी पर स्वागत है',
+    helperText: 'अपनी यात्रा जारी रखने के लिए अपने खाते में लॉगिन करें',
+    rememberMe: 'मुझे याद रखें',
+    forgotPassword: 'पासवर्ड भूल गए?',
+    continueWith: 'या इसके साथ जारी रखें',
+    signIn: 'साइन इन',
+    signUp: 'साइन अप',
+    createAccount: 'खाता बनाएं',
+    google: 'गूगल',
+    apple: 'ऐप्पल',
+    signInWithGoogle: 'गूगल के साथ साइन इन करें',
+    dontHaveAccount: 'क्या आपका खाता नहीं है?',
+    alreadyHaveAccount: 'क्या आपके पास पहले से एक खाता मौजूद है?',
+    resetPassword: 'पासवर्ड रीसेट करें',
+    resetPasswordInstructions:
+        'अपना पंजीकृत ईमेल पता दर्ज करें और हम आपको अपना पासवर्ड रीसेट करने के लिए एक लिंक भेजेंगे।',
+    sendRecoveryLink: 'रिकवरी लिंक भेजें',
+    passwordResetSent:
+        'यदि दिया गया ईमेल पंजीकृत है, तो आपको अपना पासवर्ड रीसेट करने के लिए एक लिंक प्राप्त होगा।',
+    verifyEmail: 'ईमेल सत्यापित करें',
+    verificationLinkSentTo: 'हमने इस पर एक सत्यापन लिंक भेजा है:',
+    verifyEmailInstructions:
+        'अपना ईमेल जांचें और अपना खाता सत्यापित करने के लिए लिंक पर क्लिक करें। आपके वापस आने पर ऐप स्वतः अपडेट हो जाएगा।',
+    resendEmail: 'ईमेल पुनः भेजें',
+    verificationEmailResent: 'सत्यापन ईमेल पुनः भेज दिया गया!',
+
+    // Validation Errors
+    emailRequired: 'ईमेल आवश्यक है',
+    invalidEmailFormat: 'एक मान्य ईमेल पता दर्ज करें',
+    passwordRequired: 'पासवर्ड आवश्यक है',
+    passwordTooShort: 'पासवर्ड कम से कम 6 अक्षरों का होना चाहिए',
+    confirmPasswordRequired: 'कृपया अपने पासवर्ड की पुष्टि करें',
+    passwordsDoNotMatch: 'पासवर्ड मेल नहीं खाते हैं',
+    nameRequired: 'नाम आवश्यक है',
+
+    // Failure & Exception Error Keys
+    invalidCredentialsError: 'अमान्य ईमेल या पासवर्ड।',
+    emailAlreadyInUseError:
+        'यह ईमेल पहले से ही पंजीकृत है। कृपया साइन इन करें।',
+    weakPasswordError: 'प्रदान किया गया पासवर्ड बहुत कमजोर है।',
+    userNotFoundError: 'इस ईमेल के लिए कोई खाता नहीं मिला।',
+    networkError: 'नेटवर्क त्रुटि। कृपया अपने कनेक्शन की जांच करें।',
+    unknownAuthError: 'एक अज्ञात प्रमाणीकरण त्रुटि हुई।',
+    googleSignInAbortedError:
+        'उपयोगकर्ता द्वारा गूगल साइन इन रद्द कर दिया गया।',
+    googleSignInFailedError: 'गूगल क्रेडेंशियल के साथ साइन इन करने में विफल।',
+    missingGoogleTokenError: 'गूगल आईडी टोकन गायब है।',
+    appleSignInNotSupportedError:
+        'ऐप्पल साइन-इन के लिए आईओएस एसोसिएटेड डोमेन कॉन्फ़िगरेशन की आवश्यकता होती है।',
   };
 
-  // ── Supported locale list ─────────────────────────────────────────────────
+  // ── Supported Locale List ──────────────────────────────────────────────────
 
   /// Factory helper consumed by both `FlutterLocalization.init()` and
-  /// `MaterialApp.supportedLocales`. Keeping this list here — next to the maps
-  /// it references — ensures a new locale is never added in one place and
-  /// forgotten in the other.
+  /// `MaterialApp.supportedLocales`.
   static List<MapLocale> get supportedLocales => const [
-        MapLocale('en', en),
-        MapLocale('hi', hi),
-      ];
+    MapLocale('en', en),
+    MapLocale('hi', hi),
+  ];
 }

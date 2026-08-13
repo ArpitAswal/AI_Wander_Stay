@@ -1,63 +1,172 @@
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_localization/flutter_localization.dart';
 import 'package:flutter_native_splash/flutter_native_splash.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:wander_stay/features/auth/data/repositoryImpl/auth_repository_impl.dart';
 
+import 'core/extensions/app_strings.dart';
+import 'core/localization/app_locale.dart';
 import 'core/localization/localization_state.dart';
 import 'core/routing/app_routes/route_config.dart';
+import 'core/services/storage_service.dart';
+import 'core/theme/app_theme.dart';
+import 'features/auth/domain/repositories/auth_repository.dart';
+import 'features/splash/presentation/bloc/splash_bloc.dart';
+import 'firebase_options.dart';
 
-//If you would like the splash screen to remain while your app initializes, you can use the preserve() and remove() methods together. Pass the preserve() method the value returned from WidgetsFlutterBinding.ensureInitialized() to keep the splash on screen. Later, when your app has initialized, make a call to remove() to remove the splash screen.
+/// Main entry point for the WanderStay Flutter application.
 void main() async {
+  // 1. Bind framework widgets and lock native splash screen on screen
   WidgetsBinding widgetsBinding = WidgetsFlutterBinding.ensureInitialized();
+  // Preserve native splash screen until critical dependencies initialize
   FlutterNativeSplash.preserve(widgetsBinding: widgetsBinding);
-  // Package structural initialization requirement from flutter_localization engine
-  await FlutterLocalization.instance.ensureInitialized();
-  runApp(const MyApp());
+
+  try {
+    // 2. Initialize Flutter Localization engine singleton
+    await FlutterLocalization.instance.ensureInitialized();
+
+    // 3. Initialize Firebase services with current platform configuration
+    await Firebase.initializeApp(
+      options: DefaultFirebaseOptions.currentPlatform,
+    );
+
+    // 4. Retrieve SharedPreferences instance for local storage hydration
+    final prefs = await SharedPreferences.getInstance();
+
+    // 5. Instantiate concrete LocalStorageService dependency
+    final localStorageService = LocalStorageService(prefs);
+
+    // 6. Instantiate concrete AuthRepositoryImpl dependency
+    final authRepository = AuthRepositoryImpl();
+
+    // 7. Inject dependencies into root MyApp widget tree and launch application
+    runApp(
+      MyApp(
+        localStorageService: localStorageService,
+        authRepository: authRepository,
+      ),
+    );
+  } catch (criticalPlatformInitializationError) {
+    // Dismiss native splash screen on failure to render error UI
+    FlutterNativeSplash.remove();
+
+    // Launch standalone isolated fail-safe error screen
+    runApp(
+      MaterialApp(
+        supportedLocales: AppLocale.supportedLocales.map((l) => l.locale),
+        localizationsDelegates:
+            FlutterLocalization.instance.localizationsDelegates,
+        home: Builder(
+          builder: (context) {
+            return Scaffold(
+              body: Center(
+                child: Padding(
+                  padding: const EdgeInsets.all(24.0),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      // Error icon indicator
+                      const Icon(
+                        Icons.error_outline,
+                        color: Colors.red,
+                        size: 64,
+                      ),
+                      const SizedBox(height: 16),
+                      // Fallback title for initialization failure
+                      Text(
+                        context.strings.initializationError,
+                        style: const TextStyle(
+                          fontSize: 22,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      // Fallback detail message for initialization failure
+                      Text(
+                        '${context.strings.criticalSubsystemError}\n\n-> $criticalPlatformInitializationError',
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(color: Colors.grey),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            );
+          },
+        ),
+      ),
+    );
+  }
 }
 
+/// Root Widget representing the application configuration tree.
 class MyApp extends StatelessWidget {
-  const MyApp({super.key});
+  /// Local storage service dependency.
+  final LocalStorageService localStorageService;
 
-  // This widget is the root of your application.
+  /// Authentication repository implementation dependency.
+  final AuthRepositoryImpl authRepository;
+
+  /// Default constructor for MyApp passing required services.
+  const MyApp({
+    super.key,
+    required this.localStorageService,
+    required this.authRepository,
+  });
+
   @override
   Widget build(BuildContext context) {
-    // Configure the system status bar overlay BEFORE building the widget tree.
-    // This makes the status bar transparent with dark (visible) icons.
-    // Note: In newer Flutter versions, prefer using AppBar.systemOverlayStyle
-    // at the screen level for more precise control.
+    // Configure system status bar overlay properties
     SystemChrome.setSystemUIOverlayStyle(
       const SystemUiOverlayStyle(
-        statusBarColor: Colors.transparent, // Transparent status bar.
-        statusBarIconBrightness:
-            Brightness.dark, // Dark icons on light backgrounds.
+        statusBarColor: Colors.transparent,
+        statusBarIconBrightness: Brightness.dark,
       ),
     );
 
-    return MultiBlocProvider(
-      providers: [BlocProvider(create: (context) => LocalizationCubit())],
-      child: BlocBuilder<LocalizationCubit, LocalizationState>(
-        builder: (context, state) {
-          final cubit = context.read<LocalizationCubit>();
-          return MaterialApp.router(
-            // ── Theme ────────────────────────────────────────────────
-            // ThemeData configures the global visual theme.
-            debugShowCheckedModeBanner: false,
-            locale: state.currentLocale,
-            supportedLocales: cubit.supportedLocales,
-            localizationsDelegates: cubit.delegates,
-            theme: ThemeData(
-              fontFamily: 'Jakarta', // Use Jakarta for a clean, modern look.
+    // Provide dependencies down the widget tree using MultiRepositoryProvider
+    return MultiRepositoryProvider(
+      providers: [
+        // Provide LocalStorageService dependency
+        RepositoryProvider<LocalStorageService>.value(
+          value: localStorageService,
+        ),
+        // Provide AuthRepository dependency abstraction
+        RepositoryProvider<AuthRepository>.value(value: authRepository),
+      ],
+      // Provide application level BLoC instances using MultiBlocProvider
+      child: MultiBlocProvider(
+        providers: [
+          // Provide LocalizationCubit for dynamic language switching
+          BlocProvider(create: (context) => LocalizationCubit()),
+          // Provide SplashBloc for managing app boot sequence
+          BlocProvider<SplashBloc>(
+            create: (context) => SplashBloc(
+              storageService: localStorageService,
+              authRepository: authRepository,
             ),
-            // ── Router Configuration ──────────────────────────────────
-            // THIS IS THE KEY INTEGRATION POINT.
-            // Pass the GoRouter instance here. GoRouter handles everything:
-            //   - URL parsing (web + deep links)
-            //   - Navigation stack management
-            //   - Building the correct widget for each route
-            routerConfig: router,
-          );
-        },
+          ),
+        ],
+        // Rebuild MaterialApp whenever active localization locale state updates
+        child: BlocBuilder<LocalizationCubit, LocalizationState>(
+          builder: (context, state) {
+            // Retrieve cubit reference to bind supported locales and delegates
+            final cubit = context.read<LocalizationCubit>();
+            return MaterialApp.router(
+              debugShowCheckedModeBanner: false,
+              locale: state.currentLocale,
+              supportedLocales: cubit.supportedLocales,
+              localizationsDelegates: cubit.delegates,
+              themeMode: ThemeMode.system,
+              theme: AppTheme.getLightTheme(context),
+              darkTheme: AppTheme.getDarkTheme(context),
+              routerConfig: router,
+            );
+          },
+        ),
       ),
     );
   }
