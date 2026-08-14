@@ -218,7 +218,10 @@ final GoRouter router = GoRouter(
       name: verifyEmailRouteName,
       builder: (context, state) => BlocProvider(
         create: (_) => AuthBloc(authRepository: context.read<AuthRepository>()),
-        child: const AuthEmailVerifyScreen(),
+        child: AuthEmailVerifyScreen(
+          email: state.uri.queryParameters['email'],
+          fromAuth: state.uri.queryParameters['fromAuth'] == 'true',
+        ),
       ),
     ),
   ],

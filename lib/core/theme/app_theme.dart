@@ -17,7 +17,7 @@ class AppTheme {
       scaffoldBackgroundColor: AppColors.backgroundLight,
       fontFamily: 'Jakarta',
       textTheme: AppTextStyles.lightTextTheme,
-      
+
       colorScheme: const ColorScheme.light(
         primary: AppColors.primaryLight,
         primaryContainer: AppColors.primaryContainerLight,
@@ -36,9 +36,10 @@ class AppTheme {
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
           backgroundColor: AppColors.primaryContainerLight,
-          foregroundColor: const Color(0xFF1A1C1E), // text-on-secondary-fixed
+          foregroundColor:
+              AppColors.onSecondaryFixed, // text-on-secondary-fixed
           elevation: 0,
-          minimumSize: const Size(double.infinity, 56),
+          minimumSize: const Size(double.infinity, 32),
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(28), // Fully rounded / pill
@@ -46,7 +47,7 @@ class AppTheme {
           textStyle: const TextStyle(
             fontFamily: 'Jakarta',
             fontSize: 16,
-            fontWeight: FontWeight.w600,
+            fontWeight: FontWeight.w800,
           ),
         ),
       ),
@@ -56,8 +57,10 @@ class AppTheme {
         style: OutlinedButton.styleFrom(
           foregroundColor: AppColors.onSurfaceLight,
           backgroundColor: Colors.white,
-          side: const BorderSide(
-            color: Color(0x80D1C5AB), // border-outline-variant/50
+          side: BorderSide(
+            color: AppColors.outlineVariantLight.withValues(
+              alpha: 0.5,
+            ), // border-outline-variant/50
             width: 1.0,
           ),
           elevation: 0,
@@ -77,9 +80,12 @@ class AppTheme {
       // Text Field InputDecoration Theme
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: const Color(0xB3FFFFFF), // bg-white/70 (0.7 opacity)
+        fillColor: Colors.white.withValues(
+          alpha: 0.7,
+        ), // bg-white/70 (0.7 opacity)
         hintStyle: const TextStyle(
-          color: Color(0xFFC6C6C9), // placeholder text-secondary-fixed-dim
+          color: AppColors
+              .secondaryFixedDim, // placeholder text-secondary-fixed-dim
           fontFamily: 'Jakarta',
           fontSize: 14,
         ),
@@ -89,20 +95,25 @@ class AppTheme {
           fontSize: 14,
           fontWeight: FontWeight.w500,
         ),
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 12,
+          vertical: 14,
+        ),
         prefixIconColor: AppColors.secondaryLight,
         suffixIconColor: AppColors.secondaryLight,
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(16),
-          borderSide: const BorderSide(
-            color: Color(0x80D1C5AB), // border border-outline-variant/50
+          borderSide: BorderSide(
+            color: AppColors.outlineVariantLight.withValues(
+              alpha: 0.5,
+            ), // border border-outline-variant/50
             width: 1.0,
           ),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(16),
-          borderSide: const BorderSide(
-            color: Color(0x80D1C5AB),
+          borderSide: BorderSide(
+            color: AppColors.outlineVariantLight.withValues(alpha: 0.5),
             width: 1.0,
           ),
         ),
@@ -115,17 +126,11 @@ class AppTheme {
         ),
         errorBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(16),
-          borderSide: const BorderSide(
-            color: Colors.red,
-            width: 1.0,
-          ),
+          borderSide: const BorderSide(color: Colors.red, width: 1.0),
         ),
         focusedErrorBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(16),
-          borderSide: const BorderSide(
-            color: Colors.red,
-            width: 1.5,
-          ),
+          borderSide: const BorderSide(color: Colors.red, width: 1.5),
         ),
       ),
     );
@@ -139,7 +144,6 @@ class AppTheme {
       scaffoldBackgroundColor: AppColors.backgroundDark,
       fontFamily: 'Jakarta',
       textTheme: AppTextStyles.darkTextTheme,
-
       colorScheme: const ColorScheme.dark(
         primary: AppColors.primaryDark,
         primaryContainer: AppColors.primaryContainerDark,
@@ -159,15 +163,16 @@ class AppTheme {
           backgroundColor: AppColors.primaryContainerDark,
           foregroundColor: AppColors.deepObsidian, // text-deep-obsidian
           elevation: 0,
-          minimumSize: const Size(double.infinity, 56),
+          minimumSize: const Size(double.infinity, 32),
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(28), // Fully rounded / pill
           ),
+          alignment: Alignment.center,
           textStyle: const TextStyle(
             fontFamily: 'Jakarta',
             fontSize: 16,
-            fontWeight: FontWeight.w600,
+            fontWeight: FontWeight.w800,
           ),
         ),
       ),
@@ -176,7 +181,8 @@ class AppTheme {
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
           foregroundColor: AppColors.onSurfaceDark,
-          backgroundColor: const Color(0xFF0E0E0E), // bg-surface-container-lowest
+          backgroundColor:
+              AppColors.surfaceContainerLowest, // bg-surface-container-lowest
           side: const BorderSide(
             color: AppColors.glassBorderDark, // glass-border
             width: 1.0,
@@ -198,9 +204,12 @@ class AppTheme {
       // Text Field InputDecoration Theme
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: const Color(0xFF0E0E0E), // bg-surface-container-lowest
-        hintStyle: const TextStyle(
-          color: Color(0x80A3A3A3), // placeholder text-muted-metallic/50
+        fillColor:
+            AppColors.surfaceContainerLowest, // bg-surface-container-lowest
+        hintStyle: TextStyle(
+          color: AppColors.mutedMetallic.withValues(
+            alpha: 0.5,
+          ), // placeholder text-muted-metallic/50
           fontFamily: 'Jakarta',
           fontSize: 14,
         ),
@@ -210,20 +219,25 @@ class AppTheme {
           fontSize: 14,
           fontWeight: FontWeight.w500,
         ),
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 12,
+          vertical: 14,
+        ),
         prefixIconColor: AppColors.mutedMetallic,
         suffixIconColor: AppColors.mutedMetallic,
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(16),
-          borderSide: const BorderSide(
-            color: Color(0x80A3A3A3), // border-muted-metallic/50
+          borderSide: BorderSide(
+            color: AppColors.mutedMetallic.withValues(
+              alpha: 0.5,
+            ), // border-muted-metallic/50
             width: 1.0,
           ),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(16),
-          borderSide: const BorderSide(
-            color: Color(0x80A3A3A3),
+          borderSide: BorderSide(
+            color: AppColors.mutedMetallic.withValues(alpha: 0.5),
             width: 1.0,
           ),
         ),
@@ -236,20 +250,13 @@ class AppTheme {
         ),
         errorBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(16),
-          borderSide: const BorderSide(
-            color: Colors.redAccent,
-            width: 1.0,
-          ),
+          borderSide: const BorderSide(color: Colors.redAccent, width: 1.0),
         ),
         focusedErrorBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(16),
-          borderSide: const BorderSide(
-            color: Colors.redAccent,
-            width: 1.5,
-          ),
+          borderSide: const BorderSide(color: Colors.redAccent, width: 1.5),
         ),
       ),
     );
   }
 }
-

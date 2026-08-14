@@ -10,6 +10,7 @@ import '../../../../core/extensions/media_query_extension.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/services/storage_service.dart';
 import '../../../../core/utils/loading_overlay.dart';
+import '../../../../core/utils/status_message.dart';
 import '../../../../core/utils/validators.dart';
 import '../../../../shared/models/image_view_model.dart';
 import '../../../../shared/widgets/image_view.dart';
@@ -17,6 +18,7 @@ import '../bloc/auth_bloc.dart';
 import '../bloc/auth_events.dart';
 import '../bloc/auth_states.dart';
 import '../widgets/auth_background.dart';
+import '../widgets/auth_header.dart';
 
 /// Screen widget for email/password and social Google/Apple Sign-In.
 class AuthSignInScreen extends StatefulWidget {
@@ -38,10 +40,10 @@ class _AuthSignInScreenState extends State<AuthSignInScreen> {
   final _passwordController = TextEditingController();
 
   /// Local state representing "Remember Me" preference.
-  bool _rememberMe = false;
+  final ValueNotifier<bool> _rememberMe = ValueNotifier<bool>(false);
 
   /// Local state representing password visibility toggle.
-  bool _obscurePassword = true;
+  final ValueNotifier<bool> _obscurePassword = ValueNotifier<bool>(true);
 
   @override
   void initState() {
@@ -57,21 +59,21 @@ class _AuthSignInScreenState extends State<AuthSignInScreen> {
     final storage = context.read<LocalStorageService>();
     if (storage.isRememberMe) {
       final credentials = await storage.getCredentials();
-      if (credentials != null) {
-        setState(() {
-          _emailController.text = credentials['email'] ?? '';
-          _passwordController.text = credentials['password'] ?? '';
-          _rememberMe = true;
-        });
+      if (credentials != null && mounted) {
+        _emailController.text = credentials['email'] ?? '';
+        _passwordController.text = credentials['password'] ?? '';
+        _rememberMe.value = true;
       }
     }
   }
 
   @override
   void dispose() {
-    // Dispose text editing controllers to release resources
+    // Dispose text editing controllers and value notifiers to release resources
     _emailController.dispose();
     _passwordController.dispose();
+    _rememberMe.dispose();
+    _obscurePassword.dispose();
     super.dispose();
   }
 
@@ -94,55 +96,23 @@ class _AuthSignInScreenState extends State<AuthSignInScreen> {
     final isDark = context.isDark;
 
     // Header builder containing brand logo and titles
-    final headerWidget = Column(
-      children: [
-        Container(
-          width: 80,
-          height: 80,
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(20),
-            boxShadow: [
-              BoxShadow(
-                color: isDark 
-                    ? const Color(0xFFF2C200).withValues(alpha: 0.1) 
-                    : Colors.black.withValues(alpha: 0.05),
-                blurRadius: 30,
-              ),
-            ],
-          ),
-          padding: const EdgeInsets.all(8),
-          child: ImageView(
-            image: ImageViewData.asset(AppAssets.APP_LOGO),
-            fit: BoxFit.cover,
-          ),
-        ),
-        const SizedBox(height: 16),
-        Text(
-          context.strings.appTitle,
-          style: context.theme.textTheme.headlineMedium?.copyWith(
-            fontWeight: FontWeight.w800,
-            letterSpacing: -0.02,
-          ),
-        ),
-        const SizedBox(height: 8),
-        Text(
-          context.strings.helperText,
-          style: context.theme.textTheme.bodyMedium?.copyWith(
-            color: isDark ? AppColors.mutedMetallic : context.theme.colorScheme.onSurfaceVariant,
-          ),
-        ),
-      ],
+    final headerWidget = AuthHeader(
+      title: context.strings.welcomeTitle,
+      subtitle: context.strings.helperText,
+      logoSize: context.screenWidth * 0.2,
     );
 
     // Footer builder containing sign up link switcher
     final footerWidget = Row(
       mainAxisAlignment: MainAxisAlignment.center,
+      crossAxisAlignment: CrossAxisAlignment.center,
       children: [
         Text(
           context.strings.dontHaveAccount,
           style: context.theme.textTheme.bodyMedium?.copyWith(
-            color: isDark ? AppColors.mutedMetallic : context.theme.colorScheme.secondary,
+            color: isDark
+                ? AppColors.mutedMetallic
+                : context.theme.colorScheme.secondary,
           ),
         ),
         TextButton(
@@ -167,19 +137,13 @@ class _AuthSignInScreenState extends State<AuthSignInScreen> {
           context.hideLoading();
         }
 
-        // Listen for failure state and display localized error message
         if (state is AuthFailureState) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(context.strings[state.messageKey]),
-              backgroundColor: Colors.red,
-            ),
-          );
+          context.showError(state.messageKey);
         }
         // Listen for authentication success state
         if (state is AuthSuccess) {
           final storage = context.read<LocalStorageService>();
-          if (_rememberMe) {
+          if (_rememberMe.value) {
             await storage.setRememberMe(true);
             await storage.saveCredentials(
               _emailController.text.trim(),
@@ -195,7 +159,7 @@ class _AuthSignInScreenState extends State<AuthSignInScreen> {
             if (state.user.emailVerified) {
               context.go(homeRoute);
             } else {
-              context.go('$verifyEmailRoute?email=${state.user.email}');
+              context.go('$verifyEmailRoute?email=${state.user.email}&fromAuth=true');
             }
           }
         }
@@ -244,8 +208,10 @@ class _AuthSignInScreenState extends State<AuthSignInScreen> {
                       onTap: () => context.push(forgotRoute),
                       child: Text(
                         context.strings.forgotPassword,
-                        style: context.theme.textTheme.labelMedium?.copyWith(
-                          color: isDark ? AppColors.primaryDark : AppColors.tertiaryLight,
+                        style: context.theme.textTheme.labelSmall?.copyWith(
+                          color: isDark
+                              ? AppColors.primaryDark
+                              : AppColors.primaryLight,
                           fontWeight: FontWeight.bold,
                         ),
                       ),
@@ -254,53 +220,67 @@ class _AuthSignInScreenState extends State<AuthSignInScreen> {
                 ),
                 const SizedBox(height: 8),
                 // Password Input
-                context.themedTextField(
-                  controller: _passwordController,
-                  hint: '••••••••',
-                  prefixIcon: Icons.lock_outline,
-                  obscureText: _obscurePassword,
-                  suffixIcon: IconButton(
-                    onPressed: () {
-                      setState(() {
-                        _obscurePassword = !_obscurePassword;
-                      });
-                    },
-                    icon: Icon(
-                      _obscurePassword ? Icons.visibility_off : Icons.visibility,
-                    ),
-                  ),
-                  validator: (val) {
-                    final key = Validators.validatePassword(val);
-                    return key != null ? context.strings[key] : null;
+                ValueListenableBuilder<bool>(
+                  valueListenable: _obscurePassword,
+                  builder: (context, obscure, child) {
+                    return context.themedTextField(
+                      controller: _passwordController,
+                      hint: '••••••••',
+                      prefixIcon: Icons.lock_outline,
+                      obscureText: obscure,
+                      suffixIcon: IconButton(
+                        onPressed: () {
+                          _obscurePassword.value = !_obscurePassword.value;
+                        },
+                        icon: Icon(
+                          obscure ? Icons.visibility_off : Icons.visibility,
+                        ),
+                      ),
+                      validator: (val) {
+                        final key = Validators.validatePassword(val);
+                        return key != null ? context.strings[key] : null;
+                      },
+                    );
                   },
                 ),
                 const SizedBox(height: 12),
 
                 // Remember Me checkbox
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    SizedBox(
-                      height: 24,
-                      width: 24,
-                      child: Checkbox(
-                        value: _rememberMe,
-                        activeColor: isDark ? AppColors.primaryContainerDark : AppColors.primaryContainerLight,
-                        onChanged: (val) {
-                          setState(() {
-                            _rememberMe = val ?? false;
-                          });
-                        },
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Text(
-                      context.strings.rememberMe,
-                      style: context.theme.textTheme.bodyMedium?.copyWith(
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                  ],
+                ValueListenableBuilder<bool>(
+                  valueListenable: _rememberMe,
+                  builder: (context, remember, child) {
+                    return Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const SizedBox(width: 12),
+                        SizedBox(
+                          height: context.screenWidth * 0.04,
+                          width: context.screenWidth * 0.04,
+                          child: Checkbox(
+                            value: remember,
+                            activeColor: isDark
+                                ? AppColors.primaryContainerDark
+                                : AppColors.primaryContainerLight,
+                            onChanged: (val) {
+                              _rememberMe.value = val ?? false;
+                            },
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadiusGeometry.circular(
+                                context.screenWidth * 0.01,
+                              ),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Text(
+                          context.strings.rememberMe,
+                          style: context.theme.textTheme.bodyMedium?.copyWith(
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                      ],
+                    );
+                  },
                 ),
                 const SizedBox(height: 24),
 
@@ -309,55 +289,64 @@ class _AuthSignInScreenState extends State<AuthSignInScreen> {
                   label: context.strings.signIn,
                   onPressed: _submitForm,
                 ),
-                const SizedBox(height: 24),
 
                 // Social Login Divider
-                Row(
-                  children: [
-                    Expanded(
-                      child: Divider(
-                        color: isDark 
-                            ? AppColors.glassBorderDark 
-                            : const Color(0x33807660),
-                      ),
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 16.0),
-                      child: Text(
-                        context.strings.continueWith.toUpperCase(),
-                        style: context.theme.textTheme.bodySmall?.copyWith(
-                          color: AppColors.mutedMetallic,
-                          fontWeight: FontWeight.w600,
+                Padding(
+                  padding: EdgeInsets.symmetric(
+                    vertical: context.verticalSpacing,
+                  ),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Divider(
+                          color: isDark
+                              ? AppColors.glassBorderDark
+                              : AppColors.outlineLight.withValues(alpha: 0.2),
                         ),
                       ),
-                    ),
-                    Expanded(
-                      child: Divider(
-                        color: isDark 
-                            ? AppColors.glassBorderDark 
-                            : const Color(0x33807660),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 16.0),
+                        child: Text(
+                          context.strings.continueWith.toUpperCase(),
+                          style: context.theme.textTheme.bodySmall?.copyWith(
+                            color: isDark
+                                ? AppColors.mutedMetallic
+                                : context.theme.colorScheme.secondary,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
                       ),
-                    ),
-                  ],
+                      Expanded(
+                        child: Divider(
+                          color: isDark
+                              ? AppColors.glassBorderDark
+                              : AppColors.outlineLight.withValues(alpha: 0.2),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-                const SizedBox(height: 24),
 
                 // Social Login buttons row
                 Row(
                   children: [
                     Expanded(
                       child: OutlinedButton(
-                        onPressed: () => context.read<AuthBloc>().add(GoogleSignInRequested()),
+                        onPressed: () => context.read<AuthBloc>().add(
+                          GoogleSignInRequested(),
+                        ),
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            ImageView(
-                              image: ImageViewData.asset(AppAssets.GOOGLE_LOGO),
-                              width: 20,
-                              height: 20,
-                              errorBuilder: (ctx, err, stack) => const Icon(
-                                Icons.g_mobiledata,
-                                size: 24,
+                            Flexible(
+                              child: ImageView(
+                                image: ImageViewData.asset(
+                                  AppAssets.GOOGLE_LOGO,
+                                ),
+                                width: 24,
+                                height: 24,
+                                errorBuilder: (ctx, err, stack) =>
+                                    const Icon(Icons.g_mobiledata, size: 24),
                               ),
                             ),
                             const SizedBox(width: 8),
@@ -369,17 +358,22 @@ class _AuthSignInScreenState extends State<AuthSignInScreen> {
                     const SizedBox(width: 16),
                     Expanded(
                       child: OutlinedButton(
-                        onPressed: () => context.read<AuthBloc>().add(AppleSignInRequested()),
+                        onPressed: () => context.read<AuthBloc>().add(
+                          AppleSignInRequested(),
+                        ),
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            ImageView(
-                              image: ImageViewData.asset(AppAssets.APPLE_LOGO),
-                              width: 20,
-                              height: 20,
-                              errorBuilder: (ctx, err, stack) => const Icon(
-                                Icons.apple,
-                                size: 24,
+                            Flexible(
+                              child: ImageView(
+                                image: ImageViewData.asset(
+                                  AppAssets.APPLE_LOGO,
+                                ),
+                                width: 24,
+                                height: 24,
+                                color: isDark ? Colors.white : Colors.black,
+                                errorBuilder: (ctx, err, stack) =>
+                                    const Icon(Icons.apple, size: 24),
                               ),
                             ),
                             const SizedBox(width: 8),

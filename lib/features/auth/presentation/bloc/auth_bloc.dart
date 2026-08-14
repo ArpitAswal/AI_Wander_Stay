@@ -1,6 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/error/failure.dart';
+import '../../../../core/localization/app_locale.dart';
 import '../../domain/entities/app_user.dart';
 import '../../domain/repositories/auth_repository.dart';
 
@@ -154,6 +155,9 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     CheckVerificationStatus event,
     Emitter<AuthState> emit,
   ) async {
+    if (!event.isSilent) {
+      emit(AuthLoading());
+    }
     try {
       // Reload current Firebase user metadata from backend
       await _authRepository.reloadUser();
@@ -163,10 +167,16 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
         final user = AppUser(uid: '', email: '', emailVerified: true);
         // Emit AuthSuccess state to notify router to transition to home
         emit(AuthSuccess(user));
+      } else {
+        if (!event.isSilent) {
+          emit(AuthFailureState(AppLocale.emailNotVerified));
+        }
       }
     } on Failure catch (e) {
-      // Emit failure state storing the localized messageKey from Failure
-      emit(AuthFailureState(e.messageKey));
+      if (!event.isSilent) {
+        // Emit failure state storing the localized messageKey from Failure
+        emit(AuthFailureState(e.messageKey));
+      }
     }
   }
 

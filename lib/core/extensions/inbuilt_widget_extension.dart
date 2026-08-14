@@ -64,11 +64,7 @@ extension WidgetExtensions on BuildContext {
         hintText: hint,
         errorText: errorText,
         counterText: maxLength != null ? null : '',
-        prefixIcon: prefixIcon != null
-            ? Icon(
-                prefixIcon,
-              )
-            : null,
+        prefixIcon: prefixIcon != null ? Icon(prefixIcon) : null,
         suffixIcon: suffixIcon,
         border: border,
         enabledBorder: border,
@@ -104,45 +100,41 @@ extension WidgetExtensions on BuildContext {
   }) {
     final theme = Theme.of(this);
 
-    return SizedBox(
-      width: width ?? double.infinity,
-      height: height ?? 56.0,
-      child: ElevatedButton(
-        onPressed: isLoading ? null : onPressed,
-        style:
-            (padding != null ||
-                align != null ||
-                background != null ||
-                foreground != null)
-            ? theme.elevatedButtonTheme.style?.copyWith(
-                alignment: align,
-                padding: WidgetStatePropertyAll(padding),
-                backgroundColor: WidgetStatePropertyAll(background),
-                foregroundColor: WidgetStatePropertyAll(foreground),
-              )
-            : theme.elevatedButtonTheme.style,
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            if (icon != null) ...[
-              Icon(icon),
-              const SizedBox(width: 8),
-            ] else if (faIcon != null) ...[
-              FaIcon(faIcon),
-              const SizedBox(width: 8),
-            ] else if (imgIcon != null) ...[
-              ImageView(
-                image: ImageViewData.asset(imgIcon),
-                height: isTablet ? 32 : 28,
-                width: isTablet ? 32 : 28,
-                color: imgColor,
-              ),
-              const SizedBox(width: 8),
-            ],
-            Text(label, overflow: TextOverflow.ellipsis),
+    return ElevatedButton(
+      onPressed: isLoading ? null : onPressed,
+      style:
+          (padding != null ||
+              align != null ||
+              background != null ||
+              foreground != null)
+          ? theme.elevatedButtonTheme.style?.copyWith(
+              alignment: align,
+              padding: WidgetStatePropertyAll(padding),
+              backgroundColor: WidgetStatePropertyAll(background),
+              foregroundColor: WidgetStatePropertyAll(foreground),
+            )
+          : theme.elevatedButtonTheme.style,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          if (icon != null) ...[
+            Icon(icon),
+            const SizedBox(width: 8),
+          ] else if (faIcon != null) ...[
+            FaIcon(faIcon),
+            const SizedBox(width: 8),
+          ] else if (imgIcon != null) ...[
+            ImageView(
+              image: ImageViewData.asset(imgIcon),
+              height: isTablet ? 32 : 28,
+              width: isTablet ? 32 : 28,
+              color: imgColor,
+            ),
+            const SizedBox(width: 8),
           ],
-        ),
+          Text(label, overflow: TextOverflow.ellipsis),
+        ],
       ),
     );
   }
@@ -159,32 +151,27 @@ extension WidgetExtensions on BuildContext {
     Color? color,
   }) {
     final theme = Theme.of(this);
-    height = height ?? 48;
 
-    return SizedBox(
-      width: width ?? double.infinity,
-      height: height,
-      child: OutlinedButton(
-        onPressed: onPressed,
-        style: theme.outlinedButtonTheme.style?.copyWith(
-          foregroundColor: color != null ? WidgetStatePropertyAll(color) : null,
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            if (icon != null) ...[
-              Icon(icon, size: isTablet ? 28 : 21),
-              const SizedBox(width: 8),
-            ],
-            Text(
-              label,
-              style: theme.textTheme.titleSmall?.copyWith(
-                fontWeight: FontWeight.w600,
-              ),
-            ),
+    return OutlinedButton(
+      onPressed: onPressed,
+      style: theme.outlinedButtonTheme.style?.copyWith(
+        foregroundColor: color != null ? WidgetStatePropertyAll(color) : null,
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          if (icon != null) ...[
+            Icon(icon, size: isTablet ? 28 : 21),
+            const SizedBox(width: 8),
           ],
-        ),
+          Text(
+            label,
+            style: theme.textTheme.titleSmall?.copyWith(
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ],
       ),
     );
   }

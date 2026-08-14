@@ -29,6 +29,12 @@ class ForgotPasswordRequested extends AuthEvent {
 
 class ResendVerificationRequested extends AuthEvent {}
 
-class CheckVerificationStatus extends AuthEvent {}
+class CheckVerificationStatus extends AuthEvent {
+  final bool isSilent;
+  CheckVerificationStatus({this.isSilent = true});
+
+  @override
+  List<Object?> get props => [isSilent];
+}
 
 class SignOutRequested extends AuthEvent {}

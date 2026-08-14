@@ -1,5 +1,5 @@
-import 'dart:ui';
 import 'package:flutter/material.dart';
+
 import '../../../../core/extensions/media_query_extension.dart';
 import '../../../../core/theme/app_colors.dart';
 
@@ -32,28 +32,6 @@ class AuthBackground extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = context.isDark;
-    
-    // Light mode mesh approximation via LinearGradient
-    final lightGradient = const LinearGradient(
-      begin: Alignment.topLeft,
-      end: Alignment.bottomRight,
-      colors: [
-        Color(0xFFFFFDF0), // mesh-start
-        Color(0xFFFFF9D4), // mesh-mid
-        Color(0xFFFFFFFF), // mesh-end
-      ],
-      stops: [0.0, 0.5, 1.0],
-    );
-
-    // Dark mode deep obsidian and midnight blue gradient
-    final darkGradient = const LinearGradient(
-      begin: Alignment.topCenter,
-      end: Alignment.bottomCenter,
-      colors: [
-        AppColors.midnightBlue,
-        AppColors.charcoalBlack,
-      ],
-    );
 
     return Scaffold(
       body: Stack(
@@ -61,7 +39,9 @@ class AuthBackground extends StatelessWidget {
           // ── Background Gradient ──
           Container(
             decoration: BoxDecoration(
-              gradient: isDark ? darkGradient : lightGradient,
+              gradient: isDark
+                  ? AppColors.darkGradient
+                  : AppColors.lightGradient,
             ),
           ),
 
@@ -69,35 +49,43 @@ class AuthBackground extends StatelessWidget {
           if (isDark) ...[
             // Ambient Top-Left Yellow/Gold Glow
             Positioned(
-              top: context.screenHeight * 0.1,
-              left: -context.screenWidth * 0.2,
+              top: -150,
+              left: -150,
               child: Container(
-                width: context.screenWidth * 0.8,
-                height: context.screenWidth * 0.8,
+                width: context.screenWidth * 0.7,
+                height: context.screenWidth * 0.7,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: AppColors.primaryContainerDark.withValues(alpha: 0.03),
-                ),
-                child: BackdropFilter(
-                  filter: ImageFilter.blur(sigmaX: 100, sigmaY: 100),
-                  child: const SizedBox.shrink(),
+                  color: Colors.transparent,
+                  boxShadow: [
+                    BoxShadow(
+                      color: AppColors.primaryContainerDark.withValues(
+                        alpha: 0.12,
+                      ),
+                      blurRadius: 150,
+                      spreadRadius: 80,
+                    ),
+                  ],
                 ),
               ),
             ),
             // Ambient Bottom-Right Blue/Cyan Glow
             Positioned(
-              bottom: context.screenHeight * 0.1,
-              right: -context.screenWidth * 0.2,
+              bottom: -150,
+              right: -150,
               child: Container(
-                width: context.screenWidth * 0.8,
-                height: context.screenWidth * 0.8,
+                width: context.screenWidth * 0.7,
+                height: context.screenWidth * 0.7,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: AppColors.secondaryDark.withValues(alpha: 0.02),
-                ),
-                child: BackdropFilter(
-                  filter: ImageFilter.blur(sigmaX: 100, sigmaY: 100),
-                  child: const SizedBox.shrink(),
+                  color: Colors.transparent,
+                  boxShadow: [
+                    BoxShadow(
+                      color: AppColors.secondaryDark.withValues(alpha: 0.08),
+                      blurRadius: 150,
+                      spreadRadius: 80,
+                    ),
+                  ],
                 ),
               ),
             ),
@@ -116,34 +104,11 @@ class AuthBackground extends StatelessWidget {
                     child: Padding(
                       padding: EdgeInsets.symmetric(
                         horizontal: context.horizontalPadding,
-                        vertical: 24,
+                        vertical: context.verticalSpacing,
                       ),
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          // Optional back navigation header
-                          if (onBack != null)
-                            Align(
-                              alignment: Alignment.topLeft,
-                              child: Container(
-                                margin: const EdgeInsets.only(bottom: 8),
-                                child: IconButton(
-                                  onPressed: onBack,
-                                  icon: const Icon(Icons.arrow_back),
-                                  style: IconButton.styleFrom(
-                                    backgroundColor: isDark 
-                                        ? AppColors.glassBgDark 
-                                        : AppColors.glassBgLight,
-                                    side: BorderSide(
-                                      color: isDark 
-                                          ? AppColors.glassBorderDark 
-                                          : AppColors.glassBorderLight,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ),
-
                           // Header (Logo and Titles)
                           if (header != null) ...[
                             header!,
@@ -151,49 +116,48 @@ class AuthBackground extends StatelessWidget {
                           ],
 
                           // Reusable Premium Glassmorphic Card
-                          Center(
-                            child: Container(
-                              constraints: const BoxConstraints(maxWidth: 440),
-                              decoration: BoxDecoration(
-                                color: isDark 
-                                    ? AppColors.glassBgDark 
-                                    : AppColors.glassBgLight,
-                                borderRadius: BorderRadius.circular(20),
-                                border: Border.all(
-                                  color: isDark 
-                                      ? AppColors.glassBorderDark 
-                                      : AppColors.glassBorderLight,
-                                  width: 1.0,
-                                ),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: Colors.black.withValues(alpha: isDark ? 0.25 : 0.08),
-                                    blurRadius: 32,
-                                    offset: const Offset(0, 8),
-                                  ),
-                                ],
+                          Container(
+                            constraints: BoxConstraints(
+                              maxWidth: context.screenWidth * 0.9,
+                            ),
+                            decoration: BoxDecoration(
+                              color: isDark
+                                  ? AppColors.glassBgDark
+                                  : AppColors.glassBgLight,
+                              borderRadius: BorderRadius.circular(20),
+                              border: Border.all(
+                                color: isDark
+                                    ? AppColors.glassBorderDark
+                                    : AppColors.glassBorderLight,
+                                width: 1.0,
                               ),
-                              child: ClipRRect(
-                                borderRadius: BorderRadius.circular(20),
-                                child: BackdropFilter(
-                                  filter: ImageFilter.blur(
-                                    sigmaX: isDark ? 20.0 : 15.0,
-                                    sigmaY: isDark ? 20.0 : 15.0,
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.black.withValues(
+                                    alpha: isDark ? 0.25 : 0.08,
                                   ),
-                                  child: Padding(
-                                    padding: EdgeInsets.all(
-                                      context.responsive(mobile: 20.0, tablet: 32.0),
-                                    ),
-                                    child: child,
+                                  blurRadius: 32,
+                                  offset: const Offset(0, 8),
+                                ),
+                              ],
+                            ),
+                            child: ClipRRect(
+                              borderRadius: BorderRadius.circular(20),
+                              child: Padding(
+                                padding: EdgeInsets.all(
+                                  context.responsive(
+                                    mobile: 20.0,
+                                    tablet: 32.0,
                                   ),
                                 ),
+                                child: child,
                               ),
                             ),
                           ),
 
                           // Footer (Sign Up / Sign In Links)
                           if (footer != null) ...[
-                            const SizedBox(height: 32),
+                            SizedBox(height: context.verticalSpacing),
                             footer!,
                           ],
                         ],

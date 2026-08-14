@@ -240,4 +240,7 @@ class AuthRepositoryImpl implements AuthRepository {
       return false;
     }
   }
+
+  @override
+  String? get currentUserEmail => _firebaseAuth.currentUser?.email;
 }

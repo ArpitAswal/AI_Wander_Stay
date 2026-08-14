@@ -50,11 +50,11 @@ Additional features (place details, booking/reservation, profile, and others) wi
 | Area | Decision |
 |---|---|
 | Architecture | MVVM, feature-first folders, clean separation of `data / domain / presentation` |
-| State management | Cubit (flutter_bloc); `ValueListenableBuilder`/`ListenableBuilder` only for trivial visual-only state; `setState` banned |
+| State management | Bloc/Cubit (flutter_bloc); Cubit for straightforward reactive state, full Bloc where a flow has multiple distinct trigger events or a multi-step sequence (e.g. `SplashBloc`, `AuthBloc`); `ValueListenableBuilder`/`ListenableBuilder` only for trivial visual-only state; `setState` banned |
 | Navigation | GoRouter |
 | Networking | Dio, with full request/response debug logging via a single interceptor |
 | Backend | Firebase (Auth, Firestore for chat, Analytics & Crashlytics added only where instructed) |
-| Theming | Single light theme (no dark mode), accessed globally via context |
+| Theming | Light theme is the active, designed theme. A dark theme is also structurally wired (`ThemeMode.system`) as future-proofing, but is not yet an active/promoted feature — no toggle, no dark-mode-specific design pass |
 | Localization | English + Hindi, key-based, no inline strings |
 | Local storage | Selected per use case (SharedPreferences / Hive / Isar / SQLite), justified at time of use |
 | Secure storage | flutter_secure_storage for credentials/tokens |
@@ -73,17 +73,28 @@ Additional features (place details, booking/reservation, profile, and others) wi
 
 ---
 
-## 7. Future Roadmap (high-level, to be detailed via `plan.md` per phase)
+## 7. Phase Roadmap (build → test → confirm, one phase at a time)
 
-1. **Phase 1** — Architecture setup: project structure, theme, localization scaffolding, GoRouter setup, DI container, shared widgets, core error/network plumbing.
-2. **Phase 2** — Authentication, splash, onboarding, session management.
-3. **Phase 3** — Home, discovery, dual search (local + Google Maps), filtering.
-4. **Phase 4** — Place details, wishlist, map marking, polyline routing.
-5. **Phase 5** — Messaging (Firestore real-time chat, user↔user and user↔admin).
-6. **Phase 6** — Settings (localization switch, notifications), profile.
-7. **Phase 7+** — Booking/reservation flow, and any further features the owner introduces.
+This roadmap is intentionally broken into small, independently testable chunks rather than broad feature groups. Each phase produces something that can actually be run and checked before the next phase starts. Only the **current** phase gets a detailed `plan.md`; later phases are placeholders here until we reach them — they may be split further or reordered as we learn more.
 
-This roadmap will be refined — phases may be reordered or split — as the owner provides more detail feature by feature. Each phase gets its own `plan.md` before any implementation begins.
+| Phase | Goal | What "done" looks like (testable outcome) |
+|---|---|---|
+| **1** | App skeleton: `main.dart`, theme, constants, basic GoRouter navigation between placeholder screens, folder structure | App builds and runs on a device/emulator; tapping between 2–3 placeholder screens works; no hardcoded styling anywhere |
+| **2** | Splash screen + onboarding screens (real content, data-driven onboarding, bootstrap state machine) | ✅ Done — app launches, `SplashBloc` resolves clear-install/onboarding/session/verification state, onboarding is fully data-driven |
+| **3** | Authentication: Sign Up, Sign In, Sign Out, Email Verification, Forgot Password, Remember Me, Google + Apple Sign-In | ✅ Done — full auth flow built and tested: Email/Password, Google Sign-In v7, Apple Sign-In (both platforms), Email Verification with lifecycle-resume check, Forgot Password, Remember Me (credentials to SecureStorage). Four flat sibling routes with independent `AuthBloc` per screen. |
+| **4** | Home screen shell + navigation shell (bottom nav / drawer, whichever we decide) | 🔲 Pending — to be scoped in Phase 4 |
+| **5** | Amadeus network layer: OAuth2 token handling, proven against the test environment | A test call to Amadeus successfully returns a token and one real API response — verified in logs, not yet shown in UI |
+| **6** | Home screen real data: Hotel List + Hotel Search v3 chained, shown as a list of place cards | Home screen shows real (test-environment) hotel results for a hardcoded or simple location input |
+| **7** | Search (local data via Amadeus) | A dedicated search screen/flow works against the same Amadeus data, with filtering as scoped at that time |
+| **8** | Search via Google Maps + Map screen with markers | Map renders, shows current location, shows place markers |
+| **9** | Polyline routing (current location → selected destination) | Selecting a destination on the map draws a route line from current location |
+| **10** | Place details screen | Tapping a place from Home/Search opens a details screen with its real data |
+| **11** | Wishlist | User can add/remove places from a wishlist and see it persist |
+| **12** | Messaging (Firestore real-time chat) | User-to-user and user-to-admin chat works with live updates |
+| **13** | Settings (localization switch, notifications, About) | Switching language actually changes app text; notification toggle persists |
+| **14+** | Booking/reservation, Profile, and anything else introduced later | Scoped when we get there |
+
+This table will be adjusted — split, merged, reordered — as we go. It is a sequencing guide, not a locked contract.
 
 ---
 
@@ -101,3 +112,6 @@ This roadmap will be refined — phases may be reordered or split — as the own
 | Date | Change |
 |---|---|
 | 2026-06-23 | Initial document created from the project brief. No phases implemented yet. |
+| 2026-06-25 | Roadmap restructured from 6 broad feature-group phases into 16 smaller, independently testable phases per owner's request — each phase now has a concrete "done looks like" check rather than a feature bundle. |
+| 2026-06-27 | Phase 2 marked done. Roadmap phases 3–5 (originally "SignUp/SignIn UI only," "Firebase wiring," "Forgot Password + extra providers") consolidated into a single Phase 3 "Authentication" — the full auth flow is being built and tested as one coherent unit, not staged UI-first-then-wired-later. Remaining phases renumbered accordingly (old 6–16+ → new 4–14+). State management and theming rows in the Technical Decisions table corrected to reflect real usage (Bloc *and* Cubit; dark theme wired but inactive). |
+| 2026-06-27 | **Phase 3 complete**. Full authentication flow: Email/Password, Google Sign-In v7, Apple Sign-In (both platforms), Email Verification (lifecycle-resume check, hybrid data recovery), Forgot Password, Remember Me. Route structure simplified from nested-shared-Bloc design to four flat sibling routes with independent `AuthBloc` per screen. `architecture.md` Section 10.2 corrected to document the actual flat design. |

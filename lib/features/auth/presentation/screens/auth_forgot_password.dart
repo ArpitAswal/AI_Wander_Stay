@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -6,8 +7,10 @@ import 'package:wander_stay/core/routing/app_routes/route_config.dart';
 import '../../../../core/extensions/app_strings.dart';
 import '../../../../core/extensions/inbuilt_widget_extension.dart';
 import '../../../../core/extensions/media_query_extension.dart';
+import '../../../../core/localization/app_locale.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/loading_overlay.dart';
+import '../../../../core/utils/status_message.dart';
 import '../../../../core/utils/validators.dart';
 import '../bloc/auth_bloc.dart';
 import '../bloc/auth_events.dart';
@@ -31,10 +34,31 @@ class _AuthForgotPasswordScreenState extends State<AuthForgotPasswordScreen> {
   /// Text editing controller managing email address input.
   final _emailController = TextEditingController();
 
+  /// Cooldown seconds remaining before user can request another password reset email.
+  final ValueNotifier<int> _resendCountdown = ValueNotifier<int>(0);
+
+  /// Periodic timer executing countdown updates.
+  Timer? _timer;
+
+  /// Starts the 30-second cooldown timer.
+  void _startResendTimer() {
+    _resendCountdown.value = 30;
+    _timer?.cancel();
+    _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
+      if (_resendCountdown.value > 0) {
+        _resendCountdown.value--;
+      } else {
+        _timer?.cancel();
+      }
+    });
+  }
+
   @override
   void dispose() {
-    // Clean up email controller when screen is disposed
+    // Clean up email controller and timer resources when screen is disposed
     _emailController.dispose();
+    _timer?.cancel();
+    _resendCountdown.dispose();
     super.dispose();
   }
 
@@ -57,13 +81,19 @@ class _AuthForgotPasswordScreenState extends State<AuthForgotPasswordScreen> {
     final headerWidget = Column(
       children: [
         Container(
-          width: 64,
-          height: 64,
+          width: context.screenWidth * 0.15,
+          height: context.screenWidth * 0.15,
           decoration: BoxDecoration(
-            color: isDark ? AppColors.glassBgDark : const Color(0xFFEFEEEB),
+            color:
+                (isDark
+                        ? AppColors.primaryContainerDark
+                        : AppColors.primaryContainerLight)
+                    .withValues(alpha: 0.1),
             shape: BoxShape.circle,
             border: Border.all(
-              color: isDark ? AppColors.glassBorderDark : Colors.white.withValues(alpha: 0.5),
+              color: isDark
+                  ? AppColors.glassBorderDark
+                  : Colors.white.withValues(alpha: 0.5),
             ),
             boxShadow: [
               BoxShadow(
@@ -74,7 +104,7 @@ class _AuthForgotPasswordScreenState extends State<AuthForgotPasswordScreen> {
           ),
           child: Icon(
             Icons.lock_reset,
-            size: 32,
+            size: context.screenWidth * 0.1,
             color: isDark ? AppColors.primaryDark : AppColors.primaryLight,
           ),
         ),
@@ -90,7 +120,9 @@ class _AuthForgotPasswordScreenState extends State<AuthForgotPasswordScreen> {
           context.strings.resetPasswordInstructions,
           textAlign: TextAlign.center,
           style: context.theme.textTheme.bodyMedium?.copyWith(
-            color: isDark ? AppColors.mutedMetallic : context.theme.colorScheme.onSurfaceVariant,
+            color: isDark
+                ? AppColors.mutedMetallic
+                : context.theme.colorScheme.onSurfaceVariant,
           ),
         ),
       ],
@@ -115,7 +147,7 @@ class _AuthForgotPasswordScreenState extends State<AuthForgotPasswordScreen> {
           ),
           const SizedBox(width: 8),
           Text(
-            'Back to Sign In',
+            context.strings.backToSignIn,
             style: context.theme.textTheme.titleSmall?.copyWith(
               color: isDark ? AppColors.primaryDark : AppColors.primaryLight,
               fontWeight: FontWeight.bold,
@@ -134,24 +166,14 @@ class _AuthForgotPasswordScreenState extends State<AuthForgotPasswordScreen> {
           context.hideLoading();
         }
 
-        // Listen for failure state and display localized error message
         if (state is AuthFailureState) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(context.strings[state.messageKey]),
-              backgroundColor: Colors.red,
-            ),
-          );
+          context.showError(state.messageKey);
         }
         // Listen for password reset email sent confirmation state
         if (state is PasswordResetEmailSent) {
           // Display localized success confirmation toast
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(context.strings.passwordResetSent),
-              backgroundColor: Colors.green,
-            ),
-          );
+          context.showSuccess(AppLocale.passwordResetSent);
+          _startResendTimer();
           // Navigate back if possible, or route to sign in page
           if (context.canPop()) {
             context.pop();
@@ -162,20 +184,14 @@ class _AuthForgotPasswordScreenState extends State<AuthForgotPasswordScreen> {
       },
       builder: (context, state) {
         return AuthBackground(
-          onBack: () {
-            if (context.canPop()) {
-              context.pop();
-            } else {
-              context.go(signInRoute);
-            }
-          },
-          header: headerWidget,
           footer: footerWidget,
           child: Form(
             key: _formKey,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+                headerWidget,
+                SizedBox(height: 24),
                 // Email input title label
                 Text(
                   context.strings.emailAddress,
@@ -198,9 +214,17 @@ class _AuthForgotPasswordScreenState extends State<AuthForgotPasswordScreen> {
                 const SizedBox(height: 24),
 
                 // Submit action button to dispatch recovery link
-                context.themedElevatedButton(
-                  label: context.strings.sendRecoveryLink,
-                  onPressed: _submitForm,
+                ValueListenableBuilder<int>(
+                  valueListenable: _resendCountdown,
+                  builder: (context, seconds, child) {
+                    final isButtonEnabled = seconds == 0;
+                    return context.themedElevatedButton(
+                      label: isButtonEnabled
+                          ? context.strings.sendRecoveryLink
+                          : '${context.strings.sendRecoveryLink} (${seconds}s)',
+                      onPressed: isButtonEnabled ? _submitForm : null,
+                    );
+                  },
                 ),
               ],
             ),

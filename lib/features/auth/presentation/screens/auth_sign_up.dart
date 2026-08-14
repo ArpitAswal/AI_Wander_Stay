@@ -3,19 +3,18 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:wander_stay/core/routing/app_routes/route_config.dart';
 
-import '../../../../core/constants/app_assets.dart';
 import '../../../../core/extensions/app_strings.dart';
 import '../../../../core/extensions/inbuilt_widget_extension.dart';
 import '../../../../core/extensions/media_query_extension.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/loading_overlay.dart';
+import '../../../../core/utils/status_message.dart';
 import '../../../../core/utils/validators.dart';
-import '../../../../shared/models/image_view_model.dart';
-import '../../../../shared/widgets/image_view.dart';
 import '../bloc/auth_bloc.dart';
 import '../bloc/auth_events.dart';
 import '../bloc/auth_states.dart';
 import '../widgets/auth_background.dart';
+import '../widgets/auth_header.dart';
 
 /// Screen widget for user account registration.
 class AuthSignUpScreen extends StatefulWidget {
@@ -43,18 +42,20 @@ class _AuthSignUpScreenState extends State<AuthSignUpScreen> {
   final _confirmPasswordController = TextEditingController();
 
   /// Local state representing password visibility toggle.
-  bool _obscurePassword = true;
+  final ValueNotifier<bool> _obscurePassword = ValueNotifier<bool>(true);
 
   /// Local state representing confirm password visibility toggle.
-  bool _obscureConfirmPassword = true;
+  final ValueNotifier<bool> _obscureConfirmPassword = ValueNotifier<bool>(true);
 
   @override
   void dispose() {
-    // Release controllers when screen state is disposed
+    // Release controllers and value notifiers when screen state is disposed
     _nameController.dispose();
     _emailController.dispose();
     _passwordController.dispose();
     _confirmPasswordController.dispose();
+    _obscurePassword.dispose();
+    _obscureConfirmPassword.dispose();
     super.dispose();
   }
 
@@ -74,44 +75,10 @@ class _AuthSignUpScreenState extends State<AuthSignUpScreen> {
     final isDark = context.isDark;
 
     // Header builder containing brand logo and titles
-    final headerWidget = Column(
-      children: [
-        Container(
-          width: 64,
-          height: 64,
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(16),
-            boxShadow: [
-              BoxShadow(
-                color: isDark 
-                    ? const Color(0xFFF2C200).withValues(alpha: 0.05) 
-                    : Colors.black.withValues(alpha: 0.03),
-                blurRadius: 20,
-              ),
-            ],
-          ),
-          padding: const EdgeInsets.all(6),
-          child: ImageView(
-            image: ImageViewData.asset(AppAssets.APP_LOGO),
-            fit: BoxFit.cover,
-          ),
-        ),
-        const SizedBox(height: 16),
-        Text(
-          context.strings.createAccount,
-          style: context.theme.textTheme.headlineLarge?.copyWith(
-            fontWeight: FontWeight.w700,
-          ),
-        ),
-        const SizedBox(height: 8),
-        Text(
-          'Start exploring unique stays around the world.',
-          style: context.theme.textTheme.bodyMedium?.copyWith(
-            color: isDark ? AppColors.mutedMetallic : context.theme.colorScheme.onSurfaceVariant,
-          ),
-        ),
-      ],
+    final headerWidget = AuthHeader(
+      title: context.strings.createAccount,
+      subtitle: context.strings.signUpSubtitle,
+      logoSize: context.screenWidth * 0.2,
     );
 
     // Footer builder containing link to navigate back to sign in
@@ -121,7 +88,9 @@ class _AuthSignUpScreenState extends State<AuthSignUpScreen> {
         Text(
           context.strings.alreadyHaveAccount,
           style: context.theme.textTheme.bodyMedium?.copyWith(
-            color: isDark ? AppColors.mutedMetallic : context.theme.colorScheme.secondary,
+            color: isDark
+                ? AppColors.mutedMetallic
+                : context.theme.colorScheme.secondary,
           ),
         ),
         TextButton(
@@ -146,23 +115,14 @@ class _AuthSignUpScreenState extends State<AuthSignUpScreen> {
           context.hideLoading();
         }
 
-        // Handle failure state and display localized error toast
         if (state is AuthFailureState) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(
-                context.strings[state.messageKey],
-                style: const TextStyle(color: Colors.white),
-              ),
-              backgroundColor: Colors.red,
-            ),
-          );
+          context.showError(state.messageKey);
         }
         // Handle success state
         if (state is AuthSuccess) {
           // Verify context is mounted before performing navigation
           if (context.mounted) {
-            context.go('$verifyEmailRoute?email=${state.user.email}');
+            context.go('$verifyEmailRoute?email=${state.user.email}&fromAuth=true');
           }
         }
       },
@@ -185,7 +145,7 @@ class _AuthSignUpScreenState extends State<AuthSignUpScreen> {
                 const SizedBox(height: 8),
                 context.themedTextField(
                   controller: _nameController,
-                  hint: 'John Doe',
+                  hint: context.strings.nameHint,
                   prefixIcon: Icons.person_outline,
                   validator: (val) {
                     final key = Validators.validateName(val);
@@ -204,7 +164,7 @@ class _AuthSignUpScreenState extends State<AuthSignUpScreen> {
                 const SizedBox(height: 8),
                 context.themedTextField(
                   controller: _emailController,
-                  hint: 'john@example.com',
+                  hint: context.strings.emailHint,
                   prefixIcon: Icons.email_outlined,
                   keyboardType: TextInputType.emailAddress,
                   validator: (val) {
@@ -222,24 +182,27 @@ class _AuthSignUpScreenState extends State<AuthSignUpScreen> {
                   ),
                 ),
                 const SizedBox(height: 8),
-                context.themedTextField(
-                  controller: _passwordController,
-                  hint: '••••••••',
-                  prefixIcon: Icons.lock_outline,
-                  obscureText: _obscurePassword,
-                  suffixIcon: IconButton(
-                    onPressed: () {
-                      setState(() {
-                        _obscurePassword = !_obscurePassword;
-                      });
-                    },
-                    icon: Icon(
-                      _obscurePassword ? Icons.visibility_off : Icons.visibility,
-                    ),
-                  ),
-                  validator: (val) {
-                    final key = Validators.validatePassword(val);
-                    return key != null ? context.strings[key] : null;
+                ValueListenableBuilder<bool>(
+                  valueListenable: _obscurePassword,
+                  builder: (context, obscure, child) {
+                    return context.themedTextField(
+                      controller: _passwordController,
+                      hint: '••••••••',
+                      prefixIcon: Icons.lock_outline,
+                      obscureText: obscure,
+                      suffixIcon: IconButton(
+                        onPressed: () {
+                          _obscurePassword.value = !_obscurePassword.value;
+                        },
+                        icon: Icon(
+                          obscure ? Icons.visibility_off : Icons.visibility,
+                        ),
+                      ),
+                      validator: (val) {
+                        final key = Validators.validatePassword(val);
+                        return key != null ? context.strings[key] : null;
+                      },
+                    );
                   },
                 ),
                 const SizedBox(height: 20),
@@ -252,27 +215,33 @@ class _AuthSignUpScreenState extends State<AuthSignUpScreen> {
                   ),
                 ),
                 const SizedBox(height: 8),
-                context.themedTextField(
-                  controller: _confirmPasswordController,
-                  hint: '••••••••',
-                  prefixIcon: Icons.swipe_left_alt_outlined,
-                  obscureText: _obscureConfirmPassword,
-                  suffixIcon: IconButton(
-                    onPressed: () {
-                      setState(() {
-                        _obscureConfirmPassword = !_obscureConfirmPassword;
-                      });
-                    },
-                    icon: Icon(
-                      _obscureConfirmPassword ? Icons.visibility_off : Icons.visibility,
-                    ),
-                  ),
-                  validator: (val) {
-                    final key = Validators.validateConfirmPassword(
-                      _passwordController.text,
-                      val,
+                ValueListenableBuilder<bool>(
+                  valueListenable: _obscureConfirmPassword,
+                  builder: (context, obscureConfirm, child) {
+                    return context.themedTextField(
+                      controller: _confirmPasswordController,
+                      hint: '••••••••',
+                      prefixIcon: Icons.swipe_left_alt_outlined,
+                      obscureText: obscureConfirm,
+                      suffixIcon: IconButton(
+                        onPressed: () {
+                          _obscureConfirmPassword.value =
+                              !_obscureConfirmPassword.value;
+                        },
+                        icon: Icon(
+                          obscureConfirm
+                              ? Icons.visibility_off
+                              : Icons.visibility,
+                        ),
+                      ),
+                      validator: (val) {
+                        final key = Validators.validateConfirmPassword(
+                          _passwordController.text,
+                          val,
+                        );
+                        return key != null ? context.strings[key] : null;
+                      },
                     );
-                    return key != null ? context.strings[key] : null;
                   },
                 ),
                 const SizedBox(height: 24),

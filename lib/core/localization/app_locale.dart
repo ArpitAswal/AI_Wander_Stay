@@ -103,6 +103,15 @@ abstract class AppLocale {
   /// Title for account creation screen.
   static const String createAccount = 'create_account';
 
+  /// Subtitle for account creation screen.
+  static const String signUpSubtitle = 'sign_up_subtitle';
+
+  /// Placeholder hint for full name input.
+  static const String nameHint = 'name_hint';
+
+  /// Placeholder hint for email address input.
+  static const String emailHint = 'email_hint';
+
   /// Provider name for Google.
   static const String google = 'google';
 
@@ -147,6 +156,18 @@ abstract class AppLocale {
 
   /// Cancel or Log out button text.
   static const String cancelLogOut = 'cancel_log_out';
+
+  /// Label for returning to the sign in view.
+  static const String backToSignIn = 'back_to_sign_in';
+
+  /// Toast message when verification email is sent initially.
+  static const String verificationEmailSent = 'verification_email_sent';
+
+  /// Button label for checking email verification status.
+  static const String checkVerificationStatus = 'check_verification_status';
+
+  /// Error message when email is check but not yet verified.
+  static const String emailNotVerified = 'email_not_verified';
 
   // ── Validation Error Keys ──────────────────────────────────────────────────
 
@@ -238,7 +259,7 @@ abstract class AppLocale {
     onboardingGetStarted: 'Get Started',
 
     // Auth UI
-    welcomeTitle: 'Welcome Back',
+    welcomeTitle: 'Welcome to WanderStay',
     helperText: "Let's find your next cozy getaway.",
     rememberMe: 'Remember Me',
     forgotPassword: 'Forgot Password?',
@@ -246,6 +267,9 @@ abstract class AppLocale {
     signIn: 'Sign In',
     signUp: 'Sign Up',
     createAccount: 'Create Account',
+    signUpSubtitle: 'Start exploring unique stays around the world.',
+    nameHint: 'John Doe',
+    emailHint: 'nomad@wanderstay.com',
     google: 'Google',
     apple: 'Apple',
     signInWithGoogle: 'Sign in with Google',
@@ -260,10 +284,14 @@ abstract class AppLocale {
     verifyEmail: 'Verify Your Email',
     verificationLinkSentTo: 'We sent a verification link to:',
     verifyEmailInstructions:
-        "We've sent a verification link to your email address. Please check your inbox to activate your account.",
+        "Please check your inbox to activate your account.",
     resendEmail: 'Resend Verification Link',
     verificationEmailResent: 'Verification email resent!',
+    verificationEmailSent: 'Verification email sent! Please check your inbox.',
+    checkVerificationStatus: 'Check Verification Status',
+    emailNotVerified: 'Email is not verified yet. Please check your inbox.',
     cancelLogOut: 'Cancel / Log Out',
+    backToSignIn: 'Back to Sign In',
 
     // Validation Errors
     emailRequired: 'Email is required',
@@ -322,7 +350,7 @@ abstract class AppLocale {
     onboardingGetStarted: 'शुरू करें',
 
     // Auth UI
-    welcomeTitle: 'वापसी पर स्वागत है',
+    welcomeTitle: 'वंडरस्टे में आपका स्वागत है',
     helperText: 'आइए आपके अगले आरामदायक प्रवास को खोजें।',
     rememberMe: 'मुझे याद रखें',
     forgotPassword: 'पासवर्ड भूल गए?',
@@ -330,6 +358,9 @@ abstract class AppLocale {
     signIn: 'साइन इन',
     signUp: 'साइन अप',
     createAccount: 'खाता बनाएं',
+    signUpSubtitle: 'दुनिया भर में अनूठे प्रवासों की खोज शुरू करें।',
+    nameHint: 'जॉन डो',
+    emailHint: 'nomad@wanderstay.com',
     google: 'गूगल',
     apple: 'ऐप्पल',
     signInWithGoogle: 'गूगल के साथ साइन इन करें',
@@ -344,10 +375,15 @@ abstract class AppLocale {
     verifyEmail: 'अपना ईमेल सत्यापित करें',
     verificationLinkSentTo: 'हमने इस पर एक सत्यापन लिंक भेजा है:',
     verifyEmailInstructions:
-        'हमने आपके ईमेल पते पर एक सत्यापन लिंक भेजा है। कृपया अपना खाता सक्रिय करने के लिए अपना इनबॉक्स देखें।',
+        'कृपया अपना खाता सक्रिय करने के लिए अपना इनबॉक्स देखें।',
     resendEmail: 'सत्यापन लिंक पुनः भेजें',
     verificationEmailResent: 'सत्यापन ईमेल पुनः भेज दिया गया!',
+    verificationEmailSent: 'सत्यापन ईमेल भेजा गया! कृपया अपना इनबॉक्स जांचें।',
+    checkVerificationStatus: 'सत्यापन स्थिति जांचें',
+    emailNotVerified:
+        'ईमेल अभी तक सत्यापित नहीं हुआ है। कृपया अपना इनबॉक्स देखें।',
     cancelLogOut: 'रद्द करें / लॉग आउट करें',
+    backToSignIn: 'साइन इन पर वापस जाएं',
 
     // Validation Errors
     emailRequired: 'ईमेल आवश्यक है',

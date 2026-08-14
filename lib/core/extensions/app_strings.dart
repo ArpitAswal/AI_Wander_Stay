@@ -125,6 +125,15 @@ class AppStrings {
   /// Screen title for registration form.
   String get createAccount => AppLocale.createAccount.getString(_context);
 
+  /// Subtitle for registration form.
+  String get signUpSubtitle => AppLocale.signUpSubtitle.getString(_context);
+
+  /// Placeholder hint for full name input.
+  String get nameHint => AppLocale.nameHint.getString(_context);
+
+  /// Placeholder hint for email address input.
+  String get emailHint => AppLocale.emailHint.getString(_context);
+
   /// Provider name string for Google.
   String get google => AppLocale.google.getString(_context);
 
@@ -175,6 +184,20 @@ class AppStrings {
 
   /// Cancel or Log out button text.
   String get cancelLogOut => AppLocale.cancelLogOut.getString(_context);
+
+  /// Toast message when verification email is sent initially.
+  String get verificationEmailSent =>
+      AppLocale.verificationEmailSent.getString(_context);
+
+  /// Button label for checking email verification status.
+  String get checkVerificationStatus =>
+      AppLocale.checkVerificationStatus.getString(_context);
+
+  /// Error message when email is check but not yet verified.
+  String get emailNotVerified => AppLocale.emailNotVerified.getString(_context);
+
+  /// Label for returning to the sign in view.
+  String get backToSignIn => AppLocale.backToSignIn.getString(_context);
 
   // ── Validation Error Getters ──────────────────────────────────────────────
 
