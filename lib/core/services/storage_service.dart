@@ -11,36 +11,45 @@ class LocalStorageService {
   ]); // Constructor injection
 
   // Private static constants for keys
-  static const String _keyIsFirstRun =
-      'is_first_run'; // for the app first time run
-  static const String _keyHasSeenOnboarding =
-      'has_seen_onboarding'; // for the user has already seen onboarding
+  static const String _keyIsFirstRun = 'is_first_run';
   static const String _keyRememberMe = 'remember_me';
   static const String _keySecureEmail = 'secure_email';
   static const String _keySecurePassword = 'secure_password';
 
   // Public methods to interact with SharedPreferences
-  bool get isFirstRun =>
-      _prefs.getBool(_keyIsFirstRun) ?? true; // Default to true if not found
+  bool get isFirstRun => _prefs.getBool(_keyIsFirstRun) ?? true;
 
-  // Set the first run flag to false
   Future<void> setFirstRunCompleted() async {
     await _prefs.setBool(_keyIsFirstRun, false);
   }
 
-  bool get hasSeenOnboarding =>
-      _prefs.getBool(_keyHasSeenOnboarding) ??
-      false; // Default to false if not found
+  // --- Null-aware Per-UID Flags ---
 
-  // Set the has seen onboarding flag to true
-  Future<void> setHasSeenOnboarding() async {
-    await _prefs.setBool(_keyHasSeenOnboarding, true);
+  /// Returns null if never synced on this device for this UID.
+  bool? isEmailVerified(String uid) {
+    return _prefs.getBool('email_verified_$uid');
   }
 
-  // Get remember me preference
+  Future<void> setEmailVerified(String uid, bool value) async {
+    await _prefs.setBool('email_verified_$uid', value);
+  }
+
+  // --- Device-level Onboarding (Airbnb style) ---
+
+  /// Retrieves whether this physical device has already completed the onboarding flow.
+  ///
+  /// Following a device-level onboarding strategy (Airbnb style), this setting is stored
+  /// locally and applies globally to the device, independent of any authenticated user profile.
+  bool get hasSeenOnboarding => _prefs.getBool('has_seen_onboarding') ?? false;
+
+  /// Flags onboarding as completed on the current device to prevent it from displaying again.
+  Future<void> setHasSeenOnboarding() async {
+    await _prefs.setBool('has_seen_onboarding', true);
+  }
+
+  // --- Remember Me ---
   bool get isRememberMe => _prefs.getBool(_keyRememberMe) ?? false;
 
-  // Set remember me preference
   Future<void> setRememberMe(bool value) async {
     await _prefs.setBool(_keyRememberMe, value);
   }

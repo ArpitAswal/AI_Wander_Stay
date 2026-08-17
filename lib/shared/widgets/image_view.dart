@@ -1,7 +1,7 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
 
-import '../../core/enums/app_enum.dart';
+import '../../core/enums/app_enums.dart';
 import '../models/image_view_model.dart';
 
 class ImageView extends StatelessWidget {

@@ -15,6 +15,9 @@ import 'core/services/storage_service.dart';
 import 'core/theme/app_theme.dart';
 import 'features/auth/domain/repositories/auth_repository.dart';
 import 'features/splash/presentation/bloc/splash_bloc.dart';
+import 'features/user/data/datasources/user_remote_datasource_impl.dart';
+import 'features/user/data/repositoryImpl/user_repository_impl.dart';
+import 'features/user/domain/repositories/user_repository.dart';
 import 'firebase_options.dart';
 
 /// Main entry point for the WanderStay Flutter application.
@@ -39,14 +42,19 @@ void main() async {
     // 5. Instantiate concrete LocalStorageService dependency
     final localStorageService = LocalStorageService(prefs);
 
-    // 6. Instantiate concrete AuthRepositoryImpl dependency
-    final authRepository = AuthRepositoryImpl();
+    // 6. Instantiate User Repository dependencies
+    final userRemoteDataSource = UserRemoteDataSourceImpl();
+    final userRepository = UserRepositoryImpl(userRemoteDataSource);
 
-    // 7. Inject dependencies into root MyApp widget tree and launch application
+    // 7. Instantiate concrete AuthRepositoryImpl dependency
+    final authRepository = AuthRepositoryImpl(userRepository);
+
+    // 8. Inject dependencies into root MyApp widget tree and launch application
     runApp(
       MyApp(
         localStorageService: localStorageService,
         authRepository: authRepository,
+        userRepository: userRepository,
       ),
     );
   } catch (criticalPlatformInitializationError) {
@@ -110,11 +118,15 @@ class MyApp extends StatelessWidget {
   /// Authentication repository implementation dependency.
   final AuthRepositoryImpl authRepository;
 
+  /// User repository implementation dependency.
+  final UserRepositoryImpl userRepository;
+
   /// Default constructor for MyApp passing required services.
   const MyApp({
     super.key,
     required this.localStorageService,
     required this.authRepository,
+    required this.userRepository,
   });
 
   @override
@@ -136,6 +148,8 @@ class MyApp extends StatelessWidget {
         ),
         // Provide AuthRepository dependency abstraction
         RepositoryProvider<AuthRepository>.value(value: authRepository),
+        // Provide UserRepository dependency abstraction
+        RepositoryProvider<UserRepository>.value(value: userRepository),
       ],
       // Provide application level BLoC instances using MultiBlocProvider
       child: MultiBlocProvider(

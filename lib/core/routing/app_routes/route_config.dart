@@ -21,6 +21,7 @@ import 'package:wander_stay/features/auth/presentation/screens/auth_forgot_passw
 import 'package:wander_stay/features/splash/presentation/screens/splash_screen.dart';
 
 import '../../../features/auth/domain/repositories/auth_repository.dart';
+import '../../services/storage_service.dart';
 import '../../../features/auth/presentation/bloc/auth_bloc.dart';
 import '../../../features/auth/presentation/screens/auth_email_verify.dart';
 import '../../../features/auth/presentation/screens/auth_sign_in.dart';
@@ -168,8 +169,10 @@ final GoRouter router = GoRouter(
         // construction, triggering the Loading → Loaded state transition
         // before the first frame is painted.
         return BlocProvider(
-          create: (_) =>
-              OnboardingCubit(OnboardingRepositoryImpl())..loadPages(),
+          create: (_) => OnboardingCubit(
+            OnboardingRepositoryImpl(),
+            context.read<LocalStorageService>(),
+          )..loadPages(),
           child: const OnboardingScreen(),
         );
       },

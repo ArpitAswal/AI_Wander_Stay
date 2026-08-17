@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../core/services/storage_service.dart';
 import '../../domain/repositories/onboarding_repository.dart';
 import 'onboarding_state.dart';
 
@@ -23,14 +24,12 @@ import 'onboarding_state.dart';
 class OnboardingCubit extends Cubit<OnboardingState> {
   // ── Dependencies ──────────────────────────────────────────────────────────
 
-  /// Abstract repository — injected via constructor for testability and to
-  /// satisfy the Dependency Inversion Principle.
   final OnboardingRepository _repository;
+  final LocalStorageService _storageService;
 
-  /// Constructs the Cubit with its sole dependency.
-  ///
-  /// Starts in [OnboardingInitial] — no data has been loaded yet.
-  OnboardingCubit(this._repository) : super(const OnboardingInitial());
+  /// Constructs the Cubit with its dependencies.
+  OnboardingCubit(this._repository, this._storageService)
+    : super(const OnboardingInitial());
 
   // ── Public intent handlers ────────────────────────────────────────────────
 
@@ -50,7 +49,9 @@ class OnboardingCubit extends Cubit<OnboardingState> {
       // Signal to the View that a fetch is in progress — triggers a loading UI.
       emit(const OnboardingLoading());
 
-      debugPrint('[OnboardingCubit] loadPages — starting fetch from repository');
+      debugPrint(
+        '[OnboardingCubit] loadPages — starting fetch from repository',
+      );
 
       // Delegate to the repository; the Cubit does not know the data source.
       final pages = await _repository.getPages();
@@ -75,6 +76,15 @@ class OnboardingCubit extends Cubit<OnboardingState> {
     } finally {
       // Always reached — confirms the async operation has settled.
       debugPrint('[OnboardingCubit] loadPages — complete');
+    }
+  }
+
+  /// Marks onboarding as complete on the device.
+  Future<void> completeOnboarding() async {
+    try {
+      await _storageService.setHasSeenOnboarding();
+    } catch (e) {
+      debugPrint('[OnboardingCubit] completeOnboarding failed: $e');
     }
   }
 }

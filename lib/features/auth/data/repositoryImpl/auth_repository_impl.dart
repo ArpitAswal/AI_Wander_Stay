@@ -1,7 +1,10 @@
-import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_auth/firebase_auth.dart' hide AuthProvider;
 import 'package:google_sign_in/google_sign_in.dart';
 import '../../../../core/constants/app_secrets.dart';
 import '../../../../core/error/failure.dart';
+import '../../../user/data/models/user_profile_dto.dart';
+import '../../../user/domain/repositories/user_repository.dart';
+import '../../../../core/enums/app_enums.dart';
 import '../../domain/entities/app_user.dart';
 import '../../domain/repositories/auth_repository.dart';
 
@@ -9,6 +12,10 @@ import '../../domain/repositories/auth_repository.dart';
 class AuthRepositoryImpl implements AuthRepository {
   /// Internal singleton instance of Firebase Authentication service.
   final FirebaseAuth _firebaseAuth = FirebaseAuth.instance;
+
+  final UserRepository _userRepository;
+
+  AuthRepositoryImpl(this._userRepository);
 
   /// Cached Future for Google Sign-In singleton initialization — runs exactly once.
   /// In google_sign_in v7, there is no unnamed constructor. The only valid pattern
@@ -32,10 +39,50 @@ class AuthRepositoryImpl implements AuthRepository {
     // Return an AppUser populated with Firebase user metadata
     return AppUser(
       uid: user.uid,
+      fullName: user.displayName ?? '',
       email: user.email ?? '',
-      displayName: user.displayName,
+      photoUrl: user.photoURL,
+      authProvider: AuthProvider.email,
       emailVerified: user.emailVerified,
+      createdAt: user.metadata.creationTime?.toIso8601String() ?? '',
     );
+  }
+
+  /// Synchronizes the user profile with Firestore, preserving existing data.
+  Future<void> _syncUserProfile(User firebaseUser, String authProvider) async {
+    final email = firebaseUser.email;
+    if (email == null || email.isEmpty) return;
+
+    final existingProfile = await _userRepository.fetchUserProfile(email);
+    if (existingProfile == null) {
+      // New user, create profile
+      final nameParts = (firebaseUser.displayName ?? '').split(' ');
+      final firstName = nameParts.isNotEmpty ? nameParts.first : '';
+      final lastName = nameParts.length > 1
+          ? nameParts.sublist(1).join(' ')
+          : '';
+
+      final dto = UserProfileDto(
+        uid: firebaseUser.uid,
+        firstName: firstName,
+        lastName: lastName,
+        email: email,
+        photoUrl: firebaseUser.photoURL,
+        authProvider: authProvider,
+        emailVerified: firebaseUser.emailVerified,
+        createdAt:
+            firebaseUser.metadata.creationTime?.toIso8601String() ??
+            DateTime.now().toIso8601String(),
+        updatedAt: DateTime.now().toIso8601String(),
+      );
+      await _userRepository.saveUserProfile(dto);
+    } else {
+      // Existing user, update email verification status
+      await _userRepository.updateEmailVerified(
+        email,
+        firebaseUser.emailVerified,
+      );
+    }
   }
 
   /// Evaluates a [FirebaseAuthException] code and throws a specific localized [Failure] subclass.
@@ -72,7 +119,10 @@ class AuthRepositoryImpl implements AuthRepository {
         email: email,
         password: password,
       );
-      // Map and return the authenticated user domain entity
+      await _syncUserProfile(credential.user!, 'email');
+      final profile = await _userRepository.fetchUserProfile(email);
+      if (profile != null) return profile;
+      // Map and return the authenticated user domain entity fallback
       return _mapFirebaseUser(credential.user!);
     } on FirebaseAuthException catch (e) {
       // Intercept Firebase exception and convert to domain Failure
@@ -93,7 +143,10 @@ class AuthRepositoryImpl implements AuthRepository {
       );
       // Send an initial email verification link to the newly created user
       await credential.user?.sendEmailVerification();
-      // Map and return the newly created user domain entity
+      await _syncUserProfile(credential.user!, 'email');
+      final profile = await _userRepository.fetchUserProfile(email);
+      if (profile != null) return profile;
+      // Map and return the newly created user domain entity fallback
       return _mapFirebaseUser(credential.user!);
     } on FirebaseAuthException catch (e) {
       // Intercept Firebase exception and convert to domain Failure
@@ -144,7 +197,13 @@ class AuthRepositoryImpl implements AuthRepository {
         throw const GoogleSignInFailedFailure();
       }
 
-      // Map and return the authenticated user domain entity
+      await _syncUserProfile(userCredential.user!, 'google');
+      final profile = await _userRepository.fetchUserProfile(
+        userCredential.user!.email!,
+      );
+      if (profile != null) return profile;
+
+      // Map and return the authenticated user domain entity fallback
       return _mapFirebaseUser(userCredential.user!);
     } on GoogleSignInException catch (e) {
       // Handle v7 typed GoogleSignInException — check code for user cancellation
@@ -243,4 +302,7 @@ class AuthRepositoryImpl implements AuthRepository {
 
   @override
   String? get currentUserEmail => _firebaseAuth.currentUser?.email;
+
+  @override
+  String? get currentUserUid => _firebaseAuth.currentUser?.uid;
 }

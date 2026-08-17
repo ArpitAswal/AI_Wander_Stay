@@ -1,6 +1,6 @@
 import 'dart:typed_data';
 
-import '../../core/enums/app_enum.dart';
+import '../../core/enums/app_enums.dart';
 
 class ImageViewData {
   final AppImageSource source;

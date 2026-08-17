@@ -59,6 +59,14 @@
 
 ---
 
+### 3. User Data Persistence (Data Layer)
+- **Status:** ✅ Implemented
+- **Purpose:** Singleton Firestore document `WanderStay/{email}/users/profile` storing cross-device account-level state (name, email verification status).
+- **State management:** Integrated silently into `AuthRepositoryImpl` (upserts on login/signup).
+- **Dependencies:** `cloud_firestore`, `UserRepository`, `UserProfileDto` (with safe defaults via factory constructors).
+
+---
+
 ## 3. Authentication (Sign Up / Sign In / Email Verification / Forgot Password)
 **Status:** ✅ Implemented
 
@@ -73,8 +81,9 @@
     - **Apple Sign-In:** Full implementation with proper error handling, both iOS-specific and cross-platform support (if applicable).
     - **Error handling:** All Firebase/Google/Apple errors mapped to user-friendly, localized messages (no raw exception text). Specific errors distinguished: `invalid-email`, `user-not-found`, `wrong-password`, `email-already-in-use`, `weak-password`, `network-request-failed`, `google-signin-canceled`, etc.
 - **User flow:**
-    - New user: Onboarding (if first run) → Sign In (showing empty form) → tap "Sign Up" → Sign Up screen → create account → Email Verification screen → click emailed link → app resumes/re-checks and auto-advances → Home.
-    - Returning user: Onboarding (if first run) → Sign In (pre-filled if Remember Me was checked) → enters password → Home (or Email Verification if account not verified yet).
+    - New user (fresh install): Onboarding (device-level flag) → Sign In (showing empty form) → tap "Sign Up" → Sign Up screen → create account → Email Verification screen → click emailed link → app resumes/re-checks and auto-advances → Home.
+    - Returning user (no session): Sign In (pre-filled if Remember Me was checked) → enters password → Home (or Email Verification if account not verified yet).
+    - Returning user (valid session, cold boot): `SplashBloc` checks device-level onboarding flag, then checks session validity and email verification status, routing directly to Home or Email Verification.
     - Unverified account, fresh session: Sign In → lands on Email Verification instead of Home (per `SplashBloc`'s `isEmailVerified()` check).
     - Forgot password: Sign In → tap "Forgot Password" → Forgot screen → enter email → confirmation shown → user clicks emailed reset link → Firebase completes reset → user can sign in with new password.
 - **APIs used:** Firebase Authentication (Email/Password, Google Sign-In v7, Apple Sign-In), Firebase Auth password-reset and email-verification flows.

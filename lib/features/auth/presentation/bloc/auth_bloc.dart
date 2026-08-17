@@ -2,6 +2,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/error/failure.dart';
 import '../../../../core/localization/app_locale.dart';
+import '../../../../core/enums/app_enums.dart';
 import '../../domain/entities/app_user.dart';
 import '../../domain/repositories/auth_repository.dart';
 
@@ -164,7 +165,14 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       // Check if email has now been verified
       if (_authRepository.isEmailVerified()) {
         // Construct user instance representing verified state
-        final user = AppUser(uid: '', email: '', emailVerified: true);
+        final user = AppUser(
+          uid: _authRepository.currentUserUid ?? '',
+          email: _authRepository.currentUserEmail ?? '',
+          emailVerified: true,
+          authProvider: AuthProvider.email,
+          createdAt: DateTime.now().toIso8601String(),
+          fullName: '',
+        );
         // Emit AuthSuccess state to notify router to transition to home
         emit(AuthSuccess(user));
       } else {

@@ -32,16 +32,13 @@ class SplashBloc extends Bloc<SplashEvent, SplashState> {
           await _authRepository.forceSignOut();
           await _storageService.setFirstRunCompleted();
         } catch (storageError) {
-          // Non-blocking log: If this fails, log to Crashlytics but try to continue
-          // to prevent trapping the user because of a locked Keychain enclave.
           debugPrint('Non-blocking init warning: $storageError');
-          // Fall back to a safe default. Forcing the user to login allows the app
-          // to attempt a fresh recreation of local auth tokens.
           emit(SplashUnauthenticated());
+          return;
         }
       }
 
-      // 2. Check Onboarding Status
+      // 2. Check Onboarding Status (Device Level - Airbnb style)
       if (!_storageService.hasSeenOnboarding) {
         emit(SplashNeedsOnboarding());
         return;
@@ -62,9 +59,6 @@ class SplashBloc extends Bloc<SplashEvent, SplashState> {
     } catch (globalInitError) {
       // CATASTROPHIC FALLBACK: Log error to Sentry/Crashlytics here
       debugPrint('Catastrophic init failure: $globalInitError');
-
-      // Fall back to a safe default. Forcing the user to login allows the app
-      // to attempt a fresh recreation of local auth tokens.
       emit(SplashUnauthenticated());
     }
   }

@@ -2,10 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_overboard/flutter_overboard.dart';
 import 'package:go_router/go_router.dart';
+import 'package:wander_stay/core/extensions/media_query_extension.dart';
 
 import '../../../../core/extensions/app_strings.dart';
 import '../../../../core/routing/app_routes/route_config.dart';
-import '../../../../core/services/storage_service.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../domain/entities/onboarding_page.dart';
 import '../cubit/onboarding_cubit.dart';
@@ -123,10 +123,14 @@ class OnboardingScreen extends StatelessWidget {
               buttonColor: AppColors.neutral,
 
               // Customize active bullet color
-              activeBulletColor: AppColors.neutral,
+              activeBulletColor: (context.isDark)
+                  ? AppColors.onPrimaryDark
+                  : AppColors.onPrimaryLight,
 
               // 	Customize inactive bullet color
-              inactiveBulletColor: AppColors.tertiaryLight,
+              inactiveBulletColor: (context.isDark)
+                  ? AppColors.primaryDark
+                  : AppColors.primaryLight,
             ),
           );
         }
@@ -184,11 +188,8 @@ class OnboardingScreen extends StatelessWidget {
 
   /// onboarding complete handler
   void _onOnboardingCompleted(BuildContext context) async {
-    // 1. Read the service safely from the widget tree
-    final storageService = context.read<LocalStorageService>();
-
-    // 2. Update the local flag
-    await storageService.setHasSeenOnboarding();
+    // 1. Call the Cubit to handle logic
+    await context.read<OnboardingCubit>().completeOnboarding();
 
     // 3. Direct routing to the Login screen
     // Since this is a fresh install, they have no active session.

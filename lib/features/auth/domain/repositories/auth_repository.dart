@@ -13,4 +13,5 @@ abstract class AuthRepository {
   Future<bool> verifySessionValidity();
   Future<void> reloadUser();
   String? get currentUserEmail;
+  String? get currentUserUid;
 }
