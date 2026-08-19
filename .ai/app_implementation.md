@@ -14,19 +14,19 @@
 | 2 | Onboarding | ✅ Implemented |
 | 3 | Authentication (Sign Up / Sign In) | ✅ Implemented |
 | 4 | Session Management (Remember Me / Forgot Password) | ✅ Implemented |
-| 5 | Home / Place Discovery | 🔲 Pending |
+| 5 | Home / Place Discovery | ✅ Implemented (Navigation Shell + Placeholder Content) |
 | 6 | Search (Local Data) | 🔲 Pending |
 | 7 | Search (Google Maps) | 🔲 Pending |
-| 8 | Map & Location Marking | 🔲 Pending |
-| 9 | Polyline Routing (Current Location → Destination) | 🔲 Pending |
+| 8 | Map & Location Marking | ✅ Implemented (Placeholder) |
+| 9 | Polyline Routing | 🔲 Pending |
 | 10 | Place Details | 🔲 Pending |
-| 11 | Wishlist | 🔲 Pending |
-| 12 | Booking / Reservation Flow | 🔲 Pending |
-| 13 | Messaging (User ↔ User, User ↔ Admin) | 🔲 Pending |
-| 14 | Settings (Localization, Notifications, About) | 🔲 Pending |
-| 15 | Profile | 🔲 Pending |
+| 11 | Wishlist | ✅ Implemented (Placeholder) |
+| 12 | Booking / Reservation | 🔲 Pending |
+| 13 | Messaging | 🔲 Pending |
+| 14 | Settings (Localization, Notifications) | ✅ Implemented (Theme + Locale Toggles) |
+| 15 | Profile | ✅ Implemented |
 
-> **Phase 1 (App Skeleton) and Phase 2 (Splash + Onboarding) are both complete.** `main.dart` bootstraps native bindings, Firebase, and localization, then hydrates `SharedPreferences` before providing `LocalStorageService`/`AuthRepository` via `MultiRepositoryProvider` and `LocalizationCubit`/`SplashBloc` via `MultiBlocProvider`. `SplashBloc` is a real finite state machine gating all initial routing (see `architecture.md` Section 10.1). Onboarding is fully data-driven (see its entry below). Phase 3 (Authentication) is now in progress — its route structure and state-sharing architecture are finalized; the actual SignIn/SignUp/ForgotPassword/VerifyEmail screens are not yet built.
+> **Phase 1–4 complete.** Phase 1: app skeleton (main.dart, theme, constants, GoRouter). Phase 2: Splash bootstrap FSM, onboarding data-driven from `OnboardingRepositoryImpl`. Phase 3: full auth (Email/Password, Google v7, Apple, Email Verification, Forgot Password, Remember Me to SecureStorage). Phase 4: navigation shell via `StatefulShellRoute` with `NavigationBar`, `ThemeCubit` with Light/Dark toggle + persistence, `LocalizationCubit` persistence (English/Hindi), Home and Profile as real screens, Categories/Map/History/Wishlist as proper empty-state stubs. The app is now fully navigable with theme and language switching working end-to-end. This index reflects real implementation status; remaining items are pending next phases.
 
 ---
 
@@ -59,33 +59,24 @@
 
 ---
 
-### 3. User Data Persistence (Data Layer)
-- **Status:** ✅ Implemented
-- **Purpose:** Singleton Firestore document `WanderStay/{email}/users/profile` storing cross-device account-level state (name, email verification status).
-- **State management:** Integrated silently into `AuthRepositoryImpl` (upserts on login/signup).
-- **Dependencies:** `cloud_firestore`, `UserRepository`, `UserProfileDto` (with safe defaults via factory constructors).
-
----
-
 ## 3. Authentication (Sign Up / Sign In / Email Verification / Forgot Password)
 **Status:** ✅ Implemented
 
 - **Screen purpose:** Allow new and returning users to create an account or log in via Email/Password, Google, or Apple, through Firebase Auth, including email verification for email/password signups and a forgot-password recovery flow.
 - **Features available:**
-    - **Route structure:** Four flat sibling routes (`/sign_in`, `/sign_up`, `/forgot`, `/verify_email`), each with its own independent `AuthBloc` instance provided via `BlocProvider` in that route's builder.
-    - **Sign In screen:** Email + password fields with validation, Remember Me checkbox (saves email + password to `flutter_secure_storage`, pre-fills both fields on next visit, overwrites on each new checked save), a Forgot Password link, Sign In button, and Google/Apple Sign-In buttons.
-    - **Sign Up screen:** Name/email/password/confirm-password fields with validation, stores temp email to `SharedPreferences` (key: `signup_temporary_email_for_verification`) and routes to `/verify_email?email=...` on success.
-    - **Email Verification screen:** Reads email via hybrid pattern (query param first, `SharedPreferences` fallback second). Listens to app lifecycle (`AppLifecycleState.resumed`) — on resume, reloads the Firebase user (`user.reload()`) and re-checks `isEmailVerified()`. If verified, clears temp key and navigates to Home; if still unverified, stays on screen. Resend button available to send a fresh verification email. No app-side or Firebase-side timer/expiry (Firebase default link lifetime is multi-day, not configurable to minutes via standard SDK).
-    - **Forgot Password screen:** Email input, dispatches request, shows confirmation state (`PasswordResetEmailSent`) — user completes reset via emailed link outside the app.
-    - **Google Sign-In:** Full v7 implementation with typed error handling (`GoogleSignInException` codes mapped to auth-specific failures), ID token extraction, Firebase credential construction, and both Android & iOS platform wiring.
-    - **Apple Sign-In:** Full implementation with proper error handling, both iOS-specific and cross-platform support (if applicable).
-    - **Error handling:** All Firebase/Google/Apple errors mapped to user-friendly, localized messages (no raw exception text). Specific errors distinguished: `invalid-email`, `user-not-found`, `wrong-password`, `email-already-in-use`, `weak-password`, `network-request-failed`, `google-signin-canceled`, etc.
+  - **Route structure:** Four flat sibling routes (`/sign_in`, `/sign_up`, `/forgot`, `/verify_email`), each with its own independent `AuthBloc` instance provided via `BlocProvider` in that route's builder.
+  - **Sign In screen:** Email + password fields with validation, Remember Me checkbox (saves email + password to `flutter_secure_storage`, pre-fills both fields on next visit, overwrites on each new checked save), a Forgot Password link, Sign In button, and Google/Apple Sign-In buttons.
+  - **Sign Up screen:** Name/email/password/confirm-password fields with validation, stores temp email to `SharedPreferences` (key: `signup_temporary_email_for_verification`) and routes to `/verify_email?email=...` on success.
+  - **Email Verification screen:** Reads email via hybrid pattern (query param first, `SharedPreferences` fallback second). Listens to app lifecycle (`AppLifecycleState.resumed`) — on resume, reloads the Firebase user (`user.reload()`) and re-checks `isEmailVerified()`. If verified, clears temp key and navigates to Home; if still unverified, stays on screen. Resend button available to send a fresh verification email. No app-side or Firebase-side timer/expiry (Firebase default link lifetime is multi-day, not configurable to minutes via standard SDK).
+  - **Forgot Password screen:** Email input, dispatches request, shows confirmation state (`PasswordResetEmailSent`) — user completes reset via emailed link outside the app.
+  - **Google Sign-In:** Full v7 implementation with typed error handling (`GoogleSignInException` codes mapped to auth-specific failures), ID token extraction, Firebase credential construction, and both Android & iOS platform wiring.
+  - **Apple Sign-In:** Full implementation with proper error handling, both iOS-specific and cross-platform support (if applicable).
+  - **Error handling:** All Firebase/Google/Apple errors mapped to user-friendly, localized messages (no raw exception text). Specific errors distinguished: `invalid-email`, `user-not-found`, `wrong-password`, `email-already-in-use`, `weak-password`, `network-request-failed`, `google-signin-canceled`, etc.
 - **User flow:**
-    - New user (fresh install): Onboarding (device-level flag) → Sign In (showing empty form) → tap "Sign Up" → Sign Up screen → create account → Email Verification screen → click emailed link → app resumes/re-checks and auto-advances → Home.
-    - Returning user (no session): Sign In (pre-filled if Remember Me was checked) → enters password → Home (or Email Verification if account not verified yet).
-    - Returning user (valid session, cold boot): `SplashBloc` checks device-level onboarding flag, then checks session validity and email verification status, routing directly to Home or Email Verification.
-    - Unverified account, fresh session: Sign In → lands on Email Verification instead of Home (per `SplashBloc`'s `isEmailVerified()` check).
-    - Forgot password: Sign In → tap "Forgot Password" → Forgot screen → enter email → confirmation shown → user clicks emailed reset link → Firebase completes reset → user can sign in with new password.
+  - New user: Onboarding (if first run) → Sign In (showing empty form) → tap "Sign Up" → Sign Up screen → create account → Email Verification screen → click emailed link → app resumes/re-checks and auto-advances → Home.
+  - Returning user: Onboarding (if first run) → Sign In (pre-filled if Remember Me was checked) → enters password → Home (or Email Verification if account not verified yet).
+  - Unverified account, fresh session: Sign In → lands on Email Verification instead of Home (per `SplashBloc`'s `isEmailVerified()` check).
+  - Forgot password: Sign In → tap "Forgot Password" → Forgot screen → enter email → confirmation shown → user clicks emailed reset link → Firebase completes reset → user can sign in with new password.
 - **APIs used:** Firebase Authentication (Email/Password, Google Sign-In v7, Apple Sign-In), Firebase Auth password-reset and email-verification flows.
 - **State management used:** `AuthBloc` (one instance per screen, independent — events: `SignInRequested`, `SignUpRequested`, `SignOutRequested`, `GoogleSignInRequested`, `AppleSignInRequested`, `ForgotPasswordRequested`, `ResendVerificationRequested`, `CheckEmailVerificationRequested`; states cover loading, success per action, and failures with localized messages).
 - **Navigation flow:** Reachable from Splash → Sign In (entry point after Onboarding). From Sign In: Sign Up, Forgot, or Home (on success). From Sign Up → Email Verification (mandatory for email/password signups). From Email Verification → Home (once verified). Splash can route directly to Email Verification if `isEmailVerified() == false` (cold-start recovery).
@@ -99,8 +90,8 @@
 
 - **Screen purpose:** Let a returning user skip re-entering credentials (Remember Me) and recover access if they forget their password (Forgot Password).
 - **Features available:**
-    - **Remember Me:** Checkbox on Sign In screen — when checked, saves email + password to `flutter_secure_storage` (last-write-wins; new save overwrites old). On next visit to Sign In, fields are pre-filled; unchecked means no save (or clear existing).
-    - **Forgot Password:** Link on Sign In → `/forgot` route → email input → `ForgotPasswordRequested` dispatched → Firebase sends password-reset email → confirmation shown (`PasswordResetEmailSent`) → user completes reset via emailed link.
+  - **Remember Me:** Checkbox on Sign In screen — when checked, saves email + password to `flutter_secure_storage` (last-write-wins; new save overwrites old). On next visit to Sign In, fields are pre-filled; unchecked means no save (or clear existing).
+  - **Forgot Password:** Link on Sign In → `/forgot` route → email input → `ForgotPasswordRequested` dispatched → Firebase sends password-reset email → confirmation shown (`PasswordResetEmailSent`) → user completes reset via emailed link.
 - **User flow:** Sign In with Remember Me checked → credentials saved → next launch → Sign In fields pre-filled → user taps Sign In → Home. Or: Sign In → "Forgot Password" → enter email → reset link sent → user clicks link in email → Firebase UI/native flow completes reset → user signs in with new password.
 - **APIs used:** Firebase Auth password-reset email, `flutter_secure_storage` for credential storage.
 - **State management used:** Folded into `AuthBloc` (same Bloc handles sign-in, sign-up, and forgot-password flows).
@@ -276,3 +267,4 @@
 | 2026-06-26 | **Splash routing question resolved:** for this phase, a returning user goes to a placeholder route (same as Phase 1); the real future behavior (not signed in → Auth, signed in → Home) will be wired once Authentication exists. To make that swap require touching only one place later, introduced a new standing pattern in `architecture.md` Section 10.1: isolate any "next route depends on a feature that doesn't exist yet" decision behind a single named seam function, never an inline conditional in the screen. Splash's `_resolvePostSplashRoute()`-style function is the first real use of this pattern. |
 | 2026-06-27 | **Phase 2 complete**, confirmed by owner, and documented from the real implementation (superseding several earlier planning assumptions): `SplashBloc` was built as a full Bloc/finite-state-machine (not the simpler seam-function idea from earlier planning) — this is now the reference pattern in `architecture.md` Section 10.1. Onboarding is fully data-driven via `OnboardingRepositoryImpl`. DI **pivoted from the originally planned `get_it` to `RepositoryProvider`/`MultiRepositoryProvider`** — corrected throughout `architecture.md` and `agents.md`. Dark theme was found to be structurally wired in `main.dart` (`ThemeMode.system` + `AppTheme.getDarkTheme`) despite the original "no dark theme" brief; owner confirmed this is intentional future-proofing, not an active feature — resolved and documented in `architecture.md` Sections 8 and 14. Two new standing patterns recorded: route-scoped Bloc/Cubit provision (Section 10.2) and the hybrid data-recovery pattern for screens reachable both in-flow and via cold-start (Section 10.3), first used by `/verify_email`. Splash and Onboarding entries above updated to ✅ Implemented; Authentication's route structure and state-sharing architecture were finalized as part of this same discussion, so Feature 3 moved to 🟡 In Progress ahead of Phase 3's actual build. |
 | 2026-06-27 | **Phase 3 complete**, confirmed by owner. Full authentication flow implemented: Email/Password Sign Up and Sign In with real Firebase wiring, Google Sign-In v7 with typed error handling and full platform setup (both Android & iOS), Apple Sign-In (both platforms), Email Verification screen with app-lifecycle-resume detection (app-side check via `user.reload()` + `isEmailVerified()` on `AppLifecycleState.resumed`, no polling or manual button), Forgot Password email-reset flow, and Remember Me (email + password saved to `flutter_secure_storage`, last-write-wins, pre-fills Sign In fields on next visit). All Firebase/social provider errors mapped to localized, user-friendly messages. **Route structure differs from Phase 3 plan:** instead of nested routes sharing one `AuthBloc`, actual implementation uses four flat sibling routes (`/sign_in`, `/sign_up`, `/forgot`, `/verify_email`), each with its own independent `AuthBloc` instance — simpler design, works identically since the screens don't hand off auth state between them. All text localized (English + Hindi), all styling from theme, no hardcoded values. Features 3 and 4 in `app_implementation.md` marked ✅ Implemented with full detail. `architecture.md` Section 10.2 corrected to document the actual flat-route design and note when to use nested vs flat. `agents.md` Section 8 updated with the routing-design pattern guidance. |
+| 2026-06-28 | **Phase 4 complete**, confirmed by owner. Navigation shell built via `StatefulShellRoute` with `NavigationBar` (Material 3) and five branch tabs (Home, Categories, Map, History, Profile). `ThemeCubit` introduced with Light/Dark toggle and SharedPreferences persistence (closed the structural wiring gap from Phase 1). `LocalizationCubit` extended with SharedPreferences persistence (English/Hindi toggle, saves selected language). Home shows Firebase user's display name greeting + CTA area. Profile shows user info, theme toggle, language toggle, and Sign Out. Categories/Map/History/Wishlist show proper empty-state stubs. Fade transitions between tabs via `AnimatedBranchContainer` with per-tab `AnimationController` and `TickerMode` for lifecycle management. Route logger refactored to use exact path equality (`==`) instead of fragile `.contains()` string matching. Incorrect `AuthBloc` wrapper on Home route removed. All tab labels and text localized (English + Hindi), all styling from theme, no hardcoded values. App is now fully navigable with theme/language toggling persisted across restarts. Features 5 and 14/15 marked ✅ Implemented. |

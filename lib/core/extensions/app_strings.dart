@@ -264,4 +264,54 @@ class AppStrings {
   /// Localized text when Apple sign in is not supported on platform.
   String get appleSignInNotSupportedError =>
       AppLocale.appleSignInNotSupportedError.getString(_context);
+
+  // ── Navigation & Section Getters ──────────────────────────────────────────
+
+  /// Localized label for Home section.
+  String get home => AppLocale.home.getString(_context);
+
+  /// Localized label for Categories section.
+  String get categories => AppLocale.categories.getString(_context);
+
+  /// Localized label for Map section.
+  String get map => AppLocale.map.getString(_context);
+
+  /// Localized label for History section.
+  String get history => AppLocale.history.getString(_context);
+
+  /// Localized label for Profile section.
+  String get profile => AppLocale.profile.getString(_context);
+
+  // ── Home Screen Getters ───────────────────────────────────────────────────
+
+  /// Localized banner question for starting a journey.
+  String get readyForAdventure => AppLocale.readyForAdventure.getString(_context);
+
+  /// Localized CTA button text to start exploring.
+  String get startExploring => AppLocale.startExploring.getString(_context);
+
+  /// Localized section header for recommendations.
+  String get recommendedForYou => AppLocale.recommendedForYou.getString(_context);
+
+  /// Localized placeholder text when listings map is empty.
+  String get noListingsAvailable => AppLocale.noListingsAvailable.getString(_context);
+
+  // ── Stub Screen Getters ───────────────────────────────────────────────────
+
+  /// Localized coming soon title.
+  String get comingSoon => AppLocale.comingSoon.getString(_context);
+
+  /// Localized message indicating section is not yet ready.
+  String get notAvailableMessage => AppLocale.notAvailableMessage.getString(_context);
+
+  // ── Profile Screen Getters ────────────────────────────────────────────────
+
+  /// Localized label for Dark Mode switch.
+  String get darkMode => AppLocale.darkMode.getString(_context);
+
+  /// Localized label for language list tile.
+  String get language => AppLocale.language.getString(_context);
+
+  /// Localized label for Sign Out action.
+  String get signOut => AppLocale.signOut.getString(_context);
 }

@@ -37,3 +37,18 @@ enum AppImageSource {
   /// The image is rendered directly from a binary byte array in memory.
   memory,
 }
+
+/// Represents the types of transition animations supported when switching screens/tabs.
+enum AppTransitionType {
+  /// A clean cross-fade visual transition.
+  fade,
+
+  /// Slides the transitioning tab contents in from the right edge to the center.
+  slideRightToLeft,
+
+  /// Slides the transitioning tab contents in from the left edge to the center.
+  slideLeftToRight,
+
+  /// Slides the transitioning tab contents in from the bottom edge to the center.
+  slideBottomToTop;
+}

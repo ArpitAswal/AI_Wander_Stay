@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:wander_stay/core/services/storage_service.dart';
@@ -26,7 +27,7 @@ void main() {
       MyApp(
         localStorageService: localStorageService,
         authRepository: authRepository,
-        userRepository: userRepository,
+        userRepository: userRepository, initialTheme: ThemeMode.light, initialLang: 'en',
       ),
     );
   });

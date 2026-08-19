@@ -6,10 +6,13 @@ import 'package:flutter_localization/flutter_localization.dart';
 import 'package:flutter_native_splash/flutter_native_splash.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:wander_stay/features/auth/data/repositoryImpl/auth_repository_impl.dart';
+import 'package:wander_stay/shared/cubits/localization/localization_cubit.dart';
+import 'package:wander_stay/shared/cubits/theme/theme_cubit.dart';
+import 'package:wander_stay/shared/cubits/theme/theme_state.dart';
 
 import 'core/extensions/app_strings.dart';
 import 'core/localization/app_locale.dart';
-import 'core/localization/localization_state.dart';
+import 'shared/cubits/localization/localization_state.dart';
 import 'core/routing/app_routes/route_config.dart';
 import 'core/services/storage_service.dart';
 import 'core/theme/app_theme.dart';
@@ -49,12 +52,18 @@ void main() async {
     // 7. Instantiate concrete AuthRepositoryImpl dependency
     final authRepository = AuthRepositoryImpl(userRepository);
 
-    // 8. Inject dependencies into root MyApp widget tree and launch application
+    // Read preferences synchronously BEFORE first frame to avoid flashes[cite: 2]
+    final initialTheme = localStorageService.getThemeMode();
+    final initialLang = localStorageService.getLanguageCode();
+
+    // 9. Inject dependencies into root MyApp widget tree and launch application
     runApp(
       MyApp(
         localStorageService: localStorageService,
         authRepository: authRepository,
         userRepository: userRepository,
+        initialTheme: initialTheme,
+        initialLang: initialLang,
       ),
     );
   } catch (criticalPlatformInitializationError) {
@@ -121,12 +130,17 @@ class MyApp extends StatelessWidget {
   /// User repository implementation dependency.
   final UserRepositoryImpl userRepository;
 
+  final ThemeMode initialTheme;
+  final String initialLang;
+
   /// Default constructor for MyApp passing required services.
   const MyApp({
     super.key,
     required this.localStorageService,
     required this.authRepository,
     required this.userRepository,
+    required this.initialTheme,
+    required this.initialLang,
   });
 
   @override
@@ -154,8 +168,18 @@ class MyApp extends StatelessWidget {
       // Provide application level BLoC instances using MultiBlocProvider
       child: MultiBlocProvider(
         providers: [
-          // Provide LocalizationCubit for dynamic language switching
-          BlocProvider(create: (context) => LocalizationCubit()),
+          BlocProvider(
+            create: (_) => LocalizationCubit(
+              storageService: localStorageService,
+              initialLangCode: initialLang,
+            ),
+          ),
+          BlocProvider(
+            create: (_) => ThemeCubit(
+              storageService: localStorageService,
+              initialMode: initialTheme,
+            ),
+          ),
           // Provide SplashBloc for managing app boot sequence
           BlocProvider<SplashBloc>(
             create: (context) => SplashBloc(
@@ -166,18 +190,24 @@ class MyApp extends StatelessWidget {
         ],
         // Rebuild MaterialApp whenever active localization locale state updates
         child: BlocBuilder<LocalizationCubit, LocalizationState>(
-          builder: (context, state) {
+          builder: (context, locState) {
             // Retrieve cubit reference to bind supported locales and delegates
             final cubit = context.read<LocalizationCubit>();
-            return MaterialApp.router(
-              debugShowCheckedModeBanner: false,
-              locale: state.currentLocale,
-              supportedLocales: cubit.supportedLocales,
-              localizationsDelegates: cubit.delegates,
-              themeMode: ThemeMode.system,
-              theme: AppTheme.getLightTheme(context),
-              darkTheme: AppTheme.getDarkTheme(context),
-              routerConfig: router,
+            
+            // Nest BlocBuilder for ThemeCubit to reactively toggle light/dark theme modes
+            return BlocBuilder<ThemeCubit, ThemeState>(
+              builder: (context, themeState) {
+                return MaterialApp.router(
+                  debugShowCheckedModeBanner: false,
+                  locale: locState.currentLocale,
+                  supportedLocales: AppLocale.supportedLocales.map((l) => l.locale),
+                  localizationsDelegates: cubit.delegates,
+                  themeMode: themeState.themeMode, // Set themeMode reactively from ThemeCubit state
+                  theme: AppTheme.getLightTheme(context),
+                  darkTheme: AppTheme.getDarkTheme(context),
+                  routerConfig: router,
+                );
+              },
             );
           },
         ),

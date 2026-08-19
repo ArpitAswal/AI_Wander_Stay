@@ -21,7 +21,13 @@ import 'package:wander_stay/features/auth/presentation/screens/auth_forgot_passw
 import 'package:wander_stay/features/splash/presentation/screens/splash_screen.dart';
 
 import '../../../features/auth/domain/repositories/auth_repository.dart';
+import '../../../features/categories/presentation/category_screen.dart';
+import '../../../features/history/presentation/history_screen.dart';
+import '../../../features/map/presentation/map_screen.dart';
+import '../../../features/profile/presentation/profile_screen.dart';
 import '../../services/storage_service.dart';
+import '../../enums/app_enums.dart';
+import '../../constants/app_durations.dart';
 import '../../../features/auth/presentation/bloc/auth_bloc.dart';
 import '../../../features/auth/presentation/screens/auth_email_verify.dart';
 import '../../../features/auth/presentation/screens/auth_sign_in.dart';
@@ -30,6 +36,7 @@ import '../../../features/home/presentation/home_screen.dart';
 import '../../../features/onboarding/data/repositoryImpl/onboarding_repository_impl.dart';
 import '../../../features/onboarding/presentation/cubit/onboarding_cubit.dart';
 import '../../../features/onboarding/presentation/screens/onboarding_screen.dart';
+import 'navigation_shell.dart';
 
 // ── Route path constants ──────────────────────────────────────────────────────
 // Path strings are declared as top-level constants so they are accessible from
@@ -41,37 +48,83 @@ import '../../../features/onboarding/presentation/screens/onboarding_screen.dart
 const String splashRoute = '/';
 
 /// Named identifier for the splash route — used with context.goNamed().
-const String splashRouteName = 'splash_screen';
+const String splashRouteName = 'SplashScreen';
 
 /// Path for the Onboarding screen — shown to new users after the splash.
 const String onboardingRoute = '/onboarding';
 
 /// Named identifier for the onboarding route.
-const String onboardingRouteName = 'onboarding_screen';
+const String onboardingRouteName = 'OnboardingScreen';
 
 /// Path for the Home/Discovery screen — the post-onboarding destination.
 const String homeRoute = '/home';
 
 /// Named identifier for the home route.
-const String homeRouteName = 'home_screen';
+const String homeRouteName = 'HomeScreen';
 
 /// Path for the Login screen — shown to new users after the splash.
 const String signInRoute = '/sign_in';
 
 /// Named identifier for the login route.
-const String signInRouteName = 'sign_in_screen';
+const String signInRouteName = 'SignInScreen';
 
+/// Path for the SignUp screen - shown to new users after the splash.
 const String signUpRoute = '/sign_up';
 
-const String signUpRouteName = 'sign_up_screen';
+/// Named identifier for the sign up route.
+const String signUpRouteName = 'SignUpScreen';
 
+/// Path for the ForgotPassword screen - shown to new users after the splash.
 const String forgotRoute = '/forgot';
 
-const String forgotRouteName = 'forgot_screen';
+/// Named identifier for the forgot password route.
+const String forgotRouteName = 'ForgotScreen';
 
+/// Path for the EmailVerify screen - shown to new users after the splash.
 const String verifyEmailRoute = '/verify_email';
 
-const String verifyEmailRouteName = 'verify_email_screen';
+/// Named identifier for the email verify route.
+const String verifyEmailRouteName = 'VerifyEmailScreen';
+
+/// Path for the Categories screen — shown to new users after the splash.
+const String categoriesRoute = '/categories';
+
+/// Named identifier for the categories route.
+const String categoriesRouteName = 'CategoriesScreen';
+
+/// Path for the Map screen — shown to new users after the splash.
+const String mapRoute = '/map';
+
+/// Named identifier for the map route.
+const String mapRouteName = 'MapScreen';
+
+/// Path for the History screen — shown to new users after the splash.
+const String historyRoute = '/history';
+
+/// Named identifier for the history route.
+const String historyRouteName = 'HistoryScreen';
+
+/// Path for the Profile screen — shown to new users after the splash.
+const String profileRoute = '/profile';
+
+/// Named identifier for the profile route.
+const String profileRouteName = 'ProfileScreen';
+
+// Fade Transition Helper
+CustomTransitionPage buildFadeTransition<T>({
+  required BuildContext context,
+  required GoRouterState state,
+  required Widget child,
+}) {
+  return CustomTransitionPage<T>(
+    key: state.pageKey,
+    child: child,
+    transitionsBuilder: (context, animation, secondaryAnimation, child) {
+      return FadeTransition(opacity: animation, child: child);
+    },
+    transitionDuration: AppDurations.navFade,
+  );
+}
 
 // ── GoRouter instance ─────────────────────────────────────────────────────────
 
@@ -87,20 +140,28 @@ final GoRouter router = GoRouter(
     final path = state.uri.path;
     String screenName = '';
 
-    if (path.contains('sign_up')) {
-      screenName = 'AuthSignUpScreen';
-    } else if (path.contains('forgot')) {
-      screenName = 'AuthForgotPasswordScreen';
-    } else if (path.contains('sign_in')) {
-      screenName = 'AuthSignInScreen';
-    } else if (path.contains('verify_email')) {
-      screenName = 'AuthEmailVerifyScreen';
-    } else if (path.contains('onboarding')) {
-      screenName = 'OnboardingScreen';
-    } else if (path.contains('home')) {
-      screenName = 'HomeScreen';
+    if (path == signUpRoute) {
+      screenName = signUpRouteName;
+    } else if (path == forgotRoute) {
+      screenName = forgotRouteName;
+    } else if (path == signInRoute) {
+      screenName = signInRouteName;
+    } else if (path == verifyEmailRoute) {
+      screenName = verifyEmailRouteName;
+    } else if (path == onboardingRoute) {
+      screenName = onboardingRouteName;
+    } else if (path == homeRoute) {
+      screenName = homeRouteName;
     } else if (path == splashRoute) {
-      screenName = 'SplashScreen';
+      screenName = splashRouteName;
+    } else if (path == categoriesRoute) {
+      screenName = categoriesRouteName;
+    } else if (path == mapRoute) {
+      screenName = mapRouteName;
+    } else if (path == historyRoute) {
+      screenName = historyRouteName;
+    } else if (path == profileRoute) {
+      screenName = profileRouteName;
     }
 
     debugPrint('[Router Navigator] 🚀 Navigating to $screenName ($path)');
@@ -148,10 +209,14 @@ final GoRouter router = GoRouter(
     GoRoute(
       path: splashRoute,
       name: splashRouteName,
-      builder: (BuildContext context, GoRouterState state) {
+      pageBuilder: (BuildContext context, GoRouterState state) {
         // No BlocProvider wrapper needed — SplashScreen is stateless and
         // does not rely on any feature-specific Cubit.
-        return const SplashScreen();
+        return buildFadeTransition(
+          context: context,
+          state: state,
+          child: SplashScreen(),
+        );
       },
     ),
 
@@ -178,19 +243,6 @@ final GoRouter router = GoRouter(
       },
     ),
 
-    // ── Home route ────────────────────────────────────────────────────────────
-    GoRoute(
-      path: homeRoute,
-      name: homeRouteName,
-      builder: (BuildContext context, GoRouterState state) {
-        return BlocProvider(
-          create: (_) =>
-              AuthBloc(authRepository: context.read<AuthRepository>()),
-          child: const HomeScreen(),
-        );
-      },
-    ),
-
     // - Auth route ───────────────────────────────────────────────────────────
     GoRoute(
       path: signInRoute,
@@ -200,6 +252,7 @@ final GoRouter router = GoRouter(
         child: const AuthSignInScreen(),
       ),
     ),
+
     GoRoute(
       path: signUpRoute,
       name: signUpRouteName,
@@ -208,6 +261,7 @@ final GoRouter router = GoRouter(
         child: const AuthSignUpScreen(),
       ),
     ),
+
     GoRoute(
       path: forgotRoute,
       name: forgotRouteName,
@@ -216,6 +270,7 @@ final GoRouter router = GoRouter(
         child: const AuthForgotPasswordScreen(),
       ),
     ),
+
     GoRoute(
       path: verifyEmailRoute,
       name: verifyEmailRouteName,
@@ -227,5 +282,240 @@ final GoRouter router = GoRouter(
         ),
       ),
     ),
+
+    StatefulShellRoute(
+      builder: (context, state, navigationShell) {
+        return MainNavigationShell(navigationShell: navigationShell);
+      },
+      navigatorContainerBuilder: (context, navigationShell, children) {
+        // Enforce selective transitions per branch/tab index.
+        // Tapping different tabs triggers the unique animation assigned to it below.
+        return AnimatedBranchContainer(
+          currentIndex: navigationShell.currentIndex,
+          transitions: const [
+            AppTransitionType
+                .slideRightToLeft, // Tab 0 (Home): Cross-fade transition
+            AppTransitionType
+                .slideRightToLeft, // Tab 1 (Categories): Full slide from right
+            AppTransitionType
+                .slideRightToLeft, // Tab 2 (Map): Full slide from left
+            AppTransitionType
+                .slideRightToLeft, // Tab 3 (History): Full slide from bottom
+            AppTransitionType
+                .slideRightToLeft, // Tab 4 (Profile): Cross-fade transition
+          ],
+          children: children,
+        );
+      },
+      branches: [
+        // Branch 0: Home (Removed AuthBloc wrapper per plan)
+        StatefulShellBranch(
+          routes: [
+            GoRoute(
+              path: homeRoute,
+              builder: (context, state) => const HomeScreen(),
+            ),
+          ],
+        ),
+        // Branch 1: Categories[cite: 2]
+        StatefulShellBranch(
+          routes: [
+            GoRoute(
+              path: categoriesRoute,
+              builder: (context, state) => const CategoriesScreen(),
+            ),
+          ],
+        ),
+        // Branch 2: Map[cite: 2]
+        StatefulShellBranch(
+          routes: [
+            GoRoute(
+              path: mapRoute,
+              builder: (context, state) => const MapScreen(),
+            ),
+          ],
+        ),
+        // Branch 3: History[cite: 2]
+        StatefulShellBranch(
+          routes: [
+            GoRoute(
+              path: historyRoute,
+              builder: (context, state) => const HistoryScreen(),
+            ),
+          ],
+        ),
+        // Branch 4: Profile[cite: 2]
+        StatefulShellBranch(
+          routes: [
+            GoRoute(
+              path: profileRoute,
+              builder: (context, state) => const ProfileScreen(),
+            ),
+          ],
+        ),
+      ],
+    ),
   ],
 );
+
+/// A stateful container that wraps nested shell branch navigators in a Stack,
+/// allowing selective custom transition animations to be applied per branch index.
+///
+/// Under Clean Architecture, this keeps the branch state alive (preserving scroll positions
+/// and child stacks) while enabling different animation styles (fades, slides) dynamically.
+class AnimatedBranchContainer extends StatefulWidget {
+  /// The active branch index.
+  final int currentIndex;
+
+  /// The list of branch navigator widgets.
+  final List<Widget> children;
+
+  /// The list of transition types to apply, matching branch index 1-to-1.
+  final List<AppTransitionType> transitions;
+
+  /// Default constructor for AnimatedBranchContainer.
+  const AnimatedBranchContainer({
+    super.key,
+    required this.currentIndex,
+    required this.children,
+    required this.transitions,
+  });
+
+  @override
+  State<AnimatedBranchContainer> createState() =>
+      _AnimatedBranchContainerState();
+}
+
+class _AnimatedBranchContainerState extends State<AnimatedBranchContainer>
+    with TickerProviderStateMixin {
+  /// List of controllers driving transitions for each tab branch independently.
+  late List<AnimationController> _controllers;
+
+  @override
+  void initState() {
+    super.initState();
+
+    // Create an independent controller for each tab so they can animate concurrently
+    // (i.e. old tab reversing while new tab forwards).
+    _controllers = List.generate(widget.children.length, (index) {
+      return AnimationController(
+        vsync: this,
+        duration: AppDurations.navFade, // Centralized pacing from AppDurations
+      );
+    });
+
+    // Animate the initial active tab forward to execute entry transition on app launch.
+    _controllers[widget.currentIndex].forward();
+  }
+
+  @override
+  void didUpdateWidget(AnimatedBranchContainer oldWidget) {
+    super.didUpdateWidget(oldWidget);
+
+    // Trigger transition animation if the selected tab index changes.
+    if (oldWidget.currentIndex != widget.currentIndex) {
+      // 1. Animate out the old active tab (reverse to 0.0)
+      _controllers[oldWidget.currentIndex].reverse();
+
+      // 2. Animate in the new active tab (forward to 1.0)
+      _controllers[widget.currentIndex].forward();
+    }
+  }
+
+  @override
+  void dispose() {
+    // Dispose all controllers to prevent memory leaks.
+    for (final controller in _controllers) {
+      controller.dispose();
+    }
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Stack(
+      children: widget.children.asMap().entries.map((entry) {
+        final index = entry.key;
+        final child = entry.value;
+        final controller = _controllers[index];
+        final transitionType = widget.transitions[index];
+
+        // Resolve the specific animated transition wrapper based on selected transition type
+        Widget animatedChild;
+        switch (transitionType) {
+          case AppTransitionType.fade:
+            // Standard fade transition
+            animatedChild = FadeTransition(opacity: controller, child: child);
+            break;
+
+          case AppTransitionType.slideRightToLeft:
+            // Right to left slide combined with cross-fade
+            animatedChild = FadeTransition(
+              opacity: controller,
+              child: SlideTransition(
+                position: controller.drive(
+                  Tween<Offset>(
+                    begin: const Offset(
+                      1.0,
+                      0.0,
+                    ), // Starts off-screen to the right
+                    end: Offset.zero,
+                  ).chain(CurveTween(curve: Curves.easeInOut)),
+                ),
+                child: child,
+              ),
+            );
+            break;
+
+          case AppTransitionType.slideLeftToRight:
+            // Left to right slide combined with cross-fade
+            animatedChild = FadeTransition(
+              opacity: controller,
+              child: SlideTransition(
+                position: controller.drive(
+                  Tween<Offset>(
+                    begin: const Offset(
+                      -1.0,
+                      0.0,
+                    ), // Starts off-screen to the left
+                    end: Offset.zero,
+                  ).chain(CurveTween(curve: Curves.easeInOut)),
+                ),
+                child: child,
+              ),
+            );
+            break;
+
+          case AppTransitionType.slideBottomToTop:
+            // Bottom to top slide combined with cross-fade
+            animatedChild = FadeTransition(
+              opacity: controller,
+              child: SlideTransition(
+                position: controller.drive(
+                  Tween<Offset>(
+                    begin: const Offset(
+                      0.0,
+                      1.0,
+                    ), // Starts off-screen at the bottom
+                    end: Offset.zero,
+                  ).chain(CurveTween(curve: Curves.easeInOut)),
+                ),
+                child: child,
+              ),
+            );
+            break;
+        }
+
+        // TickerMode and IgnorePointer ensure that offstage branch stacks
+        // do not consume GPU cycles or process gestures during idle state.
+        return IgnorePointer(
+          ignoring: index != widget.currentIndex,
+          child: TickerMode(
+            enabled: index == widget.currentIndex || controller.isAnimating,
+            child: animatedChild,
+          ),
+        );
+      }).toList(),
+    );
+  }
+}

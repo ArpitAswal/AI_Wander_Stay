@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -15,6 +16,8 @@ class LocalStorageService {
   static const String _keyRememberMe = 'remember_me';
   static const String _keySecureEmail = 'secure_email';
   static const String _keySecurePassword = 'secure_password';
+  static const String _keyAppThemeMode = 'app_theme_mode';
+  static const String _keyAppLanguageCode = 'app_language_code';
 
   // Public methods to interact with SharedPreferences
   bool get isFirstRun => _prefs.getBool(_keyIsFirstRun) ?? true;
@@ -74,5 +77,28 @@ class LocalStorageService {
   Future<void> clearCredentials() async {
     await _secureStorage.delete(key: _keySecureEmail);
     await _secureStorage.delete(key: _keySecurePassword);
+  }
+
+  // --- Theme Persistence ---
+  ThemeMode getThemeMode() {
+    final saved = _prefs.getString(_keyAppThemeMode);
+    if (saved == 'dark') return ThemeMode.dark;
+    return ThemeMode.light; // Defaults to light per plan
+  }
+
+  Future<void> setThemeMode(ThemeMode mode) async {
+    await _prefs.setString(
+      _keyAppThemeMode,
+      mode == ThemeMode.dark ? 'dark' : 'light',
+    );
+  }
+
+  // --- Localization Persistence ---
+  String getLanguageCode() {
+    return _prefs.getString(_keyAppLanguageCode) ?? 'en'; // Defaults to English
+  }
+
+  Future<void> setLanguageCode(String code) async {
+    await _prefs.setString(_keyAppLanguageCode, code);
   }
 }

@@ -169,6 +169,28 @@ abstract class AppLocale {
   /// Error message when email is check but not yet verified.
   static const String emailNotVerified = 'email_not_verified';
 
+  // ── Navigation & Section Keys ──────────────────────────────────────────────
+  static const String home = 'home';
+  static const String categories = 'categories';
+  static const String map = 'map';
+  static const String history = 'history';
+  static const String profile = 'profile';
+
+  // ── Home Screen Keys ───────────────────────────────────────────────────────
+  static const String readyForAdventure = 'ready_for_adventure';
+  static const String startExploring = 'start_exploring';
+  static const String recommendedForYou = 'recommended_for_you';
+  static const String noListingsAvailable = 'no_listings_available';
+
+  // ── Stub Screen Keys ───────────────────────────────────────────────────────
+  static const String comingSoon = 'coming_soon';
+  static const String notAvailableMessage = 'not_available_message';
+
+  // ── Profile Screen Keys ────────────────────────────────────────────────────
+  static const String darkMode = 'dark_mode';
+  static const String language = 'language';
+  static const String signOut = 'sign_out';
+
   // ── Validation Error Keys ──────────────────────────────────────────────────
 
   /// Error key when email field is empty.
@@ -314,6 +336,28 @@ abstract class AppLocale {
     missingGoogleTokenError: 'Missing Google ID Token.',
     appleSignInNotSupportedError:
         'Apple Sign-In requires iOS Associated Domains configuration.',
+
+    // Navigation
+    home: 'Home',
+    categories: 'Categories',
+    map: 'Map',
+    history: 'History',
+    profile: 'Profile',
+
+    // Home Screen
+    readyForAdventure: 'Ready for your next adventure?',
+    startExploring: 'Start Exploring',
+    recommendedForYou: 'Recommended for you',
+    noListingsAvailable: 'No listings available yet.',
+
+    // Stub Screens
+    comingSoon: 'Coming Soon',
+    notAvailableMessage: 'This section is not yet available.',
+
+    // Profile Screen
+    darkMode: 'Dark Mode',
+    language: 'Language',
+    signOut: 'Sign Out',
   };
 
   // ── Hindi Translation Map ─────────────────────────────────────────────────
@@ -408,6 +452,28 @@ abstract class AppLocale {
     missingGoogleTokenError: 'गूगल आईडी टोकन गायब है।',
     appleSignInNotSupportedError:
         'ऐप्पल साइन-इन के लिए आईओएस एसोसिएटेड डोमेन कॉन्फ़िगरेशन की आवश्यकता होती है।',
+
+    // Navigation
+    home: 'होम',
+    categories: 'श्रेणियाँ',
+    map: 'नक्शा',
+    history: 'इतिहास',
+    profile: 'प्रोफ़ाइल',
+
+    // Home Screen
+    readyForAdventure: 'अपने अगले साहसिक कार्य के लिए तैयार हैं?',
+    startExploring: 'खोजना शुरू करें',
+    recommendedForYou: 'आपके लिए अनुशंसित',
+    noListingsAvailable: 'अभी कोई लिस्टिंग उपलब्ध नहीं है।',
+
+    // Stub Screens
+    comingSoon: 'जल्द ही आ रहा है',
+    notAvailableMessage: 'यह अनुभाग अभी उपलब्ध नहीं है।',
+
+    // Profile Screen
+    darkMode: 'डार्क मोड',
+    language: 'भाषा',
+    signOut: 'साइन आउट',
   };
 
   // ── Supported Locale List ──────────────────────────────────────────────────

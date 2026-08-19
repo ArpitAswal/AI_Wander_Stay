@@ -1,63 +1,109 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
-
+import '../../../core/constants/app_dimens.dart';
 import '../../../core/extensions/app_strings.dart';
 
-import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:go_router/go_router.dart';
-import '../../../core/routing/app_routes/route_config.dart';
-import '../../auth/presentation/bloc/auth_bloc.dart';
-import '../../auth/presentation/bloc/auth_events.dart';
-import '../../auth/presentation/bloc/auth_states.dart';
-
 /// Screen widget for the primary application Home view.
+///
+/// In compliance with Clean Architecture and the routing restructure of Phase 4,
+/// this screen is a pure presentation component. It relies on the global session state
+/// managed at the app level. Authentication actions (like sign out) are owned exclusively
+/// by the Profile section, keeping the Home codebase decoupled.
 class HomeScreen extends StatelessWidget {
   /// Default constructor for Home screen.
   const HomeScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return BlocListener<AuthBloc, AuthState>(
-      listener: (context, state) {
-        if (state is AuthSignedOut) {
-          // Navigate to sign-in screen when sign-out is successful
-          context.go(signInRoute);
-        } else if (state is AuthFailureState) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(context.strings[state.messageKey])),
-          );
-        }
-      },
-      child: Scaffold(
-        // App bar displaying localized Home title and Sign Out action
-        appBar: AppBar(
-          title: Text(context.strings.homeTitle),
-          actions: [
-            IconButton(
-              icon: const Icon(Icons.logout),
-              tooltip: 'Sign Out',
-              onPressed: () {
-                // Dispatch SignOutRequested event to AuthBloc
-                context.read<AuthBloc>().add(SignOutRequested());
-              },
+    // Resolve current authenticated user profile for greeting banner.
+    final user = FirebaseAuth.instance.currentUser;
+    final displayName = user?.displayName ?? user?.email ?? 'Traveler';
+    final strings = context.strings;
+
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(strings.homeTitle),
+      ),
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.all(AppDimens.paddingMedium),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // Localized greeting with user display name
+            Text(
+              '${strings.helloMessage}\n$displayName!',
+              style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+                    fontWeight: FontWeight.bold,
+                  ),
+            ),
+            const SizedBox(height: AppDimens.spacingMedium),
+            
+            // Start Exploring CTA container
+            Container(
+              padding: const EdgeInsets.all(AppDimens.paddingLarge),
+              decoration: BoxDecoration(
+                color: Theme.of(context).colorScheme.primaryContainer,
+                borderRadius: BorderRadius.circular(16),
+              ),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          strings.readyForAdventure,
+                          style: Theme.of(context).textTheme.titleLarge,
+                        ),
+                        const SizedBox(height: AppDimens.spacingSmall),
+                        ElevatedButton(
+                          onPressed: () {
+                            // Navigation or search logic to explore stays.
+                          },
+                          child: Text(strings.startExploring),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const Icon(Icons.flight_takeoff, size: AppDimens.iconSizeLarge),
+                ],
+              ),
+            ),
+            const SizedBox(height: AppDimens.spacingExtraLarge),
+            
+            // Recommendation Section header
+            Text(
+              strings.recommendedForYou,
+              style: const TextStyle(
+                fontSize: AppDimens.fontSizeSubheader,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            const SizedBox(height: AppDimens.spacingHeader),
+            
+            // Empty state placeholder for listings search results
+            Center(
+              child: Padding(
+                padding: const EdgeInsets.all(AppDimens.paddingExtraLarge),
+                child: Column(
+                  children: [
+                    Icon(
+                      Icons.explore_off_outlined,
+                      size: AppDimens.iconSizeXLarge,
+                      color: Theme.of(context).colorScheme.outline,
+                    ),
+                    const SizedBox(height: AppDimens.spacingHeader),
+                    Text(
+                      strings.noListingsAvailable,
+                      style: TextStyle(
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
             ),
           ],
-        ),
-        // Body content displaying localized welcome message
-        body: Center(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              // Home screen icon
-              const Icon(Icons.home_outlined, size: 64, color: Colors.blue),
-              const SizedBox(height: 16),
-              // Localized welcome banner message
-              Text(
-                context.strings.welcomeMessage,
-                style: Theme.of(context).textTheme.headlineSmall,
-                textAlign: TextAlign.center,
-              ),
-            ],
-          ),
         ),
       ),
     );
