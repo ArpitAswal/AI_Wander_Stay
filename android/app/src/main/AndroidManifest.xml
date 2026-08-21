@@ -1,5 +1,11 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
+    <!-- For coarse location (accurate to a block, lower battery use) -->
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+
+    <!-- For precise location (GPS tracking, turn-by-turn navigation) -->
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+
     <uses-sdk tools:overrideLibrary="androidx.fragment, androidx.activity, androidx.lifecycle, androidx.savedstate, androidx.core, androidx.window, androidx.lifecycle.livedata, androidx.lifecycle.livedata.core, androidx.lifecycle.viewmodel, androidx.lifecycle.runtime"/>
     <application
         android:label="WanderStay"

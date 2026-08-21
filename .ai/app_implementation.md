@@ -14,7 +14,7 @@
 | 2 | Onboarding | ✅ Implemented |
 | 3 | Authentication (Sign Up / Sign In) | ✅ Implemented |
 | 4 | Session Management (Remember Me / Forgot Password) | ✅ Implemented |
-| 5 | Home / Place Discovery | ✅ Implemented (Navigation Shell + Placeholder Content) |
+| 5 | Home / Place Discovery | ✅ Implemented (Navigation Shell + Booking.com RapidAPI feed + default country query) |
 | 6 | Search (Local Data) | 🔲 Pending |
 | 7 | Search (Google Maps) | 🔲 Pending |
 | 8 | Map & Location Marking | ✅ Implemented (Placeholder) |
@@ -25,8 +25,9 @@
 | 13 | Messaging | 🔲 Pending |
 | 14 | Settings (Localization, Notifications) | ✅ Implemented (Theme + Locale Toggles) |
 | 15 | Profile | ✅ Implemented |
+| 16 | Native Location Permission & Default Search Query | ✅ Implemented |
 
-> **Phase 1–4 complete.** Phase 1: app skeleton (main.dart, theme, constants, GoRouter). Phase 2: Splash bootstrap FSM, onboarding data-driven from `OnboardingRepositoryImpl`. Phase 3: full auth (Email/Password, Google v7, Apple, Email Verification, Forgot Password, Remember Me to SecureStorage). Phase 4: navigation shell via `StatefulShellRoute` with `NavigationBar`, `ThemeCubit` with Light/Dark toggle + persistence, `LocalizationCubit` persistence (English/Hindi), Home and Profile as real screens, Categories/Map/History/Wishlist as proper empty-state stubs. The app is now fully navigable with theme and language switching working end-to-end. This index reflects real implementation status; remaining items are pending next phases.
+> **Phase 1–4 complete.** Phase 1: app skeleton (main.dart, theme, constants, GoRouter). Phase 2: Splash bootstrap FSM, onboarding data-driven from `OnboardingRepositoryImpl`. Phase 3: full auth (Email/Password, Google v7, Apple, Email Verification, Forgot Password, Remember Me to SecureStorage). Phase 4: navigation shell via `StatefulShellRoute` with `NavigationBar`, `ThemeCubit` with Light/Dark toggle + persistence, `LocalizationCubit` persistence (English/Hindi), Home and Profile as real screens, Categories/Map/History/Wishlist as proper empty-state stubs. Phase 5 now uses Booking.com RapidAPI for the Home feed, resolving a destination and loading stays directly into the Home page. The app is now fully navigable with theme and language switching working end-to-end. This index reflects real implementation status; remaining items are pending next phases.
 
 ---
 
@@ -39,7 +40,7 @@
 - **APIs used:** Firebase Auth (`verifySessionValidity()`, `isEmailVerified()`, `forceSignOut()` — all via the `AuthRepository` abstraction, not called directly against the Firebase SDK from the Bloc).
 - **State management used:** `SplashBloc` (full Bloc, not Cubit) — one event (`SplashInitiated`), emits typed destination states (`SplashNeedsOnboarding`, `SplashUnauthenticated`, `SplashEmailVerificationRequired`, `SplashAuthenticated`). See `architecture.md` Section 10.1 for the full state machine description.
 - **Navigation flow:** `SplashScreen` uses a `BlocListener<SplashBloc, SplashState>` that only translates each state into one `context.go(...)` call — no branching logic lives in the widget itself.
-- **Dependencies:** `LocalStorageService`, `AuthRepository` (both provided via `MultiRepositoryProvider` at app root).
+- **Dependencies:** `LocalStorageService`, `AuthRepository` (provided via `AppScope`, which wraps the root `MultiRepositoryProvider`).
 - **Error handling:** All async calls inside `SplashBloc._onSplashInitiated` are wrapped in try/catch; any failure is logged and the Bloc falls back to emitting `SplashUnauthenticated` (routes to Sign In) rather than leaving the app stuck or crashing.
 - **Pending features:** None for this phase's scope. (Future: if Firebase init itself fails in `main.dart`, before `SplashBloc` even exists, that's a separate, earlier failure point — not currently handled with a fallback UI; flagged as a possible future hardening item, not blocking.)
 
@@ -102,30 +103,44 @@
 ---
 
 ## 5. Home / Place Discovery
-**Status:** 🔲 Pending
+**Status:** ✅ Implemented
 
-- **Screen purpose:** —
-- **Features available:** —
-- **User flow:** —
-- **APIs used:** —
-- **State management used:** —
-- **Navigation flow:** —
-- **Dependencies:** —
-- **Pending features:** Entire feature pending build-out.
+- **Screen purpose:** Show a live stay discovery feed on the Home page using Booking.com data fetched through RapidAPI.
+- **Features available:** Featured destination load on entry, free-text destination search, pull-to-refresh for the active query, responsive stay cards with price, score, and optional image, and hidden default-query seeding from device country when the search field is empty.
+- **User flow:** User lands on Home → a featured destination is loaded automatically → user can search a new city or destination → if the field is blank, the app uses the stored default country query instead → matching stays are displayed in the card list.
+- **APIs used:** RapidAPI Booking.com `searchDestination` and `searchHotels` endpoints.
+- **State management used:** `HomeCubit` + `HomeState` (`HomeInitial`, `HomeLoading`, `HomeLoaded`, `HomeFailure`).
+- **Navigation flow:** Home lives inside the existing `StatefulShellRoute` branch.
+- **Dependencies:** `HomeRepository` abstraction, `Dio`, `AppSecrets.bookingComRapidApiKey`, `LocalStorageService`.
+- **Pending features:** Place details, filters, sorting, wishlist integration, and richer hotel metadata.
+
+---
+
+## 16. Native Location Permission & Default Search Query
+**Status:** ✅ Implemented
+
+- **Screen purpose:** Ask for location access with a clear explanation and resolve the device country for the default Home search query without introducing a separate permission page.
+- **Features available:** Native system permission dialog during bootstrap, country lookup through device coordinates, persistent storage of the resolved default query, and a locale-aware fallback country when location data is unavailable.
+- **User flow:** First-run user finishes onboarding → the app returns to Splash → bootstrap requests the native permission dialog and stores the resolved country query or a locale-aware fallback → Home uses that stored value whenever the visible search input is empty.
+- **APIs used:** `geolocator` for permission and position lookup, `geocoding` for country resolution.
+- **State management used:** `SplashBloc` handles the bootstrap check and permission-gated query setup.
+- **Navigation flow:** Splash resolves the default query before routing to Sign In, Email Verification, or Home; onboarding now returns the user to Splash instead of a separate location screen.
+- **Dependencies:** `DeviceLocationService`, `LocalStorageService`, platform location permissions on Android and iOS.
+- **Pending features:** Smarter fallback personalization when the user declines location access.
 
 ---
 
 ## 6. Search (Local Data)
 **Status:** 🔲 Pending
 
-- **Screen purpose:** Search across the app's own place-data items — sourced from the **Amadeus Hotel List + Hotel Search v3 APIs** (chained: city/geocode lookup → live offers), not a hardcoded local dataset. "Local data" here means "our app's data source," as distinct from Feature 7's direct Google Maps search.
+- **Screen purpose:** Dedicated search experience across the app's stay dataset, separate from the Home feed.
 - **Features available:** —
 - **User flow:** —
-- **APIs used:** Amadeus Hotel List API (`/v1/reference-data/locations/hotels/by-city` or `by-geocode`) + Amadeus Hotel Search v3 (`/v3/shopping/hotel-offers`), orchestrated together in one use case.
+- **APIs used:** RapidAPI Booking.com search endpoints, to be scoped when the dedicated screen is built.
 - **State management used:** —
 - **Navigation flow:** —
-- **Dependencies:** Depends on Feature 5 data source; depends on the Amadeus OAuth2 token layer set up in Phase 1.
-- **Pending features:** Entire feature pending build-out; the exact UI merge between "our data" search and Maps search (Feature 7) to be clarified with owner when this phase is scoped.
+- **Dependencies:** Depends on Feature 5's Booking.com repository.
+- **Pending features:** Entire feature pending build-out; the exact split between Home search and a standalone search screen is still open.
 
 ---
 
@@ -268,3 +283,5 @@
 | 2026-06-27 | **Phase 2 complete**, confirmed by owner, and documented from the real implementation (superseding several earlier planning assumptions): `SplashBloc` was built as a full Bloc/finite-state-machine (not the simpler seam-function idea from earlier planning) — this is now the reference pattern in `architecture.md` Section 10.1. Onboarding is fully data-driven via `OnboardingRepositoryImpl`. DI **pivoted from the originally planned `get_it` to `RepositoryProvider`/`MultiRepositoryProvider`** — corrected throughout `architecture.md` and `agents.md`. Dark theme was found to be structurally wired in `main.dart` (`ThemeMode.system` + `AppTheme.getDarkTheme`) despite the original "no dark theme" brief; owner confirmed this is intentional future-proofing, not an active feature — resolved and documented in `architecture.md` Sections 8 and 14. Two new standing patterns recorded: route-scoped Bloc/Cubit provision (Section 10.2) and the hybrid data-recovery pattern for screens reachable both in-flow and via cold-start (Section 10.3), first used by `/verify_email`. Splash and Onboarding entries above updated to ✅ Implemented; Authentication's route structure and state-sharing architecture were finalized as part of this same discussion, so Feature 3 moved to 🟡 In Progress ahead of Phase 3's actual build. |
 | 2026-06-27 | **Phase 3 complete**, confirmed by owner. Full authentication flow implemented: Email/Password Sign Up and Sign In with real Firebase wiring, Google Sign-In v7 with typed error handling and full platform setup (both Android & iOS), Apple Sign-In (both platforms), Email Verification screen with app-lifecycle-resume detection (app-side check via `user.reload()` + `isEmailVerified()` on `AppLifecycleState.resumed`, no polling or manual button), Forgot Password email-reset flow, and Remember Me (email + password saved to `flutter_secure_storage`, last-write-wins, pre-fills Sign In fields on next visit). All Firebase/social provider errors mapped to localized, user-friendly messages. **Route structure differs from Phase 3 plan:** instead of nested routes sharing one `AuthBloc`, actual implementation uses four flat sibling routes (`/sign_in`, `/sign_up`, `/forgot`, `/verify_email`), each with its own independent `AuthBloc` instance — simpler design, works identically since the screens don't hand off auth state between them. All text localized (English + Hindi), all styling from theme, no hardcoded values. Features 3 and 4 in `app_implementation.md` marked ✅ Implemented with full detail. `architecture.md` Section 10.2 corrected to document the actual flat-route design and note when to use nested vs flat. `agents.md` Section 8 updated with the routing-design pattern guidance. |
 | 2026-06-28 | **Phase 4 complete**, confirmed by owner. Navigation shell built via `StatefulShellRoute` with `NavigationBar` (Material 3) and five branch tabs (Home, Categories, Map, History, Profile). `ThemeCubit` introduced with Light/Dark toggle and SharedPreferences persistence (closed the structural wiring gap from Phase 1). `LocalizationCubit` extended with SharedPreferences persistence (English/Hindi toggle, saves selected language). Home shows Firebase user's display name greeting + CTA area. Profile shows user info, theme toggle, language toggle, and Sign Out. Categories/Map/History/Wishlist show proper empty-state stubs. Fade transitions between tabs via `AnimatedBranchContainer` with per-tab `AnimationController` and `TickerMode` for lifecycle management. Route logger refactored to use exact path equality (`==`) instead of fragile `.contains()` string matching. Incorrect `AuthBloc` wrapper on Home route removed. All tab labels and text localized (English + Hindi), all styling from theme, no hardcoded values. App is now fully navigable with theme/language toggling persisted across restarts. Features 5 and 14/15 marked ✅ Implemented. |
+| 2026-08-20 | DI refactor: root composition moved out of `main.dart` into `lib/core/di/app_dependencies.dart` and `lib/core/di/app_scope.dart`. Shared services are now assembled in `AppDependenciesFactory` and injected through `AppScope`, keeping bootstrap code small as the app scales. |
+| 2026-08-20 | Booking.com Home flow refined to seed empty searches from the device country during bootstrap. Added `geolocator` + `geocoding`, Android/iOS location permissions, and a stored default Home search query so the visible search field can stay empty while the request still has a valid destination. |

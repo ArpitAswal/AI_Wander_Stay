@@ -1,12 +1,48 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:wander_stay/core/di/app_dependencies.dart';
+import 'package:wander_stay/core/di/app_scope.dart';
+import 'package:wander_stay/core/services/device_location_service.dart';
 import 'package:wander_stay/core/services/storage_service.dart';
-import 'package:wander_stay/features/auth/data/repositoryImpl/auth_repository_impl.dart';
 import 'package:wander_stay/main.dart';
 
-import 'package:wander_stay/features/user/data/datasources/user_remote_datasource_impl.dart';
-import 'package:wander_stay/features/user/data/repositoryImpl/user_repository_impl.dart';
+import 'package:wander_stay/features/auth/domain/repositories/auth_repository.dart';
+import 'package:wander_stay/features/home/domain/entities/hotel_destination_entity.dart';
+import 'package:wander_stay/features/home/domain/repositories/home_repository.dart';
+
+import 'package:wander_stay/features/auth/domain/entities/app_user.dart';
+
+class _MockAuthRepository implements AuthRepository {
+  @override String? get currentUserEmail => null;
+  @override String? get currentUserUid => null;
+  @override Future<void> forceSignOut() async {}
+  @override Future<void> signOut() async {}
+  @override bool isEmailVerified() => false;
+  @override Future<void> reloadUser() async {}
+  @override Future<void> sendPasswordResetEmail(String email) async {}
+  @override Future<void> sendEmailVerification() async {}
+  @override Future<AppUser> signInWithApple() async => throw UnimplementedError();
+  @override Future<AppUser> signInWithEmail(String email, String password) async => throw UnimplementedError();
+  @override Future<AppUser> signInWithGoogle() async => throw UnimplementedError();
+  @override Future<AppUser> signUpWithEmail(String email, String password) async => throw UnimplementedError();
+  @override Future<bool> verifySessionValidity() async => false;
+}
+
+class _MockHomeRepository implements HomeRepository {
+  @override
+  Future<HotelDestinationEntity> searchHotelDestinations(
+     {
+    required String destinationQuery,
+  }) async {
+    return const HotelDestinationEntity(
+      apiMessage: 'Success',
+      apiStatus: true,
+      apiTimestamp: 0,
+      destinations: <HotelDestinationItemEntity>[],
+    );
+  }
+}
 
 void main() {
   testWidgets('App initialization smoke test', (WidgetTester tester) async {
@@ -14,20 +50,27 @@ void main() {
     SharedPreferences.setMockInitialValues({});
     final prefs = await SharedPreferences.getInstance();
 
-    // Create required service instances for MyApp
+    // Create required service instances for the app scope.
     final localStorageService = LocalStorageService(prefs);
-    
-    // Note: This test will fail at runtime if Firebase is not mocked,
-    // but this satisfies the compiler for now.
-    final userRepository = UserRepositoryImpl(UserRemoteDataSourceImpl());
-    final authRepository = AuthRepositoryImpl(userRepository);
 
-    // Build the app and trigger a frame with required parameters
+    // Use mock repositories so Firebase doesn't crash the test.
+    final authRepository = _MockAuthRepository();
+    final homeRepository = _MockHomeRepository();
+    final deviceLocationService = DeviceLocationService();
+    final dependencies = AppDependencies(
+      localStorageService: localStorageService,
+      authRepository: authRepository,
+      homeRepository: homeRepository,
+      deviceLocationService: deviceLocationService,
+    );
+
+    // Build the app and trigger a frame with the new composition root.
     await tester.pumpWidget(
-      MyApp(
-        localStorageService: localStorageService,
-        authRepository: authRepository,
-        userRepository: userRepository, initialTheme: ThemeMode.light, initialLang: 'en',
+      AppScope(
+        dependencies: dependencies,
+        initialTheme: ThemeMode.light,
+        initialLang: 'en',
+        child: const MyApp(),
       ),
     );
   });

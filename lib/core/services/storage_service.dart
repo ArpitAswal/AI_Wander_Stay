@@ -18,6 +18,7 @@ class LocalStorageService {
   static const String _keySecurePassword = 'secure_password';
   static const String _keyAppThemeMode = 'app_theme_mode';
   static const String _keyAppLanguageCode = 'app_language_code';
+  static const String _keyDefaultHomeSearchQuery = 'default_home_search_query';
 
   // Public methods to interact with SharedPreferences
   bool get isFirstRun => _prefs.getBool(_keyIsFirstRun) ?? true;
@@ -48,6 +49,15 @@ class LocalStorageService {
   /// Flags onboarding as completed on the current device to prevent it from displaying again.
   Future<void> setHasSeenOnboarding() async {
     await _prefs.setBool('has_seen_onboarding', true);
+  }
+
+  /// Retrieves the default query used to seed Home search requests.
+  String? get defaultHomeSearchQuery =>
+      _prefs.getString(_keyDefaultHomeSearchQuery);
+
+  /// Persists the default query that Home should use when the search bar is empty.
+  Future<void> setDefaultHomeSearchQuery(String query) async {
+    await _prefs.setString(_keyDefaultHomeSearchQuery, query);
   }
 
   // --- Remember Me ---

@@ -15,7 +15,7 @@ It is being built as a **prototype**, meaning the priority is a clean, demonstra
 ## 2. Business Goals
 
 - Demonstrate a complete, believable stay-booking experience end-to-end: discovery → details → wishlist/booking → communication.
-- Show a dual search experience — searching the app's own curated place data *and* searching live via Google Maps — giving users two complementary ways to find a place.
+- Seed empty Home searches from the device country during bootstrap while still letting users search destinations explicitly.
 - Provide a real-time communication channel between users and between users and admin, so the app feels alive and supported rather than static.
 - Build on an architecture clean enough to extend indefinitely — new features should slot into an existing pattern rather than requiring rework.
 
@@ -23,7 +23,7 @@ It is being built as a **prototype**, meaning the priority is a clean, demonstra
 
 ## 3. Core Features (current scope)
 
-- **Discovery & Search** — browse places; search by local data or by Google Maps.
+- **Discovery & Search** — browse places; search by local data, and seed empty Home searches from the device country during bootstrap after the native permission prompt.
 - **Maps** — view places as markers on a map, see current location, and draw a route (polyline) from current location to a selected destination.
 - **Authentication** — Email/password, phone number, Google, and Apple sign-in via Firebase, with Remember Me and Forgot Password.
 - **Settings** — language switch (English/Hindi), notification preferences, About section, and general app settings.
@@ -39,6 +39,7 @@ Additional features (place details, booking/reservation, profile, and others) wi
 - **Dual search paradigm:** reconciling "search our data" and "search Google Maps" into one coherent UX without confusing the user about what's being searched, and without duplicating place-matching logic.
 - **Real-time chat at scale:** keeping a Firestore stream listener efficient (no unnecessary rebuilds, no memory leaks from undisposed subscriptions) while supporting both user-to-user and user-to-admin conversations.
 - **Consistent map/location handling across Android & iOS:** permission flows, marker rendering, and polyline drawing differ subtly per platform and must be verified on both.
+- **First-run location consent:** the app needs to ask for location permission early enough to seed the default Home query, but gently enough that the user still understands why the request exists.
 - **Centralized error handling across two failure sources:** REST/Dio failures and Firebase failures need to converge into one user-facing message system, including deciding snackbar vs. toast and managing message priority.
 - **Strict no-hardcoding discipline:** every string, color, spacing value, and asset path must route through constants/theme/localization — a discipline that has to be enforced from Phase 1 onward or it compounds into technical debt fast.
 - **Local storage selection:** choosing the right tool (SharedPreferences vs Hive/Isar vs SQLite) per genuine use case rather than defaulting to one tool everywhere.
@@ -83,9 +84,9 @@ This roadmap is intentionally broken into small, independently testable chunks r
 | **2** | Splash screen + onboarding screens (real content, data-driven onboarding, bootstrap state machine) | ✅ Done — app launches, `SplashBloc` resolves clear-install/onboarding/session/verification state, onboarding is fully data-driven |
 | **3** | Authentication: Sign Up, Sign In, Sign Out, Email Verification, Forgot Password, Remember Me, Google + Apple Sign-In | ✅ Done — full auth flow built and tested: Email/Password, Google Sign-In v7, Apple Sign-In (both platforms), Email Verification with lifecycle-resume check, Forgot Password, Remember Me (credentials to SecureStorage). Four flat sibling routes with independent `AuthBloc` per screen. |
 | **4** | Navigation shell with bottom nav, theme toggle, language toggle, Home + Profile real screens, section stubs | ✅ Done — `StatefulShellRoute` with `NavigationBar`, `ThemeCubit` Light/Dark toggle + persistence, `LocalizationCubit` persistence, fade transitions, all text localized, theme/locale persisted across restarts. |
-| **5** | Amadeus network layer: OAuth2 token handling, proven against test environment | 🔲 Pending — to be scoped |
-| **6** | Home screen real data: Hotel List + Hotel Search v3 chained, shown as a list of place cards | Home screen shows real (test-environment) hotel results for a hardcoded or simple location input |
-| **7** | Search (local data via Amadeus) | A dedicated search screen/flow works against the same Amadeus data, with filtering as scoped at that time |
+| **5** | Home screen real data: Booking.com RapidAPI destination lookup + hotel search, with a location-backed default query, shown as a list of place cards | Home screen shows real Booking.com results for a featured destination and user-entered searches |
+| **6** | Search (local data via Booking.com RapidAPI) | A dedicated search screen/flow works against the same Booking.com data, with filtering as scoped at that time |
+| **7** | Search via Google Maps | A maps-based search pathway is built and connected to live place data |
 | **8** | Search via Google Maps + Map screen with markers | Map renders, shows current location, shows place markers |
 | **9** | Polyline routing (current location → selected destination) | Selecting a destination on the map draws a route line from current location |
 | **10** | Place details screen | Tapping a place from Home/Search opens a details screen with its real data |
@@ -104,6 +105,7 @@ This table will be adjusted — split, merged, reordered — as we go. It is a s
 - The Firestore chat stream listener will be scoped per-conversation (not a single global listener) to keep payload size and rebuild scope minimal as the number of conversations grows.
 - Local caching (per Section 11 of `architecture.md`) is intended to make repeat screens (home, wishlist) feel instant rather than re-fetching every time, with explicit invalidation rules to be defined per feature.
 - Centralizing the network/error layer now (Phase 1) rather than later avoids a costly retrofit once many features depend on inconsistent ad hoc error handling.
+- Location permission and the stored fallback Home query are isolated from the visible search UI, so future changes to the seeding strategy do not require a redesign of the Home screen.
 
 ---
 
@@ -116,3 +118,4 @@ This table will be adjusted — split, merged, reordered — as we go. It is a s
 | 2026-06-27 | Phase 2 marked done. Roadmap phases 3–5 (originally "SignUp/SignIn UI only," "Firebase wiring," "Forgot Password + extra providers") consolidated into a single Phase 3 "Authentication" — the full auth flow is being built and tested as one coherent unit, not staged UI-first-then-wired-later. Remaining phases renumbered accordingly (old 6–16+ → new 4–14+). State management and theming rows in the Technical Decisions table corrected to reflect real usage (Bloc *and* Cubit; dark theme wired but inactive). |
 | 2026-06-27 | **Phase 3 complete**. Full authentication flow: Email/Password, Google Sign-In v7, Apple Sign-In (both platforms), Email Verification (lifecycle-resume check, hybrid data recovery), Forgot Password, Remember Me. Route structure simplified from nested-shared-Bloc design to four flat sibling routes with independent `AuthBloc` per screen. `architecture.md` Section 10.2 corrected to document the actual flat design. |
 | 2026-06-28 | **Phase 4 complete**. Navigation shell via `StatefulShellRoute` with `NavigationBar` (Material 3), five branch tabs (Home, Categories, Map, History, Profile). `ThemeCubit` introduced with Light/Dark toggle and SharedPreferences persistence. `LocalizationCubit` extended with English/Hindi persistence. Home greeting + CTA, Profile with toggles and Sign Out, section stubs with empty states. Fade transitions via `AnimatedBranchContainer`. Route logger refactored to exact path equality. All text localized, all styling from theme. |
+| 2026-08-20 | Booking.com Home discovery updated to use a hidden default country query from the device after a dedicated location-permission screen. The app now asks for location access with a clear explanation, stores the resolved country query, and falls back safely when permission is denied. |

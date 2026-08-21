@@ -21,4 +21,11 @@ abstract final class AppSecrets {
     'GOOGLE_WEB_CLIENT_ID',
     defaultValue: '',
   );
+
+  /// RapidAPI key used for the Booking.com DataCrawler API.
+  /// This should be supplied via `--dart-define-from-file=.env`.
+  static const String bookingComRapidApiKey = String.fromEnvironment(
+    'RAPIDAPI_KEY',
+    defaultValue: '',
+  );
 }

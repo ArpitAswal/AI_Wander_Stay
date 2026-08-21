@@ -191,10 +191,10 @@ class OnboardingScreen extends StatelessWidget {
     // 1. Call the Cubit to handle logic
     await context.read<OnboardingCubit>().completeOnboarding();
 
-    // 3. Direct routing to the Login screen
-    // Since this is a fresh install, they have no active session.
+    // 2. Route back to Splash so bootstrap can trigger the native permission
+    //    dialog and seed the default Booking.com query before Home loads.
     if (context.mounted) {
-      context.go(signInRoute);
+      context.go(splashRoute);
     }
 
     debugPrint('[OnboardingScreen] onboarding complete');

@@ -39,7 +39,7 @@ class AppTheme {
           foregroundColor:
               AppColors.onSecondaryFixed, // text-on-secondary-fixed
           elevation: 0,
-          minimumSize: const Size(double.infinity, 32),
+          minimumSize: const Size(64, 32),
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(28), // Fully rounded / pill
@@ -64,7 +64,7 @@ class AppTheme {
             width: 1.0,
           ),
           elevation: 0,
-          minimumSize: const Size(double.infinity, 48),
+          minimumSize: const Size(64, 48),
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12),
@@ -163,7 +163,7 @@ class AppTheme {
           backgroundColor: AppColors.primaryContainerDark,
           foregroundColor: AppColors.deepObsidian, // text-deep-obsidian
           elevation: 0,
-          minimumSize: const Size(double.infinity, 32),
+          minimumSize: const Size(64, 32),
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(28), // Fully rounded / pill
@@ -188,7 +188,7 @@ class AppTheme {
             width: 1.0,
           ),
           elevation: 0,
-          minimumSize: const Size(double.infinity, 48),
+          minimumSize: const Size(64, 48),
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12),

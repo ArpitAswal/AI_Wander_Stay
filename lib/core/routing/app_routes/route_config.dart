@@ -17,25 +17,29 @@ library;
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:wander_stay/features/auth/presentation/screens/auth_forgot_password.dart';
+
 import 'package:wander_stay/features/splash/presentation/screens/splash_screen.dart';
 
+import 'package:wander_stay/core/services/device_location_service.dart';
 import '../../../features/auth/domain/repositories/auth_repository.dart';
-import '../../../features/categories/presentation/category_screen.dart';
-import '../../../features/history/presentation/history_screen.dart';
-import '../../../features/map/presentation/map_screen.dart';
-import '../../../features/profile/presentation/profile_screen.dart';
-import '../../services/storage_service.dart';
-import '../../enums/app_enums.dart';
-import '../../constants/app_durations.dart';
 import '../../../features/auth/presentation/bloc/auth_bloc.dart';
 import '../../../features/auth/presentation/screens/auth_email_verify.dart';
+import '../../../features/auth/presentation/screens/auth_forgot_password.dart';
 import '../../../features/auth/presentation/screens/auth_sign_in.dart';
 import '../../../features/auth/presentation/screens/auth_sign_up.dart';
-import '../../../features/home/presentation/home_screen.dart';
+import '../../../features/categories/presentation/screens/category_screen.dart';
+import '../../../features/history/presentation/screens/history_screen.dart';
+import '../../../features/home/presentation/cubit/home_cubit.dart';
+import 'package:wander_stay/features/home/domain/repositories/home_repository.dart';
+import '../../../features/home/presentation/screens/home_screen.dart';
+import '../../../features/map/presentation/screens/map_screen.dart';
 import '../../../features/onboarding/data/repositoryImpl/onboarding_repository_impl.dart';
 import '../../../features/onboarding/presentation/cubit/onboarding_cubit.dart';
 import '../../../features/onboarding/presentation/screens/onboarding_screen.dart';
+import '../../../features/profile/presentation/screens/profile_screen.dart';
+import '../../services/storage_service.dart';
+import '../../enums/app_enums.dart';
+import '../../constants/app_durations.dart';
 import 'navigation_shell.dart';
 
 // ── Route path constants ──────────────────────────────────────────────────────
@@ -313,7 +317,19 @@ final GoRouter router = GoRouter(
           routes: [
             GoRoute(
               path: homeRoute,
-              builder: (context, state) => const HomeScreen(),
+              builder: (context, state) => BlocProvider(
+                create: (context) {
+                  final cubit = HomeCubit(
+                    homeRepository: context.read<HomeRepository>(),
+                    storageService: context.read<LocalStorageService>(),
+                    locationService: context.read<DeviceLocationService>(),
+                  );
+                  // cubit.loadFeaturedStays();
+                  cubit.proceedWithLocation();
+                  return cubit;
+                },
+                child: const HomeScreen(),
+              ),
             ),
           ],
         ),

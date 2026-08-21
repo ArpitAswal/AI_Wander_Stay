@@ -38,7 +38,7 @@ class SplashBloc extends Bloc<SplashEvent, SplashState> {
         }
       }
 
-      // 2. Check Onboarding Status (Device Level - Airbnb style)
+      // 2. Check Onboarding Status FIRST so we don't ask for location on a fresh launch
       if (!_storageService.hasSeenOnboarding) {
         emit(SplashNeedsOnboarding());
         return;

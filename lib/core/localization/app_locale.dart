@@ -181,10 +181,23 @@ abstract class AppLocale {
   static const String startExploring = 'start_exploring';
   static const String recommendedForYou = 'recommended_for_you';
   static const String noListingsAvailable = 'no_listings_available';
+  static const String featuredStaysEmptyHint = 'featured_stays_empty_hint';
+  static const String loadingStaysFor = 'loading_stays_for';
+  static const String searchAgainFor = 'search_again_for';
 
   // ── Stub Screen Keys ───────────────────────────────────────────────────────
   static const String comingSoon = 'coming_soon';
   static const String notAvailableMessage = 'not_available_message';
+
+  // ── Booking.com / Home Search Keys ────────────────────────────────────────
+  static const String enterCityCode = 'enter_city_code';
+  static const String search = 'search';
+  static const String price = 'price';
+  static const String dates = 'dates';
+  static const String detailsComingSoon = 'details_coming_soon';
+  static const String enterCityToSearch = 'enter_city_to_search';
+  static const String noStaysFound = 'no_stays_found';
+  static const String bookingServiceUnavailable = 'booking_service_unavailable';
 
   // ── Profile Screen Keys ────────────────────────────────────────────────────
   static const String darkMode = 'dark_mode';
@@ -349,10 +362,25 @@ abstract class AppLocale {
     startExploring: 'Start Exploring',
     recommendedForYou: 'Recommended for you',
     noListingsAvailable: 'No listings available yet.',
+    featuredStaysEmptyHint:
+        'Search a city or destination to discover featured stays.',
+    loadingStaysFor: 'Loading stays for',
+    searchAgainFor: 'Search again for',
 
     // Stub Screens
     comingSoon: 'Coming Soon',
     notAvailableMessage: 'This section is not yet available.',
+
+    // Booking.com / Home Search Keys
+    enterCityCode: 'Enter city or destination (e.g. Dubai, Paris)',
+    search: 'Search',
+    price: 'Price',
+    dates: 'Dates',
+    detailsComingSoon: 'Details coming soon',
+    enterCityToSearch: 'Search a city or destination to load stays.',
+    noStaysFound: 'No stays found for this destination — try another search.',
+    bookingServiceUnavailable:
+        'Booking.com stay service unavailable — try again later.',
 
     // Profile Screen
     darkMode: 'Dark Mode',
@@ -465,10 +493,25 @@ abstract class AppLocale {
     startExploring: 'खोजना शुरू करें',
     recommendedForYou: 'आपके लिए अनुशंसित',
     noListingsAvailable: 'अभी कोई लिस्टिंग उपलब्ध नहीं है।',
+    featuredStaysEmptyHint: 'विशेष स्टे देखने के लिए शहर या डेस्टिनेशन खोजें।',
+    loadingStaysFor: 'स्टे लोड हो रहे हैं:',
+    searchAgainFor: 'फिर से खोजें:',
 
     // Stub Screens
     comingSoon: 'जल्द ही आ रहा है',
     notAvailableMessage: 'यह अनुभाग अभी उपलब्ध नहीं है।',
+
+    // Booking.com / Home Search Keys
+    enterCityCode: 'शहर या डेस्टिनेशन दर्ज करें (जैसे Dubai, Paris)',
+    search: 'खोजें',
+    price: 'मूल्य',
+    dates: 'तिथियां',
+    detailsComingSoon: 'विवरण जल्द ही आ रहा है',
+    enterCityToSearch: 'स्टे लोड करने के लिए शहर या डेस्टिनेशन खोजें।',
+    noStaysFound:
+        'इस डेस्टिनेशन के लिए कोई स्टे नहीं मिला — दूसरी खोज का प्रयास करें।',
+    bookingServiceUnavailable:
+        'Booking.com स्टे सेवा उपलब्ध नहीं है — कृपया बाद में पुनः प्रयास करें।',
 
     // Profile Screen
     darkMode: 'डार्क मोड',

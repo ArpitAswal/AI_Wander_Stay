@@ -285,24 +285,52 @@ class AppStrings {
   // ── Home Screen Getters ───────────────────────────────────────────────────
 
   /// Localized banner question for starting a journey.
-  String get readyForAdventure => AppLocale.readyForAdventure.getString(_context);
+  String get readyForAdventure =>
+      AppLocale.readyForAdventure.getString(_context);
 
   /// Localized CTA button text to start exploring.
   String get startExploring => AppLocale.startExploring.getString(_context);
 
   /// Localized section header for recommendations.
-  String get recommendedForYou => AppLocale.recommendedForYou.getString(_context);
+  String get recommendedForYou =>
+      AppLocale.recommendedForYou.getString(_context);
 
   /// Localized placeholder text when listings map is empty.
-  String get noListingsAvailable => AppLocale.noListingsAvailable.getString(_context);
+  String get noListingsAvailable =>
+      AppLocale.noListingsAvailable.getString(_context);
+
+  /// Placeholder shown before the first stay search runs.
+  String get featuredStaysEmptyHint =>
+      AppLocale.featuredStaysEmptyHint.getString(_context);
+
+  /// Status text shown while a query is loading.
+  String get loadingStaysFor => AppLocale.loadingStaysFor.getString(_context);
+
+  /// Follow-up prompt after a failed search.
+  String get searchAgainFor => AppLocale.searchAgainFor.getString(_context);
 
   // ── Stub Screen Getters ───────────────────────────────────────────────────
 
-  /// Localized coming soon title.
+  /// Headline for placeholder "coming soon" views.
   String get comingSoon => AppLocale.comingSoon.getString(_context);
 
-  /// Localized message indicating section is not yet ready.
-  String get notAvailableMessage => AppLocale.notAvailableMessage.getString(_context);
+  /// Message body for placeholder views.
+  String get notAvailableMessage =>
+      AppLocale.notAvailableMessage.getString(_context);
+
+  // ── Booking.com / Home Search Getters ─────────────────────────────────────
+
+  String get enterCityCode => AppLocale.enterCityCode.getString(_context);
+  String get search => AppLocale.search.getString(_context);
+  String get price => AppLocale.price.getString(_context);
+  String get dates => AppLocale.dates.getString(_context);
+  String get detailsComingSoon =>
+      AppLocale.detailsComingSoon.getString(_context);
+  String get enterCityToSearch =>
+      AppLocale.enterCityToSearch.getString(_context);
+  String get noStaysFound => AppLocale.noStaysFound.getString(_context);
+  String get bookingServiceUnavailable =>
+      AppLocale.bookingServiceUnavailable.getString(_context);
 
   // ── Profile Screen Getters ────────────────────────────────────────────────
 

@@ -46,6 +46,12 @@ class NetworkFailure extends AuthFailure {
   const NetworkFailure() : super(AppLocale.networkError);
 }
 
+/// Failure thrown when the stay discovery feed cannot be loaded or parsed.
+class DiscoveryFailure extends Failure {
+  /// Initializes with the localized discovery error key.
+  const DiscoveryFailure(super.messageKey);
+}
+
 /// Failure thrown when user cancels or aborts Google sign in flow.
 class GoogleSignInAbortedFailure extends AuthFailure {
   /// Initializes with the localized Google sign in aborted error key.

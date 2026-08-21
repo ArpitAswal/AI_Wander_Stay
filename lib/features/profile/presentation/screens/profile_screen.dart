@@ -3,12 +3,13 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../core/constants/app_dimens.dart';
-import '../../../core/extensions/app_strings.dart';
-import '../../../core/routing/app_routes/route_config.dart';
-import '../../../shared/cubits/localization/localization_cubit.dart';
-import '../../../shared/cubits/theme/theme_cubit.dart';
-import '../../auth/domain/repositories/auth_repository.dart';
+import '../../../../core/constants/app_dimens.dart';
+import '../../../../core/extensions/app_strings.dart';
+import '../../../../core/routing/app_routes/route_config.dart';
+import '../../../../shared/cubits/localization/localization_cubit.dart';
+import '../../../../shared/cubits/theme/theme_cubit.dart';
+import '../../../auth/domain/repositories/auth_repository.dart';
+
 
 /// Screen widget for the user's Profile configuration and settings view.
 ///

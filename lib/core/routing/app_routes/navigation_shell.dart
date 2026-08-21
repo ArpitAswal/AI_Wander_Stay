@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+
 import '../../../core/extensions/app_strings.dart';
 
 /// Main navigation shell containing the bottom navigation bar and managing the nested route branches.
