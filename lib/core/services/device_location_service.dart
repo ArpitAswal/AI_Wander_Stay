@@ -9,13 +9,25 @@ import 'package:geolocator/geolocator.dart';
 class DeviceLocationService {
   final Geocoding _geocoding = Geocoding();
 
+  Future<LocationPermission> checkPermission() async {
+    return await Geolocator.checkPermission();
+  }
+
+  Future<bool> openAppSettings() async {
+    return await Geolocator.openAppSettings();
+  }
+
+  Future<bool> isLocationServiceEnabled() async {
+    return await Geolocator.isLocationServiceEnabled();
+  }
+
   /// Returns a country name inferred from the device's current location.
   /// Fetches the current location of the device safely.
-  Future<String?> getCurrentLocation() async {
+  Future<(String?, bool)> getCurrentLocation() async {
     LocationPermission permission;
 
     // 1. Check current permission status FIRST
-    permission = await Geolocator.checkPermission();
+    permission = await checkPermission();
 
     // 2. If it's the user's first time, request permission directly from the OS.
     // No custom dialogs to interrupt them.
@@ -23,47 +35,46 @@ class DeviceLocationService {
       permission = await Geolocator.requestPermission();
 
       // If they deny it on this OS prompt, exit.
-      if (permission == LocationPermission.denied) return null;
+      if (permission == LocationPermission.denied) {
+        return (null, true);
+      }
     }
 
     // 3. If they denied it previously but clicked your feature button AGAIN,
     // ONLY THEN show a custom explanation dialog because they need convincing.
     if (permission == LocationPermission.deniedForever) {
-      return null;
+      return (null, false);
     }
 
-    // 4. Now that permissions are granted, let's verify if the hardware GPS is on.
-    // (On iOS/Android, the OS prompt from step 2 likely already forced them to turn it on).
-    bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
-    if (!serviceEnabled) {
-      // Silently fallback if the GPS is turned off, as this is just a default fetcher.
-      // We should not forcibly boot the user to settings without a custom UI explanation.
-      return null;
+    // 4. Success: Permissions granted, fetch the exact position.
+    // Wrap in try-catch to allow Geolocator to trigger the native Android Location Settings dialog.
+    // If location services are disabled, timed out, or user cancels, it falls back gracefully.
+    try {
+      final position = await Geolocator.getCurrentPosition(
+        desiredAccuracy: LocationAccuracy.high,
+        timeLimit: const Duration(seconds: 15),
+      );
+
+      // 5. Resolve the country name from the position
+      final placemarks = await _geocoding.placemarkFromCoordinates(
+        position.latitude,
+        position.longitude,
+      );
+
+      if (placemarks.isEmpty) {
+        return (null, true);
+      }
+
+      // 6. Get the first placemark and return the country name
+      final country = placemarks.first.country?.trim();
+      if (country == null || country.isEmpty) {
+        return (null, true);
+      }
+
+      return (country, true);
+    } catch (e) {
+      // Catch LocationServiceDisabledException or any other error (timeout, geocoding)
+      return (null, true);
     }
-
-    // 5. Success: Permissions granted, fetch the exact position
-    // Use LocationAccuracy.high for tracking/navigation, or low/medium to save battery.
-    final position = await Geolocator.getCurrentPosition(
-      desiredAccuracy: LocationAccuracy.high,
-      timeLimit: Duration(seconds: 15),
-    );
-
-    // 6. Resolve the country name from the position
-    final placemarks = await _geocoding.placemarkFromCoordinates(
-      position.latitude,
-      position.longitude,
-    );
-
-    if (placemarks.isEmpty) {
-      return null;
-    }
-
-    // 7. Get the first placemark and return the country name
-    final country = placemarks.first.country?.trim();
-    if (country == null || country.isEmpty) {
-      return null;
-    }
-
-    return country;
   }
 }

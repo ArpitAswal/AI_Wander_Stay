@@ -62,6 +62,12 @@ class AppColors {
   static const Color darkWarning = Color(0xFFD97706);
   static const Color info = Color(0xFF3B82F6);
 
+  // Bottom Sheet Custom Colors
+  static const Color bottomSheetBgLight = Color(0XFFF5F5F5);
+  static const Color bottomSheetBgDark = Color(0xFF131313);
+  static const Color bottomSheetCardLight = Color(0xFFFFFFFF);
+  static const Color bottomSheetCardDark = Color(0xFF232323);
+
   // Authentication Background Gradients
   static const LinearGradient lightGradient = LinearGradient(
     begin: Alignment.topLeft,

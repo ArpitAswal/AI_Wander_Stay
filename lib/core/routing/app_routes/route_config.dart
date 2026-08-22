@@ -324,8 +324,7 @@ final GoRouter router = GoRouter(
                     storageService: context.read<LocalStorageService>(),
                     locationService: context.read<DeviceLocationService>(),
                   );
-                  // cubit.loadFeaturedStays();
-                  cubit.proceedWithLocation();
+                  cubit.locationServiceEnable();
                   return cubit;
                 },
                 child: const HomeScreen(),

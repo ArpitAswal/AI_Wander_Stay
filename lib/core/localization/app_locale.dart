@@ -48,6 +48,16 @@ abstract class AppLocale {
   /// Critical subsystem loading failure error message.
   static const String criticalSubsystemError = 'critical_subsystem_error';
 
+  static const String locationRequired = 'location_required';
+  static const String locationDenied = 'location_denied';
+  static const String locationExplanation = 'location_explanation';
+  static const String continueLabel = 'continue_label';
+  static const String cancelLabel = 'cancel_label';
+  static const String gotoSettings = 'go_to_settings';
+  static const String locationPermissionOff = 'location_permission_off';
+  static const String enableLocationRationale = 'enable_location_rationale';
+  static const String enableLabel = 'enable_label';
+
   // ── Onboarding Keys ────────────────────────────────────────────────────────
 
   /// Headline for onboarding slide 1.
@@ -278,6 +288,17 @@ abstract class AppLocale {
     initializationError: 'Initialization Error',
     criticalSubsystemError:
         'A critical subsystem failed to load. Please restart the app.',
+    locationRequired: 'Location Required',
+    locationDenied: 'Location permission denied',
+    locationExplanation:
+        'Location permission is required to automatically search and discover stays near you. Please enable it from the \'Settings\' section of your phone.',
+    continueLabel: 'Go to settings',
+    cancelLabel: 'Cancel',
+    gotoSettings: 'Go to Settings',
+    locationPermissionOff: 'Location permission is off',
+    enableLocationRationale:
+        'Enable your location permission for a better experience.',
+    enableLabel: 'Enable',
 
     // Onboarding
     onboardingTitle1: 'Discover Amazing Places',
@@ -406,6 +427,16 @@ abstract class AppLocale {
     initializationError: 'प्रारंभीकरण त्रुटि',
     criticalSubsystemError:
         'एक महत्वपूर्ण उपप्रणाली लोड होने में विफल रही। कृपया ऐप पुनः प्रारंभ करें।',
+    locationRequired: 'स्थान अनुमति आवश्यक',
+    locationDenied: 'स्थान अनुमति अस्वीकृत',
+    locationExplanation:
+        'आपके आस-पास के होटलों और स्टे को खोजने के लिए स्थान अनुमति आवश्यक है। कृपया इसे अपने फ़ोन के \'सेटिंग्स\' अनुभाग से सक्षम करें।',
+    continueLabel: 'सेटिंग्स पर जाएं',
+    cancelLabel: 'रद्द करें',
+    locationPermissionOff: 'स्थान अनुमति बंद है',
+    enableLocationRationale:
+        'बेहतर अनुभव के लिए अपने स्थान की अनुमति चालू करें।',
+    enableLabel: 'सक्षम करें',
 
     // Onboarding
     onboardingTitle1: 'अद्भुत जगहें खोजें',

@@ -37,4 +37,7 @@ class AppAssets {
 
   /// Apple Logo for social login buttons.
   static const String APPLE_LOGO = 'assets/app_images/apple_logo.png';
+
+  /// Location off logo for location permissions.
+  static const String locationOff = 'assets/app_images/location_off.png';
 }

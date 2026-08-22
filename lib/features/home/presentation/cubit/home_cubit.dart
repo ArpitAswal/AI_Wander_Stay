@@ -10,6 +10,7 @@ import 'package:wander_stay/core/services/device_location_service.dart';
 import '../../../../core/services/storage_service.dart';
 import '../../domain/entities/hotel_destination_entity.dart';
 import '../../domain/repositories/home_repository.dart';
+import 'package:geolocator/geolocator.dart';
 
 part 'home_state.dart';
 
@@ -19,48 +20,53 @@ part 'home_state.dart';
 /// refresh the active search without retyping the same place.
 class HomeCubit extends Cubit<HomeState> {
   final HomeRepository _homeRepository;
-  final LocalStorageService _storageService;
   final DeviceLocationService _locationService;
 
   HomeCubit({
     required HomeRepository homeRepository,
     required LocalStorageService storageService,
     required DeviceLocationService locationService,
-  })  : _homeRepository = homeRepository,
-        _storageService = storageService,
-        _locationService = locationService,
-        super(HomeInitial());
+  }) : _homeRepository = homeRepository,
+       _locationService = locationService,
+       super(HomeInitial());
 
-  /// Loads the featured destination so the HomePage shows results immediately.
-  Future<void> loadFeaturedStays() async {
-    final storedQuery = _storageService.defaultHomeSearchQuery;
- 
-    // If no stored query exists, it means the user hasn't gone through
-    // the location flow yet. Pause and ask for permission via UI.
-    if (storedQuery == null || storedQuery.trim().isEmpty) {
-      emit(HomeLocationRequested());
-      return;
-    }
- 
-    await _searchWithQuery(storedQuery);
+  /// Open Device Settings to enable the location permission.
+  Future<void> openSetting() async {
+    await _locationService.openAppSettings();
   }
 
-  /// Triggered after the user acknowledges the location rationale dialog.
-  Future<void> proceedWithLocation() async {
-    // Show loading spinner underneath the OS permission dialog
-    emit(HomeLoading(AppConstants.fallbackCountry));
-    
-    final resolvedCountry = await _locationService.getCurrentLocation();
+  Future<LocationPermission> getPermission() async {
+    return await _locationService.checkPermission();
+  }
 
-    // await _storageService.setDefaultHomeSearchQuery(query);
-    developer.log('Location query resolved to: ${resolvedCountry?.trim() ?? AppConstants.fallbackCountry}', name: 'HomeCubit');
-    
-    await _searchWithQuery(resolvedCountry);
+  Future<void> locationServiceEnable() async {
+    // emit(HomeLoading(AppConstants.fallbackCountry));
+    final enabled = await _locationService.isLocationServiceEnabled();
+    if (!enabled) {
+      emit(HomeLocationDenied());
+      return;
+    } else {
+      proceedWithLocation();
+    }
+  }
+
+  /// Triggered after the user acknowledges the location rationale dialog or on app start.
+  Future<void> proceedWithLocation() async {
+    final (String?, bool) resolvedCountry = await _locationService
+        .getCurrentLocation();
+
+    // Set the flag that we are prompting the user
+
+    if (resolvedCountry.$1 == null && resolvedCountry.$2 == false) {
+      emit(HomeLocationRequested());
+    } else {
+      await _searchWithQuery('${resolvedCountry.$1} Country');
+    }
   }
 
   /// Initiates a search for stays in the given destination query.
   Future<void> searchHotelsRequested(String cityCode) async {
-    final query =  cityCode.trim();
+    final query = cityCode.trim();
     await _searchWithQuery(query);
   }
 
@@ -70,14 +76,12 @@ class HomeCubit extends Cubit<HomeState> {
   }
 
   Future<void> _searchWithQuery(String? searchQuery) async {
-
     final query = (searchQuery == null || searchQuery.trim().isEmpty)
         ? AppConstants.fallbackCountry
         : searchQuery.trim();
 
     emit(HomeLoading(query));
     try {
-
       final destinationResult = await _homeRepository.searchHotelDestinations(
         destinationQuery: query,
       );

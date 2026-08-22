@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:wander_stay/core/constants/app_assets.dart';
 
 import '../../shared/models/image_view_model.dart';
 import '../../shared/widgets/image_view.dart';
 
+import '../theme/app_colors.dart';
 import 'media_query_extension.dart';
 
 /// Extension methods on [BuildContext] for creating themed, reusable widgets.
@@ -100,41 +102,50 @@ extension WidgetExtensions on BuildContext {
   }) {
     final theme = Theme.of(this);
 
-    return ElevatedButton(
-      onPressed: isLoading ? null : onPressed,
-      style:
-          (padding != null ||
-              align != null ||
-              background != null ||
-              foreground != null)
-          ? theme.elevatedButtonTheme.style?.copyWith(
-              alignment: align,
-              padding: WidgetStatePropertyAll(padding),
-              backgroundColor: WidgetStatePropertyAll(background),
-              foregroundColor: WidgetStatePropertyAll(foreground),
-            )
-          : theme.elevatedButtonTheme.style,
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          if (icon != null) ...[
-            Icon(icon),
-            const SizedBox(width: 8),
-          ] else if (faIcon != null) ...[
-            FaIcon(faIcon),
-            const SizedBox(width: 8),
-          ] else if (imgIcon != null) ...[
-            ImageView(
-              image: ImageViewData.asset(imgIcon),
-              height: isTablet ? 32 : 28,
-              width: isTablet ? 32 : 28,
-              color: imgColor,
+    return SizedBox(
+      width: width ?? double.infinity,
+      child: ElevatedButton(
+        onPressed: isLoading ? null : onPressed,
+        style:
+            (padding != null ||
+                align != null ||
+                background != null ||
+                foreground != null)
+            ? theme.elevatedButtonTheme.style?.copyWith(
+                alignment: align,
+                padding: WidgetStatePropertyAll(padding),
+                backgroundColor: WidgetStatePropertyAll(background),
+                foregroundColor: WidgetStatePropertyAll(foreground),
+              )
+            : theme.elevatedButtonTheme.style,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            if (icon != null) ...[
+              Icon(icon),
+              const SizedBox(width: 8),
+            ] else if (faIcon != null) ...[
+              FaIcon(faIcon),
+              const SizedBox(width: 8),
+            ] else if (imgIcon != null) ...[
+              ImageView(
+                image: ImageViewData.asset(imgIcon),
+                height: isTablet ? 32 : 28,
+                width: isTablet ? 32 : 28,
+                color: imgColor,
+              ),
+              const SizedBox(width: 8),
+            ],
+            Text(
+              label,
+              overflow: TextOverflow.ellipsis,
+              style: theme.textTheme.titleSmall?.copyWith(
+                fontWeight: FontWeight.w600,
+              ),
             ),
-            const SizedBox(width: 8),
           ],
-          Text(label, overflow: TextOverflow.ellipsis),
-        ],
+        ),
       ),
     );
   }
@@ -152,26 +163,29 @@ extension WidgetExtensions on BuildContext {
   }) {
     final theme = Theme.of(this);
 
-    return OutlinedButton(
-      onPressed: onPressed,
-      style: theme.outlinedButtonTheme.style?.copyWith(
-        foregroundColor: color != null ? WidgetStatePropertyAll(color) : null,
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          if (icon != null) ...[
-            Icon(icon, size: isTablet ? 28 : 21),
-            const SizedBox(width: 8),
-          ],
-          Text(
-            label,
-            style: theme.textTheme.titleSmall?.copyWith(
-              fontWeight: FontWeight.w600,
+    return SizedBox(
+      width: width ?? double.infinity,
+      child: OutlinedButton(
+        onPressed: onPressed,
+        style: theme.outlinedButtonTheme.style?.copyWith(
+          foregroundColor: color != null ? WidgetStatePropertyAll(color) : null,
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            if (icon != null) ...[
+              Icon(icon, size: isTablet ? 28 : 21),
+              const SizedBox(width: 8),
+            ],
+            Text(
+              label,
+              style: theme.textTheme.titleSmall?.copyWith(
+                fontWeight: FontWeight.w600,
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -185,21 +199,24 @@ extension WidgetExtensions on BuildContext {
     IconData? icon,
     double? height,
     double? width,
+    TextStyle? btnTextStyle,
   }) {
     height = isTablet ? 62 : 44;
-    return SizedBox(
-      width: width ?? double.infinity,
-      height: height,
-      child: ElevatedButton(
-        onPressed: onPressed,
-        style: ElevatedButton.styleFrom(
-          elevation: 0,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(14),
-          ),
+    return GestureDetector(
+      onTap: onPressed,
+      child: Container(
+        width: width ?? double.infinity,
+        height: height,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(14),
+          color: Colors.red,
         ),
+        padding: EdgeInsets.zero,
+        alignment: Alignment.center,
         child: Row(
-          mainAxisSize: MainAxisSize.min,
+          mainAxisAlignment: MainAxisAlignment.center,
+          mainAxisSize: MainAxisSize.max,
+          crossAxisAlignment: CrossAxisAlignment.center,
           children: [
             if (icon != null) ...[
               Icon(icon, size: isTablet ? 32 : 21),
@@ -207,9 +224,12 @@ extension WidgetExtensions on BuildContext {
             ],
             Text(
               label,
-              style: Theme.of(
-                this,
-              ).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600),
+              style:
+                  btnTextStyle ??
+                  theme.textTheme.titleSmall?.copyWith(
+                    fontWeight: FontWeight.w600,
+                    color: Colors.white,
+                  ),
             ),
           ],
         ),
@@ -259,5 +279,228 @@ extension WidgetExtensions on BuildContext {
 
   Widget sizedBoxSpace({double width = 0.0, double height = 0.0}) {
     return SizedBox(height: height, width: width);
+  }
+
+  /// Shows a localized rationale dialog explaining why location permission is needed.
+  void showRationaleDialog({
+    required String title,
+    required String content,
+    required String confirmLabel,
+    required String cancelLabel,
+    required VoidCallback onConfirm,
+    required VoidCallback onCancel,
+    AlignmentGeometry titleAlign = Alignment.center,
+  }) {
+    showDialog(
+      context: this,
+      barrierDismissible: false,
+      builder: (dialogContext) {
+        final theme = Theme.of(this);
+        return Dialog(
+          backgroundColor: theme.colorScheme.surface,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16.0),
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 24.0,
+                  vertical: 24.0,
+                ),
+                child: Column(
+                  children: [
+                    Text(
+                      title,
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        color: theme.colorScheme.onSurface,
+                        fontSize: 18.0,
+                      ),
+                      textAlign: TextAlign.center,
+                    ),
+                    const SizedBox(height: 12.0),
+                    Text(
+                      content,
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
+                        height: 1.4,
+                      ),
+                      textAlign: TextAlign.left,
+                    ),
+                  ],
+                ),
+              ),
+              Divider(
+                height: 1.0,
+                thickness: 1.0,
+                color: AppColors.neutral.withValues(alpha: 0.3),
+              ),
+              IntrinsicHeight(
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: InkWell(
+                        onTap: () {
+                          Navigator.of(dialogContext).pop();
+                          onCancel();
+                        },
+                        borderRadius: const BorderRadius.only(
+                          bottomLeft: Radius.circular(16.0),
+                        ),
+                        child: Container(
+                          height: 52.0,
+                          alignment: Alignment.center,
+                          child: Text(
+                            cancelLabel,
+                            style: theme.textTheme.labelMedium?.copyWith(
+                              color: theme.colorScheme.onSurfaceVariant,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                    VerticalDivider(
+                      width: 1.0,
+                      thickness: 1.0,
+                      color: AppColors.neutral.withValues(alpha: 0.3),
+                    ),
+                    Expanded(
+                      child: InkWell(
+                        onTap: () {
+                          Navigator.of(dialogContext).pop();
+                          onConfirm();
+                        },
+                        borderRadius: const BorderRadius.only(
+                          bottomRight: Radius.circular(16.0),
+                        ),
+                        child: Container(
+                          height: 52.0,
+                          alignment: Alignment.center,
+                          child: Text(
+                            confirmLabel,
+                            style: theme.textTheme.labelMedium?.copyWith(
+                              color: theme.colorScheme.primary,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  void showCustomBottomSheet({
+    required BuildContext context,
+    required VoidCallback action,
+    required String title,
+    required String subtitle,
+    required String btnLabel,
+    TextStyle? btnTextStyle,
+  }) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+
+    showBottomSheet(
+      context: context,
+      backgroundColor: isDark
+          ? AppColors.bottomSheetBgDark
+          : AppColors.bottomSheetBgLight,
+      enableDrag: true,
+      showDragHandle: false,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.only(
+          topLeft: Radius.circular(context.screenWidth * 0.04),
+          topRight: Radius.circular(context.screenWidth * 0.04),
+        ),
+      ),
+      constraints: BoxConstraints(
+        maxHeight: context.screenHeight * 0.4,
+        maxWidth: context.screenWidth,
+      ),
+      builder: (BuildContext context) {
+        return Container(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.only(
+              topLeft: Radius.circular(context.screenWidth * 0.04),
+              topRight: Radius.circular(context.screenWidth * 0.04),
+            ),
+            shape: BoxShape.rectangle,
+            border: Border.all(color: Colors.transparent),
+          ),
+          padding: EdgeInsets.all(8.0),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              SizedBox(
+                width: context.screenWidth,
+                child: Card(
+                  color: isDark
+                      ? AppColors.bottomSheetCardDark
+                      : AppColors.bottomSheetCardLight,
+                  elevation: isDark ? 0.0 : 2.0,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(16.0),
+                  ),
+                  child: Padding(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: 12.0,
+                      vertical: 16.0,
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.max,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        ImageView(
+                          image: ImageViewData.asset(AppAssets.locationOff),
+                          width: 44,
+                          height: 44,
+                        ),
+                        SizedBox(width: 12.0),
+                        Expanded(
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            mainAxisAlignment: MainAxisAlignment.start,
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                title,
+                                style: theme.textTheme.bodyLarge?.copyWith(
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                              SizedBox(height: 2.0),
+                              Text(subtitle, style: theme.textTheme.bodySmall),
+                            ],
+                          ),
+                        ),
+                        SizedBox(width: 12.0),
+                        context.themedDangerButton(
+                          label: btnLabel,
+                          onPressed: action,
+                          width: context.screenWidth * 0.2,
+                          btnTextStyle: btnTextStyle,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
   }
 }

@@ -1,3 +1,4 @@
+import 'dart:developer' as developer;
 import 'package:firebase_auth/firebase_auth.dart' hide AuthProvider;
 import 'package:google_sign_in/google_sign_in.dart';
 import '../../../../core/constants/app_secrets.dart';
@@ -114,6 +115,12 @@ class AuthRepositoryImpl implements AuthRepository {
   @override
   Future<AppUser> signInWithEmail(String email, String password) async {
     try {
+      // Log and print the auth request details (excluding sensitive password info)
+      developer.log(
+        'Auth Request: Sign In with Email ($email)',
+        name: 'AuthRepositoryImpl',
+      );
+
       // Execute email and password sign in request on Firebase Auth
       final credential = await _firebaseAuth.signInWithEmailAndPassword(
         email: email,
@@ -121,14 +128,29 @@ class AuthRepositoryImpl implements AuthRepository {
       );
       await _syncUserProfile(credential.user!, 'email');
       final profile = await _userRepository.fetchUserProfile(email);
-      if (profile != null) return profile;
-      // Map and return the authenticated user domain entity fallback
-      return _mapFirebaseUser(credential.user!);
+      final user = profile ?? _mapFirebaseUser(credential.user!);
+
+      // Log and print the successful sign-in user metadata
+      developer.log(
+        'Auth Request Success: User signed in successfully.',
+        name: 'AuthRepositoryImpl',
+      );
+      return user;
     } on FirebaseAuthException catch (e) {
-      // Intercept Firebase exception and convert to domain Failure
+      // Log and print failed Firebase Auth sign-in request details
+      developer.log(
+        'Auth Request Failed: Firebase Auth Exception',
+        name: 'AuthRepositoryImpl',
+        error: e.message,
+      );
       _handleFirebaseAuthException(e);
     } catch (e) {
-      // Catch any unexpected exception and wrap in UnknownAuthFailure
+      // Log and print unexpected sign-in errors
+      developer.log(
+        'Auth Request Failed: Unknown Exception',
+        name: 'AuthRepositoryImpl',
+        error: e,
+      );
       throw const UnknownAuthFailure();
     }
   }
@@ -136,6 +158,12 @@ class AuthRepositoryImpl implements AuthRepository {
   @override
   Future<AppUser> signUpWithEmail(String email, String password) async {
     try {
+      // Log and print the signup request details
+      developer.log(
+        'Auth Request: Sign Up with Email ($email)',
+        name: 'AuthRepositoryImpl',
+      );
+
       // Create a new user account with email and password on Firebase
       final credential = await _firebaseAuth.createUserWithEmailAndPassword(
         email: email,
@@ -145,14 +173,29 @@ class AuthRepositoryImpl implements AuthRepository {
       await credential.user?.sendEmailVerification();
       await _syncUserProfile(credential.user!, 'email');
       final profile = await _userRepository.fetchUserProfile(email);
-      if (profile != null) return profile;
-      // Map and return the newly created user domain entity fallback
-      return _mapFirebaseUser(credential.user!);
+      final user = profile ?? _mapFirebaseUser(credential.user!);
+
+      // Log and print successful registration details
+      developer.log(
+        'Auth Request Success: User registered successfully.',
+        name: 'AuthRepositoryImpl',
+      );
+      return user;
     } on FirebaseAuthException catch (e) {
-      // Intercept Firebase exception and convert to domain Failure
+      // Log and print failed registration details
+      developer.log(
+        'Auth Request Failed: Firebase Auth Exception',
+        name: 'AuthRepositoryImpl',
+        error: e,
+      );
       _handleFirebaseAuthException(e);
     } catch (e) {
-      // Catch any unexpected exception and wrap in UnknownAuthFailure
+      // Log and print unexpected registration errors
+      developer.log(
+        'Auth Request Failed: Unknown Exception',
+        name: 'AuthRepositoryImpl',
+        error: e,
+      );
       throw const UnknownAuthFailure();
     }
   }
@@ -160,6 +203,12 @@ class AuthRepositoryImpl implements AuthRepository {
   @override
   Future<AppUser> signInWithGoogle() async {
     try {
+      // Log and print the Google sign in request initiation
+      developer.log(
+        'Auth Request: Sign In with Google',
+        name: 'AuthRepositoryImpl',
+      );
+
       // Initialize the Google Sign-In singleton before calling authenticate().
       // _ensureGoogleSignInInitialized() is idempotent — safe to call on every sign-in.
       await _ensureGoogleSignInInitialized();
@@ -201,11 +250,21 @@ class AuthRepositoryImpl implements AuthRepository {
       final profile = await _userRepository.fetchUserProfile(
         userCredential.user!.email!,
       );
-      if (profile != null) return profile;
+      final user = profile ?? _mapFirebaseUser(userCredential.user!);
 
-      // Map and return the authenticated user domain entity fallback
-      return _mapFirebaseUser(userCredential.user!);
+      // Log and print the success response confirmation
+      developer.log(
+        'Auth Request Success: Google user signed in successfully.',
+        name: 'AuthRepositoryImpl',
+      );
+      return user;
     } on GoogleSignInException catch (e) {
+      // Log and print Google sign in exception
+      developer.log(
+        'Auth Request Failed: Google Sign In Exception',
+        name: 'AuthRepositoryImpl',
+        error: e,
+      );
       // Handle v7 typed GoogleSignInException — check code for user cancellation
       if (e.code == GoogleSignInExceptionCode.canceled) {
         throw const GoogleSignInAbortedFailure();
@@ -213,9 +272,21 @@ class AuthRepositoryImpl implements AuthRepository {
       // All other GoogleSignInException codes map to a generic sign-in failure
       throw const GoogleSignInFailedFailure();
     } on FirebaseAuthException catch (e) {
+      // Log and print Firebase Auth exception
+      developer.log(
+        'Auth Request Failed: Firebase Auth Exception',
+        name: 'AuthRepositoryImpl',
+        error: e,
+      );
       // Handle Firebase specific errors
       _handleFirebaseAuthException(e);
     } catch (e) {
+      // Log and print unexpected sign-in errors
+      developer.log(
+        'Auth Request Failed: Unknown Exception',
+        name: 'AuthRepositoryImpl',
+        error: e,
+      );
       // Re-throw if already a Failure instance (avoids double-wrapping)
       if (e is Failure) rethrow;
       // Wrap remaining unhandled exceptions in UnknownAuthFailure

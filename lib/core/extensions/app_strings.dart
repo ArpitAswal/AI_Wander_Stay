@@ -69,6 +69,19 @@ class AppStrings {
   String get criticalSubsystemError =>
       AppLocale.criticalSubsystemError.getString(_context);
 
+  String get locationRequired => AppLocale.locationRequired.getString(_context);
+  String get locationExplanation =>
+      AppLocale.locationExplanation.getString(_context);
+  String get continueLabel => AppLocale.continueLabel.getString(_context);
+  String get cancelLabel => AppLocale.cancelLabel.getString(_context);
+  String get locationDenied => AppLocale.locationDenied.getString(_context);
+  String get gotoSettings => AppLocale.gotoSettings.getString(_context);
+  String get locationPermissionOff =>
+      AppLocale.locationPermissionOff.getString(_context);
+  String get enableLocationRationale =>
+      AppLocale.enableLocationRationale.getString(_context);
+  String get enableLabel => AppLocale.enableLabel.getString(_context);
+
   // ── Onboarding Getters ────────────────────────────────────────────────────
 
   /// Headline for onboarding slide 1.

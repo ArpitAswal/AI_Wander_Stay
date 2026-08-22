@@ -1,9 +1,15 @@
+import 'dart:developer' as developer;
+
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:geolocator/geolocator.dart';
+import 'package:go_router/go_router.dart';
+import 'package:wander_stay/core/extensions/media_query_extension.dart';
 
 import '../../../../core/constants/app_dimens.dart';
 import '../../../../core/extensions/app_strings.dart';
+import '../../../../core/extensions/inbuilt_widget_extension.dart';
 import '../cubit/home_cubit.dart';
 import '../widgets/city_search.dart';
 import '../widgets/hotel_card.dart';
@@ -14,8 +20,54 @@ import '../widgets/hotel_card.dart';
 /// this screen is a pure presentation component. It relies on the global session state
 /// managed at the app level. Authentication actions (like sign out) are owned exclusively
 /// by the Profile section, keeping the Home codebase decoupled.
-class HomeScreen extends StatelessWidget {
+class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
+
+  @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
+  late final AppLifecycleListener _listener;
+  bool _didOpenSettings = false;
+
+  @override
+  void initState() {
+    super.initState();
+    // Initialize the listener with explicit callbacks
+    _listener = AppLifecycleListener(
+      onResume: () => developer.log('App returned to the foreground'),
+      onPause: () => developer.log('App is paused in the background'),
+      onHide: () => developer.log('App is hidden from view'),
+      onInactive: () =>
+          developer.log('App lost focus but is partially visible'),
+      onDetach: () => developer.log('App is detached from the engine'),
+      onRestart: () => developer.log('App is restarting'),
+      onShow: () => developer.log('App is showing'),
+      onStateChange: (AppLifecycleState state) {
+        checkPermission(state);
+      },
+    );
+  }
+
+  Future<void> checkPermission(AppLifecycleState state) async {
+    if (state == AppLifecycleState.resumed && _didOpenSettings) {
+      _didOpenSettings = false;
+      final cubit = context.read<HomeCubit>();
+      final permission = await cubit.getPermission();
+      if (!mounted) return;
+      if (LocationPermission.always == permission ||
+          LocationPermission.whileInUse == permission) {
+        cubit.proceedWithLocation();
+      }
+    }
+  }
+
+  @override
+  void dispose() {
+    _listener.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -23,30 +75,42 @@ class HomeScreen extends StatelessWidget {
     final displayName = user?.displayName ?? user?.email ?? '';
 
     return BlocListener<HomeCubit, HomeState>(
-      listenWhen: (previous, current) => current is HomeLocationRequested,
+      listenWhen: (previous, current) =>
+          current is HomeLocationRequested || current is HomeLocationDenied,
       listener: (context, state) {
         if (state is HomeLocationRequested) {
-          showDialog(
-            context: context,
-            barrierDismissible: false,
-            builder: (dialogContext) {
-              return AlertDialog(
-                title: const Text('Location Required'),
-                content: const Text(
-                  'We need your location to find precise hotel data near you. '
-                  'Please allow location access on the next screen.',
-                ),
-                actions: [
-                  TextButton(
-                    onPressed: () {
-                      Navigator.of(dialogContext).pop();
-                      context.read<HomeCubit>().proceedWithLocation();
-                    },
-                    child: const Text('Continue'),
-                  ),
-                ],
-              );
+          context.showRationaleDialog(
+            title: context.strings.locationDenied,
+            content: context.strings.locationExplanation,
+            confirmLabel: context.strings.gotoSettings,
+            cancelLabel: context.strings.cancelLabel,
+            titleAlign: Alignment.center,
+            onConfirm: () {
+              _didOpenSettings = true;
+              context.read<HomeCubit>().openSetting();
             },
+            onCancel: () {
+              if (context.canPop()) {
+                context.pop();
+              }
+            },
+          );
+        } else if (state is HomeLocationDenied) {
+          context.showCustomBottomSheet(
+            context: context,
+            action: () {
+              context.read<HomeCubit>().proceedWithLocation();
+              if (context.canPop()) {
+                context.pop();
+              }
+            },
+            title: context.strings.locationPermissionOff,
+            subtitle: context.strings.enableLocationRationale,
+            btnLabel: context.strings.enableLabel,
+            btnTextStyle: context.textTheme.labelSmall?.copyWith(
+              color: Colors.white,
+              fontWeight: FontWeight.w600,
+            ),
           );
         }
       },
@@ -100,8 +164,9 @@ class HomeScreen extends StatelessWidget {
                                 color: Theme.of(context).colorScheme.error,
                               ),
                               const SizedBox(height: AppDimens.paddingSmall),
+                              // Look up the dynamic error translation key (e.g. 'network_error') in the localization map
                               Text(
-                                state.message,
+                                context.strings[state.message],
                                 style: TextStyle(
                                   color: Theme.of(context).colorScheme.error,
                                 ),
