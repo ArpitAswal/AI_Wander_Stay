@@ -25,11 +25,12 @@ extension WidgetExtensions on BuildContext {
   Widget themedTextField({
     required TextEditingController controller,
     String? label,
-    IconData? prefixIcon,
+    Widget? prefixIcon,
     String? hint,
     TextInputType keyboardType = TextInputType.text,
     String? Function(String?)? validator,
     void Function(String)? onChanged,
+    void Function(String)? onSubmitted,
     int? maxLength,
     int? maxLines = 1,
     bool obscureText = false,
@@ -43,7 +44,7 @@ extension WidgetExtensions on BuildContext {
     EdgeInsets? contentPad,
     ScrollController? scrollController,
     ScrollPhysics? scrollPhysics,
-    FocusNode? focus,
+    FocusNode? focus, TextInputAction inputAction = TextInputAction.done,
   }) {
     return TextFormField(
       controller: controller,
@@ -61,12 +62,14 @@ extension WidgetExtensions on BuildContext {
       textCapitalization: textCapitalization,
       inputFormatters: inputFormatters,
       style: theme.textTheme.bodyLarge,
+      textInputAction: inputAction,
+      onFieldSubmitted: onSubmitted,
       decoration: InputDecoration(
         labelText: label,
         hintText: hint,
         errorText: errorText,
         counterText: maxLength != null ? null : '',
-        prefixIcon: prefixIcon != null ? Icon(prefixIcon) : null,
+        prefixIcon: prefixIcon,
         suffixIcon: suffixIcon,
         border: border,
         enabledBorder: border,

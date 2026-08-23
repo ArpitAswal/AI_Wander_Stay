@@ -192,7 +192,7 @@ abstract class AppLocale {
   static const String recommendedForYou = 'recommended_for_you';
   static const String noListingsAvailable = 'no_listings_available';
   static const String featuredStaysEmptyHint = 'featured_stays_empty_hint';
-  static const String loadingStaysFor = 'loading_stays_for';
+  static const String updatingStays = 'updating_stays';
   static const String searchAgainFor = 'search_again_for';
 
   // ── Stub Screen Keys ───────────────────────────────────────────────────────
@@ -284,7 +284,7 @@ abstract class AppLocale {
     confirmPassword: 'Confirm Password',
     fullName: 'Full Name',
     homeTitle: 'Home',
-    welcomeMessage: 'Welcome to WanderStay!',
+    welcomeMessage: 'Welcome to WanderStay',
     initializationError: 'Initialization Error',
     criticalSubsystemError:
         'A critical subsystem failed to load. Please restart the app.',
@@ -385,7 +385,7 @@ abstract class AppLocale {
     noListingsAvailable: 'No listings available yet.',
     featuredStaysEmptyHint:
         'Search a city or destination to discover featured stays.',
-    loadingStaysFor: 'Loading stays for',
+    updatingStays: 'Updating Stays...',
     searchAgainFor: 'Search again for',
 
     // Stub Screens
@@ -393,7 +393,7 @@ abstract class AppLocale {
     notAvailableMessage: 'This section is not yet available.',
 
     // Booking.com / Home Search Keys
-    enterCityCode: 'Enter city or destination (e.g. Dubai, Paris)',
+    enterCityCode: 'Enter city, country or destination (e.g. Dubai)',
     search: 'Search',
     price: 'Price',
     dates: 'Dates',
@@ -423,7 +423,7 @@ abstract class AppLocale {
     confirmPassword: 'पासवर्ड की पुष्टि करें',
     fullName: 'पूरा नाम',
     homeTitle: 'होम',
-    welcomeMessage: 'वंडरस्टे में आपका स्वागत है!',
+    welcomeMessage: 'वंडरस्टे में आपका स्वागत है',
     initializationError: 'प्रारंभीकरण त्रुटि',
     criticalSubsystemError:
         'एक महत्वपूर्ण उपप्रणाली लोड होने में विफल रही। कृपया ऐप पुनः प्रारंभ करें।',
@@ -525,7 +525,7 @@ abstract class AppLocale {
     recommendedForYou: 'आपके लिए अनुशंसित',
     noListingsAvailable: 'अभी कोई लिस्टिंग उपलब्ध नहीं है।',
     featuredStaysEmptyHint: 'विशेष स्टे देखने के लिए शहर या डेस्टिनेशन खोजें।',
-    loadingStaysFor: 'स्टे लोड हो रहे हैं:',
+    updatingStays: 'स्टे अपडेट हो रहे हैं...',
     searchAgainFor: 'फिर से खोजें:',
 
     // Stub Screens
@@ -533,7 +533,7 @@ abstract class AppLocale {
     notAvailableMessage: 'यह अनुभाग अभी उपलब्ध नहीं है।',
 
     // Booking.com / Home Search Keys
-    enterCityCode: 'शहर या डेस्टिनेशन दर्ज करें (जैसे Dubai, Paris)',
+    enterCityCode: 'शहर, देश या डेस्टिनेशन दर्ज करें (जैसे Dubai)',
     search: 'खोजें',
     price: 'मूल्य',
     dates: 'तिथियां',

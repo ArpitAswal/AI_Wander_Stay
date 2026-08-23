@@ -40,4 +40,7 @@ class AppAssets {
 
   /// Location off logo for location permissions.
   static const String locationOff = 'assets/app_images/location_off.png';
+
+  /// App logo for placeholders.
+  static const String placeholder = 'assets/app_images/placeholder.png';
 }

@@ -52,10 +52,4 @@ class AppDimens {
 
   /// Avatar placeholder icon size (50.0).
   static const double iconSizeAvatar = 50.0;
-
-  /// Font size (22.0) for profile headers.
-  static const double fontSizeHeader = 22.0;
-
-  /// Font size (18.0) for section subheaders.
-  static const double fontSizeSubheader = 18.0;
 }

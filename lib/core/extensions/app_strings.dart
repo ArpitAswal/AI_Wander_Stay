@@ -317,7 +317,7 @@ class AppStrings {
       AppLocale.featuredStaysEmptyHint.getString(_context);
 
   /// Status text shown while a query is loading.
-  String get loadingStaysFor => AppLocale.loadingStaysFor.getString(_context);
+  String get updatingStays => AppLocale.updatingStays.getString(_context);
 
   /// Follow-up prompt after a failed search.
   String get searchAgainFor => AppLocale.searchAgainFor.getString(_context);

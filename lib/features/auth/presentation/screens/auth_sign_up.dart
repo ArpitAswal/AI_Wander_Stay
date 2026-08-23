@@ -146,7 +146,7 @@ class _AuthSignUpScreenState extends State<AuthSignUpScreen> {
                 context.themedTextField(
                   controller: _nameController,
                   hint: context.strings.nameHint,
-                  prefixIcon: Icons.person_outline,
+                  prefixIcon: Icon(Icons.person_outline),
                   validator: (val) {
                     final key = Validators.validateName(val);
                     return key != null ? context.strings[key] : null;
@@ -165,7 +165,7 @@ class _AuthSignUpScreenState extends State<AuthSignUpScreen> {
                 context.themedTextField(
                   controller: _emailController,
                   hint: context.strings.emailHint,
-                  prefixIcon: Icons.email_outlined,
+                  prefixIcon: Icon(Icons.email_outlined),
                   keyboardType: TextInputType.emailAddress,
                   validator: (val) {
                     final key = Validators.validateEmail(val);
@@ -188,7 +188,7 @@ class _AuthSignUpScreenState extends State<AuthSignUpScreen> {
                     return context.themedTextField(
                       controller: _passwordController,
                       hint: '••••••••',
-                      prefixIcon: Icons.lock_outline,
+                      prefixIcon: Icon(Icons.lock_outline),
                       obscureText: obscure,
                       suffixIcon: IconButton(
                         onPressed: () {
@@ -221,7 +221,7 @@ class _AuthSignUpScreenState extends State<AuthSignUpScreen> {
                     return context.themedTextField(
                       controller: _confirmPasswordController,
                       hint: '••••••••',
-                      prefixIcon: Icons.swipe_left_alt_outlined,
+                      prefixIcon: Icon(Icons.swipe_left_alt_outlined),
                       obscureText: obscureConfirm,
                       suffixIcon: IconButton(
                         onPressed: () {

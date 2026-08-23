@@ -185,7 +185,7 @@ class _AuthSignInScreenState extends State<AuthSignInScreen> {
                 context.themedTextField(
                   controller: _emailController,
                   hint: 'nomad@wanderstay.com',
-                  prefixIcon: Icons.email_outlined,
+                  prefixIcon: Icon(Icons.email_outlined),
                   keyboardType: TextInputType.emailAddress,
                   validator: (val) {
                     final key = Validators.validateEmail(val);
@@ -226,7 +226,7 @@ class _AuthSignInScreenState extends State<AuthSignInScreen> {
                     return context.themedTextField(
                       controller: _passwordController,
                       hint: '••••••••',
-                      prefixIcon: Icons.lock_outline,
+                      prefixIcon: Icon(Icons.lock_outline),
                       obscureText: obscure,
                       suffixIcon: IconButton(
                         onPressed: () {

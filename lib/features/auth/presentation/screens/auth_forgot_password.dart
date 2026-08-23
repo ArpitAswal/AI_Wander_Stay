@@ -204,7 +204,7 @@ class _AuthForgotPasswordScreenState extends State<AuthForgotPasswordScreen> {
                 context.themedTextField(
                   controller: _emailController,
                   hint: 'nomad@wanderstay.com',
-                  prefixIcon: Icons.email_outlined,
+                  prefixIcon: Icon(Icons.email_outlined),
                   keyboardType: TextInputType.emailAddress,
                   validator: (val) {
                     final key = Validators.validateEmail(val);

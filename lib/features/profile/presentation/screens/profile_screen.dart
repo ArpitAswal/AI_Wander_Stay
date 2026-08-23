@@ -48,7 +48,7 @@ class ProfileScreen extends StatelessWidget {
             user?.displayName ?? 'User',
             textAlign: TextAlign.center,
             style: const TextStyle(
-              fontSize: AppDimens.fontSizeHeader, 
+              fontSize: 16,
               fontWeight: FontWeight.bold,
             ),
           ),

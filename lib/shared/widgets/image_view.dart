@@ -1,6 +1,11 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
 
+import 'package:loading_animation_widget/loading_animation_widget.dart';
+import 'package:wander_stay/core/extensions/media_query_extension.dart';
+
+import '../../core/constants/app_assets.dart';
+import '../../core/constants/app_dimens.dart';
 import '../../core/enums/app_enums.dart';
 import '../models/image_view_model.dart';
 
@@ -19,7 +24,6 @@ class ImageView extends StatelessWidget {
   final Widget Function(BuildContext, Widget, int?, bool)? frameBuilder;
   final Widget Function(BuildContext, Object, StackTrace?)? errorBuilder;
   final Widget Function(BuildContext, Widget, ImageChunkEvent?)? loadingBuilder;
-  final Widget Function(BuildContext)? placeholderBuilder;
 
   const ImageView({
     super.key,
@@ -34,12 +38,8 @@ class ImageView extends StatelessWidget {
     this.frameBuilder,
     this.errorBuilder,
     this.loadingBuilder,
-    this.placeholderBuilder,
     this.borderRadius,
   });
-
-  Widget _placeholder(BuildContext c) =>
-      placeholderBuilder?.call(c) ?? ImageBuilders.placeholder(c);
 
   Widget _loading(BuildContext c) =>
       loadingBuilder?.call(c, const SizedBox(), null) ??
@@ -85,8 +85,10 @@ class ImageView extends StatelessWidget {
           frameBuilder: _frame(),
           errorBuilder: (c, e, s) => _error(c),
           loadingBuilder: (c, child, progress) {
-            if (progress == null) return _loading(c);
-            return _placeholder(c);
+            // If progress is null, the image has loaded successfully — return the image child.
+            if (progress == null) return child;
+            // Otherwise, display the custom loading spinner
+            return _loading(c);
           },
         );
 
@@ -122,23 +124,39 @@ class ImageView extends StatelessWidget {
 }
 
 class ImageBuilders {
+  /// Renders a placeholder card containing the app logo.
   static Widget placeholder(BuildContext context) {
+    final theme = Theme.of(context);
     return Container(
-      color: Colors.grey.shade200,
+      color: theme.colorScheme.surfaceContainerHighest,
       alignment: Alignment.center,
-      child: const Icon(Icons.image, color: Colors.grey, size: 28),
+      child: Image.asset(
+        AppAssets.placeholder,
+        width: context.screenHeight * 0.15,
+        height: context.screenHeight * 0.15,
+        fit: BoxFit.contain,
+      ),
     );
   }
 
+  /// Renders a high-fidelity threeArchedCircle spinner from the loading_animation_widget package.
   static Widget loading(BuildContext context) {
-    return const Center(child: CircularProgressIndicator(strokeWidth: 1.4));
+    final theme = Theme.of(context);
+    return Center(
+      child: LoadingAnimationWidget.threeArchedCircle(
+        color: theme.colorScheme.primary,
+        size: 28,
+      ),
+    );
   }
 
+  /// Renders a fallback card with the Icons.hotel fallback icon.
   static Widget error(BuildContext context) {
+    final theme = Theme.of(context);
     return Container(
-      color: Colors.grey.shade300,
+      color: theme.colorScheme.surfaceContainerHighest,
       alignment: Alignment.center,
-      child: const Icon(Icons.broken_image, color: Colors.grey, size: 28),
+      child: const Icon(Icons.hotel, size: AppDimens.iconSizeAvatar),
     );
   }
 
@@ -148,11 +166,21 @@ class ImageBuilders {
     int? frame,
     bool wasSynchronouslyLoaded,
   ) {
+    // If the image is loaded synchronously (like asset images), show it immediately.
     if (wasSynchronouslyLoaded) return child;
-    return AnimatedOpacity(
-      opacity: frame == null ? 0 : 1,
-      duration: const Duration(milliseconds: 250),
-      child: child,
+
+    final isLoaded = frame != null;
+    return Stack(
+      children: [
+        // Display the app logo placeholder while the image frame is loading/decoding.
+        if (!isLoaded) Positioned.fill(child: placeholder(context)),
+        // Smoothly fade in the actual image once it is ready.
+        AnimatedOpacity(
+          opacity: isLoaded ? 1.0 : 0.0,
+          duration: const Duration(milliseconds: 250),
+          child: child,
+        ),
+      ],
     );
   }
 }

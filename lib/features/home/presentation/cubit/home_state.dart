@@ -15,34 +15,32 @@ class HomeLocationRequested extends HomeState {}
 /// Emitted while location is deniedForever and need location permissions.
 class HomeLocationDenied extends HomeState {}
 
-/// Emitted while fetching stay results from the Amadeus backend.
 class HomeLoading extends HomeState {
   final String query;
+  final List<HotelDestinationItemEntity>? oldOffers;
 
-  const HomeLoading(this.query);
+  const HomeLoading(this.query, {this.oldOffers});
 
   @override
-  List<Object> get props => [query];
+  List<Object> get props => [query, oldOffers ?? []];
 }
 
 class HomeLoaded extends HomeState {
   final List<HotelDestinationItemEntity> offers;
 
-  final String query;
-
-  const HomeLoaded(this.offers, this.query);
+  const HomeLoaded(this.offers);
 
   @override
-  List<Object> get props => [offers, query];
+  List<Object> get props => [offers];
 }
 
 class HomeFailure extends HomeState {
   final String message;
-
   final String query;
+  final List<HotelDestinationItemEntity>? oldOffers;
 
-  const HomeFailure(this.message, this.query);
+  const HomeFailure(this.message, this.query, {this.oldOffers});
 
   @override
-  List<Object> get props => [message, query];
+  List<Object> get props => [message, query, oldOffers ?? []];
 }

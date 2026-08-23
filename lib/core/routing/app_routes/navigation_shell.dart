@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:persistent_bottom_nav_bar_v2/persistent_bottom_nav_bar_v2.dart';
 
 import '../../../core/extensions/app_strings.dart';
 
@@ -28,39 +29,75 @@ class MainNavigationShell extends StatelessWidget {
   Widget build(BuildContext context) {
     // Watch localized strings using the context extension to ensure dynamic updates
     final strings = context.strings;
+    final theme = Theme.of(context);
 
     return Scaffold(
+      extendBody: true, // Allow body to scroll behind the floating nav bar
       body: navigationShell,
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: navigationShell.currentIndex,
-        onDestinationSelected: (index) => _onTap(context, index),
-        destinations: [
-          NavigationDestination(
-            icon: const Icon(Icons.home_outlined),
-            selectedIcon: const Icon(Icons.home),
-            label: strings.home,
+      bottomNavigationBar: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 12.0),
+          child: Container(
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(28.0),
+              boxShadow: [
+                BoxShadow(
+                  color: theme.brightness == Brightness.dark 
+                      ? Colors.black.withOpacity(0.5) 
+                      : Colors.black.withOpacity(0.1),
+                  blurRadius: 15,
+                  offset: const Offset(0, 8),
+                ),
+              ],
+            ),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(28.0),
+              child: Style1BottomNavBar(
+                navBarConfig: NavBarConfig(
+                  selectedIndex: navigationShell.currentIndex,
+                  onItemSelected: (index) => _onTap(context, index),
+                  items: [
+                    ItemConfig(
+                      icon: const Icon(Icons.home),
+                      inactiveIcon: const Icon(Icons.home_outlined),
+                      title: strings.home,
+                      activeForegroundColor: theme.colorScheme.primary,
+                      inactiveForegroundColor: theme.colorScheme.onSurfaceVariant,
+                    ),
+                    ItemConfig(
+                      icon: const Icon(Icons.category),
+                      inactiveIcon: const Icon(Icons.category_outlined),
+                      title: strings.categories,
+                      activeForegroundColor: theme.colorScheme.primary,
+                      inactiveForegroundColor: theme.colorScheme.onSurfaceVariant,
+                    ),
+                    ItemConfig(
+                      icon: const Icon(Icons.map),
+                      inactiveIcon: const Icon(Icons.map_outlined),
+                      title: strings.map,
+                      activeForegroundColor: theme.colorScheme.primary,
+                      inactiveForegroundColor: theme.colorScheme.onSurfaceVariant,
+                    ),
+                    ItemConfig(
+                      icon: const Icon(Icons.history),
+                      inactiveIcon: const Icon(Icons.history_outlined),
+                      title: strings.history,
+                      activeForegroundColor: theme.colorScheme.primary,
+                      inactiveForegroundColor: theme.colorScheme.onSurfaceVariant,
+                    ),
+                    ItemConfig(
+                      icon: const Icon(Icons.person),
+                      inactiveIcon: const Icon(Icons.person_outline),
+                      title: strings.profile,
+                      activeForegroundColor: theme.colorScheme.primary,
+                      inactiveForegroundColor: theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ],
+                ),
+              ),
+            ),
           ),
-          NavigationDestination(
-            icon: const Icon(Icons.category_outlined),
-            selectedIcon: const Icon(Icons.category),
-            label: strings.categories,
-          ),
-          NavigationDestination(
-            icon: const Icon(Icons.map_outlined),
-            selectedIcon: const Icon(Icons.map),
-            label: strings.map,
-          ),
-          NavigationDestination(
-            icon: const Icon(Icons.history_outlined),
-            selectedIcon: const Icon(Icons.history),
-            label: strings.history,
-          ),
-          NavigationDestination(
-            icon: const Icon(Icons.person_outline),
-            selectedIcon: const Icon(Icons.person),
-            label: strings.profile,
-          ),
-        ],
+        ),
       ),
     );
   }

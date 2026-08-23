@@ -60,27 +60,26 @@ class HomeCubit extends Cubit<HomeState> {
     if (resolvedCountry.$1 == null && resolvedCountry.$2 == false) {
       emit(HomeLocationRequested());
     } else {
-      await _searchWithQuery('${resolvedCountry.$1} Country');
+      await searchWithQuery('${resolvedCountry.$1} Country');
     }
   }
 
-  /// Initiates a search for stays in the given destination query.
-  Future<void> searchHotelsRequested(String cityCode) async {
-    final query = cityCode.trim();
-    await _searchWithQuery(query);
-  }
-
-  /// Re-runs the current search query, which powers pull-to-refresh.
-  Future<void> refreshCurrentSearch() async {
-    await _searchWithQuery('');
-  }
-
-  Future<void> _searchWithQuery(String? searchQuery) async {
+  Future<void> searchWithQuery(String? searchQuery) async {
     final query = (searchQuery == null || searchQuery.trim().isEmpty)
         ? AppConstants.fallbackCountry
         : searchQuery.trim();
-
     emit(HomeLoading(query));
+
+    List<HotelDestinationItemEntity>? currentOffers;
+    if (state is HomeLoaded) {
+      currentOffers = (state as HomeLoaded).offers;
+    } else if (state is HomeFailure) {
+      currentOffers = (state as HomeFailure).oldOffers;
+    } else if (state is HomeLoading) {
+      currentOffers = (state as HomeLoading).oldOffers;
+    }
+
+    emit(HomeLoading(query, oldOffers: currentOffers));
     try {
       final destinationResult = await _homeRepository.searchHotelDestinations(
         destinationQuery: query,
@@ -91,19 +90,19 @@ class HomeCubit extends Cubit<HomeState> {
           'API returned false status: ${destinationResult.apiMessage}',
           name: 'HomeCubit',
         );
-        emit(HomeFailure(destinationResult.apiMessage, query));
+        emit(HomeFailure(destinationResult.apiMessage, query, oldOffers: currentOffers));
       } else if (destinationResult.destinations.isEmpty) {
         developer.log(
           'Stay search returned empty for query: $query',
           name: 'HomeCubit',
         );
-        emit(HomeFailure(AppLocale.noStaysFound, query));
+        emit(HomeFailure(AppLocale.noStaysFound, query, oldOffers: currentOffers));
       } else {
         developer.log(
           'Stay search successful. Found ${destinationResult.destinations.length} offers for $query',
           name: 'HomeCubit',
         );
-        emit(HomeLoaded(destinationResult.destinations, query));
+        emit(HomeLoaded(destinationResult.destinations));
       }
     } on Failure catch (e) {
       developer.log(
@@ -111,7 +110,7 @@ class HomeCubit extends Cubit<HomeState> {
         name: 'HomeCubit',
         error: e,
       );
-      emit(HomeFailure(e.messageKey, query));
+      emit(HomeFailure(e.messageKey, query, oldOffers: currentOffers));
     } catch (e, stackTrace) {
       developer.log(
         'Unexpected failure during search',
@@ -119,7 +118,7 @@ class HomeCubit extends Cubit<HomeState> {
         error: e,
         stackTrace: stackTrace,
       );
-      emit(HomeFailure(AppLocale.bookingServiceUnavailable, query));
+      emit(HomeFailure(AppLocale.bookingServiceUnavailable, query, oldOffers: currentOffers));
     }
   }
 }
