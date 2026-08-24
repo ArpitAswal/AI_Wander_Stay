@@ -5,48 +5,34 @@ import 'package:flutter_localization/flutter_localization.dart';
 
 import '../extensions/media_query_extension.dart';
 import '../theme/app_colors.dart';
-
-// =============================================================================
-// ENUMS & CONFIG
-// =============================================================================
+import '../localization/app_locale.dart';
 
 /// Message severity / type.
 enum MessageType { success, error, warning }
 
 /// Which screen edge the message occupies.
-enum _Slot { top, bottom }
+enum MessageSlot { top, bottom }
 
-/// Which notification channel the message belongs to.
-enum _Channel { snackbar, toast }
-
-/// Message configuration.
+/// Configuration representing a requested message overlay.
 class MessageConfig {
   final String message;
   final MessageType type;
   final Duration duration;
   final String? actionLabel;
   final VoidCallback? onAction;
+  final MessageSlot slot;
 
   const MessageConfig({
     required this.message,
     required this.type,
+    required this.slot,
     this.duration = const Duration(seconds: 2),
     this.actionLabel,
     this.onAction,
   });
 
-  /// Success → bottom; error / warning → top.
-  _Slot get _slot {
-    switch (type) {
-      case MessageType.success:
-        return _Slot.bottom;
-      case MessageType.error:
-      case MessageType.warning:
-        return _Slot.top;
-    }
-  }
-
   /// Higher number = higher priority.
+  /// This dictates whether an incoming message can preempt the active/pending one.
   int get _priority {
     switch (type) {
       case MessageType.error:
@@ -59,22 +45,16 @@ class MessageConfig {
   }
 }
 
-// =============================================================================
-// ANIMATED OVERLAY WIDGET
-// =============================================================================
-
-/// A slide-in / slide-out overlay entry backed by an [AnimationController].
+/// A slide-in / slide-out overlay entry backed by an [AnimationController]
+/// to manage transitions smoothly.
 class _AnimatedMessageOverlay extends StatefulWidget {
-  final _Slot slot;
+  final MessageSlot slot;
   final MessageType type;
   final String displayMessage;
   final Duration displayDuration;
   final String? actionLabel;
   final VoidCallback? onAction;
   final VoidCallback onDismissed;
-
-  /// Extra vertical offset so two messages at the same edge don't overlap.
-  final double stackOffset;
 
   const _AnimatedMessageOverlay({
     super.key,
@@ -85,7 +65,6 @@ class _AnimatedMessageOverlay extends StatefulWidget {
     required this.onDismissed,
     this.actionLabel,
     this.onAction,
-    this.stackOffset = 0,
   });
 
   @override
@@ -108,8 +87,9 @@ class _AnimatedMessageOverlayState extends State<_AnimatedMessageOverlay>
       duration: const Duration(milliseconds: 300),
     );
 
-    // Bottom slot → slide from below; Top slot → slide from above.
-    final beginOffset = widget.slot == _Slot.bottom
+    // Bottom slot messages slide up from below the screen.
+    // Top slot messages slide down from above the screen.
+    final beginOffset = widget.slot == MessageSlot.bottom
         ? const Offset(0, 1)
         : const Offset(0, -1);
 
@@ -119,10 +99,13 @@ class _AnimatedMessageOverlayState extends State<_AnimatedMessageOverlay>
     ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeOutCubic));
 
     _controller.forward();
+
+    // Auto-dismiss the message after its defined display duration has passed.
     _autoDismissTimer = Timer(widget.displayDuration, dismiss);
   }
 
-  /// Triggers exit animation, then calls [onDismissed].
+  /// Initiates the reverse exit transition and calls the onDismissed callback
+  /// once the animation has completed.
   void dismiss() {
     _autoDismissTimer?.cancel();
     if (!mounted) {
@@ -147,13 +130,12 @@ class _AnimatedMessageOverlayState extends State<_AnimatedMessageOverlay>
     final topPadding = MediaQuery.of(context).padding.top;
     final bottomPadding = MediaQuery.of(context).padding.bottom;
 
-    // Base edge inset + stacking offset.
-    final double topInset = topPadding + 16 + widget.stackOffset;
-    final double bottomInset = bottomPadding + 16 + widget.stackOffset;
+    final double topInset = topPadding + 16;
+    final double bottomInset = bottomPadding + 16;
 
     return Positioned(
-      top: widget.slot == _Slot.top ? topInset : null,
-      bottom: widget.slot == _Slot.bottom ? bottomInset : null,
+      top: widget.slot == MessageSlot.top ? topInset : null,
+      bottom: widget.slot == MessageSlot.bottom ? bottomInset : null,
       left: 16,
       right: 16,
       child: SlideTransition(
@@ -166,7 +148,9 @@ class _AnimatedMessageOverlayState extends State<_AnimatedMessageOverlay>
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
               decoration: BoxDecoration(
                 color: colors['background'],
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(
+                  context.screenWidth * 0.012,
+                ),
                 boxShadow: [
                   BoxShadow(
                     color: Colors.black.withValues(alpha: 0.2),
@@ -177,12 +161,12 @@ class _AnimatedMessageOverlayState extends State<_AnimatedMessageOverlay>
               ),
               child: Row(
                 children: [
-                  Icon(_getIcon(widget.type), color: colors['icon'], size: 24),
-                  const SizedBox(width: 12),
+                  Icon(_getIcon(widget.type), color: colors['icon'], size: 26),
+                  const SizedBox(width: 8),
                   Expanded(
                     child: Text(
                       widget.displayMessage,
-                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                      style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                         color: Colors.white,
                         fontWeight: FontWeight.w500,
                       ),
@@ -194,11 +178,24 @@ class _AnimatedMessageOverlayState extends State<_AnimatedMessageOverlay>
                         widget.onAction!();
                         dismiss();
                       },
+                      style: ButtonStyle(
+                        backgroundColor: WidgetStatePropertyAll(Colors.white),
+                        foregroundColor: WidgetStatePropertyAll(
+                          colors['background'],
+                        ),
+                        shape: WidgetStatePropertyAll(
+                          RoundedRectangleBorder(
+                            borderRadius: BorderRadiusGeometry.circular(
+                              context.screenWidth * 0.02,
+                            ),
+                          ),
+                        ),
+                      ),
                       child: Text(
                         widget.actionLabel!,
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontWeight: FontWeight.bold,
+                        style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                          color: colors['background'],
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
                     ),
@@ -212,117 +209,169 @@ class _AnimatedMessageOverlayState extends State<_AnimatedMessageOverlay>
   }
 }
 
-// =============================================================================
-// MESSAGE MANAGER (singleton – channel-based dedup & priority)
-// =============================================================================
-
-/// Height of one message card + gap between stacked messages.
-const double _kMessageHeight = 56;
-const double _kStackGap = 8;
-const double _kStackOffset = _kMessageHeight + _kStackGap;
-
-/// Holds a reference to a live overlay so we can dismiss / replace it.
+/// Tracks details of currently rendering messages on the screen.
 class _LiveMessage {
   final OverlayEntry entry;
-  final _AnimatedMessageOverlayState state;
+  final _AnimatedMessageOverlayState? state;
   final MessageConfig config;
-  final _Slot slot;
+  final MessageSlot slot;
+  bool isDismissing = false;
 
   _LiveMessage(this.entry, this.state, this.config, this.slot);
 
   void dismiss() {
-    state.dismiss();
+    if (state != null) {
+      state!.dismiss();
+    } else {
+      if (entry.mounted) {
+        entry.remove();
+      }
+    }
   }
 }
 
+/// Simple wrapper containing both the overlay configuration and final translated message string.
+class _MessageConfigWithDisplay {
+  final MessageConfig config;
+  final String displayMessage;
+
+  _MessageConfigWithDisplay(this.config, this.displayMessage);
+}
+
+/// Coordinates message overlays, priority resolution, and transition queuing.
 class _MessageManager {
   _MessageManager._();
   static final instance = _MessageManager._();
 
-  /// One live message per channel.
-  _LiveMessage? _snackbar;
-  _LiveMessage? _toast;
+  // Actively showing message reference for each slot.
+  _LiveMessage? _topMessage;
+  _LiveMessage? _bottomMessage;
 
-  // ---------------------------------------------------------------------------
-  // Public entry-point
-  // ---------------------------------------------------------------------------
+  // Queued message configuration for each slot (to show after the active one finishes its exit animation).
+  _MessageConfigWithDisplay? _pendingTop;
+  _MessageConfigWithDisplay? _pendingBottom;
 
-  /// Show a message respecting channel-based dedup & priority.
-  ///
-  /// Dedup/priority rules apply *within* the same [channel] only.
-  /// Two different channels can show simultaneously — if they share the same
-  /// screen edge, the later one is stacked with an offset.
+  // Scheduling locks to prevent redundant microtask scheduling.
+  bool _topScheduled = false;
+  bool _bottomScheduled = false;
+
+  _LiveMessage? _slotMessage(MessageSlot slot) =>
+      slot == MessageSlot.top ? _topMessage : _bottomMessage;
+
+  void _setSlotMessage(MessageSlot slot, _LiveMessage? msg) {
+    if (slot == MessageSlot.top) {
+      _topMessage = msg;
+    } else {
+      _bottomMessage = msg;
+    }
+  }
+
+  _MessageConfigWithDisplay? _pendingMessage(MessageSlot slot) =>
+      slot == MessageSlot.top ? _pendingTop : _pendingBottom;
+
+  void _setPendingMessage(MessageSlot slot, _MessageConfigWithDisplay? msg) {
+    if (slot == MessageSlot.top) {
+      _pendingTop = msg;
+    } else {
+      _pendingBottom = msg;
+    }
+  }
+
+  /// Triggers the exit transition of the message in the slot.
+  void _dismissSlot(MessageSlot slot) {
+    final msg = _slotMessage(slot);
+    if (msg != null && !msg.isDismissing) {
+      msg.isDismissing = true;
+      msg.dismiss();
+    }
+  }
+
+  /// Main entrypoint to request showing a message.
+  /// Resolves slot-level priority and queues updates asynchronously.
   void show({
     required OverlayState overlay,
     required MessageConfig config,
     required String displayMessage,
-    required _Channel channel,
   }) {
     if (!overlay.mounted) return;
 
-    final targetSlot = config._slot;
-    final current = _channelMessage(channel);
+    final targetSlot = config.slot;
+    final current = _slotMessage(targetSlot);
+    final pending = _pendingMessage(targetSlot);
 
-    if (current != null) {
-      // ── Same channel already has a message ──
-      if (config._priority >= current.config._priority) {
-        // Incoming wins (same type → last-wins dedup, or higher priority).
-        _dismissChannel(channel);
-      } else {
-        // Current has higher priority (e.g. error is showing, warning arrives).
-        // Drop the incoming message — the user should see the error.
-        return;
-      }
+    // The threshold priority that must be equaled or beaten by the incoming message.
+    // If a pending message exists, we must beat its priority, otherwise we compare to the active message.
+    final activePriority = current?.config._priority ?? 0;
+    final pendingPriority = pending?.config._priority ?? 0;
+    final requiredPriority = activePriority > pendingPriority
+        ? activePriority
+        : pendingPriority;
+
+    // Reject incoming messages with lower priority than active/pending messages.
+    if (config._priority < requiredPriority) {
+      return;
     }
 
-    // Check whether the OTHER channel already occupies the same slot.
-    final otherChannel = channel == _Channel.snackbar
-        ? _Channel.toast
-        : _Channel.snackbar;
-    final otherMsg = _channelMessage(otherChannel);
-    final bool needsStack = otherMsg != null && otherMsg.slot == targetSlot;
-
-    _insert(
-      overlay,
-      config,
-      displayMessage,
+    // Queue the incoming message as the next pending message.
+    _setPendingMessage(
       targetSlot,
-      channel,
-      stackOffset: needsStack ? _kStackOffset : 0,
+      _MessageConfigWithDisplay(config, displayMessage),
     );
+
+    // Schedule the slot update at the end of the microtask.
+    // This batches synchronous calls (e.g. showError followed by showSuccess in the same frame)
+    // and ensures we only build the highest priority overlay.
+    _scheduleSlotUpdate(overlay, targetSlot);
   }
 
-  // ---------------------------------------------------------------------------
-  // Internals
-  // ---------------------------------------------------------------------------
-
-  _LiveMessage? _channelMessage(_Channel ch) =>
-      ch == _Channel.snackbar ? _snackbar : _toast;
-
-  void _setChannel(_Channel ch, _LiveMessage? msg) {
-    if (ch == _Channel.snackbar) {
-      _snackbar = msg;
+  /// Registers a microtask callback to process slot transitions once synchronous operations finish.
+  void _scheduleSlotUpdate(OverlayState overlay, MessageSlot slot) {
+    if (slot == MessageSlot.top) {
+      if (_topScheduled) return;
+      _topScheduled = true;
+      scheduleMicrotask(() {
+        _topScheduled = false;
+        _processSlot(overlay, slot);
+      });
     } else {
-      _toast = msg;
+      if (_bottomScheduled) return;
+      _bottomScheduled = true;
+      scheduleMicrotask(() {
+        _bottomScheduled = false;
+        _processSlot(overlay, slot);
+      });
     }
   }
 
-  void _dismissChannel(_Channel ch) {
-    final msg = _channelMessage(ch);
-    if (msg != null) {
-      msg.dismiss();
-      _setChannel(ch, null);
+  /// Processes active/pending overlay transitions.
+  void _processSlot(OverlayState overlay, MessageSlot slot) {
+    if (!overlay.mounted) return;
+
+    final current = _slotMessage(slot);
+    final pending = _pendingMessage(slot);
+
+    // Nothing queued to show.
+    if (pending == null) return;
+
+    // If an overlay is currently active, trigger its exit transition first.
+    // The pending overlay will be built once onDismissed callback fires.
+    if (current != null) {
+      _dismissSlot(slot);
+      return;
     }
+
+    // Process insertion of the queued message.
+    _setPendingMessage(slot, null);
+    _insert(overlay, pending.config, pending.displayMessage, slot);
   }
 
+  /// Performs the actual insertion of the message widget into the screen overlay tree.
   void _insert(
     OverlayState overlay,
     MessageConfig config,
     String displayMessage,
-    _Slot slot,
-    _Channel channel, {
-    double stackOffset = 0,
-  }) {
+    MessageSlot slot,
+  ) {
     late OverlayEntry entry;
     final key = GlobalKey<_AnimatedMessageOverlayState>();
 
@@ -335,37 +384,42 @@ class _MessageManager {
         displayDuration: config.duration,
         actionLabel: config.actionLabel,
         onAction: config.onAction,
-        stackOffset: stackOffset,
         onDismissed: () {
           if (entry.mounted) entry.remove();
-          if (_channelMessage(channel)?.entry == entry) {
-            _setChannel(channel, null);
+
+          if (_slotMessage(slot)?.entry == entry) {
+            _setSlotMessage(slot, null);
           }
+
+          // Trigger processing of the next pending message once the current overlay has exited.
+          _processSlot(overlay, slot);
         },
       ),
     );
 
+    // Register overlay entry reference synchronously before mounting
+    // to prevent frame race conditions.
+    _setSlotMessage(slot, _LiveMessage(entry, null, config, slot));
     overlay.insert(entry);
 
+    // Attach built state reference in post-frame callback once overlay widget is mounted.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final state = key.currentState;
-      if (state != null) {
-        _setChannel(channel, _LiveMessage(entry, state, config, slot));
+      // Ensure we only update state if this is still the active overlay for the slot
+      if (state != null && _slotMessage(slot)?.entry == entry) {
+        final currentLive = _slotMessage(slot)!;
+        _setSlotMessage(
+          slot,
+          _LiveMessage(entry, state, config, slot)
+            ..isDismissing = currentLive.isDismissing,
+        );
       }
     });
   }
 }
 
-// =============================================================================
-// PUBLIC API — MessageUtils
-// =============================================================================
-
 class MessageUtils {
-  // --------------------------------------------------------------------------
-  // SNACKBAR-STYLE METHODS
-  // --------------------------------------------------------------------------
-
-  /// Show a success message (appears at the bottom, slides up).
+  /// Displays a success message sliding up from the bottom (Snackbar-style, can include actions).
   static void showSuccess(
     BuildContext context,
     String message, {
@@ -378,15 +432,15 @@ class MessageUtils {
       MessageConfig(
         message: message,
         type: MessageType.success,
+        slot: MessageSlot.bottom,
         duration: duration ?? const Duration(seconds: 2),
         actionLabel: actionLabel,
         onAction: onAction,
       ),
-      _Channel.snackbar,
     );
   }
 
-  /// Show an error message (appears at the top, slides down).
+  /// Displays an error message sliding up from the bottom (Snackbar-style, can include actions).
   static void showError(
     BuildContext context,
     String message, {
@@ -399,15 +453,15 @@ class MessageUtils {
       MessageConfig(
         message: message,
         type: MessageType.error,
+        slot: MessageSlot.bottom,
         duration: duration ?? const Duration(seconds: 4),
         actionLabel: actionLabel,
         onAction: onAction,
       ),
-      _Channel.snackbar,
     );
   }
 
-  /// Show a warning message (appears at the top, slides down).
+  /// Displays a warning message sliding up from the bottom (Snackbar-style, can include actions).
   static void showWarning(
     BuildContext context,
     String message, {
@@ -420,19 +474,15 @@ class MessageUtils {
       MessageConfig(
         message: message,
         type: MessageType.warning,
+        slot: MessageSlot.bottom,
         duration: duration ?? const Duration(seconds: 4),
         actionLabel: actionLabel,
         onAction: onAction,
       ),
-      _Channel.snackbar,
     );
   }
 
-  // --------------------------------------------------------------------------
-  // TOAST-STYLE METHODS
-  // --------------------------------------------------------------------------
-
-  /// Show a success toast message (bottom, slides up).
+  /// Displays a success toast sliding down from the top (purely informational/no actions).
   static void showSuccessToast(
     BuildContext context,
     String message, {
@@ -443,13 +493,13 @@ class MessageUtils {
       MessageConfig(
         message: message,
         type: MessageType.success,
+        slot: MessageSlot.top,
         duration: duration ?? const Duration(seconds: 2),
       ),
-      _Channel.toast,
     );
   }
 
-  /// Show an error toast message (top, slides down).
+  /// Displays an error toast sliding down from the top (purely informational/no actions).
   static void showErrorToast(
     BuildContext context,
     String message, {
@@ -460,13 +510,13 @@ class MessageUtils {
       MessageConfig(
         message: message,
         type: MessageType.error,
+        slot: MessageSlot.top,
         duration: duration ?? const Duration(seconds: 4),
       ),
-      _Channel.toast,
     );
   }
 
-  /// Show a warning toast message (top, slides down).
+  /// Displays a warning toast sliding down from the top (purely informational/no actions).
   static void showWarningToast(
     BuildContext context,
     String message, {
@@ -477,62 +527,29 @@ class MessageUtils {
       MessageConfig(
         message: message,
         type: MessageType.warning,
+        slot: MessageSlot.top,
         duration: duration ?? const Duration(seconds: 4),
       ),
-      _Channel.toast,
     );
   }
 
-  /// Show a success toast using a pre-captured [OverlayState].
-  ///
-  /// Safe to call after async gaps. [resolvedMessage] should already be
-  /// translated.
-  static void showSuccessToastWithOverlay(
-    OverlayState overlay,
-    String resolvedMessage, {
-    Duration? duration,
-  }) {
-    _MessageManager.instance.show(
-      overlay: overlay,
-      config: MessageConfig(
-        message: resolvedMessage,
-        type: MessageType.success,
-        duration: duration ?? const Duration(seconds: 2),
-      ),
-      displayMessage: resolvedMessage,
-      channel: _Channel.toast,
-    );
-  }
-
-  // --------------------------------------------------------------------------
-  // INTERNAL
-  // --------------------------------------------------------------------------
-
-  /// Unified entry-point: resolve localisation, then delegate to the manager.
-  static void _showMessage(
-    BuildContext context,
-    MessageConfig config,
-    _Channel channel,
-  ) {
+  /// Looks up localized translation for the message key if it exists, and forwards to the manager.
+  static void _showMessage(BuildContext context, MessageConfig config) {
     final overlay = Overlay.maybeOf(context);
     if (overlay == null || !overlay.mounted) return;
 
-    final displayMessage = config.message.getString(context);
+    final displayMessage = AppLocale.en.containsKey(config.message)
+        ? config.message.getString(context)
+        : config.message;
 
     _MessageManager.instance.show(
       overlay: overlay,
       config: config,
       displayMessage: displayMessage,
-      channel: channel,
     );
   }
 }
 
-// =============================================================================
-// HELPER FUNCTIONS
-// =============================================================================
-
-/// Get colours for a message type.
 Map<String, Color> _getColors(MessageType type, BuildContext context) {
   switch (type) {
     case MessageType.success:
@@ -559,7 +576,6 @@ Map<String, Color> _getColors(MessageType type, BuildContext context) {
   }
 }
 
-/// Get icon for a message type.
 IconData _getIcon(MessageType type) {
   switch (type) {
     case MessageType.success:
@@ -571,15 +587,7 @@ IconData _getIcon(MessageType type) {
   }
 }
 
-// =============================================================================
-// CONTEXT EXTENSIONS
-// =============================================================================
-
-/// Extension methods for easy access from [BuildContext].
 extension MessageExtensions on BuildContext {
-  // ---------- Snackbar-style ----------
-
-  /// Show success snackbar
   void showSuccess(
     String message, {
     String? actionLabel,
@@ -595,7 +603,6 @@ extension MessageExtensions on BuildContext {
     );
   }
 
-  /// Show error snackbar
   void showError(
     String message, {
     String? actionLabel,
@@ -611,7 +618,6 @@ extension MessageExtensions on BuildContext {
     );
   }
 
-  /// Show warning snackbar
   void showWarning(
     String message, {
     String? actionLabel,
@@ -627,19 +633,14 @@ extension MessageExtensions on BuildContext {
     );
   }
 
-  // ---------- Toast-style ----------
-
-  /// Show success toast
   void showSuccessToast(String message) {
     MessageUtils.showSuccessToast(this, message);
   }
 
-  /// Show error toast
   void showErrorToast(String message) {
     MessageUtils.showErrorToast(this, message);
   }
 
-  /// Show warning toast
   void showWarningToast(String message) {
     MessageUtils.showWarningToast(this, message);
   }

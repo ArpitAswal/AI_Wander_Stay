@@ -184,7 +184,7 @@ class _AuthSignInScreenState extends State<AuthSignInScreen> {
                 // Email Input
                 context.themedTextField(
                   controller: _emailController,
-                  hint: 'nomad@wanderstay.com',
+                  hint: context.strings.emailHint,
                   prefixIcon: Icon(Icons.email_outlined),
                   keyboardType: TextInputType.emailAddress,
                   validator: (val) {

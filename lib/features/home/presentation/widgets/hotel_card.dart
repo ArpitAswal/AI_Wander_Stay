@@ -13,10 +13,7 @@ import '../../domain/entities/hotel_destination_entity.dart';
 class HotelOfferCard extends StatelessWidget {
   final HotelDestinationItemEntity offer;
 
-  const HotelOfferCard({
-    super.key,
-    required this.offer,
-  });
+  const HotelOfferCard({super.key, required this.offer});
 
   String _getCountryFlag(String countryCode) {
     if (countryCode.isEmpty || countryCode.length != 2) return '';
@@ -33,7 +30,7 @@ class HotelOfferCard extends StatelessWidget {
       margin: const EdgeInsets.symmetric(vertical: AppDimens.paddingSmall),
       elevation: 0,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(24.0),
+        borderRadius: BorderRadius.circular(context.screenWidth * 0.06),
         side: BorderSide(
           color: theme.colorScheme.outlineVariant.withValues(alpha: 0.5),
           width: 1,
@@ -132,7 +129,7 @@ class HotelOfferCard extends StatelessWidget {
                           borderRadius: BorderRadius.circular(12),
                         ),
                         child: Text(
-                          '${offer.hotelCount} Hotels',
+                          '${offer.hotelCount} ${context.strings.hotelsLabel}',
                           style: theme.textTheme.labelMedium?.copyWith(
                             color: theme.colorScheme.onPrimaryContainer,
                             fontWeight: FontWeight.bold,
@@ -159,13 +156,14 @@ class HotelOfferCard extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
-                      if (offer.countryName.isNotEmpty || offer.countryCode.isNotEmpty)
+                      if (offer.countryName.isNotEmpty ||
+                          offer.countryCode.isNotEmpty)
                         Row(
                           children: [
-                           Text(
-                             _getCountryFlag(offer.countryCode),
-                             style: const TextStyle(fontSize: 14),
-                           ),
+                            Text(
+                              _getCountryFlag(offer.countryCode),
+                              style: const TextStyle(fontSize: 14),
+                            ),
                             const SizedBox(width: 8),
                             Text(
                               offer.countryName,

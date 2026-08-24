@@ -44,7 +44,8 @@ extension WidgetExtensions on BuildContext {
     EdgeInsets? contentPad,
     ScrollController? scrollController,
     ScrollPhysics? scrollPhysics,
-    FocusNode? focus, TextInputAction inputAction = TextInputAction.done,
+    FocusNode? focus,
+    TextInputAction inputAction = TextInputAction.done,
   }) {
     return TextFormField(
       controller: controller,
@@ -200,6 +201,8 @@ extension WidgetExtensions on BuildContext {
     required String label,
     required VoidCallback? onPressed,
     IconData? icon,
+    Color? iconColor,
+    double? iconSize,
     double? height,
     double? width,
     TextStyle? btnTextStyle,
@@ -212,7 +215,7 @@ extension WidgetExtensions on BuildContext {
         height: height,
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(14),
-          color: Colors.red,
+          color: colorScheme.error,
         ),
         padding: EdgeInsets.zero,
         alignment: Alignment.center,
@@ -222,7 +225,11 @@ extension WidgetExtensions on BuildContext {
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
             if (icon != null) ...[
-              Icon(icon, size: isTablet ? 32 : 21),
+              Icon(
+                icon,
+                size: iconSize ?? (isTablet ? 32 : 21),
+                color: iconColor ?? Colors.white,
+              ),
               const SizedBox(width: 8),
             ],
             Text(

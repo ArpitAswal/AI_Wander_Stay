@@ -30,6 +30,7 @@ class AppTheme {
         outlineVariant: AppColors.outlineVariantLight,
         tertiary: AppColors.tertiaryLight,
         tertiaryContainer: AppColors.tertiaryContainerLight,
+        error: AppColors.lightError,
       ),
 
       // Elevated Button Theme
@@ -126,11 +127,11 @@ class AppTheme {
         ),
         errorBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(16),
-          borderSide: const BorderSide(color: Colors.red, width: 1.0),
+          borderSide: const BorderSide(color: AppColors.lightError, width: 1.0),
         ),
         focusedErrorBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(16),
-          borderSide: const BorderSide(color: Colors.red, width: 1.5),
+          borderSide: const BorderSide(color: AppColors.lightError, width: 1.5),
         ),
       ),
     );
@@ -155,6 +156,7 @@ class AppTheme {
         outline: AppColors.outlineDark,
         outlineVariant: AppColors.outlineVariantDark,
         tertiary: AppColors.tertiaryDark,
+        error: AppColors.darkError,
       ),
 
       // Elevated Button Theme
@@ -250,11 +252,11 @@ class AppTheme {
         ),
         errorBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(16),
-          borderSide: const BorderSide(color: Colors.redAccent, width: 1.0),
+          borderSide: const BorderSide(color: AppColors.darkError, width: 1.0),
         ),
         focusedErrorBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(16),
-          borderSide: const BorderSide(color: Colors.redAccent, width: 1.5),
+          borderSide: const BorderSide(color: AppColors.darkError, width: 1.5),
         ),
       ),
     );

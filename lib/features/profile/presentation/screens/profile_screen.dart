@@ -45,7 +45,7 @@ class ProfileScreen extends StatelessWidget {
           
           // User Name & Email display
           Text(
-            user?.displayName ?? 'User',
+            user?.displayName ?? strings.userFallback,
             textAlign: TextAlign.center,
             style: const TextStyle(
               fontSize: 16,

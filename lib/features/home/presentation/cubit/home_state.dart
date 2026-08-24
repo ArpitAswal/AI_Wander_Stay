@@ -15,15 +15,7 @@ class HomeLocationRequested extends HomeState {}
 /// Emitted while location is deniedForever and need location permissions.
 class HomeLocationDenied extends HomeState {}
 
-class HomeLoading extends HomeState {
-  final String query;
-  final List<HotelDestinationItemEntity>? oldOffers;
-
-  const HomeLoading(this.query, {this.oldOffers});
-
-  @override
-  List<Object> get props => [query, oldOffers ?? []];
-}
+class HomeLoading extends HomeState {}
 
 class HomeLoaded extends HomeState {
   final List<HotelDestinationItemEntity> offers;
@@ -37,10 +29,9 @@ class HomeLoaded extends HomeState {
 class HomeFailure extends HomeState {
   final String message;
   final String query;
-  final List<HotelDestinationItemEntity>? oldOffers;
 
-  const HomeFailure(this.message, this.query, {this.oldOffers});
+  const HomeFailure(this.message, this.query);
 
   @override
-  List<Object> get props => [message, query, oldOffers ?? []];
+  List<Object> get props => [message, query];
 }

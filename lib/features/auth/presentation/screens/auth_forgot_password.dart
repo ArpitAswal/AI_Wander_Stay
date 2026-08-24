@@ -203,7 +203,7 @@ class _AuthForgotPasswordScreenState extends State<AuthForgotPasswordScreen> {
                 // Target email address input field
                 context.themedTextField(
                   controller: _emailController,
-                  hint: 'nomad@wanderstay.com',
+                  hint: context.strings.emailHint,
                   prefixIcon: Icon(Icons.email_outlined),
                   keyboardType: TextInputType.emailAddress,
                   validator: (val) {
