@@ -6,6 +6,7 @@ import 'package:wander_stay/core/constants/app_assets.dart';
 import '../../shared/models/image_view_model.dart';
 import '../../shared/widgets/image_view.dart';
 
+import '../constants/app_dimens.dart';
 import '../theme/app_colors.dart';
 import 'media_query_extension.dart';
 
@@ -146,6 +147,7 @@ extension WidgetExtensions on BuildContext {
               overflow: TextOverflow.ellipsis,
               style: theme.textTheme.titleSmall?.copyWith(
                 fontWeight: FontWeight.w600,
+                color: foreground,
               ),
             ),
           ],
@@ -414,100 +416,84 @@ extension WidgetExtensions on BuildContext {
     required String title,
     required String subtitle,
     required String btnLabel,
+    required String cancelLabel,
+    required VoidCallback cancelAction,
     TextStyle? btnTextStyle,
   }) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
 
-    showBottomSheet(
+    showModalBottomSheet(
       context: context,
+      useRootNavigator: true,
+      isDismissible: false,
+      enableDrag: false,
       backgroundColor: isDark
-          ? AppColors.bottomSheetBgDark
-          : AppColors.bottomSheetBgLight,
-      enableDrag: true,
-      showDragHandle: false,
+          ? AppColors.bottomSheetCardDark
+          : AppColors.bottomSheetCardLight,
+      elevation: 0,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.only(
-          topLeft: Radius.circular(context.screenWidth * 0.04),
-          topRight: Radius.circular(context.screenWidth * 0.04),
+          topLeft: Radius.circular(context.screenWidth * 0.06),
+          topRight: Radius.circular(context.screenWidth * 0.06),
         ),
       ),
       constraints: BoxConstraints(
-        maxHeight: context.screenHeight * 0.4,
+        maxHeight: context.screenHeight * 0.45,
         maxWidth: context.screenWidth,
       ),
       builder: (BuildContext context) {
-        return Container(
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.only(
-              topLeft: Radius.circular(context.screenWidth * 0.04),
-              topRight: Radius.circular(context.screenWidth * 0.04),
-            ),
-            shape: BoxShape.rectangle,
-            border: Border.all(color: Colors.transparent),
-          ),
-          padding: EdgeInsets.all(8.0),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            mainAxisAlignment: MainAxisAlignment.center,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              SizedBox(
-                width: context.screenWidth,
-                child: Card(
-                  color: isDark
-                      ? AppColors.bottomSheetCardDark
-                      : AppColors.bottomSheetCardLight,
-                  elevation: isDark ? 0.0 : 2.0,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(16.0),
+        return PopScope(
+          canPop: false,
+          child: SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.all(AppDimens.paddingLarge),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  ImageView(
+                    image: ImageViewData.asset(AppAssets.locationOff),
+                    width: 48,
+                    height: 48,
                   ),
-                  child: Padding(
-                    padding: EdgeInsets.symmetric(
-                      horizontal: 12.0,
-                      vertical: 16.0,
+                  const SizedBox(height: AppDimens.paddingMedium),
+                  Text(
+                    title,
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.bold,
                     ),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.start,
-                      mainAxisSize: MainAxisSize.max,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        ImageView(
-                          image: ImageViewData.asset(AppAssets.locationOff),
-                          width: 44,
-                          height: 44,
-                        ),
-                        SizedBox(width: 12.0),
-                        Expanded(
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            mainAxisAlignment: MainAxisAlignment.start,
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                title,
-                                style: theme.textTheme.bodyLarge?.copyWith(
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                              SizedBox(height: 2.0),
-                              Text(subtitle, style: theme.textTheme.bodySmall),
-                            ],
-                          ),
-                        ),
-                        SizedBox(width: 12.0),
-                        context.themedDangerButton(
-                          label: btnLabel,
-                          onPressed: action,
-                          width: context.screenWidth * 0.2,
-                          btnTextStyle: btnTextStyle,
-                        ),
-                      ],
+                    textAlign: TextAlign.center,
+                  ),
+                  const SizedBox(height: AppDimens.paddingSmall),
+                  Text(
+                    subtitle,
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                    textAlign: TextAlign.center,
+                  ),
+                  const SizedBox(height: AppDimens.paddingLarge),
+                  context.themedElevatedButton(
+                    label: btnLabel,
+                    onPressed: action,
+                    background: context.errorColor,
+                    foreground: Colors.white,
+                  ),
+                  const SizedBox(height: AppDimens.paddingSmall),
+                  TextButton(
+                    onPressed: cancelAction,
+                    child: Text(
+                      cancelLabel,
+                      style: theme.textTheme.labelMedium?.copyWith(
+                        color: theme.colorScheme.primary,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                   ),
-                ),
+                ],
               ),
-            ],
+            ),
           ),
         );
       },

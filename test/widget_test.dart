@@ -5,11 +5,13 @@ import 'package:wander_stay/core/di/app_dependencies.dart';
 import 'package:wander_stay/core/di/app_scope.dart';
 import 'package:wander_stay/core/services/device_location_service.dart';
 import 'package:wander_stay/core/services/storage_service.dart';
+import 'package:wander_stay/features/home/domain/entities/hotel_search_entity.dart';
+import 'package:wander_stay/features/home/domain/repositories/hotel_search_repository.dart';
 import 'package:wander_stay/main.dart';
 
 import 'package:wander_stay/features/auth/domain/repositories/auth_repository.dart';
 import 'package:wander_stay/features/home/domain/entities/hotel_destination_entity.dart';
-import 'package:wander_stay/features/home/domain/repositories/home_repository.dart';
+import 'package:wander_stay/features/home/domain/repositories/hotel_destination_repository.dart';
 
 import 'package:wander_stay/features/auth/domain/entities/app_user.dart';
 
@@ -29,7 +31,7 @@ class _MockAuthRepository implements AuthRepository {
   @override Future<bool> verifySessionValidity() async => false;
 }
 
-class _MockHomeRepository implements HomeRepository {
+class _MockHomeRepository implements HomeHotelDestinationRepository {
   @override
   Future<HotelDestinationEntity> searchHotelDestinations(
      {
@@ -41,6 +43,14 @@ class _MockHomeRepository implements HomeRepository {
       apiTimestamp: 0,
       destinations: <HotelDestinationItemEntity>[],
     );
+  }
+}
+
+class _MockHotelSearchRepository implements HotelSearchRepository {
+  @override
+  Future<BookingHotelEntity> searchHotels({required String destId, required String searchType, int adults = 1, String childrenAge = '0,17', int roomQty = 1, int pageNumber = 1, String units = 'metric', String temperatureUnit = 'c', String languageCode = 'en-us', String currencyCode = 'AED', String location = 'US'}) {
+    // TODO: implement searchHotels
+    throw UnimplementedError();
   }
 }
 
@@ -57,11 +67,13 @@ void main() {
     final authRepository = _MockAuthRepository();
     final homeRepository = _MockHomeRepository();
     final deviceLocationService = DeviceLocationService();
+    final hotelSearchRepository = _MockHotelSearchRepository();
     final dependencies = AppDependencies(
       localStorageService: localStorageService,
       authRepository: authRepository,
       homeRepository: homeRepository,
       deviceLocationService: deviceLocationService,
+        hotelSearchRepository: hotelSearchRepository
     );
 
     // Build the app and trigger a frame with the new composition root.

@@ -1,0 +1,72 @@
+import 'dart:developer' as developer;
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:wander_stay/features/home/domain/entities/hotel_search_entity.dart';
+
+import '../../../../core/error/failure.dart';
+import '../../domain/repositories/hotel_search_repository.dart';
+import 'hotel_stays_state.dart';
+
+/// Manages the state for fetching and displaying hotel stays for a given destination.
+///
+/// Communicates with the [HotelSearchRepository] to request data and emits
+/// [HotelStaysLoading], [HotelStaysLoaded], or [HotelStaysFailure] accordingly.
+class HotelStaysCubit extends Cubit<HotelStaysState> {
+  final HotelSearchRepository _repository;
+
+  HotelStaysCubit({required HotelSearchRepository repository})
+    : _repository = repository,
+      super(HotelStaysInitial());
+
+  /// Fetches hotel stays based on the provided [destId] and [searchType].
+  ///
+  /// Includes robust try/catch/finally logging per `agents.md` guidelines.
+  Future<void> loadStay({
+    required String destId,
+    required String searchType,
+  }) async {
+    developer.log(
+      'Loading stays for destId: $destId, searchType: $searchType',
+      name: 'HotelStaysCubit',
+    );
+    emit(HotelStaysLoading());
+
+    try {
+      final BookingHotelEntity stays = await _repository.searchHotels(
+        destId: destId,
+        searchType: searchType,
+      );
+
+      if (stays.apiStatus) {
+        developer.log(
+          'Successfully loaded ${stays.hotels.length} stays.',
+          name: 'HotelStaysCubit',
+        );
+        emit(HotelStaysLoaded(stays.hotels));
+      } else {
+        developer.log(
+          'API returned false status: ${stays.apiMessage}',
+          name: 'HotelStaysCubit',
+        );
+        emit(HotelStaysFailure(stays.apiMessage));
+      }
+    } on Failure catch (e) {
+      developer.log(
+        'Hotel Stay search failed due to Failure',
+        name: 'HomeCubit',
+        error: e,
+      );
+      emit(HotelStaysFailure(e.messageKey));
+    }
+    catch (e, stackTrace) {
+      developer.log(
+        'Failed to load hotel stays',
+        name: 'HotelStaysCubit',
+        error: e,
+        stackTrace: stackTrace,
+      );
+      emit(HotelStaysFailure(e.toString()));
+    } finally {
+      developer.log('Completed loadStay operation', name: 'HotelStaysCubit');
+    }
+  }
+}

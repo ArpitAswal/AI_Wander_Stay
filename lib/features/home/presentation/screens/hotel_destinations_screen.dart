@@ -13,11 +13,12 @@ import 'package:wander_stay/shared/widgets/image_view.dart';
 import '../../../../core/constants/app_dimens.dart';
 import '../../../../core/extensions/app_strings.dart';
 import '../../../../core/extensions/inbuilt_widget_extension.dart';
+import '../../../../core/routing/app_routes/route_config.dart';
 import '../../../../core/utils/status_message.dart';
 import '../../domain/entities/hotel_destination_entity.dart';
 import 'package:wander_stay/shared/widgets/custom_shimmer.dart';
-import '../cubit/home_cubit.dart';
-import '../widgets/hotel_card.dart';
+import '../cubit/destination_cubit.dart';
+import '../widgets/hotel_destination_card.dart';
 import '../widgets/hotel_card_skeleton.dart';
 
 /// Screen widget for the primary application Home view.
@@ -62,7 +63,7 @@ class _HomeScreenState extends State<HomeScreen> {
   Future<void> checkPermission(AppLifecycleState state) async {
     if (state == AppLifecycleState.resumed && _didOpenSettings) {
       _didOpenSettings = false;
-      final cubit = context.read<HomeCubit>();
+      final cubit = context.read<HomeDestinationCubit>();
       final permission = await cubit.getPermission();
       if (!mounted) return;
       if (LocationPermission.always == permission ||
@@ -81,7 +82,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return BlocListener<HomeCubit, HomeState>(
+    return BlocListener<HomeDestinationCubit, HomeDestinationState>(
       // listenWhen: (previous, current) => current is HomeLocationRequested || current is HomeLocationDenied || current is HomeLoading,
       listener: (context, state) {
         if (state is HomeLocationRequested) {
@@ -93,7 +94,7 @@ class _HomeScreenState extends State<HomeScreen> {
             titleAlign: Alignment.center,
             onConfirm: () {
               _didOpenSettings = true;
-              context.read<HomeCubit>().openSetting();
+              context.read<HomeDestinationCubit>().openSetting();
             },
             onCancel: () {
               if (context.canPop()) {
@@ -105,7 +106,7 @@ class _HomeScreenState extends State<HomeScreen> {
           context.showCustomBottomSheet(
             context: context,
             action: () {
-              context.read<HomeCubit>().proceedWithLocation();
+              context.read<HomeDestinationCubit>().proceedWithLocation();
               if (context.canPop()) {
                 context.pop();
               }
@@ -113,10 +114,13 @@ class _HomeScreenState extends State<HomeScreen> {
             title: context.strings.locationPermissionOff,
             subtitle: context.strings.enableLocationRationale,
             btnLabel: context.strings.enableLabel,
-            btnTextStyle: context.textTheme.labelSmall?.copyWith(
-              color: Colors.white,
-              fontWeight: FontWeight.w600,
-            ),
+            cancelLabel: context.strings.cancelLabel,
+            cancelAction: () {
+              context.read<HomeDestinationCubit>().searchWithQuery('');
+              if (context.canPop()) {
+                context.pop();
+              }
+            },
           );
         } else if (state is HomeLoading &&
             (showPlaces != null && showPlaces!.isNotEmpty)) {
@@ -129,7 +133,7 @@ class _HomeScreenState extends State<HomeScreen> {
             state.message,
             actionLabel: context.strings.retry,
             onAction: () {
-              context.read<HomeCubit>().searchWithQuery(state.query);
+              context.read<HomeDestinationCubit>().searchWithQuery(state.query);
             },
           );
         } else if (state is HomeLoaded) {
@@ -153,20 +157,20 @@ class _HomeScreenState extends State<HomeScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Row(
-                  mainAxisAlignment: MainAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
-                    Flexible(
+                    Expanded(
                       child: Text(
                         context.strings.welcomeMessage,
-                        textAlign: TextAlign.center,
+                        textAlign: TextAlign.start,
                         style:
-                            context.textTheme.displaySmall?.copyWith(
+                            context.textTheme.headlineMedium?.copyWith(
                               fontWeight: FontWeight.bold,
                               color: context.theme.colorScheme.primary,
                             ) ??
                             const TextStyle(
-                              fontSize: 48,
+                              fontSize: 18,
                               fontWeight: FontWeight.bold,
                             ),
                       ),
@@ -174,15 +178,15 @@ class _HomeScreenState extends State<HomeScreen> {
                     const SizedBox(width: AppDimens.paddingSmall),
                     ImageView(
                       image: ImageViewData.asset(AppAssets.placeholder),
-                      width: context.textTheme.displaySmall?.fontSize,
-                      height: context.textTheme.displaySmall?.fontSize,
-                      alignment: AlignmentGeometry.center,
+                      width: context.textTheme.headlineMedium?.fontSize,
+                      height: context.textTheme.headlineMedium?.fontSize,
+                      alignment: Alignment.center,
                     ),
                   ],
                 ),
                 _SearchBar(controller: _searchController),
                 Expanded(
-                  child: BlocBuilder<HomeCubit, HomeState>(
+                  child: BlocBuilder<HomeDestinationCubit, HomeDestinationState>(
                     builder: (context, state) {
                       if (state is HomeFailure &&
                           (showPlaces == null || showPlaces!.isEmpty)) {
@@ -208,9 +212,9 @@ class _HomeScreenState extends State<HomeScreen> {
                                 context.themedDangerButton(
                                   label: context.strings.retry,
                                   onPressed: () {
-                                    context.read<HomeCubit>().searchWithQuery(
-                                      state.query,
-                                    );
+                                    context
+                                        .read<HomeDestinationCubit>()
+                                        .searchWithQuery(state.query);
                                   },
                                   width: context.screenWidth * 0.3,
                                   icon: Icons.travel_explore_outlined,
@@ -228,7 +232,8 @@ class _HomeScreenState extends State<HomeScreen> {
                             ),
                           ),
                         );
-                      } else if (state is HomeLoading &&
+                      } else if ((state is HomeInitial ||
+                              state is HomeLoading) &&
                           (showPlaces == null || showPlaces!.isEmpty)) {
                         return CustomShimmer(
                           itemCount: 4,
@@ -261,17 +266,28 @@ class _HomeScreenState extends State<HomeScreen> {
                         return RefreshIndicator(
                           onRefresh: () async {
                             // Re-runs the active Booking.com search without the user retyping the destination.
-                            await context.read<HomeCubit>().searchWithQuery(
-                              _searchController.text,
-                            );
+                            await context
+                                .read<HomeDestinationCubit>()
+                                .searchWithQuery(_searchController.text);
                           },
                           child: ListView.separated(
                             physics: const AlwaysScrollableScrollPhysics(),
                             itemCount: showPlaces?.length ?? 0,
                             separatorBuilder: (_, _) =>
                                 const SizedBox(height: AppDimens.paddingSmall),
-                            itemBuilder: (context, index) =>
-                                HotelOfferCard(offer: showPlaces![index]),
+                            itemBuilder: (context, index) => InkWell(
+                              onTap: () {
+                                context.pushNamed(
+                                  hotelDestinationRouteName,
+                                  queryParameters: {
+                                    'dest_id': showPlaces![index].destinationId,
+                                    'search_type':
+                                        showPlaces![index].searchType,
+                                  },
+                                );
+                              },
+                              child: HotelOfferCard(offer: showPlaces![index]),
+                            ),
                           ),
                         );
                       }
@@ -334,7 +350,7 @@ class _SearchBar extends StatelessWidget {
             inputAction: TextInputAction.search,
             onSubmitted: (val) {
               if (val.isNotEmpty) {
-                context.read<HomeCubit>().searchWithQuery(val);
+                context.read<HomeDestinationCubit>().searchWithQuery(val);
               }
             },
           );

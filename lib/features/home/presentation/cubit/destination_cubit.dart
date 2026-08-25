@@ -9,21 +9,21 @@ import '../../../../core/localization/app_locale.dart';
 import 'package:wander_stay/core/services/device_location_service.dart';
 import '../../../../core/services/storage_service.dart';
 import '../../domain/entities/hotel_destination_entity.dart';
-import '../../domain/repositories/home_repository.dart';
+import '../../domain/repositories/hotel_destination_repository.dart';
 import 'package:geolocator/geolocator.dart';
 
-part 'home_state.dart';
+part 'destination_state.dart';
 
 /// Cubit managing the Home Screen's stay discovery state.
 ///
 /// The cubit keeps the current destination query in memory so the user can
 /// refresh the active search without retyping the same place.
-class HomeCubit extends Cubit<HomeState> {
-  final HomeRepository _homeRepository;
+class HomeDestinationCubit extends Cubit<HomeDestinationState> {
+  final HomeHotelDestinationRepository _homeRepository;
   final DeviceLocationService _locationService;
 
-  HomeCubit({
-    required HomeRepository homeRepository,
+  HomeDestinationCubit({
+    required HomeHotelDestinationRepository homeRepository,
     required LocalStorageService storageService,
     required DeviceLocationService locationService,
   }) : _homeRepository = homeRepository,
@@ -43,6 +43,7 @@ class HomeCubit extends Cubit<HomeState> {
     final enabled = await _locationService.isLocationServiceEnabled();
     if (!enabled) {
       emit(HomeLocationDenied());
+      emit(HomeLoading());
       return;
     } else {
       proceedWithLocation();
@@ -51,7 +52,6 @@ class HomeCubit extends Cubit<HomeState> {
 
   /// Triggered after the user acknowledges the location rationale dialog or on app start.
   Future<void> proceedWithLocation() async {
-    emit(HomeLoading());
     final (String?, bool) resolvedCountry = await _locationService
         .getCurrentLocation();
 
@@ -60,7 +60,7 @@ class HomeCubit extends Cubit<HomeState> {
     if (resolvedCountry.$1 == null && resolvedCountry.$2 == false) {
       emit(HomeLocationRequested());
     } else {
-      await searchWithQuery('${resolvedCountry.$1} Country');
+      await searchWithQuery('${resolvedCountry.$1}');
     }
   }
 

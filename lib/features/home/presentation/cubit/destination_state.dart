@@ -1,23 +1,23 @@
-part of 'home_cubit.dart';
+part of 'destination_cubit.dart';
 
-abstract class HomeState extends Equatable {
-  const HomeState();
+abstract class HomeDestinationState extends Equatable {
+  const HomeDestinationState();
 
   @override
   List<Object> get props => [];
 }
 
-class HomeInitial extends HomeState {}
+class HomeInitial extends HomeDestinationState {}
 
 /// Emitted while checking or requesting location permissions.
-class HomeLocationRequested extends HomeState {}
+class HomeLocationRequested extends HomeDestinationState {}
 
 /// Emitted while location is deniedForever and need location permissions.
-class HomeLocationDenied extends HomeState {}
+class HomeLocationDenied extends HomeDestinationState {}
 
-class HomeLoading extends HomeState {}
+class HomeLoading extends HomeDestinationState {}
 
-class HomeLoaded extends HomeState {
+class HomeLoaded extends HomeDestinationState {
   final List<HotelDestinationItemEntity> offers;
 
   const HomeLoaded(this.offers);
@@ -26,7 +26,7 @@ class HomeLoaded extends HomeState {
   List<Object> get props => [offers];
 }
 
-class HomeFailure extends HomeState {
+class HomeFailure extends HomeDestinationState {
   final String message;
   final String query;
 

@@ -7,7 +7,7 @@ import '../../../../core/error/failure.dart';
 import '../../../../core/localization/app_locale.dart';
 import '../../../../core/network/wanderstay_end_points.dart';
 import '../../domain/entities/hotel_destination_entity.dart';
-import '../../domain/repositories/home_repository.dart';
+import '../../domain/repositories/hotel_destination_repository.dart';
 import '../models/hotel_destination_model.dart';
 
 /// Booking.com implementation for the Home discovery feed.
@@ -15,7 +15,8 @@ import '../models/hotel_destination_model.dart';
 /// The repository first resolves the user's free-text query into a Booking.com
 /// destination ID, then fetches the matching stay list for the requested date
 /// window. This mirrors the old two-step Amadeus flow but uses RapidAPI now.
-class HomeHotelRepository implements HomeRepository {
+class HomeHotelDestinationRepositoryImpl
+    implements HomeHotelDestinationRepository {
   final Dio _dio;
 
   /// Local static mock JSON data matching the Booking.com search response structure.
@@ -27,7 +28,8 @@ class HomeHotelRepository implements HomeRepository {
       {
         "dest_id": "16490802",
         "search_type": "hotel",
-        "roundtrip": "GhA0NTUwMzk4NDRhNjEwMTgwIAAoATICZW46DUluZGlhIENvdW50cnlAAEoAUAA=",
+        "roundtrip":
+            "GhA0NTUwMzk4NDRhNjEwMTgwIAAoATICZW46DUluZGlhIENvdW50cnlAAEoAUAA=",
         "cc1": "in",
         "country": "India",
         "hotels": 1,
@@ -37,18 +39,20 @@ class HomeHotelRepository implements HomeRepository {
         "type": "ho",
         "city_ufi": -2096956,
         "name": "Countrysidecharm",
-        "image_url": "https://cf.bstatic.com/xdata/images/hotel/150x150/872524481.jpg?k=86de0f107ec4391e79e7a71bddc5ec08c71e718a61ee6db98fe6a8ebac677cf0&o=",
+        "image_url":
+            "https://cf.bstatic.com/xdata/images/hotel/150x150/872524481.jpg?k=86de0f107ec4391e79e7a71bddc5ec08c71e718a61ee6db98fe6a8ebac677cf0&o=",
         "lc": "en",
         "nr_hotels": 1,
         "longitude": 78.22068,
         "dest_type": "hotel",
-        "latitude": 26.233522
+        "latitude": 26.233522,
       },
       {
         "dest_id": "14340772",
         "search_type": "hotel",
         "longitude": 8.71429,
-        "image_url": "https://cf.bstatic.com/xdata/images/hotel/150x150/852299012.jpg?k=4f3d671a1e1a77cf8431faeaefbf2a74d0887518374643dfde80d1dab37f8086&o=",
+        "image_url":
+            "https://cf.bstatic.com/xdata/images/hotel/150x150/852299012.jpg?k=4f3d671a1e1a77cf8431faeaefbf2a74d0887518374643dfde80d1dab37f8086&o=",
         "nr_hotels": 1,
         "lc": "en",
         "name": "Fico d'India Country View",
@@ -56,13 +60,14 @@ class HomeHotelRepository implements HomeRepository {
         "dest_type": "hotel",
         "latitude": 40.90902,
         "cc1": "it",
-        "roundtrip": "GhA0NTUwMzk4NDRhNjEwMTgwIAEoATICZW46DUluZGlhIENvdW50cnlAAEoAUAA=",
+        "roundtrip":
+            "GhA0NTUwMzk4NDRhNjEwMTgwIAEoATICZW46DUluZGlhIENvdW50cnlAAEoAUAA=",
         "type": "ho",
         "label": "Fico d'India Country View, Castelsardo, Sardinia, Italy",
         "region": "Sardinia",
         "city_name": "Castelsardo",
         "hotels": 1,
-        "country": "Italy"
+        "country": "Italy",
       },
       {
         "dest_id": "1188584",
@@ -71,7 +76,8 @@ class HomeHotelRepository implements HomeRepository {
         "latitude": 22.527893,
         "longitude": 88.150894,
         "nr_hotels": 1,
-        "image_url": "https://cf.bstatic.com/xdata/images/hotel/150x150/37646691.jpg?k=ed6d8b753fcf62d4e375f2cafaf25070ac42d3b3bae704b74965ecd2eac1b696&o=",
+        "image_url":
+            "https://cf.bstatic.com/xdata/images/hotel/150x150/37646691.jpg?k=ed6d8b753fcf62d4e375f2cafaf25070ac42d3b3bae704b74965ecd2eac1b696&o=",
         "lc": "en",
         "name": "Country Roads",
         "city_ufi": -2097144,
@@ -82,7 +88,8 @@ class HomeHotelRepository implements HomeRepository {
         "city_name": "Hāora",
         "country": "India",
         "cc1": "in",
-        "roundtrip": "GhA0NTUwMzk4NDRhNjEwMTgwIAIoATICZW46DUluZGlhIENvdW50cnlAAEoAUAA="
+        "roundtrip":
+            "GhA0NTUwMzk4NDRhNjEwMTgwIAIoATICZW46DUluZGlhIENvdW50cnlAAEoAUAA=",
       },
       {
         "dest_id": "246477",
@@ -90,19 +97,22 @@ class HomeHotelRepository implements HomeRepository {
         "dest_type": "hotel",
         "latitude": 28.654055,
         "city_ufi": -2096227,
-        "image_url": "https://cf.bstatic.com/xdata/images/hotel/150x150/759403775.jpg?k=d0a69925dda4abaec7728a237f4e7fecab5022e4bdfa38dfdd5bc50800efcbe6&o=",
+        "image_url":
+            "https://cf.bstatic.com/xdata/images/hotel/150x150/759403775.jpg?k=d0a69925dda4abaec7728a237f4e7fecab5022e4bdfa38dfdd5bc50800efcbe6&o=",
         "nr_hotels": 1,
         "lc": "en",
         "longitude": 77.343544,
         "name": "Country Inn & Suites By Radisson, Sahibabad",
         "country": "India",
         "region": "Uttar Pradesh",
-        "label": "Country Inn & Suites By Radisson, Sahibabad, Ghaziabad, Uttar Pradesh, India",
+        "label":
+            "Country Inn & Suites By Radisson, Sahibabad, Ghaziabad, Uttar Pradesh, India",
         "type": "ho",
         "city_name": "Ghaziabad",
         "hotels": 1,
-        "roundtrip": "GhA0NTUwMzk4NDRhNjEwMTgwIAMoATICZW46DUluZGlhIENvdW50cnlAAEoAUAA=",
-        "cc1": "in"
+        "roundtrip":
+            "GhA0NTUwMzk4NDRhNjEwMTgwIAMoATICZW46DUluZGlhIENvdW50cnlAAEoAUAA=",
+        "cc1": "in",
       },
       {
         "dest_id": "13674139",
@@ -112,25 +122,28 @@ class HomeHotelRepository implements HomeRepository {
         "city_ufi": -3207144,
         "name": "18 oaks Private Countryside-palace apartment INDIA",
         "longitude": 24.405771,
-        "image_url": "https://cf.bstatic.com/xdata/images/hotel/150x150/651562139.jpg?k=3f0ce646b51af365c5abe4605716bbb2d7840d62e2f8793a0a9b29d6fa83d673&o=",
+        "image_url":
+            "https://cf.bstatic.com/xdata/images/hotel/150x150/651562139.jpg?k=3f0ce646b51af365c5abe4605716bbb2d7840d62e2f8793a0a9b29d6fa83d673&o=",
         "lc": "en",
         "nr_hotels": 1,
         "country": "Latvia",
         "hotels": 1,
         "city_name": "Bauska",
         "type": "ho",
-        "label": "18 oaks Private Countryside-palace apartment INDIA, Bauska, Zemgale, Latvia",
+        "label":
+            "18 oaks Private Countryside-palace apartment INDIA, Bauska, Zemgale, Latvia",
         "region": "Zemgale",
-        "roundtrip": "GhA0NTUwMzk4NDRhNjEwMTgwIAQoATICZW46DUluZGlhIENvdW50cnlAAEoAUAA=",
-        "cc1": "lv"
-      }
-    ]
+        "roundtrip":
+            "GhA0NTUwMzk4NDRhNjEwMTgwIAQoATICZW46DUluZGlhIENvdW50cnlAAEoAUAA=",
+        "cc1": "lv",
+      },
+    ],
   };
 
   /// Boolean toggle configuration to switch between local mock data and real RapidAPI requests.
   static const bool _useMockData = true;
 
-  HomeHotelRepository(this._dio);
+  HomeHotelDestinationRepositoryImpl(this._dio);
 
   @override
   Future<HotelDestinationEntity> searchHotelDestinations({

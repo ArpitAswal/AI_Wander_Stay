@@ -17,6 +17,8 @@ library;
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:wander_stay/features/home/domain/repositories/hotel_search_repository.dart';
+import 'package:wander_stay/features/home/presentation/cubit/hotel_stays_cubit.dart';
 
 import 'package:wander_stay/features/splash/presentation/screens/splash_screen.dart';
 
@@ -29,9 +31,10 @@ import '../../../features/auth/presentation/screens/auth_sign_in.dart';
 import '../../../features/auth/presentation/screens/auth_sign_up.dart';
 import '../../../features/categories/presentation/screens/category_screen.dart';
 import '../../../features/history/presentation/screens/history_screen.dart';
-import '../../../features/home/presentation/cubit/home_cubit.dart';
-import 'package:wander_stay/features/home/domain/repositories/home_repository.dart';
-import '../../../features/home/presentation/screens/home_screen.dart';
+import '../../../features/home/presentation/cubit/destination_cubit.dart';
+import '../../../features/home/domain/repositories/hotel_destination_repository.dart';
+import '../../../features/home/presentation/screens/hotel_destination_stays_screen.dart';
+import '../../../features/home/presentation/screens/hotel_destinations_screen.dart';
 import '../../../features/map/presentation/screens/map_screen.dart';
 import '../../../features/onboarding/data/repositoryImpl/onboarding_repository_impl.dart';
 import '../../../features/onboarding/presentation/cubit/onboarding_cubit.dart';
@@ -65,6 +68,12 @@ const String homeRoute = '/home';
 
 /// Named identifier for the home route.
 const String homeRouteName = 'HomeScreen';
+
+/// Path for the Hotel Destination screen.
+const String hotelDestinationRoute = '/hotel_destination';
+
+/// Named identifier for the hotel destination route.
+const String hotelDestinationRouteName = 'HotelDestinationScreen';
 
 /// Path for the Login screen — shown to new users after the splash.
 const String signInRoute = '/sign_in';
@@ -114,19 +123,62 @@ const String profileRoute = '/profile';
 /// Named identifier for the profile route.
 const String profileRouteName = 'ProfileScreen';
 
-// Fade Transition Helper
-CustomTransitionPage buildFadeTransition<T>({
+// Page Transition Helper
+CustomTransitionPage buildPageTransition<T>({
   required BuildContext context,
   required GoRouterState state,
   required Widget child,
+  AppTransitionType type = AppTransitionType.fade,
 }) {
   return CustomTransitionPage<T>(
     key: state.pageKey,
     child: child,
-    transitionsBuilder: (context, animation, secondaryAnimation, child) {
-      return FadeTransition(opacity: animation, child: child);
-    },
     transitionDuration: AppDurations.navFade,
+    transitionsBuilder: (context, animation, secondaryAnimation, child) {
+      switch (type) {
+        case AppTransitionType.fade:
+          return FadeTransition(opacity: animation, child: child);
+        case AppTransitionType.slideRightToLeft:
+          return FadeTransition(
+            opacity: animation,
+            child: SlideTransition(
+              position: animation.drive(
+                Tween<Offset>(
+                  begin: const Offset(1.0, 0.0),
+                  end: Offset.zero,
+                ).chain(CurveTween(curve: Curves.easeInOut)),
+              ),
+              child: child,
+            ),
+          );
+        case AppTransitionType.slideLeftToRight:
+          return FadeTransition(
+            opacity: animation,
+            child: SlideTransition(
+              position: animation.drive(
+                Tween<Offset>(
+                  begin: const Offset(-1.0, 0.0),
+                  end: Offset.zero,
+                ).chain(CurveTween(curve: Curves.easeInOut)),
+              ),
+              child: child,
+            ),
+          );
+        case AppTransitionType.slideBottomToTop:
+          return FadeTransition(
+            opacity: animation,
+            child: SlideTransition(
+              position: animation.drive(
+                Tween<Offset>(
+                  begin: const Offset(0.0, 1.0),
+                  end: Offset.zero,
+                ).chain(CurveTween(curve: Curves.easeInOut)),
+              ),
+              child: child,
+            ),
+          );
+      }
+    },
   );
 }
 
@@ -166,6 +218,8 @@ final GoRouter router = GoRouter(
       screenName = historyRouteName;
     } else if (path == profileRoute) {
       screenName = profileRouteName;
+    } else if (path == hotelDestinationRoute) {
+      screenName = hotelDestinationRouteName;
     }
 
     debugPrint('[Router Navigator] 🚀 Navigating to $screenName ($path)');
@@ -216,7 +270,7 @@ final GoRouter router = GoRouter(
       pageBuilder: (BuildContext context, GoRouterState state) {
         // No BlocProvider wrapper needed — SplashScreen is stateless and
         // does not rely on any feature-specific Cubit.
-        return buildFadeTransition(
+        return buildPageTransition(
           context: context,
           state: state,
           child: SplashScreen(),
@@ -287,6 +341,24 @@ final GoRouter router = GoRouter(
       ),
     ),
 
+    GoRoute(
+      path: hotelDestinationRoute,
+      name: hotelDestinationRouteName,
+      pageBuilder: (context, state) => buildPageTransition(
+        context: context,
+        state: state,
+        child: BlocProvider(
+          create: (_) => HotelStaysCubit(
+            repository: context.read<HotelSearchRepository>(),
+          ),
+          child: HotelDestinationStaysScreen(
+            destId: state.uri.queryParameters['dest_id'] ?? '1',
+            searchType: state.uri.queryParameters['search_type'] ?? 'hotel',
+          ),
+        ),
+      ),
+    ),
+
     StatefulShellRoute(
       builder: (context, state, navigationShell) {
         return MainNavigationShell(navigationShell: navigationShell);
@@ -319,8 +391,9 @@ final GoRouter router = GoRouter(
               path: homeRoute,
               builder: (context, state) => BlocProvider(
                 create: (context) {
-                  final cubit = HomeCubit(
-                    homeRepository: context.read<HomeRepository>(),
+                  final cubit = HomeDestinationCubit(
+                    homeRepository: context
+                        .read<HomeHotelDestinationRepository>(),
                     storageService: context.read<LocalStorageService>(),
                     locationService: context.read<DeviceLocationService>(),
                   );

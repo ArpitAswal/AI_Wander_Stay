@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:wander_stay/features/home/domain/repositories/hotel_search_repository.dart';
 
 import '../../features/auth/domain/repositories/auth_repository.dart';
-import 'package:wander_stay/features/home/domain/repositories/home_repository.dart';
+import 'package:wander_stay/features/home/domain/repositories/hotel_destination_repository.dart';
 import 'package:wander_stay/core/services/device_location_service.dart';
 import '../../features/splash/presentation/bloc/splash_bloc.dart';
 import '../../shared/cubits/localization/localization_cubit.dart';
@@ -38,11 +39,14 @@ class AppScope extends StatelessWidget {
         RepositoryProvider<AuthRepository>.value(
           value: dependencies.authRepository,
         ),
-        RepositoryProvider<HomeRepository>.value(
+        RepositoryProvider<HomeHotelDestinationRepository>.value(
           value: dependencies.homeRepository,
         ),
         RepositoryProvider<DeviceLocationService>.value(
           value: dependencies.deviceLocationService,
+        ),
+        RepositoryProvider<HotelSearchRepository>.value(
+          value: dependencies.hotelSearchRepository,
         ),
       ],
       child: MultiBlocProvider(

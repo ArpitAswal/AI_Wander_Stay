@@ -4,7 +4,7 @@ import '../entities/hotel_destination_entity.dart';
 ///
 /// Keeping the interface in the domain layer makes the UI independent from the
 /// actual provider, so we can swap APIs without rewriting presentation logic.
-abstract class HomeRepository {
+abstract class HomeHotelDestinationRepository {
   Future<HotelDestinationEntity> searchHotelDestinations({
     required String destinationQuery,
   });

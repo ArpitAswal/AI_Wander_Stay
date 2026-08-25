@@ -2,12 +2,14 @@ import 'package:dio/dio.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:wander_stay/features/auth/data/repositoryImpl/auth_repository_impl.dart';
 import 'package:wander_stay/features/auth/domain/repositories/auth_repository.dart';
-import 'package:wander_stay/features/home/data/repositoryImpl/home_repository_impl.dart';
-import 'package:wander_stay/features/home/domain/repositories/home_repository.dart';
+import 'package:wander_stay/features/home/data/repositoryImpl/hotel_destination_repository_impl.dart';
+import 'package:wander_stay/features/home/domain/repositories/hotel_destination_repository.dart';
 import 'package:wander_stay/core/services/device_location_service.dart';
+import 'package:wander_stay/features/home/domain/repositories/hotel_search_repository.dart';
 import 'package:wander_stay/features/user/data/datasources/user_remote_datasource_impl.dart';
 import 'package:wander_stay/features/user/data/repositoryImpl/user_repository_impl.dart';
 
+import '../../features/home/data/repositoryImpl/hotel_search_repository_impl.dart';
 import '../services/storage_service.dart';
 
 /// Aggregates the app-wide dependencies built during bootstrap.
@@ -17,14 +19,16 @@ import '../services/storage_service.dart';
 class AppDependencies {
   final LocalStorageService localStorageService;
   final AuthRepository authRepository;
-  final HomeRepository homeRepository;
+  final HomeHotelDestinationRepository homeRepository;
   final DeviceLocationService deviceLocationService;
+  final HotelSearchRepository hotelSearchRepository;
 
   const AppDependencies({
     required this.localStorageService,
     required this.authRepository,
     required this.homeRepository,
     required this.deviceLocationService,
+    required this.hotelSearchRepository,
   });
 }
 
@@ -35,22 +39,22 @@ class AppDependencies {
 abstract final class AppDependenciesFactory {
   AppDependenciesFactory._();
 
-  static AppDependencies create({
-    required SharedPreferences prefs,
-  }) {
+  static AppDependencies create({required SharedPreferences prefs}) {
     final localStorageService = LocalStorageService(prefs);
     final userRemoteDataSource = UserRemoteDataSourceImpl();
     final userRepository = UserRepositoryImpl(userRemoteDataSource);
     final authRepository = AuthRepositoryImpl(userRepository);
     final dio = Dio();
-    final homeRepository = HomeHotelRepository(dio);
+    final homeRepository = HomeHotelDestinationRepositoryImpl(dio);
     final deviceLocationService = DeviceLocationService();
+    final hotelSearchRepository = HotelSearchRepositoryImpl(dio);
 
     return AppDependencies(
       localStorageService: localStorageService,
       authRepository: authRepository,
       homeRepository: homeRepository,
       deviceLocationService: deviceLocationService,
+      hotelSearchRepository: hotelSearchRepository,
     );
   }
 }
