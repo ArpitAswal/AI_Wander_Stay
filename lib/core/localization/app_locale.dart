@@ -160,6 +160,13 @@ abstract class AppLocale {
   static const String enterCityToSearch = 'enter_city_to_search';
   static const String noStaysFound = 'no_stays_found';
   static const String bookingServiceUnavailable = 'booking_service_unavailable';
+  static const String availableStays = 'available_stays';
+  static const String filterStays = 'filter_stays';
+  static const String clear = 'clear';
+  static const String selectDatesDescription = 'select_dates_description';
+  static const String travelDates = 'travel_dates';
+  static const String selectDates = 'select_dates';
+  static const String apply = 'apply';
 
   // ── Profile Screen Keys ────────────────────────────────────────────────────
   static const String darkMode = 'dark_mode';
@@ -339,6 +346,14 @@ abstract class AppLocale {
     noStaysFound: 'No stays found for this destination — try another search.',
     bookingServiceUnavailable:
         'Wanderstay service unavailable — try again later.',
+    availableStays: 'Available Stays',
+    filterStays: 'Filter Stays',
+    clear: 'Clear',
+    selectDatesDescription:
+        'Select your arrival and departure dates to find accurate availability and pricing for your trip.',
+    travelDates: 'Travel Dates',
+    selectDates: 'Select dates',
+    apply: 'Apply',
 
     // Profile Screen
     darkMode: 'Dark Mode',
@@ -482,6 +497,14 @@ abstract class AppLocale {
         'इस डेस्टिनेशन के लिए कोई स्टे नहीं मिला — दूसरी खोज का प्रयास करें।',
     bookingServiceUnavailable:
         'Wanderstay स्टे सेवा उपलब्ध नहीं है — कृपया बाद में पुनः प्रयास करें।',
+    availableStays: 'उपलब्ध स्टे',
+    filterStays: 'स्टे फ़िल्टर करें',
+    clear: 'साफ़ करें',
+    selectDatesDescription:
+        'अपनी यात्रा के लिए सटीक उपलब्धता और मूल्य निर्धारण खोजने के लिए अपने आगमन और प्रस्थान की तिथियों का चयन करें।',
+    travelDates: 'यात्रा की तिथियां',
+    selectDates: 'तिथियां चुनें',
+    apply: 'लागू करें',
 
     // Profile Screen
     darkMode: 'डार्क मोड',

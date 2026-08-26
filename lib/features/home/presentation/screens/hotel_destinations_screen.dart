@@ -19,7 +19,7 @@ import '../../domain/entities/hotel_destination_entity.dart';
 import 'package:wander_stay/shared/widgets/custom_shimmer.dart';
 import '../cubit/destination_cubit.dart';
 import '../widgets/hotel_destination_card.dart';
-import '../widgets/hotel_card_skeleton.dart';
+import '../widgets/hotel_destination_card_skeleton.dart';
 
 /// Screen widget for the primary application Home view.
 ///
@@ -258,7 +258,7 @@ class _HomeScreenState extends State<HomeScreen> {
                             clipBehavior: Clip.antiAlias,
                             child: shimmerChild,
                           ),
-                          child: const HotelOfferCardSkeletonContent(),
+                          child: const HotelDestinationCardSkeletonContent(),
                         );
                       }
 

@@ -354,6 +354,8 @@ final GoRouter router = GoRouter(
           child: HotelDestinationStaysScreen(
             destId: state.uri.queryParameters['dest_id'] ?? '1',
             searchType: state.uri.queryParameters['search_type'] ?? 'hotel',
+            arrivalDate: state.uri.queryParameters['arrival_date'],
+            departureDate: state.uri.queryParameters['departure_date'],
           ),
         ),
       ),
@@ -384,7 +386,6 @@ final GoRouter router = GoRouter(
         );
       },
       branches: [
-        // Branch 0: Home (Removed AuthBloc wrapper per plan)
         StatefulShellBranch(
           routes: [
             GoRoute(
@@ -405,7 +406,6 @@ final GoRouter router = GoRouter(
             ),
           ],
         ),
-        // Branch 1: Categories[cite: 2]
         StatefulShellBranch(
           routes: [
             GoRoute(
@@ -414,7 +414,6 @@ final GoRouter router = GoRouter(
             ),
           ],
         ),
-        // Branch 2: Map[cite: 2]
         StatefulShellBranch(
           routes: [
             GoRoute(
@@ -423,7 +422,6 @@ final GoRouter router = GoRouter(
             ),
           ],
         ),
-        // Branch 3: History[cite: 2]
         StatefulShellBranch(
           routes: [
             GoRoute(
@@ -432,7 +430,6 @@ final GoRouter router = GoRouter(
             ),
           ],
         ),
-        // Branch 4: Profile[cite: 2]
         StatefulShellBranch(
           routes: [
             GoRoute(

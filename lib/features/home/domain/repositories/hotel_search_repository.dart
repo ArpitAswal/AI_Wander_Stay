@@ -12,6 +12,8 @@ abstract class HotelSearchRepository {
   Future<BookingHotelEntity> searchHotels({
     required String destId,
     required String searchType,
+    required String arrivalDate,
+    required String departureDate,
     int adults = 1,
     String childrenAge = '0,17',
     int roomQty = 1,

@@ -23,6 +23,8 @@ class HotelStaysCubit extends Cubit<HotelStaysState> {
   Future<void> loadStay({
     required String destId,
     required String searchType,
+    String? arrivalDate,
+    String? departureDate,
   }) async {
     developer.log(
       'Loading stays for destId: $destId, searchType: $searchType',
@@ -31,9 +33,17 @@ class HotelStaysCubit extends Cubit<HotelStaysState> {
     emit(HotelStaysLoading());
 
     try {
+      final now = DateTime.now();
+      final defaultArrival =
+          "${now.year}-${now.month.toString().padLeft(2, '0')}-${(now.day + 1).toString().padLeft(2, '0')}";
+      final defaultDeparture =
+          "${now.year}-${now.month.toString().padLeft(2, '0')}-${(now.day + 2).toString().padLeft(2, '0')}";
+
       final BookingHotelEntity stays = await _repository.searchHotels(
         destId: destId,
         searchType: searchType,
+        arrivalDate: arrivalDate ?? defaultArrival,
+        departureDate: departureDate ?? defaultDeparture,
       );
 
       if (stays.apiStatus) {
@@ -56,8 +66,7 @@ class HotelStaysCubit extends Cubit<HotelStaysState> {
         error: e,
       );
       emit(HotelStaysFailure(e.messageKey));
-    }
-    catch (e, stackTrace) {
+    } catch (e, stackTrace) {
       developer.log(
         'Failed to load hotel stays',
         name: 'HotelStaysCubit',

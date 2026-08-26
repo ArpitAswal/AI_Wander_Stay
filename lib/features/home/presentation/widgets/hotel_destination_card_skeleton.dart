@@ -7,8 +7,8 @@ import 'package:wander_stay/core/extensions/media_query_extension.dart';
 /// The internal skeleton layout block representing the content of [HotelOfferCard].
 ///
 /// Used directly by the [CustomShimmer] list with a static Card item wrapper.
-class HotelOfferCardSkeletonContent extends StatelessWidget {
-  const HotelOfferCardSkeletonContent({super.key});
+class HotelDestinationCardSkeletonContent extends StatelessWidget {
+  const HotelDestinationCardSkeletonContent({super.key});
 
   @override
   Widget build(BuildContext context) {

@@ -16,25 +16,39 @@ import 'package:wander_stay/features/home/domain/repositories/hotel_destination_
 import 'package:wander_stay/features/auth/domain/entities/app_user.dart';
 
 class _MockAuthRepository implements AuthRepository {
-  @override String? get currentUserEmail => null;
-  @override String? get currentUserUid => null;
-  @override Future<void> forceSignOut() async {}
-  @override Future<void> signOut() async {}
-  @override bool isEmailVerified() => false;
-  @override Future<void> reloadUser() async {}
-  @override Future<void> sendPasswordResetEmail(String email) async {}
-  @override Future<void> sendEmailVerification() async {}
-  @override Future<AppUser> signInWithApple() async => throw UnimplementedError();
-  @override Future<AppUser> signInWithEmail(String email, String password) async => throw UnimplementedError();
-  @override Future<AppUser> signInWithGoogle() async => throw UnimplementedError();
-  @override Future<AppUser> signUpWithEmail(String email, String password) async => throw UnimplementedError();
-  @override Future<bool> verifySessionValidity() async => false;
+  @override
+  String? get currentUserEmail => null;
+  @override
+  String? get currentUserUid => null;
+  @override
+  Future<void> forceSignOut() async {}
+  @override
+  Future<void> signOut() async {}
+  @override
+  bool isEmailVerified() => false;
+  @override
+  Future<void> reloadUser() async {}
+  @override
+  Future<void> sendPasswordResetEmail(String email) async {}
+  @override
+  Future<void> sendEmailVerification() async {}
+  @override
+  Future<AppUser> signInWithApple() async => throw UnimplementedError();
+  @override
+  Future<AppUser> signInWithEmail(String email, String password) async =>
+      throw UnimplementedError();
+  @override
+  Future<AppUser> signInWithGoogle() async => throw UnimplementedError();
+  @override
+  Future<AppUser> signUpWithEmail(String email, String password) async =>
+      throw UnimplementedError();
+  @override
+  Future<bool> verifySessionValidity() async => false;
 }
 
 class _MockHomeRepository implements HomeHotelDestinationRepository {
   @override
-  Future<HotelDestinationEntity> searchHotelDestinations(
-     {
+  Future<HotelDestinationEntity> searchHotelDestinations({
     required String destinationQuery,
   }) async {
     return const HotelDestinationEntity(
@@ -48,7 +62,21 @@ class _MockHomeRepository implements HomeHotelDestinationRepository {
 
 class _MockHotelSearchRepository implements HotelSearchRepository {
   @override
-  Future<BookingHotelEntity> searchHotels({required String destId, required String searchType, int adults = 1, String childrenAge = '0,17', int roomQty = 1, int pageNumber = 1, String units = 'metric', String temperatureUnit = 'c', String languageCode = 'en-us', String currencyCode = 'AED', String location = 'US'}) {
+  Future<BookingHotelEntity> searchHotels({
+    required String destId,
+    required String searchType,
+    required String arrivalDate,
+    required String departureDate,
+    int adults = 1,
+    String childrenAge = '0,17',
+    int roomQty = 1,
+    int pageNumber = 1,
+    String units = 'metric',
+    String temperatureUnit = 'c',
+    String languageCode = 'en-us',
+    String currencyCode = 'AED',
+    String location = 'US',
+  }) {
     // TODO: implement searchHotels
     throw UnimplementedError();
   }
@@ -73,7 +101,7 @@ void main() {
       authRepository: authRepository,
       homeRepository: homeRepository,
       deviceLocationService: deviceLocationService,
-        hotelSearchRepository: hotelSearchRepository
+      hotelSearchRepository: hotelSearchRepository,
     );
 
     // Build the app and trigger a frame with the new composition root.
