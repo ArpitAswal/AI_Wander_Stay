@@ -96,6 +96,7 @@ class _HotelDestinationStaysScreenState
                       style: Theme.of(context).textTheme.headlineMedium
                           ?.copyWith(
                             color: Theme.of(context).colorScheme.primary,
+                            fontWeight: FontWeight.bold,
                           ),
                     ),
                   ),
@@ -107,8 +108,9 @@ class _HotelDestinationStaysScreenState
                       return IconButton(
                         icon: Badge(
                           isLabelVisible: hasActiveFilter,
-                          smallSize: 8,
-                          child: const Icon(Icons.tune),
+                          smallSize: 10,
+                          backgroundColor: Theme.of(context).colorScheme.primary,
+                          child: const Icon(Icons.tune_rounded),
                         ),
                         onPressed: () async {
                           final result =
