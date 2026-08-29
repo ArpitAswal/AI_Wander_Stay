@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:wander_stay/features/home/domain/entities/hotel_search_entity.dart';
 
 import '../../../../core/error/failure.dart';
+import '../../../../core/localization/app_locale.dart';
 import '../../domain/repositories/hotel_search_repository.dart';
 import 'hotel_stays_state.dart';
 
@@ -46,18 +47,24 @@ class HotelStaysCubit extends Cubit<HotelStaysState> {
         departureDate: departureDate ?? defaultDeparture,
       );
 
-      if (stays.apiStatus) {
+      if (!stays.apiStatus) {
+        developer.log(
+          'API returned false status: ${stays.apiMessage}',
+          name: 'HomeCubit',
+        );
+        emit(HotelStaysFailure(stays.apiMessage));
+      } else if (stays.hotels.isEmpty) {
+        developer.log(
+          'Stay search returned empty for query: $destId',
+          name: 'HomeCubit',
+        );
+        emit(HotelStaysFailure(AppLocale.noStaysFound));
+      } else {
         developer.log(
           'Successfully loaded ${stays.hotels.length} stays.',
           name: 'HotelStaysCubit',
         );
         emit(HotelStaysLoaded(stays.hotels));
-      } else {
-        developer.log(
-          'API returned false status: ${stays.apiMessage}',
-          name: 'HotelStaysCubit',
-        );
-        emit(HotelStaysFailure(stays.apiMessage));
       }
     } on Failure catch (e) {
       developer.log(
@@ -73,7 +80,7 @@ class HotelStaysCubit extends Cubit<HotelStaysState> {
         error: e,
         stackTrace: stackTrace,
       );
-      emit(HotelStaysFailure(e.toString()));
+      emit(HotelStaysFailure(AppLocale.bookingServiceUnavailable));
     } finally {
       developer.log('Completed loadStay operation', name: 'HotelStaysCubit');
     }

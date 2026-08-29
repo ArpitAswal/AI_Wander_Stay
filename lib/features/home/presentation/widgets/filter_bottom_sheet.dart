@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localization/flutter_localization.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
+import 'package:wander_stay/core/extensions/media_query_extension.dart';
 
 import '../../../../core/constants/app_dimens.dart';
 import '../../../../core/localization/app_locale.dart';
@@ -206,7 +207,10 @@ class _DateSelectorCard extends StatelessWidget {
         ),
         child: Row(
           children: [
-            Icon(Icons.calendar_month, color: colorScheme.primary),
+            Icon(
+              Icons.calendar_month,
+              size: context.textTheme.headlineMedium?.fontSize,
+            ),
             const SizedBox(width: AppDimens.spacingMedium),
             Expanded(
               child: Column(
@@ -214,9 +218,7 @@ class _DateSelectorCard extends StatelessWidget {
                 children: [
                   Text(
                     AppLocale.travelDates.getString(context),
-                    style: textTheme.labelMedium?.copyWith(
-                      color: colorScheme.secondary,
-                    ),
+                    style: textTheme.labelMedium?.copyWith(),
                   ),
                   const SizedBox(height: 4),
                   Text(
@@ -230,7 +232,7 @@ class _DateSelectorCard extends StatelessWidget {
                 ],
               ),
             ),
-            Icon(Icons.chevron_right, color: colorScheme.onSurfaceVariant),
+            Icon(Icons.chevron_right),
           ],
         ),
       ),

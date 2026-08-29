@@ -76,6 +76,8 @@ dependencies:
   persistent_bottom_nav_bar_v2: ^6.4.0
   # Dynamic shimmer loading placeholder animations
   shimmer: ^3.0.0
+  # Carousel slider widget for displaying images in a scrollable carousel
+  carousel_slider: ^5.1.2
 
 dev_dependencies:
   flutter_test:

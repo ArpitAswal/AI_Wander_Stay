@@ -28,7 +28,7 @@ class HotelSearchRepositoryImpl implements HotelSearchRepository {
   "data": {
     "hotels": [
       {
-        "accessibilityLabel": "The Taj Mahal Tower, Mumbai. Colaba • 11 miles from centre Travel Sustainable. This property has free cots available. Free cancellation.",
+        "accessibilityLabel": "Colaba • 11 miles from centre • Travel Sustainable • Free cancellation",
         "property": {
           "reviewScoreWord": "Superb",
           "accuratePropertyClass": 5,
@@ -46,6 +46,8 @@ class HotelSearchRepositoryImpl implements HotelSearchRepository {
           "countryCode": "in",
           "propertyClass": 5,
           "photoUrls": [
+            "https://cf.bstatic.com/xdata/images/hotel/square60/31204963.jpg?k=90c11832231c37a814e9631123bd28820e8ad8cd983b78ad529ea139791653d1&o=",
+            "https://cf.bstatic.com/xdata/images/hotel/square60/31204963.jpg?k=90c11832231c37a814e9631123bd28820e8ad8cd983b78ad529ea139791653d1&o=",
             "https://cf.bstatic.com/xdata/images/hotel/square60/31204963.jpg?k=90c11832231c37a814e9631123bd28820e8ad8cd983b78ad529ea139791653d1&o="
           ],
           "checkoutDate": "2023-11-22",
@@ -77,7 +79,7 @@ class HotelSearchRepositoryImpl implements HotelSearchRepository {
         }
       },
       {
-        "accessibilityLabel": "Sunset Heaven.\nPowai • 4 miles from centre.\n 495.1 ft² : 2 beds • 1 bedroom • 1 living room • 2 bathrooms.\nOriginal price 9086 INR. Current price 7330 INR..\nIncludes taxes and charges.\nFree cancellation.\nNo prepayment needed.",
+        "accessibilityLabel": "Powai • 4 miles from centre • 495 ft² • 2 beds • 1 bedroom • Free cancellation",
         "property": {
           "ufi": -2092174,
           "reviewCount": 0,
@@ -129,7 +131,7 @@ class HotelSearchRepositoryImpl implements HotelSearchRepository {
         }
       },
       {
-        "accessibilityLabel": "La Terra Cosy Studio Service Apartment.\n4 out of 5 for property rating.\nWestern Suburbs • 9 miles from centre.\n 2,691 ft² : 1 bed • 1 bedroom • 1 bathroom.\n3326 INR.\nIncludes taxes and charges.",
+        "accessibilityLabel": "Western Suburbs • 9 miles from centre • 2,691 ft² • 1 bed • 1 bedroom",
         "property": {
           "reviewScoreWord": "",
           "accuratePropertyClass": 0,
@@ -177,7 +179,7 @@ class HotelSearchRepositoryImpl implements HotelSearchRepository {
         }
       },
       {
-        "accessibilityLabel": "Novotel Mumbai Juhu Beach.\n5 out of 5 stars.\n6.8 Pleasant 2341 reviews.\nJuhu • 4.1 miles from centre\nBeachfront\nTravel Sustainable\nThis property has free cots available.\n Hotel room : 2 beds.\n15340 INR.\nIncludes taxes and charges.\nFree cancellation.\nNo prepayment needed.",
+        "accessibilityLabel": "Juhu • 4.1 miles from centre • Beachfront • Travel Sustainable • Free cancellation",
         "property": {
           "accuratePropertyClass": 5,
           "reviewScoreWord": "Pleasant",
@@ -225,7 +227,7 @@ class HotelSearchRepositoryImpl implements HotelSearchRepository {
         }
       },
       {
-        "accessibilityLabel": "Taj Santacruz.\n5 out of 5 stars.\n8.8 Fabulous 3479 reviews.\n1.9 miles from centre\n1.7 miles from beach\nTravel Sustainable.\n1 bed.\n23600 INR.\nIncludes taxes and charges.\nFree cancellation.",
+        "accessibilityLabel": "1.9 miles from centre • 1.7 miles from beach • Travel Sustainable • Free cancellation",
         "property": {
           "photoUrls": [
             "https://cf.bstatic.com/xdata/images/hotel/square60/125011716.jpg?k=a11b2cf7938b3214652ec26dbe0a51850850e41270bf9a43e986e3d3de848748&o="
@@ -274,7 +276,7 @@ class HotelSearchRepositoryImpl implements HotelSearchRepository {
         }
       },
       {
-        "accessibilityLabel": "Trident Nariman Point.\n5 out of 5 stars.\n8.8 Fabulous 4000 reviews.\nIn city centre\n1.8 miles from beach\nTravel Sustainable.\n Hotel room : 1 bed.\n14603 INR.\nIncludes taxes and charges.",
+        "accessibilityLabel": "In city centre • 1.8 miles from beach • Travel Sustainable • 1 bed",
         "property": {
           "checkoutDate": "2023-11-22",
           "photoUrls": [
@@ -382,6 +384,7 @@ class HotelSearchRepositoryImpl implements HotelSearchRepository {
 
         // Simulate network delay
         await Future.delayed(const Duration(seconds: 2));
+        // throw NetworkFailure();
 
         final dto = HotelSearchResponseDTO.fromJson(_mockJsonResponse);
         var entity = dto.toEntity();

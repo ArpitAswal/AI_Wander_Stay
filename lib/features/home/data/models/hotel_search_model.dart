@@ -50,18 +50,18 @@ class BookingHotelSearchDataDTO {
   final List<BookingHotelSearchItemDTO> hotels;
   final List<dynamic> meta;
 
-  const BookingHotelSearchDataDTO({
-    required this.hotels,
-    required this.meta,
-  });
+  const BookingHotelSearchDataDTO({required this.hotels, required this.meta});
 
   factory BookingHotelSearchDataDTO.fromJson(Map<String, dynamic> json) {
     final hotelsList = json['hotels'] as List<dynamic>? ?? [];
     final metaList = json['meta'] as List<dynamic>? ?? [];
     return BookingHotelSearchDataDTO(
       hotels: hotelsList
-          .map((h) => BookingHotelSearchItemDTO.fromJson(
-              Map<String, dynamic>.from(h as Map)))
+          .map(
+            (h) => BookingHotelSearchItemDTO.fromJson(
+              Map<String, dynamic>.from(h as Map),
+            ),
+          )
           .toList(),
       meta: metaList,
     );
@@ -79,13 +79,28 @@ class BookingHotelSearchItemDTO {
 
   factory BookingHotelSearchItemDTO.fromJson(Map<String, dynamic> json) {
     return BookingHotelSearchItemDTO(
-      accessibilityLabel: json['accessibilityLabel']?.toString() ?? '',
+      accessibilityLabel: _cleanAccessibilityLabel(
+        json['accessibilityLabel']?.toString(),
+      ),
       property: json['property'] != null
           ? BookingHotelPropertyDTO.fromJson(
               Map<String, dynamic>.from(json['property'] as Map),
             )
           : null,
     );
+  }
+
+  static String _cleanAccessibilityLabel(String? raw) {
+    if (raw == null || raw.trim().isEmpty) return '';
+    return raw
+        .replaceAll(r'\n', '\n')
+        .split('\n')
+        .map((line) => line.trim())
+        .where((line) => line.isNotEmpty)
+        .join(' • ')
+        .replaceAll(RegExp(r'\.{2,}'), '.')
+        .replaceAll(RegExp(r'\s*•\s*'), ' • ')
+        .trim();
   }
 
   HotelSearchItemEntity toEntity() {
@@ -99,7 +114,9 @@ class BookingHotelSearchItemDTO {
       rating: property?.reviewScore ?? 0.0,
       reviewCount: property?.reviewCount ?? 0,
       reviewScoreWord: property?.reviewScoreWord ?? '',
-      imageUrl: property?.photoUrls.isNotEmpty == true ? property!.photoUrls.first : null,
+      imageUrl: property?.photoUrls.isNotEmpty == true
+          ? property!.photoUrls.first
+          : null,
       photoUrls: property?.photoUrls ?? [],
       latitude: property?.latitude ?? 0.0,
       longitude: property?.longitude ?? 0.0,
@@ -191,7 +208,8 @@ class BookingHotelPropertyDTO {
       longitude: (json['longitude'] as num?)?.toDouble() ?? 0.0,
       wishlistName: json['wishlistName']?.toString() ?? '',
       countryCode: json['countryCode']?.toString() ?? '',
-      accuratePropertyClass: (json['accuratePropertyClass'] as num?)?.toInt() ?? 0,
+      accuratePropertyClass:
+          (json['accuratePropertyClass'] as num?)?.toInt() ?? 0,
       propertyClass: (json['propertyClass'] as num?)?.toInt() ?? 0,
       qualityClass: (json['qualityClass'] as num?)?.toInt() ?? 0,
       rankingPosition: (json['rankingPosition'] as num?)?.toInt() ?? 0,
@@ -225,10 +243,7 @@ class BookingTimeWindowDTO {
   final String fromTime;
   final String untilTime;
 
-  const BookingTimeWindowDTO({
-    required this.fromTime,
-    required this.untilTime,
-  });
+  const BookingTimeWindowDTO({required this.fromTime, required this.untilTime});
 
   factory BookingTimeWindowDTO.fromJson(Map<String, dynamic> json) {
     return BookingTimeWindowDTO(
@@ -271,10 +286,7 @@ class BookingGrossPriceDTO {
   final String currency;
   final double value;
 
-  const BookingGrossPriceDTO({
-    required this.currency,
-    required this.value,
-  });
+  const BookingGrossPriceDTO({required this.currency, required this.value});
 
   factory BookingGrossPriceDTO.fromJson(Map<String, dynamic> json) {
     return BookingGrossPriceDTO(

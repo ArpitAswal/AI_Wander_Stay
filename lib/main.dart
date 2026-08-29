@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_localization/flutter_localization.dart';
 import 'package:flutter_native_splash/flutter_native_splash.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:wander_stay/core/extensions/media_query_extension.dart';
 
 import 'core/di/app_dependencies.dart';
 import 'core/di/app_scope.dart';
@@ -79,9 +80,9 @@ void main() async {
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       // Error icon indicator
-                      const Icon(
+                      Icon(
                         Icons.error_outline,
-                        color: Colors.red,
+                        color: context.colorScheme.error,
                         size: 64,
                       ),
                       const SizedBox(height: 16),

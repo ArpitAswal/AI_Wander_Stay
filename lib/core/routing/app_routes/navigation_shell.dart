@@ -42,9 +42,9 @@ class MainNavigationShell extends StatelessWidget {
               borderRadius: BorderRadius.circular(28.0),
               boxShadow: [
                 BoxShadow(
-                  color: theme.brightness == Brightness.dark 
-                      ? Colors.black.withOpacity(0.5) 
-                      : Colors.black.withOpacity(0.1),
+                  color: theme.brightness == Brightness.dark
+                      ? Colors.black.withValues(alpha: 0.5)
+                      : Colors.black.withValues(alpha: 0.1),
                   blurRadius: 15,
                   offset: const Offset(0, 8),
                 ),
@@ -62,35 +62,40 @@ class MainNavigationShell extends StatelessWidget {
                       inactiveIcon: const Icon(Icons.home_outlined),
                       title: strings.home,
                       activeForegroundColor: theme.colorScheme.primary,
-                      inactiveForegroundColor: theme.colorScheme.onSurfaceVariant,
+                      inactiveForegroundColor:
+                          theme.colorScheme.onSurfaceVariant,
                     ),
                     ItemConfig(
                       icon: const Icon(Icons.category),
                       inactiveIcon: const Icon(Icons.category_outlined),
                       title: strings.categories,
                       activeForegroundColor: theme.colorScheme.primary,
-                      inactiveForegroundColor: theme.colorScheme.onSurfaceVariant,
+                      inactiveForegroundColor:
+                          theme.colorScheme.onSurfaceVariant,
                     ),
                     ItemConfig(
                       icon: const Icon(Icons.map),
                       inactiveIcon: const Icon(Icons.map_outlined),
                       title: strings.map,
                       activeForegroundColor: theme.colorScheme.primary,
-                      inactiveForegroundColor: theme.colorScheme.onSurfaceVariant,
+                      inactiveForegroundColor:
+                          theme.colorScheme.onSurfaceVariant,
                     ),
                     ItemConfig(
                       icon: const Icon(Icons.history),
                       inactiveIcon: const Icon(Icons.history_outlined),
                       title: strings.history,
                       activeForegroundColor: theme.colorScheme.primary,
-                      inactiveForegroundColor: theme.colorScheme.onSurfaceVariant,
+                      inactiveForegroundColor:
+                          theme.colorScheme.onSurfaceVariant,
                     ),
                     ItemConfig(
                       icon: const Icon(Icons.person),
                       inactiveIcon: const Icon(Icons.person_outline),
                       title: strings.profile,
                       activeForegroundColor: theme.colorScheme.primary,
-                      inactiveForegroundColor: theme.colorScheme.onSurfaceVariant,
+                      inactiveForegroundColor:
+                          theme.colorScheme.onSurfaceVariant,
                     ),
                   ],
                 ),

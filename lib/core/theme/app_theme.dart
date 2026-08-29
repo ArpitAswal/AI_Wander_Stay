@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:wander_stay/core/extensions/media_query_extension.dart';
 import 'package:wander_stay/core/theme/app_text_styles.dart';
 
 import 'app_colors.dart';
@@ -33,6 +34,13 @@ class AppTheme {
         error: AppColors.lightError,
       ),
 
+      // Icon Light Theme
+      iconTheme: IconThemeData(
+        color: AppColors.primaryLight,
+        size: context.isDark
+            ? context.textTheme.headlineMedium?.fontSize
+            : context.textTheme.titleLarge?.fontSize,
+      ),
       // Elevated Button Theme
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
@@ -157,6 +165,14 @@ class AppTheme {
         outlineVariant: AppColors.outlineVariantDark,
         tertiary: AppColors.tertiaryDark,
         error: AppColors.darkError,
+      ),
+
+      // Icon Light Theme
+      iconTheme: IconThemeData(
+        color: AppColors.primaryDark,
+        size: context.isDark
+            ? context.textTheme.headlineMedium?.fontSize
+            : context.textTheme.titleLarge?.fontSize,
       ),
 
       // Elevated Button Theme

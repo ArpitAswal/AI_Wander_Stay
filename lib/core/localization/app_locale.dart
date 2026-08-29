@@ -167,6 +167,19 @@ abstract class AppLocale {
   static const String travelDates = 'travel_dates';
   static const String selectDates = 'select_dates';
   static const String apply = 'apply';
+  static const String taxesAndChargesIncluded = 'taxes_and_charges_included';
+  static const String checkIn = 'check_in';
+  static const String checkOut = 'check_out';
+  static const String reviews = 'reviews';
+  static const String showMore = 'show_more';
+  static const String showLess = 'show_less';
+  static const String noStaysAvailableTitle = 'no_stays_available_title';
+  static const String noStaysAvailableSubtitle = 'no_stays_available_subtitle';
+  static const String resetFilters = 'reset_filters';
+  static const String noDestinationsFoundTitle = 'no_destinations_found_title';
+  static const String noDestinationsFoundSubtitle =
+      'no_destinations_found_subtitle';
+  static const String clearSearch = 'clear_search';
 
   // ── Profile Screen Keys ────────────────────────────────────────────────────
   static const String darkMode = 'dark_mode';
@@ -354,6 +367,20 @@ abstract class AppLocale {
     travelDates: 'Travel Dates',
     selectDates: 'Select dates',
     apply: 'Apply',
+    taxesAndChargesIncluded: '2 Days & 1 Night, taxes & charges included',
+    checkIn: 'Check-in',
+    checkOut: 'Check-out',
+    reviews: 'reviews',
+    showMore: 'Show details',
+    showLess: 'Hide details',
+    noStaysAvailableTitle: 'No Stays Available',
+    noStaysAvailableSubtitle:
+        'We couldn\'t find any stays for your selected dates or filters. Try adjusting your dates or resetting filters.',
+    resetFilters: 'Reset Filters',
+    noDestinationsFoundTitle: 'No Destinations Found',
+    noDestinationsFoundSubtitle:
+        'We couldn\'t find any places matching your search. Try searching for another city or country.',
+    clearSearch: 'Clear Search',
 
     // Profile Screen
     darkMode: 'Dark Mode',
@@ -505,6 +532,20 @@ abstract class AppLocale {
     travelDates: 'यात्रा की तिथियां',
     selectDates: 'तिथियां चुनें',
     apply: 'लागू करें',
+    taxesAndChargesIncluded: '2 दिन और 1 रात, कर और शुल्क शामिल',
+    checkIn: 'चेक-इन',
+    checkOut: 'चेक-आउट',
+    reviews: 'समीक्षाएं',
+    showMore: 'विवरण दिखाएं',
+    showLess: 'विवरण छिपाएं',
+    noStaysAvailableTitle: 'कोई स्टे उपलब्ध नहीं है',
+    noStaysAvailableSubtitle:
+        'आपकी चुनी हुई तिथियों या फ़िल्टर के लिए कोई स्टे नहीं मिला। कृपया तिथियां बदलें या फ़िल्टर रीसेट करें।',
+    resetFilters: 'फ़िल्टर रीसेट करें',
+    noDestinationsFoundTitle: 'कोई डेस्टिनेशन नहीं मिला',
+    noDestinationsFoundSubtitle:
+        'आपकी खोज से मेल खाता कोई स्थान नहीं मिला। कृपया किसी अन्य शहर या देश की खोज करें।',
+    clearSearch: 'खोज साफ़ करें',
 
     // Profile Screen
     darkMode: 'डार्क मोड',
