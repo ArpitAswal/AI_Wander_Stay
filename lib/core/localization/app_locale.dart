@@ -162,7 +162,7 @@ abstract class AppLocale {
   static const String bookingServiceUnavailable = 'booking_service_unavailable';
   static const String availableStays = 'available_stays';
   static const String filterStays = 'filter_stays';
-  static const String clear = 'clear';
+  static const String reset = 'reset';
   static const String selectDatesDescription = 'select_dates_description';
   static const String travelDates = 'travel_dates';
   static const String selectDates = 'select_dates';
@@ -180,6 +180,15 @@ abstract class AppLocale {
   static const String noDestinationsFoundSubtitle =
       'no_destinations_found_subtitle';
   static const String clearSearch = 'clear_search';
+  static const String searchAnotherCity = 'search_another_city';
+
+  // ── Filter Sheet Keys ──────────────────────────────────────────────────────
+  static const String numberOfAdults = 'number_of_adults';
+  static const String numberOfRooms = 'number_of_rooms';
+  static const String priceRange = 'price_range';
+  static const String anyPrice = 'any_price';
+  static const String guestsAndRooms = 'guests_and_rooms';
+  static const String perNightIncTax = 'per_night_inc_tax';
 
   // ── Profile Screen Keys ────────────────────────────────────────────────────
   static const String darkMode = 'dark_mode';
@@ -361,7 +370,7 @@ abstract class AppLocale {
         'Wanderstay service unavailable — try again later.',
     availableStays: 'Available Stays',
     filterStays: 'Filter Stays',
-    clear: 'Clear',
+    reset: 'Reset',
     selectDatesDescription:
         'Select your arrival and departure dates to find accurate availability and pricing for your trip.',
     travelDates: 'Travel Dates',
@@ -375,12 +384,21 @@ abstract class AppLocale {
     showLess: 'Hide details',
     noStaysAvailableTitle: 'No Stays Available',
     noStaysAvailableSubtitle:
-        'We couldn\'t find any stays for your selected dates or filters. Try adjusting your dates or resetting filters.',
+        'We couldn\'t find any available stays for your selected dates or filters. Try adjusting your dates or exploring nearby locations.',
     resetFilters: 'Reset Filters',
     noDestinationsFoundTitle: 'No Destinations Found',
     noDestinationsFoundSubtitle:
-        'We couldn\'t find any places matching your search. Try searching for another city or country.',
+        'We couldn\'t find any places matching your search or your location. Try searching for another city or country.',
     clearSearch: 'Clear Search',
+    searchAnotherCity: 'Search Another City',
+
+    // Filter Sheet
+    numberOfAdults: 'Number of Adults',
+    numberOfRooms: 'Number of Rooms',
+    priceRange: 'Price Range',
+    anyPrice: 'Any Price',
+    guestsAndRooms: 'Guests & Rooms',
+    perNightIncTax: 'per night, incl. taxes',
 
     // Profile Screen
     darkMode: 'Dark Mode',
@@ -411,6 +429,7 @@ abstract class AppLocale {
         'आपके आस-पास के होटलों और स्टे को खोजने के लिए स्थान अनुमति आवश्यक है। कृपया इसे अपने फ़ोन के \'सेटिंग्स\' अनुभाग से सक्षम करें।',
     continueLabel: 'सेटिंग्स पर जाएं',
     cancelLabel: 'रद्द करें',
+    gotoSettings: 'सेटिंग्स पर जाएं',
     locationPermissionOff: 'स्थान अनुमति बंद है',
     enableLocationRationale:
         'बेहतर अनुभव के लिए अपने स्थान की अनुमति चालू करें।',
@@ -526,7 +545,7 @@ abstract class AppLocale {
         'Wanderstay स्टे सेवा उपलब्ध नहीं है — कृपया बाद में पुनः प्रयास करें।',
     availableStays: 'उपलब्ध स्टे',
     filterStays: 'स्टे फ़िल्टर करें',
-    clear: 'साफ़ करें',
+    reset: 'रीसेट',
     selectDatesDescription:
         'अपनी यात्रा के लिए सटीक उपलब्धता और मूल्य निर्धारण खोजने के लिए अपने आगमन और प्रस्थान की तिथियों का चयन करें।',
     travelDates: 'यात्रा की तिथियां',
@@ -540,12 +559,21 @@ abstract class AppLocale {
     showLess: 'विवरण छिपाएं',
     noStaysAvailableTitle: 'कोई स्टे उपलब्ध नहीं है',
     noStaysAvailableSubtitle:
-        'आपकी चुनी हुई तिथियों या फ़िल्टर के लिए कोई स्टे नहीं मिला। कृपया तिथियां बदलें या फ़िल्टर रीसेट करें।',
+        'आपकी चुनी हुई तिथियों या फ़िल्टर के लिए कोई उपलब्ध स्टे नहीं मिला। कृपया तिथियां बदलें या नज़दीकी स्थानों को एक्सप्लोर करें।',
     resetFilters: 'फ़िल्टर रीसेट करें',
     noDestinationsFoundTitle: 'कोई डेस्टिनेशन नहीं मिला',
     noDestinationsFoundSubtitle:
-        'आपकी खोज से मेल खाता कोई स्थान नहीं मिला। कृपया किसी अन्य शहर या देश की खोज करें।',
+        'आपकी खोज या आपके स्थान से मेल खाता कोई स्थान नहीं मिला। किसी अन्य शहर या देश की खोज करें।',
     clearSearch: 'खोज साफ़ करें',
+    searchAnotherCity: 'दूसरा शहर खोजें',
+
+    // Filter Sheet
+    numberOfAdults: 'वयस्कों की संख्या',
+    numberOfRooms: 'कमरों की संख्या',
+    priceRange: 'मूल्य सीमा',
+    anyPrice: 'कोई भी मूल्य',
+    guestsAndRooms: 'अतिथि और कमरे',
+    perNightIncTax: 'प्रति रात, कर सहित',
 
     // Profile Screen
     darkMode: 'डार्क मोड',

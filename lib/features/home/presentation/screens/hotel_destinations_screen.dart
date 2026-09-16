@@ -192,148 +192,151 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                   _SearchBar(controller: _searchController),
                   Expanded(
-                    child: BlocBuilder<HomeDestinationCubit, HomeDestinationState>(
-                      builder: (context, state) {
-                        if (state is HomeFailure &&
-                            (showPlaces == null || showPlaces!.isEmpty)) {
-                          return Center(
-                            child: Padding(
-                              padding: const EdgeInsets.all(
-                                AppDimens.paddingMedium,
-                              ),
-                              child: Column(
-                                mainAxisSize: MainAxisSize.min,
-                                mainAxisAlignment: MainAxisAlignment.start,
-                                crossAxisAlignment: CrossAxisAlignment.center,
-                                children: [
-                                  // Look up the dynamic error translation key (e.g. 'network_error') in the localization map
-                                  ImageView(
-                                    image: ImageViewData.asset(
-                                      AppAssets.placeholder,
+                    child: Center(
+                      child: BlocBuilder<HomeDestinationCubit, HomeDestinationState>(
+                        builder: (context, state) {
+                          if (state is HomeFailure &&
+                              (showPlaces == null || showPlaces!.isEmpty)) {
+                            return Center(
+                              child: Padding(
+                                padding: const EdgeInsets.all(
+                                  AppDimens.paddingMedium,
+                                ),
+                                child: Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  mainAxisAlignment: MainAxisAlignment.start,
+                                  crossAxisAlignment: CrossAxisAlignment.center,
+                                  children: [
+                                    // Look up the dynamic error translation key (e.g. 'network_error') in the localization map
+                                    ImageView(
+                                      image: ImageViewData.asset(
+                                        AppAssets.placeholder,
+                                      ),
+                                      width: context.screenWidth * 0.3,
+                                      height: context.screenWidth * 0.3,
                                     ),
-                                    width: context.screenWidth * 0.3,
-                                    height: context.screenWidth * 0.3,
-                                  ),
-                                  const SizedBox(
-                                    height: AppDimens.paddingSmall,
-                                  ),
-                                  context.themedDangerButton(
-                                    label: context.strings.retry,
-                                    onPressed: () {
-                                      context
-                                          .read<HomeDestinationCubit>()
-                                          .searchWithQuery(state.query);
-                                    },
-                                    width: context.screenWidth * 0.3,
-                                    icon: Icons.travel_explore_outlined,
-                                  ),
-                                  const SizedBox(
-                                    height: AppDimens.paddingSmall,
-                                  ),
-                                  Text(
-                                    context.strings[state.message] ??
-                                        state.message,
-                                    style: context.textTheme.labelSmall
-                                        ?.copyWith(
-                                          color: Theme.of(
-                                            context,
-                                          ).colorScheme.error,
-                                        ),
-                                    textAlign: TextAlign.center,
-                                  ),
-                                ],
-                              ),
-                            ),
-                          );
-                        } else if ((state is HomeInitial ||
-                                state is HomeLoading) &&
-                            (showPlaces == null || showPlaces!.isEmpty)) {
-                          return CustomShimmer(
-                            itemCount: 4,
-                            physics: const AlwaysScrollableScrollPhysics(),
-                            itemWrapper: (context, shimmerChild) => Card(
-                              margin: const EdgeInsets.symmetric(
-                                vertical: AppDimens.paddingSmall,
-                              ),
-                              elevation: 0,
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(
-                                  context.screenWidth * 0.06,
-                                ),
-                                side: BorderSide(
-                                  color: Theme.of(context)
-                                      .colorScheme
-                                      .outlineVariant
-                                      .withValues(alpha: 0.5),
-                                  width: 1,
+                                    const SizedBox(
+                                      height: AppDimens.paddingSmall,
+                                    ),
+                                    context.themedDangerButton(
+                                      label: context.strings.retry,
+                                      onPressed: () {
+                                        context
+                                            .read<HomeDestinationCubit>()
+                                            .searchWithQuery(state.query);
+                                      },
+                                      width: context.screenWidth * 0.3,
+                                      icon: Icons.travel_explore_outlined,
+                                    ),
+                                    const SizedBox(
+                                      height: AppDimens.paddingSmall,
+                                    ),
+                                    Text(
+                                      context.strings[state.message] ??
+                                          state.message,
+                                      style: context.textTheme.labelSmall
+                                          ?.copyWith(
+                                            color: Theme.of(
+                                              context,
+                                            ).colorScheme.error,
+                                          ),
+                                      textAlign: TextAlign.center,
+                                    ),
+                                  ],
                                 ),
                               ),
-                              clipBehavior: Clip.antiAlias,
-                              child: shimmerChild,
-                            ),
-                            child: const HotelDestinationCardSkeletonContent(),
-                          );
-                        }
-
-                        if (showPlaces != null) {
-                          if (showPlaces!.isEmpty) {
-                            return EmptyStateView(
-                              iconChild: Icon(
-                                Icons.travel_explore_rounded,
-                                size: context.screenWidth * 0.11,
-                                color: Theme.of(context).colorScheme.primary,
+                            );
+                          } else if ((state is HomeInitial ||
+                                  state is HomeLoading) &&
+                              (showPlaces == null || showPlaces!.isEmpty)) {
+                            return CustomShimmer(
+                              itemCount: 4,
+                              physics: const AlwaysScrollableScrollPhysics(),
+                              itemWrapper: (context, shimmerChild) => Card(
+                                margin: const EdgeInsets.symmetric(
+                                  vertical: AppDimens.paddingSmall,
+                                ),
+                                elevation: 0,
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(
+                                    context.screenWidth * 0.06,
+                                  ),
+                                  side: BorderSide(
+                                    color: Theme.of(context)
+                                        .colorScheme
+                                        .outlineVariant
+                                        .withValues(alpha: 0.5),
+                                    width: 1,
+                                  ),
+                                ),
+                                clipBehavior: Clip.antiAlias,
+                                child: shimmerChild,
                               ),
-                              title: AppLocale.noDestinationsFoundTitle
-                                  .getString(context),
-                              subtitle: AppLocale.noDestinationsFoundSubtitle
-                                  .getString(context),
-                              primaryButtonLabel: AppLocale.clearSearch
-                                  .getString(context),
-                              primaryButtonIcon: Icons.clear_rounded,
-                              onPrimaryAction: () {
-                                _searchController.clear();
-                                context
-                                    .read<HomeDestinationCubit>()
-                                    .searchWithQuery('');
-                              },
+                              child:
+                                  const HotelDestinationCardSkeletonContent(),
                             );
                           }
 
-                          return RefreshIndicator(
-                            onRefresh: () async {
-                              // Re-runs the active Booking.com search without the user retyping the destination.
-                              await context
-                                  .read<HomeDestinationCubit>()
-                                  .searchWithQuery(_searchController.text);
-                            },
-                            child: ListView.separated(
-                              physics: const AlwaysScrollableScrollPhysics(),
-                              itemCount: showPlaces!.length,
-                              separatorBuilder: (_, _) => const SizedBox(
-                                height: AppDimens.paddingSmall,
-                              ),
-                              itemBuilder: (context, index) => InkWell(
-                                onTap: () {
-                                  context.pushNamed(
-                                    hotelDestinationRouteName,
-                                    queryParameters: {
-                                      'dest_id':
-                                          showPlaces![index].destinationId,
-                                      'search_type':
-                                          showPlaces![index].searchType,
-                                    },
-                                  );
+                          if (showPlaces != null) {
+                            if (showPlaces!.isEmpty) {
+                              return EmptyStateView(
+                                iconChild: Icon(
+                                  Icons.travel_explore_rounded,
+                                  size: context.screenWidth * 0.11,
+                                  color: Theme.of(context).colorScheme.primary,
+                                ),
+                                title: AppLocale.noDestinationsFoundTitle
+                                    .getString(context),
+                                subtitle: AppLocale.noDestinationsFoundSubtitle
+                                    .getString(context),
+                                primaryButtonLabel: AppLocale.clearSearch
+                                    .getString(context),
+                                primaryButtonIcon: Icons.clear_rounded,
+                                onPrimaryAction: () {
+                                  _searchController.clear();
+                                  context
+                                      .read<HomeDestinationCubit>()
+                                      .searchWithQuery('');
                                 },
-                                child: HotelOfferCard(
-                                  offer: showPlaces![index],
+                              );
+                            }
+
+                            return RefreshIndicator(
+                              onRefresh: () async {
+                                // Re-runs the active Booking.com search without the user retyping the destination.
+                                await context
+                                    .read<HomeDestinationCubit>()
+                                    .searchWithQuery(_searchController.text);
+                              },
+                              child: ListView.separated(
+                                physics: const AlwaysScrollableScrollPhysics(),
+                                itemCount: showPlaces!.length,
+                                separatorBuilder: (_, _) => const SizedBox(
+                                  height: AppDimens.paddingSmall,
+                                ),
+                                itemBuilder: (context, index) => InkWell(
+                                  onTap: () {
+                                    context.pushNamed(
+                                      hotelDestinationRouteName,
+                                      queryParameters: {
+                                        'dest_id':
+                                            showPlaces![index].destinationId,
+                                        'search_type':
+                                            showPlaces![index].searchType,
+                                      },
+                                    );
+                                  },
+                                  child: HotelOfferCard(
+                                    offer: showPlaces![index],
+                                  ),
                                 ),
                               ),
-                            ),
-                          );
-                        }
+                            );
+                          }
 
-                        return const SizedBox.shrink();
-                      },
+                          return const SizedBox.shrink();
+                        },
+                      ),
                     ),
                   ),
                 ],

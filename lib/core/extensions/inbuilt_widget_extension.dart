@@ -104,6 +104,7 @@ extension WidgetExtensions on BuildContext {
     Color? foreground,
     String? imgIcon,
     Color? imgColor,
+    OutlinedBorder? shapeBorder,
   }) {
     final theme = Theme.of(this);
 
@@ -115,12 +116,14 @@ extension WidgetExtensions on BuildContext {
             (padding != null ||
                 align != null ||
                 background != null ||
-                foreground != null)
+                foreground != null ||
+                shapeBorder != null)
             ? theme.elevatedButtonTheme.style?.copyWith(
                 alignment: align,
                 padding: WidgetStatePropertyAll(padding),
                 backgroundColor: WidgetStatePropertyAll(background),
                 foregroundColor: WidgetStatePropertyAll(foreground),
+                shape: WidgetStatePropertyAll(shapeBorder),
               )
             : theme.elevatedButtonTheme.style,
         child: Row(
@@ -145,7 +148,7 @@ extension WidgetExtensions on BuildContext {
             Text(
               label,
               overflow: TextOverflow.ellipsis,
-              style: theme.textTheme.titleSmall?.copyWith(
+              style: theme.textTheme.labelMedium?.copyWith(
                 fontWeight: FontWeight.w600,
                 color: foreground,
               ),
@@ -165,7 +168,11 @@ extension WidgetExtensions on BuildContext {
     IconData? icon,
     double? height,
     double? width,
-    Color? color,
+    Color? foreground,
+    Color? background,
+    OutlinedBorder? shapeBorder,
+    EdgeInsets? padding,
+    Alignment? align,
   }) {
     final theme = Theme.of(this);
 
@@ -173,9 +180,20 @@ extension WidgetExtensions on BuildContext {
       width: width ?? double.infinity,
       child: OutlinedButton(
         onPressed: onPressed,
-        style: theme.outlinedButtonTheme.style?.copyWith(
-          foregroundColor: color != null ? WidgetStatePropertyAll(color) : null,
-        ),
+        style:
+            (padding != null ||
+                align != null ||
+                background != null ||
+                foreground != null ||
+                shapeBorder != null)
+            ? theme.outlinedButtonTheme.style?.copyWith(
+                alignment: align,
+                padding: WidgetStatePropertyAll(padding),
+                backgroundColor: WidgetStatePropertyAll(background),
+                foregroundColor: WidgetStatePropertyAll(foreground),
+                shape: WidgetStatePropertyAll(shapeBorder),
+              )
+            : theme.outlinedButtonTheme.style,
         child: Row(
           mainAxisSize: MainAxisSize.min,
           mainAxisAlignment: MainAxisAlignment.center,
@@ -186,7 +204,8 @@ extension WidgetExtensions on BuildContext {
             ],
             Text(
               label,
-              style: theme.textTheme.titleSmall?.copyWith(
+              style: theme.textTheme.labelMedium?.copyWith(
+                color: foreground,
                 fontWeight: FontWeight.w600,
               ),
             ),
@@ -421,16 +440,13 @@ extension WidgetExtensions on BuildContext {
     TextStyle? btnTextStyle,
   }) {
     final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
 
     showModalBottomSheet(
       context: context,
       useRootNavigator: true,
       isDismissible: false,
       enableDrag: false,
-      backgroundColor: isDark
-          ? AppColors.bottomSheetCardDark
-          : AppColors.bottomSheetCardLight,
+      backgroundColor: context.colorScheme.surface,
       elevation: 0,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.only(

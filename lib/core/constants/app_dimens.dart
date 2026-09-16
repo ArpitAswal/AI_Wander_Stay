@@ -1,3 +1,5 @@
+import 'package:flutter/cupertino.dart';
+
 /// Centralized dimensions and layout sizing constants for WanderStay.
 ///
 /// Consolidating dimensions here prevents hardcoding values inside screens
@@ -8,7 +10,7 @@ class AppDimens {
   AppDimens._();
 
   // ── Padding & Margins ──────────────────────────────────────────────────────
-  
+
   /// Small padding element (8.0) used for tight items.
   static const double paddingSmall = 8.0;
 
@@ -52,4 +54,10 @@ class AppDimens {
 
   /// Avatar placeholder icon size (50.0).
   static const double iconSizeAvatar = 50.0;
+
+  /// Standard field padding (16, 12).
+  static const EdgeInsetsGeometry fieldPadding = EdgeInsets.symmetric(
+    horizontal: 16,
+    vertical: 12,
+  );
 }

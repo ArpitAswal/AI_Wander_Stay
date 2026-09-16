@@ -15,29 +15,35 @@ class AppTheme {
     return ThemeData(
       useMaterial3: true,
       brightness: Brightness.light,
-      scaffoldBackgroundColor: AppColors.backgroundLight,
+      scaffoldBackgroundColor: AppColors.scaffoldBackgroundLight,
       fontFamily: 'Jakarta',
       textTheme: AppTextStyles.lightTextTheme,
 
       colorScheme: const ColorScheme.light(
-        primary: AppColors.primaryLight,
-        primaryContainer: AppColors.primaryContainerLight,
-        onPrimary: AppColors.onPrimaryLight,
-        surface: AppColors.surfaceLight,
-        onSurface: AppColors.onSurfaceLight,
-        onSurfaceVariant: AppColors.onSurfaceVariantLight,
-        secondary: AppColors.secondaryLight,
-        outline: AppColors.outlineLight,
-        outlineVariant: AppColors.outlineVariantLight,
-        tertiary: AppColors.tertiaryLight,
-        tertiaryContainer: AppColors.tertiaryContainerLight,
-        error: AppColors.lightError,
+        primary: AppColors.primaryLight, // primary light brand color
+        primaryContainer:
+            AppColors.primaryContainerLight, // Common theme brand color
+        onPrimary: AppColors
+            .onPrimaryLight, // light color for widgets on top of primary
+        surface: AppColors
+            .surfaceLight, // For the BottomSheet/DialogBox background color
+        surfaceContainer: AppColors
+            .surfaceContainerLight, // For any Card/Container on the BottomSheet/DialogBox
+        surfaceTint: AppColors
+            .iconLightColor, // Icon color for the BottomSheet/DialogBox/FormField
+        onSurface: AppColors
+            .onSurfaceLight, // For the BottomSheet/DialogBox foreground (light) color and Text default colors
+        outline: AppColors
+            .outlineLight, // For borders specially for text fields and divider
+        error: AppColors.lightError, // For error or warning or remove texts
+        tertiary: AppColors
+            .tertiaryLight, // Common text colors for both light and dark theme
       ),
 
       // Icon Light Theme
       iconTheme: IconThemeData(
         color: AppColors.primaryLight,
-        size: context.isDark
+        size: context.isTablet
             ? context.textTheme.headlineMedium?.fontSize
             : context.textTheme.titleLarge?.fontSize,
       ),
@@ -45,19 +51,13 @@ class AppTheme {
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
           backgroundColor: AppColors.primaryContainerLight,
-          foregroundColor:
-              AppColors.onSecondaryFixed, // text-on-secondary-fixed
+          foregroundColor: AppColors.charcoalBlack,
           elevation: 0,
-          minimumSize: const Size(64, 32),
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(28), // Fully rounded / pill
           ),
-          textStyle: const TextStyle(
-            fontFamily: 'Jakarta',
-            fontSize: 16,
-            fontWeight: FontWeight.w800,
-          ),
+          textStyle: context.textTheme.labelMedium,
         ),
       ),
 
@@ -66,23 +66,14 @@ class AppTheme {
         style: OutlinedButton.styleFrom(
           foregroundColor: AppColors.onSurfaceLight,
           backgroundColor: Colors.white,
-          side: BorderSide(
-            color: AppColors.outlineVariantLight.withValues(
-              alpha: 0.5,
-            ), // border-outline-variant/50
-            width: 1.0,
-          ),
           elevation: 0,
-          minimumSize: const Size(64, 48),
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+          alignment: AlignmentGeometry.center,
+          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12),
+            side: BorderSide(color: AppColors.outlineLight),
           ),
-          textStyle: const TextStyle(
-            fontFamily: 'Jakarta',
-            fontSize: 14,
-            fontWeight: FontWeight.w600,
-          ),
+          textStyle: context.textTheme.labelMedium,
         ),
       ),
 
@@ -150,27 +141,34 @@ class AppTheme {
     return ThemeData(
       useMaterial3: true,
       brightness: Brightness.dark,
-      scaffoldBackgroundColor: AppColors.backgroundDark,
+      scaffoldBackgroundColor: AppColors.scaffoldBackgroundDark,
       fontFamily: 'Jakarta',
       textTheme: AppTextStyles.darkTextTheme,
       colorScheme: const ColorScheme.dark(
-        primary: AppColors.primaryDark,
-        primaryContainer: AppColors.primaryContainerDark,
-        onPrimary: AppColors.onPrimaryDark,
-        surface: AppColors.surfaceDark,
-        onSurface: AppColors.onSurfaceDark,
-        onSurfaceVariant: AppColors.onSurfaceVariantDark,
-        secondary: AppColors.secondaryDark,
-        outline: AppColors.outlineDark,
-        outlineVariant: AppColors.outlineVariantDark,
-        tertiary: AppColors.tertiaryDark,
-        error: AppColors.darkError,
+        primary: AppColors.primaryDark, // primary dark brand color
+        primaryContainer:
+            AppColors.primaryContainerDark, // Common theme brand color
+        onPrimary:
+            AppColors.onPrimaryDark, // dark color for widgets on top of primary
+        surface: AppColors
+            .surfaceDark, // For the BottomSheet/DialogBox background color
+        surfaceContainer: AppColors
+            .surfaceContainerDark, // For any Card/Container on the BottomSheet/DialogBox
+        surfaceTint: AppColors
+            .iconDarkColor, // Icon color for the BottomSheet/DialogBox/FormField
+        onSurface: AppColors
+            .onSurfaceDark, // For the BottomSheet/DialogBox foreground (light) color and Text default colors
+        outline: AppColors
+            .outlineDark, // For borders specially for text fields and divider
+        error: AppColors.darkError, // For error or warning or remove texts
+        tertiary: AppColors
+            .tertiaryDark, // Common text colors for both light and dark theme
       ),
 
       // Icon Light Theme
       iconTheme: IconThemeData(
-        color: AppColors.primaryDark,
-        size: context.isDark
+        color: AppColors.iconDarkColor,
+        size: context.isTablet
             ? context.textTheme.headlineMedium?.fontSize
             : context.textTheme.titleLarge?.fontSize,
       ),
@@ -179,19 +177,14 @@ class AppTheme {
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
           backgroundColor: AppColors.primaryContainerDark,
-          foregroundColor: AppColors.deepObsidian, // text-deep-obsidian
+          foregroundColor: AppColors.charcoalBlack,
           elevation: 0,
-          minimumSize: const Size(64, 32),
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(28), // Fully rounded / pill
           ),
-          alignment: Alignment.center,
-          textStyle: const TextStyle(
-            fontFamily: 'Jakarta',
-            fontSize: 16,
-            fontWeight: FontWeight.w800,
-          ),
+          alignment: AlignmentGeometry.center,
+          textStyle: context.textTheme.labelMedium,
         ),
       ),
 
@@ -199,23 +192,15 @@ class AppTheme {
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
           foregroundColor: AppColors.onSurfaceDark,
-          backgroundColor:
-              AppColors.surfaceContainerLowest, // bg-surface-container-lowest
-          side: const BorderSide(
-            color: AppColors.glassBorderDark, // glass-border
-            width: 1.0,
-          ),
+          backgroundColor: Colors.transparent,
           elevation: 0,
-          minimumSize: const Size(64, 48),
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+          alignment: AlignmentGeometry.center,
+          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12),
+            side: BorderSide(color: AppColors.outlineDark),
           ),
-          textStyle: const TextStyle(
-            fontFamily: 'Jakarta',
-            fontSize: 14,
-            fontWeight: FontWeight.w600,
-          ),
+          textStyle: context.textTheme.labelMedium,
         ),
       ),
 

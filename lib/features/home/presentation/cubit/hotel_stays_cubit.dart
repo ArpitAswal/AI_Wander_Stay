@@ -1,6 +1,7 @@
 import 'dart:developer' as developer;
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:wander_stay/features/home/domain/entities/hotel_search_entity.dart';
+import 'package:wander_stay/features/home/domain/models/stay_filters_model.dart';
 
 import '../../../../core/error/failure.dart';
 import '../../../../core/localization/app_locale.dart';
@@ -18,45 +19,59 @@ class HotelStaysCubit extends Cubit<HotelStaysState> {
     : _repository = repository,
       super(HotelStaysInitial());
 
-  /// Fetches hotel stays based on the provided [destId] and [searchType].
+  /// Fetches hotel stays for [destId]/[searchType] with the given [filters].
   ///
+  /// [localeCode] is the current app language code ('en', 'hi') and is used
+  /// to automatically resolve the correct [LocaleApiConfig] (language + currency).
   /// Includes robust try/catch/finally logging per `agents.md` guidelines.
   Future<void> loadStay({
     required String destId,
     required String searchType,
-    String? arrivalDate,
-    String? departureDate,
+    required String localeCode,
+    StayFiltersModel filters = const StayFiltersModel(),
   }) async {
     developer.log(
-      'Loading stays for destId: $destId, searchType: $searchType',
+      'Loading stays for destId: $destId, searchType: $searchType, '
+      'locale: $localeCode, adults: ${filters.adults}, rooms: ${filters.roomQty}, '
+      'priceMin: ${filters.priceMin}, priceMax: ${filters.priceMax}',
       name: 'HotelStaysCubit',
     );
     emit(HotelStaysLoading());
 
-    try {
-      final now = DateTime.now();
-      final defaultArrival =
-          "${now.year}-${now.month.toString().padLeft(2, '0')}-${(now.day + 1).toString().padLeft(2, '0')}";
-      final defaultDeparture =
-          "${now.year}-${now.month.toString().padLeft(2, '0')}-${(now.day + 2).toString().padLeft(2, '0')}";
+    // Resolve default dates when not supplied by the user.
+    final now = DateTime.now();
+    final defaultArrival =
+        '${now.year}-${now.month.toString().padLeft(2, '0')}-${(now.day + 1).toString().padLeft(2, '0')}';
+    final defaultDeparture =
+        '${now.year}-${now.month.toString().padLeft(2, '0')}-${(now.day + 2).toString().padLeft(2, '0')}';
 
+    // Derive API language + currency from the active locale.
+    final localeConfig = LocaleApiConfig.fromLocale(localeCode);
+
+    try {
       final BookingHotelEntity stays = await _repository.searchHotels(
         destId: destId,
         searchType: searchType,
-        arrivalDate: arrivalDate ?? defaultArrival,
-        departureDate: departureDate ?? defaultDeparture,
+        arrivalDate: filters.arrivalDate ?? defaultArrival,
+        departureDate: filters.departureDate ?? defaultDeparture,
+        adults: filters.adults,
+        roomQty: filters.roomQty,
+        languageCode: localeConfig.languageCode,
+        currencyCode: localeConfig.currencyCode,
+        priceMin: filters.priceMin,
+        priceMax: filters.priceMax,
       );
 
       if (!stays.apiStatus) {
         developer.log(
           'API returned false status: ${stays.apiMessage}',
-          name: 'HomeCubit',
+          name: 'HotelStaysCubit',
         );
         emit(HotelStaysFailure(stays.apiMessage));
       } else if (stays.hotels.isEmpty) {
         developer.log(
           'Stay search returned empty for query: $destId',
-          name: 'HomeCubit',
+          name: 'HotelStaysCubit',
         );
         emit(HotelStaysFailure(AppLocale.noStaysFound));
       } else {
@@ -69,7 +84,7 @@ class HotelStaysCubit extends Cubit<HotelStaysState> {
     } on Failure catch (e) {
       developer.log(
         'Hotel Stay search failed due to Failure',
-        name: 'HomeCubit',
+        name: 'HotelStaysCubit',
         error: e,
       );
       emit(HotelStaysFailure(e.messageKey));

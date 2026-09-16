@@ -74,8 +74,10 @@ class _MockHotelSearchRepository implements HotelSearchRepository {
     String units = 'metric',
     String temperatureUnit = 'c',
     String languageCode = 'en-us',
-    String currencyCode = 'AED',
+    String currencyCode = 'USD',
     String location = 'US',
+    int? priceMin,
+    int? priceMax,
   }) {
     // TODO: implement searchHotels
     throw UnimplementedError();

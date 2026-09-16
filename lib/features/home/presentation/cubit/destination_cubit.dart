@@ -80,12 +80,6 @@ class HomeDestinationCubit extends Cubit<HomeDestinationState> {
           name: 'HomeCubit',
         );
         emit(HomeFailure(destinationResult.apiMessage, query));
-      } else if (destinationResult.destinations.isEmpty) {
-        developer.log(
-          'Stay search returned empty for query: $query',
-          name: 'HomeCubit',
-        );
-        emit(HomeFailure(AppLocale.noStaysFound, query));
       } else {
         developer.log(
           'Stay search successful. Found ${destinationResult.destinations.length} offers for $query',

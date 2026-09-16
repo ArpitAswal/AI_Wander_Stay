@@ -206,12 +206,18 @@ class _EmptyStateViewState extends State<EmptyStateView>
             ],
 
             if (widget.secondaryButtonLabel != null) ...[
-              const SizedBox(height: AppDimens.spacingSmall),
-              context.themedOutlinedButton(
+              const SizedBox(height: AppDimens.spacingHeader),
+              context.themedElevatedButton(
                 label: widget.secondaryButtonLabel!,
                 onPressed: widget.onSecondaryAction,
                 icon: widget.secondaryButtonIcon,
                 width: buttonWidth,
+                background: Colors.white,
+                foreground: context.colorScheme.primary,
+                shapeBorder: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(28),
+                  side: BorderSide(color: context.colorScheme.primary),
+                ),
               ),
             ],
           ],

@@ -4,6 +4,7 @@ import 'package:flutter_localization/flutter_localization.dart';
 import 'package:go_router/go_router.dart';
 import 'package:wander_stay/core/constants/app_assets.dart';
 import 'package:wander_stay/core/extensions/media_query_extension.dart';
+import 'package:wander_stay/features/home/domain/models/stay_filters_model.dart';
 import 'package:wander_stay/shared/models/image_view_model.dart';
 import 'package:wander_stay/shared/widgets/image_view.dart';
 
@@ -45,32 +46,39 @@ class HotelDestinationStaysScreen extends StatefulWidget {
 
 class _HotelDestinationStaysScreenState
     extends State<HotelDestinationStaysScreen> {
-  late final ValueNotifier<Map<String, String?>> _filterNotifier;
+  /// Reactive filter state — managed without setState via ValueNotifier.
+  late final ValueNotifier<StayFiltersModel> _filtersNotifier;
   List<HotelSearchItemEntity>? hotelStays;
 
   @override
   void initState() {
     super.initState();
-    _filterNotifier = ValueNotifier({
-      'arrival': widget.arrivalDate,
-      'departure': widget.departureDate,
-    });
+    _filtersNotifier = ValueNotifier(
+      StayFiltersModel(
+        arrivalDate: widget.arrivalDate,
+        departureDate: widget.departureDate,
+      ),
+    );
     hotelStays = [];
     _loadStays();
   }
 
   @override
   void dispose() {
-    _filterNotifier.dispose();
+    _filtersNotifier.dispose();
     super.dispose();
   }
+
+  /// Resolves the current locale code from the active [FlutterLocalization] instance.
+  String get _currentLocaleCode =>
+      FlutterLocalization.instance.currentLocale?.languageCode ?? 'en';
 
   void _loadStays() {
     context.read<HotelStaysCubit>().loadStay(
       destId: widget.destId,
       searchType: widget.searchType,
-      arrivalDate: _filterNotifier.value['arrival'],
-      departureDate: _filterNotifier.value['departure'],
+      localeCode: _currentLocaleCode,
+      filters: _filtersNotifier.value,
     );
   }
 
@@ -80,7 +88,6 @@ class _HotelDestinationStaysScreenState
       listener: (context, state) {
         if (state is HotelStaysLoading &&
             (hotelStays != null && hotelStays!.isNotEmpty)) {
-          // Full screen loading
           context.showLoading(message: context.strings.updatingStays);
         } else if (state is HotelStaysFailure &&
             (hotelStays != null && hotelStays!.isNotEmpty)) {
@@ -92,8 +99,8 @@ class _HotelDestinationStaysScreenState
               context.read<HotelStaysCubit>().loadStay(
                 destId: widget.destId,
                 searchType: widget.searchType,
-                arrivalDate: _filterNotifier.value['arrival'],
-                departureDate: _filterNotifier.value['departure'],
+                localeCode: _currentLocaleCode,
+                filters: _filtersNotifier.value,
               );
             },
           );
@@ -120,14 +127,12 @@ class _HotelDestinationStaysScreenState
                 mainAxisAlignment: MainAxisAlignment.start,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // Header Row
+                  // ── Header Row ──────────────────────────────────────────
                   Row(
                     children: [
                       InkWell(
                         onTap: () {
-                          if (context.canPop()) {
-                            context.pop();
-                          }
+                          if (context.canPop()) context.pop();
                         },
                         child: Icon(
                           Icons.arrow_back,
@@ -145,49 +150,45 @@ class _HotelDestinationStaysScreenState
                               ),
                         ),
                       ),
-                      // Filter Button wrapped in ValueListenableBuilder instead of setState
-                      ValueListenableBuilder<Map<String, String?>>(
-                        valueListenable: _filterNotifier,
-                        builder: (context, filterState, child) {
-                          final hasActiveFilter =
-                              filterState['arrival'] != null;
+                      // Filter icon — badge when any filter is active
+                      ValueListenableBuilder<StayFiltersModel>(
+                        valueListenable: _filtersNotifier,
+                        builder: (context, filters, _) {
                           return IconButton(
                             icon: Badge(
-                              isLabelVisible: hasActiveFilter,
+                              isLabelVisible: filters.hasActiveFilter,
                               smallSize: context.textTheme.bodySmall?.fontSize,
+                              backgroundColor:
+                                  context.colorScheme.primaryContainer,
                               child: const Icon(Icons.tune_rounded),
                             ),
                             onPressed: () async {
+                              final localeCode = _currentLocaleCode;
+                              final localeConfig = LocaleApiConfig.fromLocale(
+                                localeCode,
+                              );
+
                               final result =
-                                  await showModalBottomSheet<
-                                    Map<String, dynamic>
-                                  >(
+                                  await showModalBottomSheet<StayFiltersModel>(
                                     context: context,
                                     isScrollControlled: true,
                                     backgroundColor: Colors.transparent,
-                                    builder: (bottomSheetContext) =>
-                                        FilterBottomSheet(
-                                          destId: widget.destId,
-                                          searchType: widget.searchType,
-                                          initialArrivalDate:
-                                              filterState['arrival'],
-                                          initialDepartureDate:
-                                              filterState['departure'],
-                                        ),
+                                    builder: (_) => Padding(
+                                      padding: EdgeInsets.only(
+                                        bottom: MediaQuery.of(
+                                          context,
+                                        ).viewInsets.bottom,
+                                      ),
+                                      child: FilterBottomSheet(
+                                        initialFilters: filters,
+                                        localeConfig: localeConfig,
+                                      ),
+                                    ),
                                   );
 
-                              if (result != null) {
-                                if (result['clear'] == true) {
-                                  _filterNotifier.value = {
-                                    'arrival': null,
-                                    'departure': null,
-                                  };
-                                } else {
-                                  _filterNotifier.value = {
-                                    'arrival': result['arrival'] as String?,
-                                    'departure': result['departure'] as String?,
-                                  };
-                                }
+                              if (result != null &&
+                                  _filtersNotifier.value != result) {
+                                _filtersNotifier.value = result;
                                 _loadStays();
                               }
                             },
@@ -197,6 +198,8 @@ class _HotelDestinationStaysScreenState
                     ],
                   ),
                   const SizedBox(height: AppDimens.spacingSmall),
+
+                  // ── Content ─────────────────────────────────────────────
                   Expanded(
                     child: BlocBuilder<HotelStaysCubit, HotelStaysState>(
                       builder: (context, state) {
@@ -223,10 +226,8 @@ class _HotelDestinationStaysScreenState
                           if (hotelStays!.isEmpty) {
                             return _StaysEmptyView(
                               onResetFilters: () {
-                                _filterNotifier.value = {
-                                  'arrival': null,
-                                  'departure': null,
-                                };
+                                _filtersNotifier.value =
+                                    StayFiltersModel.defaultFilters();
                                 _loadStays();
                               },
                             );
@@ -235,8 +236,8 @@ class _HotelDestinationStaysScreenState
                             hotels: hotelStays!,
                             dest: widget.destId,
                             search: widget.searchType,
-                            arrival: _filterNotifier.value['arrival'],
-                            departure: _filterNotifier.value['departure'],
+                            localeCode: _currentLocaleCode,
+                            filters: _filtersNotifier.value,
                           );
                         }
                         return const SizedBox.shrink();
@@ -267,10 +268,8 @@ class _StaysErrorView extends StatelessWidget {
         padding: const EdgeInsets.all(AppDimens.paddingMedium),
         child: Column(
           mainAxisSize: MainAxisSize.min,
-          mainAxisAlignment: MainAxisAlignment.start,
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-            // Look up the dynamic error translation key (e.g. 'network_error') in the localization map
             ImageView(
               image: ImageViewData.asset(AppAssets.placeholder),
               width: context.screenWidth * 0.3,
@@ -322,27 +321,26 @@ class _StaysListView extends StatelessWidget {
   final List<HotelSearchItemEntity> hotels;
   final String dest;
   final String search;
-  final String? arrival;
-  final String? departure;
+  final String localeCode;
+  final StayFiltersModel filters;
 
   const _StaysListView({
     required this.hotels,
     required this.dest,
     required this.search,
-    this.arrival,
-    this.departure,
+    required this.localeCode,
+    required this.filters,
   });
 
   @override
   Widget build(BuildContext context) {
     return RefreshIndicator(
       onRefresh: () async {
-        // Future refactoring can trigger a cubit reload here if needed.
         context.read<HotelStaysCubit>().loadStay(
           destId: dest,
           searchType: search,
-          arrivalDate: arrival,
-          departureDate: departure,
+          localeCode: localeCode,
+          filters: filters,
         );
       },
       child: ListView.separated(
@@ -350,9 +348,7 @@ class _StaysListView extends StatelessWidget {
         itemCount: hotels.length,
         separatorBuilder: (_, _) =>
             const SizedBox(height: AppDimens.paddingSmall),
-        itemBuilder: (context, index) {
-          return HotelStayCard(hotel: hotels[index]);
-        },
+        itemBuilder: (context, index) => HotelStayCard(hotel: hotels[index]),
       ),
     );
   }

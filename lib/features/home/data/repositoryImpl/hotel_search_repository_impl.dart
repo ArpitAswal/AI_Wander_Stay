@@ -346,14 +346,16 @@ class HotelSearchRepositoryImpl implements HotelSearchRepository {
     required String arrivalDate,
     required String departureDate,
     int adults = 1,
-    String childrenAge = '0,17',
+    // String childrenAge = '0,17',
     int roomQty = 1,
-    int pageNumber = 1,
-    String units = 'metric',
-    String temperatureUnit = 'c',
+    // int pageNumber = 1,
+    // String units = 'metric',
+    // String temperatureUnit = 'c',
     String languageCode = 'en-us',
-    String currencyCode = 'AED',
-    String location = 'US',
+    String currencyCode = 'USD',
+    // String location = 'US',
+    int? priceMin,
+    int? priceMax,
   }) async {
     final queryParameters = <String, dynamic>{
       'dest_id': destId,
@@ -361,15 +363,17 @@ class HotelSearchRepositoryImpl implements HotelSearchRepository {
       'arrival_date': arrivalDate,
       'departure_date': departureDate,
       'adults': adults,
-      'children_age': childrenAge,
+      // 'children_age': childrenAge,
       'room_qty': roomQty,
-      'page_number': pageNumber,
-      'units': units,
-      'temperature_unit': temperatureUnit,
+      // 'page_number': pageNumber,
+      // 'units': units,
+      // 'temperature_unit': temperatureUnit,
       'languagecode': languageCode,
       'currency_code': currencyCode,
-      'location': location,
-    };
+      // 'location': location,
+      'price_min': priceMin,
+      'price_max': priceMax,
+    }..removeWhere((_, v) => v == null);
 
     // ─────────────────────────────────────────────────────────────────────────
     // BRANCH A: Local Mock Response for Development Stage
