@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:wander_stay/core/constants/app_dimens.dart';
 
 import '../../../../core/extensions/media_query_extension.dart';
 import '../../../../core/theme/app_colors.dart';
@@ -35,6 +36,7 @@ class AuthBackground extends StatelessWidget {
 
     return Scaffold(
       body: Stack(
+        alignment: AlignmentGeometry.center,
         children: [
           // ── Background Gradient ──
           Container(
@@ -42,6 +44,7 @@ class AuthBackground extends StatelessWidget {
               gradient: isDark
                   ? AppColors.darkGradient
                   : AppColors.lightGradient,
+              backgroundBlendMode: BlendMode.srcOver, // Ensures proper layering
             ),
           ),
 
@@ -49,21 +52,18 @@ class AuthBackground extends StatelessWidget {
           if (isDark) ...[
             // Ambient Top-Left Yellow/Gold Glow
             Positioned(
-              top: -150,
-              left: -150,
+              top: -100,
+              left: -100,
               child: Container(
                 width: context.screenWidth * 0.7,
-                height: context.screenWidth * 0.7,
+                height: context.screenHeight / 2,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: Colors.transparent,
                   boxShadow: [
                     BoxShadow(
-                      color: AppColors.primaryContainerDark.withValues(
-                        alpha: 0.12,
-                      ),
-                      blurRadius: 150,
-                      spreadRadius: 80,
+                      color: Color(0x26F2C200),
+                      blurRadius: 300,
+                      spreadRadius: 50,
                     ),
                   ],
                 ),
@@ -71,19 +71,18 @@ class AuthBackground extends StatelessWidget {
             ),
             // Ambient Bottom-Right Blue/Cyan Glow
             Positioned(
-              bottom: -150,
-              right: -150,
+              bottom: -100,
+              right: -100,
               child: Container(
                 width: context.screenWidth * 0.7,
-                height: context.screenWidth * 0.7,
+                height: context.screenHeight / 2,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: Colors.transparent,
                   boxShadow: [
                     BoxShadow(
-                      color: AppColors.secondaryDark.withValues(alpha: 0.08),
-                      blurRadius: 150,
-                      spreadRadius: 80,
+                      color: Color(0x2600E3FD),
+                      blurRadius: 300,
+                      spreadRadius: 50,
                     ),
                   ],
                 ),
@@ -157,7 +156,7 @@ class AuthBackground extends StatelessWidget {
 
                           // Footer (Sign Up / Sign In Links)
                           if (footer != null) ...[
-                            SizedBox(height: context.verticalSpacing),
+                            SizedBox(height: AppDimens.spacingSmall / 2),
                             footer!,
                           ],
                         ],

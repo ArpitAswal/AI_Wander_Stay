@@ -110,18 +110,15 @@ class _AuthSignInScreenState extends State<AuthSignInScreen> {
         Text(
           context.strings.dontHaveAccount,
           style: context.theme.textTheme.bodyMedium?.copyWith(
-            color: isDark
-                ? AppColors.mutedMetallic
-                : context.theme.colorScheme.secondary,
+            color: context.colorScheme.onSurfaceVariant,
           ),
         ),
         TextButton(
           onPressed: () => context.go(signUpRoute),
           child: Text(
             context.strings.signUp,
-            style: context.theme.textTheme.titleSmall?.copyWith(
-              color: isDark ? AppColors.primaryDark : AppColors.primaryLight,
-              fontWeight: FontWeight.bold,
+            style: context.theme.textTheme.labelLarge?.copyWith(
+              color: context.primaryColor,
             ),
           ),
         ),
@@ -159,7 +156,9 @@ class _AuthSignInScreenState extends State<AuthSignInScreen> {
             if (state.user.emailVerified) {
               context.go(homeRoute);
             } else {
-              context.go('$verifyEmailRoute?email=${state.user.email}&fromAuth=true');
+              context.go(
+                '$verifyEmailRoute?email=${state.user.email}&fromAuth=true',
+              );
             }
           }
         }
@@ -176,9 +175,7 @@ class _AuthSignInScreenState extends State<AuthSignInScreen> {
                 // Email input field title label
                 Text(
                   context.strings.emailAddress,
-                  style: context.theme.textTheme.titleSmall?.copyWith(
-                    fontWeight: FontWeight.bold,
-                  ),
+                  style: context.theme.textTheme.labelLarge,
                 ),
                 const SizedBox(height: 8),
                 // Email Input
@@ -187,12 +184,16 @@ class _AuthSignInScreenState extends State<AuthSignInScreen> {
                   hint: context.strings.emailHint,
                   prefixIcon: Icon(Icons.email_outlined),
                   keyboardType: TextInputType.emailAddress,
+                  inputAction: TextInputAction.next,
                   validator: (val) {
                     final key = Validators.validateEmail(val);
                     return key != null ? context.strings[key] : null;
                   },
+                  fillColor: context.isDark
+                      ? Colors.transparent
+                      : Colors.white54,
                 ),
-                const SizedBox(height: 20),
+                const SizedBox(height: 16),
 
                 // Password input field title label with Forgot Password link
                 Row(
@@ -200,18 +201,14 @@ class _AuthSignInScreenState extends State<AuthSignInScreen> {
                   children: [
                     Text(
                       context.strings.password,
-                      style: context.theme.textTheme.titleSmall?.copyWith(
-                        fontWeight: FontWeight.bold,
-                      ),
+                      style: context.theme.textTheme.labelLarge,
                     ),
                     GestureDetector(
                       onTap: () => context.push(forgotRoute),
                       child: Text(
                         context.strings.forgotPassword,
                         style: context.theme.textTheme.labelSmall?.copyWith(
-                          color: isDark
-                              ? AppColors.primaryDark
-                              : AppColors.primaryLight,
+                          color: context.colorScheme.primary,
                           fontWeight: FontWeight.bold,
                         ),
                       ),
@@ -228,6 +225,9 @@ class _AuthSignInScreenState extends State<AuthSignInScreen> {
                       hint: '••••••••',
                       prefixIcon: Icon(Icons.lock_outline),
                       obscureText: obscure,
+                      fillColor: context.isDark
+                          ? Colors.transparent
+                          : Colors.white54,
                       suffixIcon: IconButton(
                         onPressed: () {
                           _obscurePassword.value = !_obscurePassword.value;
@@ -298,30 +298,20 @@ class _AuthSignInScreenState extends State<AuthSignInScreen> {
                   child: Row(
                     children: [
                       Expanded(
-                        child: Divider(
-                          color: isDark
-                              ? AppColors.glassBorderDark
-                              : AppColors.outlineLight.withValues(alpha: 0.2),
-                        ),
+                        child: Divider(color: context.theme.dividerColor),
                       ),
                       Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 16.0),
                         child: Text(
                           context.strings.continueWith.toUpperCase(),
                           style: context.theme.textTheme.bodySmall?.copyWith(
-                            color: isDark
-                                ? AppColors.mutedMetallic
-                                : context.theme.colorScheme.secondary,
+                            color: context.colorScheme.onSurfaceVariant,
                             fontWeight: FontWeight.w600,
                           ),
                         ),
                       ),
                       Expanded(
-                        child: Divider(
-                          color: isDark
-                              ? AppColors.glassBorderDark
-                              : AppColors.outlineLight.withValues(alpha: 0.2),
-                        ),
+                        child: Divider(color: context.theme.dividerColor),
                       ),
                     ],
                   ),

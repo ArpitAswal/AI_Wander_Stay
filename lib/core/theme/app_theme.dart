@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:wander_stay/core/constants/app_dimens.dart';
 import 'package:wander_stay/core/extensions/media_query_extension.dart';
 import 'package:wander_stay/core/theme/app_text_styles.dart';
 
@@ -32,7 +33,9 @@ class AppTheme {
         surfaceTint: AppColors
             .iconLightColor, // Icon color for the BottomSheet/DialogBox/FormField
         onSurface: AppColors
-            .onSurfaceLight, // For the BottomSheet/DialogBox foreground (light) color and Text default colors
+            .onSurfaceLight, // For the BottomSheet/DialogBox foreground (light) color and Text theme default colors
+        onSurfaceVariant:
+            AppColors.onSurfaceVariantLight, // For text variant theme color
         outline: AppColors
             .outlineLight, // For borders specially for text fields and divider
         error: AppColors.lightError, // For error or warning or remove texts
@@ -47,13 +50,17 @@ class AppTheme {
             ? context.textTheme.headlineMedium?.fontSize
             : context.textTheme.titleLarge?.fontSize,
       ),
+
+      // Divider Light Theme color
+      dividerColor: AppColors.outlineLight,
+
       // Elevated Button Theme
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
           backgroundColor: AppColors.primaryContainerLight,
           foregroundColor: AppColors.charcoalBlack,
           elevation: 0,
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(28), // Fully rounded / pill
           ),
@@ -80,57 +87,41 @@ class AppTheme {
       // Text Field InputDecoration Theme
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: Colors.white.withValues(
-          alpha: 0.7,
-        ), // bg-white/70 (0.7 opacity)
+        fillColor: AppColors.surfaceContainerLight,
         hintStyle: const TextStyle(
-          color: AppColors
-              .secondaryFixedDim, // placeholder text-secondary-fixed-dim
-          fontFamily: 'Jakarta',
-          fontSize: 14,
-        ),
-        labelStyle: const TextStyle(
           color: AppColors.onSurfaceVariantLight,
           fontFamily: 'Jakarta',
           fontSize: 14,
           fontWeight: FontWeight.w500,
         ),
-        contentPadding: const EdgeInsets.symmetric(
-          horizontal: 12,
-          vertical: 14,
+        labelStyle: const TextStyle(
+          color: AppColors.primaryLight,
+          fontFamily: 'Jakarta',
+          fontSize: 14,
+          fontWeight: FontWeight.w600,
         ),
-        prefixIconColor: AppColors.secondaryLight,
-        suffixIconColor: AppColors.secondaryLight,
+        contentPadding: AppDimens.fieldPadding,
+        prefixIconColor: AppColors.primaryLight,
+        suffixIconColor: AppColors.primaryLight,
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(16),
-          borderSide: BorderSide(
-            color: AppColors.outlineVariantLight.withValues(
-              alpha: 0.5,
-            ), // border border-outline-variant/50
-            width: 1.0,
-          ),
+          borderRadius: BorderRadius.circular(12),
+          borderSide: BorderSide(color: AppColors.outlineLight, width: 1.0),
         ),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(16),
-          borderSide: BorderSide(
-            color: AppColors.outlineVariantLight.withValues(alpha: 0.5),
-            width: 1.0,
-          ),
+          borderRadius: BorderRadius.circular(12),
+          borderSide: BorderSide(color: AppColors.outlineLight, width: 1.0),
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(16),
-          borderSide: const BorderSide(
-            color: AppColors.primaryContainerLight, // primaryContainer
-            width: 1.5,
-          ),
+          borderRadius: BorderRadius.circular(12),
+          borderSide: BorderSide(color: AppColors.primaryLight, width: 1.5),
         ),
         errorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(16),
-          borderSide: const BorderSide(color: AppColors.lightError, width: 1.0),
+          borderRadius: BorderRadius.circular(12),
+          borderSide: BorderSide(color: AppColors.lightError, width: 1.0),
         ),
         focusedErrorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(16),
-          borderSide: const BorderSide(color: AppColors.lightError, width: 1.5),
+          borderRadius: BorderRadius.circular(12),
+          borderSide: BorderSide(color: AppColors.lightError, width: 1.5),
         ),
       ),
     );
@@ -158,6 +149,8 @@ class AppTheme {
             .iconDarkColor, // Icon color for the BottomSheet/DialogBox/FormField
         onSurface: AppColors
             .onSurfaceDark, // For the BottomSheet/DialogBox foreground (light) color and Text default colors
+        onSurfaceVariant:
+            AppColors.onSurfaceVariantDark, // For text variant theme color
         outline: AppColors
             .outlineDark, // For borders specially for text fields and divider
         error: AppColors.darkError, // For error or warning or remove texts
@@ -173,13 +166,16 @@ class AppTheme {
             : context.textTheme.titleLarge?.fontSize,
       ),
 
+      // Divider Dark Theme color
+      dividerColor: AppColors.outlineDark,
+
       // Elevated Button Theme
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
           backgroundColor: AppColors.primaryContainerDark,
           foregroundColor: AppColors.charcoalBlack,
           elevation: 0,
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(28), // Fully rounded / pill
           ),
@@ -207,57 +203,41 @@ class AppTheme {
       // Text Field InputDecoration Theme
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor:
-            AppColors.surfaceContainerLowest, // bg-surface-container-lowest
-        hintStyle: TextStyle(
-          color: AppColors.mutedMetallic.withValues(
-            alpha: 0.5,
-          ), // placeholder text-muted-metallic/50
-          fontFamily: 'Jakarta',
-          fontSize: 14,
-        ),
-        labelStyle: const TextStyle(
+        fillColor: AppColors.surfaceContainerDark,
+        hintStyle: const TextStyle(
           color: AppColors.onSurfaceVariantDark,
           fontFamily: 'Jakarta',
           fontSize: 14,
           fontWeight: FontWeight.w500,
         ),
-        contentPadding: const EdgeInsets.symmetric(
-          horizontal: 12,
-          vertical: 14,
+        labelStyle: const TextStyle(
+          color: AppColors.primaryDark,
+          fontFamily: 'Jakarta',
+          fontSize: 14,
+          fontWeight: FontWeight.w600,
         ),
-        prefixIconColor: AppColors.mutedMetallic,
-        suffixIconColor: AppColors.mutedMetallic,
+        contentPadding: AppDimens.fieldPadding,
+        prefixIconColor: AppColors.primaryContainerDark,
+        suffixIconColor: AppColors.primaryContainerDark,
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(16),
-          borderSide: BorderSide(
-            color: AppColors.mutedMetallic.withValues(
-              alpha: 0.5,
-            ), // border-muted-metallic/50
-            width: 1.0,
-          ),
+          borderRadius: BorderRadius.circular(12),
+          borderSide: BorderSide(color: AppColors.outlineDark, width: 1.0),
         ),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(16),
-          borderSide: BorderSide(
-            color: AppColors.mutedMetallic.withValues(alpha: 0.5),
-            width: 1.0,
-          ),
+          borderRadius: BorderRadius.circular(12),
+          borderSide: BorderSide(color: AppColors.outlineDark, width: 1.0),
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(16),
-          borderSide: const BorderSide(
-            color: AppColors.primaryContainerDark,
-            width: 1.5,
-          ),
+          borderRadius: BorderRadius.circular(12),
+          borderSide: BorderSide(color: AppColors.primaryDark, width: 1.5),
         ),
         errorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(16),
-          borderSide: const BorderSide(color: AppColors.darkError, width: 1.0),
+          borderRadius: BorderRadius.circular(12),
+          borderSide: BorderSide(color: AppColors.darkError, width: 1.0),
         ),
         focusedErrorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(16),
-          borderSide: const BorderSide(color: AppColors.darkError, width: 1.5),
+          borderRadius: BorderRadius.circular(12),
+          borderSide: BorderSide(color: AppColors.darkError, width: 1.5),
         ),
       ),
     );

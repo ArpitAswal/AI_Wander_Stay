@@ -304,7 +304,7 @@ abstract class AppLocale {
     passwordResetSent:
         'If the given email is registered, you will receive a link to reset your password.',
     verifyEmail: 'Verify Your Email',
-    verificationLinkSentTo: 'We sent a verification link to:',
+    verificationLinkSentTo: 'We sent a verification link to : ',
     verifyEmailInstructions:
         "Please check your inbox to activate your account.",
     resendEmail: 'Resend Verification Link',
@@ -476,7 +476,7 @@ abstract class AppLocale {
     passwordResetSent:
         'यदि दिया गया ईमेल पंजीकृत है, तो आपको अपना पासवर्ड रीसेट करने के लिए एक लिंक प्राप्त होगा।',
     verifyEmail: 'अपना ईमेल सत्यापित करें',
-    verificationLinkSentTo: 'हमने इस पर एक सत्यापन लिंक भेजा है:',
+    verificationLinkSentTo: 'हमने इस पर एक सत्यापन लिंक भेजा है : ',
     verifyEmailInstructions:
         'कृपया अपना खाता सक्रिय करने के लिए अपना इनबॉक्स देखें।',
     resendEmail: 'सत्यापन लिंक पुनः भेजें',

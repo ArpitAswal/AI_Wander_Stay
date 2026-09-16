@@ -14,7 +14,7 @@ class AppColors {
   static const Color surfaceLight = Color(0xFFFAF9F6);
   static const Color surfaceContainerLight = Color(0xFFEFEEEB);
   static const Color onSurfaceLight = Color(0xFF1A1C1A);
-  static const Color onSurfaceVariantLight = Color(0xFF4E4632);
+  static const Color onSurfaceVariantLight = Color(0xFF6B6B6B);
   static const Color secondaryLight = Color(0xFF5D5E61);
   static const Color outlineLight = Color(0XFFBCAAA4);
   static const Color outlineVariantLight = Color(0xFFD1C5AB);
@@ -32,7 +32,7 @@ class AppColors {
   static const Color surfaceDark = Color(0XFF0E0E11);
   static const Color surfaceContainerDark = Color(0XFF14161E);
   static const Color onSurfaceDark = Color(0xFFE5E2E1);
-  static const Color onSurfaceVariantDark = Color(0xFFD1C5AB);
+  static const Color onSurfaceVariantDark = Color(0xFFA3A3A3);
   static const Color secondaryDark = Color(0xFF57D5FE);
   static const Color outlineDark = Color(0X1AFFFFFF);
   static const Color outlineVariantDark = Color(0xFF4E4632);
@@ -70,7 +70,6 @@ class AppColors {
       Color(0xFFFFF9D4), // mesh-mid
       Color(0xFFFFFFFF), // mesh-end
     ],
-    stops: [0.0, 0.5, 1.0],
   );
 
   static const LinearGradient darkGradient = LinearGradient(

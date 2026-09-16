@@ -93,76 +93,44 @@ class _AuthEmailVerifyScreenState extends State<AuthEmailVerifyScreen>
 
   @override
   Widget build(BuildContext context) {
-    final isDark = context.isDark;
-
     // Header builder containing pulsing icon, title, and instruction text
     final headerWidget = Column(
       children: [
-        Stack(
-          alignment: Alignment.center,
-          children: [
-            // Outer glowing ring
-            Container(
-              width: context.screenWidth * 0.25,
-              height: context.screenWidth * 0.25,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                border: Border.all(
-                  color:
-                      (isDark ? AppColors.primaryDark : AppColors.primaryLight)
-                          .withValues(alpha: 0.15),
-                  width: 1.5,
-                ),
-              ),
+        Container(
+          width: context.screenWidth * 0.2,
+          height: context.screenWidth * 0.2,
+          decoration: BoxDecoration(
+            color: context.colorScheme.primaryContainer.withValues(alpha: 0.1),
+            shape: BoxShape.circle,
+            border: Border.all(
+              color: context.isDark
+                  ? context.colorScheme.primaryContainer
+                  : context.colorScheme.primary,
             ),
-            // Inner glowing ring
-            Container(
-              width: context.screenWidth * 0.2,
-              height: context.screenWidth * 0.2,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color:
-                    (isDark
-                            ? AppColors.primaryContainerDark
-                            : AppColors.primaryContainerLight)
-                        .withValues(alpha: 0.1),
-                border: Border.all(
-                  color:
-                      (isDark ? AppColors.primaryDark : AppColors.primaryLight)
-                          .withValues(alpha: 0.3),
-                ),
-              ),
-              child: Icon(
-                Icons.mark_email_unread,
-                size: context.screenWidth * 0.1,
-                color: isDark ? AppColors.primaryDark : AppColors.primaryLight,
-              ),
-            ),
-          ],
+          ),
+          child: Icon(
+            Icons.mark_email_unread,
+            size: context.screenWidth * 0.1,
+            color: context.isDark
+                ? context.colorScheme.primaryContainer
+                : context.colorScheme.primary,
+          ),
         ),
         const SizedBox(height: 16),
         Text(
           context.strings.verifyEmail,
-          style: context.theme.textTheme.headlineLarge?.copyWith(
-            fontWeight: FontWeight.bold,
-            color: isDark
-                ? AppColors.primaryDark
-                : context.theme.colorScheme.onSurface,
-          ),
+          style: context.theme.textTheme.titleLarge,
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: 8),
         Text.rich(
           TextSpan(
             children: [
               TextSpan(text: context.strings.verificationLinkSentTo),
-              const TextSpan(text: ' '),
               TextSpan(
                 text: _email ?? "",
                 style: TextStyle(
                   fontWeight: FontWeight.bold,
-                  color: isDark
-                      ? Colors.white
-                      : context.theme.colorScheme.onSurface,
+                  color: context.theme.colorScheme.onSurface,
                 ),
               ),
               const TextSpan(text: '. \n'),
@@ -170,10 +138,8 @@ class _AuthEmailVerifyScreenState extends State<AuthEmailVerifyScreen>
             ],
           ),
           textAlign: TextAlign.center,
-          style: context.theme.textTheme.bodySmall?.copyWith(
-            color: isDark
-                ? AppColors.mutedMetallic
-                : context.theme.colorScheme.onSurfaceVariant,
+          style: context.theme.textTheme.bodyMedium?.copyWith(
+            color: context.theme.colorScheme.onSurfaceVariant,
           ),
         ),
       ],
@@ -184,10 +150,8 @@ class _AuthEmailVerifyScreenState extends State<AuthEmailVerifyScreen>
       onPressed: () => context.read<AuthBloc>().add(SignOutRequested()),
       child: Text(
         context.strings.cancelLogOut,
-        style: context.theme.textTheme.titleSmall?.copyWith(
-          color: isDark ? AppColors.primaryDark : AppColors.primaryLight,
-          fontWeight: FontWeight.bold,
-          decoration: TextDecoration.underline,
+        style: context.theme.textTheme.labelLarge?.copyWith(
+          color: context.colorScheme.primary,
         ),
       ),
     );
@@ -225,7 +189,7 @@ class _AuthEmailVerifyScreenState extends State<AuthEmailVerifyScreen>
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               headerWidget,
-              SizedBox(height: 24),
+              SizedBox(height: 18),
               // Verify Status Button
               context.themedElevatedButton(
                 label: context.strings.checkVerificationStatus,
@@ -234,7 +198,7 @@ class _AuthEmailVerifyScreenState extends State<AuthEmailVerifyScreen>
                   CheckVerificationStatus(isSilent: false),
                 ),
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: 12),
 
               // Resend Email Button
               ValueListenableBuilder<int>(

@@ -63,13 +63,11 @@ class AuthHeader extends StatelessWidget {
           ),
           textAlign: TextAlign.center,
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: 4),
         Text(
           subtitle,
           style: context.theme.textTheme.bodyMedium?.copyWith(
-            color: isDark
-                ? AppColors.mutedMetallic
-                : context.theme.colorScheme.onSurfaceVariant,
+            color: context.colorScheme.onSurfaceVariant,
           ),
           textAlign: TextAlign.center,
         ),

@@ -47,7 +47,10 @@ extension WidgetExtensions on BuildContext {
     ScrollPhysics? scrollPhysics,
     FocusNode? focus,
     TextInputAction inputAction = TextInputAction.done,
+    Color? fillColor,
+    TextStyle? inputTextStyle,
   }) {
+    final theme = Theme.of(this);
     return TextFormField(
       controller: controller,
       focusNode: focus,
@@ -63,9 +66,9 @@ extension WidgetExtensions on BuildContext {
       readOnly: read,
       textCapitalization: textCapitalization,
       inputFormatters: inputFormatters,
-      style: theme.textTheme.bodyLarge,
       textInputAction: inputAction,
       onFieldSubmitted: onSubmitted,
+      style: inputTextStyle ?? theme.textTheme.bodyLarge,
       decoration: InputDecoration(
         labelText: label,
         hintText: hint,
@@ -73,6 +76,7 @@ extension WidgetExtensions on BuildContext {
         counterText: maxLength != null ? null : '',
         prefixIcon: prefixIcon,
         suffixIcon: suffixIcon,
+        fillColor: fillColor,
         border: border,
         enabledBorder: border,
         focusedBorder: border,
@@ -105,6 +109,7 @@ extension WidgetExtensions on BuildContext {
     String? imgIcon,
     Color? imgColor,
     OutlinedBorder? shapeBorder,
+    TextStyle? textStyle,
   }) {
     final theme = Theme.of(this);
 
@@ -148,10 +153,9 @@ extension WidgetExtensions on BuildContext {
             Text(
               label,
               overflow: TextOverflow.ellipsis,
-              style: theme.textTheme.labelMedium?.copyWith(
-                fontWeight: FontWeight.w600,
-                color: foreground,
-              ),
+              style:
+                  textStyle ??
+                  theme.textTheme.labelLarge?.copyWith(color: Colors.black),
             ),
           ],
         ),
@@ -198,10 +202,7 @@ extension WidgetExtensions on BuildContext {
           mainAxisSize: MainAxisSize.min,
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            if (icon != null) ...[
-              Icon(icon, size: isTablet ? 28 : 21),
-              const SizedBox(width: 8),
-            ],
+            if (icon != null) ...[Icon(icon), const SizedBox(width: 8)],
             Text(
               label,
               style: theme.textTheme.labelMedium?.copyWith(

@@ -55,8 +55,14 @@ class AppDimens {
   /// Avatar placeholder icon size (50.0).
   static const double iconSizeAvatar = 50.0;
 
-  /// Standard field padding (16, 12).
-  static const EdgeInsetsGeometry fieldPadding = EdgeInsets.symmetric(
+  /// Standard Container padding (16, 12).
+  static const EdgeInsetsGeometry containerPadding = EdgeInsets.symmetric(
+    horizontal: 16,
+    vertical: 12,
+  );
+
+  /// Standard TextField content padding
+  static const EdgeInsets fieldPadding = EdgeInsets.symmetric(
     horizontal: 16,
     vertical: 12,
   );

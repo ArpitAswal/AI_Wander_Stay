@@ -72,8 +72,6 @@ class _AuthSignUpScreenState extends State<AuthSignUpScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = context.isDark;
-
     // Header builder containing brand logo and titles
     final headerWidget = AuthHeader(
       title: context.strings.createAccount,
@@ -88,18 +86,15 @@ class _AuthSignUpScreenState extends State<AuthSignUpScreen> {
         Text(
           context.strings.alreadyHaveAccount,
           style: context.theme.textTheme.bodyMedium?.copyWith(
-            color: isDark
-                ? AppColors.mutedMetallic
-                : context.theme.colorScheme.secondary,
+            color: context.colorScheme.onSurfaceVariant,
           ),
         ),
         TextButton(
           onPressed: () => context.go(signInRoute),
           child: Text(
             context.strings.signIn,
-            style: context.theme.textTheme.titleSmall?.copyWith(
-              color: isDark ? AppColors.primaryDark : AppColors.primaryLight,
-              fontWeight: FontWeight.bold,
+            style: context.theme.textTheme.labelLarge?.copyWith(
+              color: context.primaryColor,
             ),
           ),
         ),
@@ -122,7 +117,9 @@ class _AuthSignUpScreenState extends State<AuthSignUpScreen> {
         if (state is AuthSuccess) {
           // Verify context is mounted before performing navigation
           if (context.mounted) {
-            context.go('$verifyEmailRoute?email=${state.user.email}&fromAuth=true');
+            context.go(
+              '$verifyEmailRoute?email=${state.user.email}&fromAuth=true',
+            );
           }
         }
       },
@@ -138,28 +135,28 @@ class _AuthSignUpScreenState extends State<AuthSignUpScreen> {
                 // Full name input label
                 Text(
                   context.strings.fullName,
-                  style: context.theme.textTheme.titleSmall?.copyWith(
-                    fontWeight: FontWeight.bold,
-                  ),
+                  style: context.theme.textTheme.labelLarge,
                 ),
                 const SizedBox(height: 8),
                 context.themedTextField(
                   controller: _nameController,
                   hint: context.strings.nameHint,
                   prefixIcon: Icon(Icons.person_outline),
+                  inputAction: TextInputAction.next,
                   validator: (val) {
                     final key = Validators.validateName(val);
                     return key != null ? context.strings[key] : null;
                   },
+                  fillColor: context.isDark
+                      ? Colors.transparent
+                      : Colors.white54,
                 ),
-                const SizedBox(height: 20),
+                const SizedBox(height: 16),
 
                 // Email address input label
                 Text(
                   context.strings.emailAddress,
-                  style: context.theme.textTheme.titleSmall?.copyWith(
-                    fontWeight: FontWeight.bold,
-                  ),
+                  style: context.theme.textTheme.labelLarge,
                 ),
                 const SizedBox(height: 8),
                 context.themedTextField(
@@ -167,19 +164,21 @@ class _AuthSignUpScreenState extends State<AuthSignUpScreen> {
                   hint: context.strings.emailHint,
                   prefixIcon: Icon(Icons.email_outlined),
                   keyboardType: TextInputType.emailAddress,
+                  inputAction: TextInputAction.next,
                   validator: (val) {
                     final key = Validators.validateEmail(val);
                     return key != null ? context.strings[key] : null;
                   },
+                  fillColor: context.isDark
+                      ? Colors.transparent
+                      : Colors.white54,
                 ),
-                const SizedBox(height: 20),
+                const SizedBox(height: 16),
 
                 // Password input label
                 Text(
                   context.strings.password,
-                  style: context.theme.textTheme.titleSmall?.copyWith(
-                    fontWeight: FontWeight.bold,
-                  ),
+                  style: context.theme.textTheme.labelLarge,
                 ),
                 const SizedBox(height: 8),
                 ValueListenableBuilder<bool>(
@@ -190,6 +189,7 @@ class _AuthSignUpScreenState extends State<AuthSignUpScreen> {
                       hint: '••••••••',
                       prefixIcon: Icon(Icons.lock_outline),
                       obscureText: obscure,
+                      inputAction: TextInputAction.next,
                       suffixIcon: IconButton(
                         onPressed: () {
                           _obscurePassword.value = !_obscurePassword.value;
@@ -198,6 +198,9 @@ class _AuthSignUpScreenState extends State<AuthSignUpScreen> {
                           obscure ? Icons.visibility_off : Icons.visibility,
                         ),
                       ),
+                      fillColor: context.isDark
+                          ? Colors.transparent
+                          : Colors.white54,
                       validator: (val) {
                         final key = Validators.validatePassword(val);
                         return key != null ? context.strings[key] : null;
@@ -205,14 +208,12 @@ class _AuthSignUpScreenState extends State<AuthSignUpScreen> {
                     );
                   },
                 ),
-                const SizedBox(height: 20),
+                const SizedBox(height: 16),
 
                 // Confirm password input label
                 Text(
                   context.strings.confirmPassword,
-                  style: context.theme.textTheme.titleSmall?.copyWith(
-                    fontWeight: FontWeight.bold,
-                  ),
+                  style: context.theme.textTheme.labelLarge,
                 ),
                 const SizedBox(height: 8),
                 ValueListenableBuilder<bool>(
@@ -222,6 +223,7 @@ class _AuthSignUpScreenState extends State<AuthSignUpScreen> {
                       controller: _confirmPasswordController,
                       hint: '••••••••',
                       prefixIcon: Icon(Icons.swipe_left_alt_outlined),
+                      inputAction: TextInputAction.done,
                       obscureText: obscureConfirm,
                       suffixIcon: IconButton(
                         onPressed: () {
@@ -234,6 +236,9 @@ class _AuthSignUpScreenState extends State<AuthSignUpScreen> {
                               : Icons.visibility,
                         ),
                       ),
+                      fillColor: context.isDark
+                          ? Colors.transparent
+                          : Colors.white54,
                       validator: (val) {
                         final key = Validators.validateConfirmPassword(
                           _passwordController.text,

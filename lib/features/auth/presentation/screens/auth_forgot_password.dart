@@ -8,7 +8,6 @@ import '../../../../core/extensions/app_strings.dart';
 import '../../../../core/extensions/inbuilt_widget_extension.dart';
 import '../../../../core/extensions/media_query_extension.dart';
 import '../../../../core/localization/app_locale.dart';
-import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/loading_overlay.dart';
 import '../../../../core/utils/status_message.dart';
 import '../../../../core/utils/validators.dart';
@@ -75,62 +74,48 @@ class _AuthForgotPasswordScreenState extends State<AuthForgotPasswordScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = context.isDark;
-
     // Header builder containing lock icon container, title, and instruction text
     final headerWidget = Column(
       children: [
         Container(
-          width: context.screenWidth * 0.15,
-          height: context.screenWidth * 0.15,
+          width: context.screenWidth * 0.2,
+          height: context.screenWidth * 0.2,
           decoration: BoxDecoration(
-            color:
-                (isDark
-                        ? AppColors.primaryContainerDark
-                        : AppColors.primaryContainerLight)
-                    .withValues(alpha: 0.1),
+            color: context.colorScheme.primaryContainer.withValues(alpha: 0.1),
             shape: BoxShape.circle,
             border: Border.all(
-              color: isDark
-                  ? AppColors.glassBorderDark
-                  : Colors.white.withValues(alpha: 0.5),
+              color: context.isDark
+                  ? context.colorScheme.primaryContainer
+                  : context.colorScheme.primary,
             ),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.04),
-                blurRadius: 10,
-              ),
-            ],
           ),
           child: Icon(
             Icons.lock_reset,
             size: context.screenWidth * 0.1,
-            color: isDark ? AppColors.primaryDark : AppColors.primaryLight,
+            color: context.isDark
+                ? context.colorScheme.primaryContainer
+                : context.colorScheme.primary,
           ),
         ),
-        const SizedBox(height: 24),
+        const SizedBox(height: 16),
         Text(
           context.strings.resetPassword,
-          style: context.theme.textTheme.headlineLarge?.copyWith(
-            fontWeight: FontWeight.bold,
-          ),
+          style: context.theme.textTheme.titleLarge,
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: 8),
         Text(
           context.strings.resetPasswordInstructions,
           textAlign: TextAlign.center,
           style: context.theme.textTheme.bodyMedium?.copyWith(
-            color: isDark
-                ? AppColors.mutedMetallic
-                : context.theme.colorScheme.onSurfaceVariant,
+            color: context.theme.colorScheme.onSurfaceVariant,
           ),
         ),
       ],
     );
 
     // Footer containing link to return to Sign In
-    final footerWidget = GestureDetector(
-      onTap: () {
+    final footerWidget = TextButton(
+      onPressed: () {
         if (context.canPop()) {
           context.pop();
         } else {
@@ -140,17 +125,12 @@ class _AuthForgotPasswordScreenState extends State<AuthForgotPasswordScreen> {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(
-            Icons.arrow_back,
-            size: 16,
-            color: isDark ? AppColors.primaryDark : AppColors.primaryLight,
-          ),
+          Icon(Icons.arrow_back, color: context.colorScheme.primary),
           const SizedBox(width: 8),
           Text(
             context.strings.backToSignIn,
-            style: context.theme.textTheme.titleSmall?.copyWith(
-              color: isDark ? AppColors.primaryDark : AppColors.primaryLight,
-              fontWeight: FontWeight.bold,
+            style: context.theme.textTheme.labelLarge?.copyWith(
+              color: context.colorScheme.primary,
             ),
           ),
         ],
@@ -191,13 +171,11 @@ class _AuthForgotPasswordScreenState extends State<AuthForgotPasswordScreen> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 headerWidget,
-                SizedBox(height: 24),
+                SizedBox(height: 16),
                 // Email input title label
                 Text(
                   context.strings.emailAddress,
-                  style: context.theme.textTheme.titleSmall?.copyWith(
-                    fontWeight: FontWeight.bold,
-                  ),
+                  style: context.theme.textTheme.labelLarge,
                 ),
                 const SizedBox(height: 8),
                 // Target email address input field
@@ -210,8 +188,11 @@ class _AuthForgotPasswordScreenState extends State<AuthForgotPasswordScreen> {
                     final key = Validators.validateEmail(val);
                     return key != null ? context.strings[key] : null;
                   },
+                  fillColor: context.isDark
+                      ? Colors.transparent
+                      : Colors.white54,
                 ),
-                const SizedBox(height: 24),
+                const SizedBox(height: 18),
 
                 // Submit action button to dispatch recovery link
                 ValueListenableBuilder<int>(

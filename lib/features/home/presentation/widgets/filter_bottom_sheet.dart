@@ -275,7 +275,7 @@ class _DateSelectorCard extends StatelessWidget {
       onTap: onTap,
       borderRadius: BorderRadius.circular(12),
       child: Container(
-        padding: AppDimens.fieldPadding,
+        padding: AppDimens.containerPadding,
         decoration: BoxDecoration(
           color: colorScheme.surfaceContainer,
           border: Border.all(color: colorScheme.outline),
@@ -329,7 +329,7 @@ class _StepperRow extends StatelessWidget {
       valueListenable: notifier,
       builder: (context, value, _) {
         return Container(
-          padding: AppDimens.fieldPadding,
+          padding: AppDimens.containerPadding,
           decoration: BoxDecoration(
             color: colorScheme.surfaceContainer,
             border: Border.all(color: colorScheme.outline),
