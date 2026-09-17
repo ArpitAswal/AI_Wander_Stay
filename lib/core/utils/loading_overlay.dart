@@ -122,7 +122,7 @@ class _LoadingOverlayWidget extends StatelessWidget {
             vertical: isTablet ? 36 : 32,
           ),
           decoration: BoxDecoration(
-            color: theme.scaffoldBackgroundColor,
+            color: theme.colorScheme.surface,
             borderRadius: BorderRadius.circular(16),
             boxShadow: [
               BoxShadow(
@@ -152,9 +152,7 @@ class _LoadingOverlayWidget extends StatelessWidget {
               // Loading text
               Text(
                 message ?? 'Loading...',
-                style: (theme.textTheme.bodyLarge)?.copyWith(
-                  fontWeight: FontWeight.w500,
-                ),
+                style: (theme.textTheme.bodyLarge),
                 textAlign: TextAlign.center,
                 maxLines: 2,
               ),

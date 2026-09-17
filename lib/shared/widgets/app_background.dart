@@ -75,7 +75,7 @@ class AppBackground extends StatelessWidget {
                 color: Colors.transparent,
                 boxShadow: [
                   BoxShadow(
-                    color: AppColors.secondaryDark.withValues(alpha: 0.08),
+                    color: AppColors.tealBlue.withValues(alpha: 0.08),
                     blurRadius: 150,
                     spreadRadius: 80,
                   ),

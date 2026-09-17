@@ -127,13 +127,9 @@ class _EmptyStateViewState extends State<EmptyStateView>
                     shape: BoxShape.circle,
                     boxShadow: [
                       BoxShadow(
-                        color: isDark
-                            ? AppColors.primaryContainerDark.withValues(
-                                alpha: 0.22,
-                              )
-                            : AppColors.primaryContainerLight.withValues(
-                                alpha: 0.35,
-                              ),
+                        color: context.colorScheme.primaryContainer.withValues(
+                          alpha: 0.2,
+                        ),
                         blurRadius: isTablet ? 44 : 32,
                         spreadRadius: isTablet ? 8 : 5,
                       ),
@@ -145,9 +141,7 @@ class _EmptyStateViewState extends State<EmptyStateView>
                       filter: ImageFilter.blur(sigmaX: 16.0, sigmaY: 16.0),
                       child: Container(
                         decoration: BoxDecoration(
-                          color: colorScheme.surface.withValues(
-                            alpha: isDark ? 0.45 : 0.72,
-                          ),
+                          color: colorScheme.surface.withValues(alpha: 0.7),
                           shape: BoxShape.circle,
                           border: Border.all(
                             color: colorScheme.surface.withValues(
@@ -170,24 +164,20 @@ class _EmptyStateViewState extends State<EmptyStateView>
             Text(
               widget.title,
               textAlign: TextAlign.center,
-              style: textTheme.titleLarge?.copyWith(
-                fontWeight: FontWeight.w800,
-                color: colorScheme.onSurface,
-                letterSpacing: -0.2,
-              ),
+              style: textTheme.labelLarge,
             ),
 
             // ── Contextual Subtitle ──
             if (widget.subtitle != null) ...[
-              const SizedBox(height: AppDimens.spacingSmall),
+              const SizedBox(height: AppDimens.spacingSmall / 2),
               ConstrainedBox(
                 constraints: BoxConstraints(maxWidth: maxSubtitleWidth),
                 child: Text(
                   widget.subtitle!,
                   textAlign: TextAlign.center,
-                  style: textTheme.bodyLarge?.copyWith(
-                    color: colorScheme.onSurfaceVariant,
+                  style: textTheme.bodySmall?.copyWith(
                     height: 1.45,
+                    color: colorScheme.onSurfaceVariant,
                   ),
                 ),
               ),
@@ -195,13 +185,11 @@ class _EmptyStateViewState extends State<EmptyStateView>
 
             // ── Action Buttons (Themed) ──
             if (widget.primaryButtonLabel != null) ...[
-              SizedBox(height: screenHeight * 0.035),
+              SizedBox(height: screenHeight * 0.02),
               context.themedElevatedButton(
-                label: widget.primaryButtonLabel!,
+                label: widget.primaryButtonLabel ?? '',
                 onPressed: widget.onPrimaryAction,
-                icon: widget.primaryButtonIcon ?? Icons.refresh_rounded,
                 width: buttonWidth,
-                foreground: colorScheme.onSecondary,
               ),
             ],
 

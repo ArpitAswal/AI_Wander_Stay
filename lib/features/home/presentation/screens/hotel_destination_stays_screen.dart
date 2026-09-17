@@ -112,10 +112,9 @@ class _HotelDestinationStaysScreenState
         }
       },
       child: Scaffold(
-        backgroundColor: Colors.transparent,
         body: AppBackground(
+          showAmbientGlows: false,
           child: SafeArea(
-            bottom: false,
             child: Padding(
               padding: const EdgeInsets.fromLTRB(
                 AppDimens.paddingMedium,
@@ -137,16 +136,16 @@ class _HotelDestinationStaysScreenState
                         child: Icon(
                           Icons.arrow_back,
                           size: context.textTheme.headlineMedium?.fontSize,
+                          color: context.colorScheme.primary,
                         ),
                       ),
                       const SizedBox(width: AppDimens.spacingSmall),
                       Expanded(
                         child: Text(
                           AppLocale.availableStays.getString(context),
-                          style: Theme.of(context).textTheme.headlineMedium
+                          style: Theme.of(context).textTheme.titleLarge
                               ?.copyWith(
                                 color: Theme.of(context).colorScheme.primary,
-                                fontWeight: FontWeight.bold,
                               ),
                         ),
                       ),
@@ -160,7 +159,10 @@ class _HotelDestinationStaysScreenState
                               smallSize: context.textTheme.bodySmall?.fontSize,
                               backgroundColor:
                                   context.colorScheme.primaryContainer,
-                              child: const Icon(Icons.tune_rounded),
+                              child: Icon(
+                                Icons.tune_rounded,
+                                color: context.colorScheme.primary,
+                              ),
                             ),
                             onPressed: () async {
                               final localeCode = _currentLocaleCode;
@@ -201,47 +203,50 @@ class _HotelDestinationStaysScreenState
 
                   // ── Content ─────────────────────────────────────────────
                   Expanded(
-                    child: BlocBuilder<HotelStaysCubit, HotelStaysState>(
-                      builder: (context, state) {
-                        if (state is HotelStaysInitial ||
-                            (state is HotelStaysLoading &&
-                                (hotelStays == null || hotelStays!.isEmpty))) {
-                          return CustomShimmer(
-                            itemCount: 4,
-                            physics: const AlwaysScrollableScrollPhysics(),
-                            itemWrapper: (context, shimmerChild) =>
-                                HotelStayCardSkeleton(child: shimmerChild),
-                            child: const HotelStayCardSkeletonContent(),
-                          );
-                        }
-
-                        if (state is HotelStaysFailure) {
-                          return _StaysErrorView(
-                            message: state.failureMsg,
-                            onRetry: _loadStays,
-                          );
-                        }
-
-                        if (hotelStays != null) {
-                          if (hotelStays!.isEmpty) {
-                            return _StaysEmptyView(
-                              onResetFilters: () {
-                                _filtersNotifier.value =
-                                    StayFiltersModel.defaultFilters();
-                                _loadStays();
-                              },
+                    child: Center(
+                      child: BlocBuilder<HotelStaysCubit, HotelStaysState>(
+                        builder: (context, state) {
+                          if (state is HotelStaysInitial ||
+                              (state is HotelStaysLoading &&
+                                  (hotelStays == null ||
+                                      hotelStays!.isEmpty))) {
+                            return CustomShimmer(
+                              itemCount: 4,
+                              physics: const AlwaysScrollableScrollPhysics(),
+                              itemWrapper: (context, shimmerChild) =>
+                                  HotelStayCardSkeleton(child: shimmerChild),
+                              child: const HotelStayCardSkeletonContent(),
                             );
                           }
-                          return _StaysListView(
-                            hotels: hotelStays!,
-                            dest: widget.destId,
-                            search: widget.searchType,
-                            localeCode: _currentLocaleCode,
-                            filters: _filtersNotifier.value,
-                          );
-                        }
-                        return const SizedBox.shrink();
-                      },
+
+                          if (state is HotelStaysFailure) {
+                            return _StaysErrorView(
+                              message: state.failureMsg,
+                              onRetry: _loadStays,
+                            );
+                          }
+
+                          if (hotelStays != null) {
+                            if (hotelStays!.isEmpty) {
+                              return _StaysEmptyView(
+                                onResetFilters: () {
+                                  _filtersNotifier.value =
+                                      StayFiltersModel.defaultFilters();
+                                  _loadStays();
+                                },
+                              );
+                            }
+                            return _StaysListView(
+                              hotels: hotelStays!,
+                              dest: widget.destId,
+                              search: widget.searchType,
+                              localeCode: _currentLocaleCode,
+                              filters: _filtersNotifier.value,
+                            );
+                          }
+                          return const SizedBox.shrink();
+                        },
+                      ),
                     ),
                   ),
                 ],
@@ -263,35 +268,36 @@ class _StaysErrorView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(AppDimens.paddingMedium),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            ImageView(
-              image: ImageViewData.asset(AppAssets.placeholder),
-              width: context.screenWidth * 0.3,
-              height: context.screenWidth * 0.3,
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: AppDimens.paddingMedium),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        mainAxisAlignment: MainAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          ImageView(
+            image: ImageViewData.asset(AppAssets.placeholder),
+            width: context.screenWidth * 0.4,
+            height: context.screenWidth * 0.4,
+            fit: BoxFit.contain,
+            alignment: AlignmentGeometry.center,
+            color: context.colorScheme.primary,
+          ),
+          context.themedDangerButton(
+            label: context.strings.retry,
+            onPressed: onRetry,
+            width: context.screenWidth * 0.3,
+            icon: Icons.travel_explore_outlined,
+          ),
+          const SizedBox(height: AppDimens.paddingSmall),
+          Text(
+            context.strings[message] ?? message,
+            style: context.textTheme.labelSmall?.copyWith(
+              color: Theme.of(context).colorScheme.error,
             ),
-            const SizedBox(height: AppDimens.paddingSmall),
-            context.themedDangerButton(
-              label: context.strings.retry,
-              onPressed: onRetry,
-              width: context.screenWidth * 0.3,
-              icon: Icons.travel_explore_outlined,
-            ),
-            const SizedBox(height: AppDimens.paddingSmall),
-            Text(
-              context.strings[message] ?? message,
-              style: context.textTheme.labelSmall?.copyWith(
-                color: Theme.of(context).colorScheme.error,
-              ),
-              textAlign: TextAlign.center,
-            ),
-          ],
-        ),
+            textAlign: TextAlign.center,
+          ),
+        ],
       ),
     );
   }
@@ -311,7 +317,11 @@ class _StaysEmptyView extends StatelessWidget {
       primaryButtonLabel: AppLocale.resetFilters.getString(context),
       primaryButtonIcon: Icons.filter_alt_off_rounded,
       onPrimaryAction: onResetFilters,
-      iconChild: ImageView(image: ImageViewData.asset(AppAssets.placeholder)),
+      iconChild: ImageView(
+        image: ImageViewData.asset(AppAssets.placeholder),
+        color: Theme.of(context).colorScheme.primary,
+        fit: BoxFit.contain,
+      ),
     );
   }
 }

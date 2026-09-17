@@ -128,13 +128,14 @@ class ImageBuilders {
   static Widget placeholder(BuildContext context) {
     final theme = Theme.of(context);
     return Container(
-      color: theme.colorScheme.surfaceContainerHighest,
+      color: theme.colorScheme.surfaceContainer,
       alignment: Alignment.center,
       child: Image.asset(
         AppAssets.placeholder,
         width: context.screenHeight * 0.15,
         height: context.screenHeight * 0.15,
         fit: BoxFit.contain,
+        color: theme.colorScheme.primary,
       ),
     );
   }

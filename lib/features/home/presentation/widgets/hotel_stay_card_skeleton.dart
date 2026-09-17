@@ -101,7 +101,6 @@ class HotelStayCardSkeleton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
 
     return Card(
       elevation: 4,
@@ -110,10 +109,6 @@ class HotelStayCardSkeleton extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(context.screenWidth * 0.06),
-        side: BorderSide(
-          color: colorScheme.outlineVariant.withValues(alpha: 0.5),
-          width: 1,
-        ),
       ),
       child: child,
     );

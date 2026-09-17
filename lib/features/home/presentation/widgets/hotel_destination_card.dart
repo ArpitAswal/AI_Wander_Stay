@@ -31,10 +31,6 @@ class HotelOfferCard extends StatelessWidget {
       elevation: 0,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(context.screenWidth * 0.06),
-        side: BorderSide(
-          color: theme.colorScheme.outlineVariant.withValues(alpha: 0.5),
-          width: 1,
-        ),
       ),
       clipBehavior: Clip.antiAlias,
       child: Column(
@@ -44,25 +40,24 @@ class HotelOfferCard extends StatelessWidget {
           SizedBox(
             height:
                 context.screenHeight *
-                0.24, // Fixed height for consistent cards
+                0.25, // Fixed height for consistent cards
             child: Stack(
               fit: StackFit.expand,
               children: [
-                if (offer.imageUrl != null)
-                  ImageView(
-                    image: ImageViewData.network(offer.imageUrl!),
-                    width: double.infinity,
-                    fit: BoxFit.cover,
-                    filterQuality: FilterQuality.high,
-                  )
-                else
-                  Container(
-                    color: theme.colorScheme.surfaceContainerHighest,
-                    child: const Icon(
-                      Icons.image_not_supported,
-                      size: AppDimens.iconSizeAvatar,
-                    ),
-                  ),
+                Container(
+                  color: theme.colorScheme.surfaceContainer,
+                  child: (offer.imageUrl != null)
+                      ? ImageView(
+                          image: ImageViewData.network(offer.imageUrl!),
+                          width: double.infinity,
+                          filterQuality: FilterQuality.high,
+                        )
+                      : Icon(
+                          Icons.image_not_supported,
+                          size: context.screenWidth * 0.2,
+                          color: theme.colorScheme.primaryContainer,
+                        ),
+                ),
 
                 // Destination Type Badge (Top-Left)
                 if (offer.destinationType.isNotEmpty)
@@ -71,17 +66,25 @@ class HotelOfferCard extends StatelessWidget {
                     left: AppDimens.paddingMedium,
                     child: Container(
                       padding: const EdgeInsets.symmetric(
-                        horizontal: AppDimens.paddingSmall,
-                        vertical: 4,
+                        horizontal: AppDimens.paddingMedium,
+                        vertical: AppDimens.paddingMedium / 4,
                       ),
                       decoration: BoxDecoration(
-                        color: Colors.black.withValues(alpha: 0.5),
-                        borderRadius: BorderRadius.circular(16),
+                        color: theme.scaffoldBackgroundColor.withValues(
+                          alpha: 0.7,
+                        ),
+                        borderRadius: BorderRadius.circular(
+                          context.screenWidth * 0.06,
+                        ),
+                        border: (offer.imageUrl == null)
+                            ? Border.all(color: context.colorScheme.onSurface)
+                            : null,
                       ),
+                      alignment: AlignmentGeometry.center,
                       child: Text(
                         offer.destinationType,
-                        style: theme.textTheme.labelMedium?.copyWith(
-                          color: Colors.white,
+                        style: theme.textTheme.labelSmall?.copyWith(
+                          color: theme.colorScheme.onSurface,
                           fontWeight: FontWeight.bold,
                         ),
                       ),
@@ -95,28 +98,32 @@ class HotelOfferCard extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.all(AppDimens.paddingMedium),
             child: Column(
+              mainAxisSize: MainAxisSize.min,
+              mainAxisAlignment: MainAxisAlignment.start,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  mainAxisSize: MainAxisSize.max,
                   children: [
-                    Expanded(
+                    Flexible(
                       child: Text(
                         offer.destinationName.isNotEmpty
                             ? offer.destinationName
                             : offer.cityName,
-                        style: theme.textTheme.titleMedium?.copyWith(
+                        style: theme.textTheme.labelLarge?.copyWith(
                           fontWeight: FontWeight.bold,
                         ),
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                       ),
                     ),
-                    const SizedBox(width: AppDimens.paddingSmall),
+                    const SizedBox(width: AppDimens.paddingSmall / 2),
                     Container(
                       padding: const EdgeInsets.symmetric(
-                        horizontal: AppDimens.paddingSmall,
-                        vertical: AppDimens.paddingSmall / 2,
+                        horizontal: AppDimens.paddingMedium,
+                        vertical: AppDimens.paddingMedium / 4,
                       ),
                       decoration: BoxDecoration(
                         color: theme.colorScheme.primaryContainer,
@@ -126,16 +133,15 @@ class HotelOfferCard extends StatelessWidget {
                       ),
                       child: Text(
                         '${offer.hotelCount} ${context.strings.hotelsLabel}',
-                        style: theme.textTheme.labelMedium?.copyWith(
-                          color: theme.colorScheme.onPrimaryContainer,
+                        style: theme.textTheme.labelSmall?.copyWith(
+                          color: theme.colorScheme.secondary,
                           fontWeight: FontWeight.bold,
                         ),
                       ),
                     ),
                   ],
                 ),
-                const SizedBox(height: AppDimens.paddingSmall),
-
+                const SizedBox(height: AppDimens.paddingSmall / 2),
                 Text(
                   offer.formattedAddress.isNotEmpty
                       ? offer.formattedAddress
@@ -145,8 +151,9 @@ class HotelOfferCard extends StatelessWidget {
                   ),
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
+                  softWrap: true,
                 ),
-                const SizedBox(height: AppDimens.paddingSmall),
+                const SizedBox(height: AppDimens.paddingSmall / 2),
 
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -155,17 +162,21 @@ class HotelOfferCard extends StatelessWidget {
                     if (offer.countryName.isNotEmpty ||
                         offer.countryCode.isNotEmpty)
                       Row(
+                        mainAxisSize: MainAxisSize.min,
+                        mainAxisAlignment: MainAxisAlignment.start,
+                        crossAxisAlignment: CrossAxisAlignment.center,
                         children: [
                           Text(
                             _getCountryFlag(offer.countryCode),
-                            style: const TextStyle(fontSize: 14),
+                            style: theme.textTheme.labelSmall?.copyWith(
+                              color: theme.colorScheme.onSurfaceVariant,
+                            ),
                           ),
                           const SizedBox(width: 8),
                           Text(
                             offer.countryName,
                             style: theme.textTheme.labelSmall?.copyWith(
-                              color: theme.colorScheme.onSurfaceVariant
-                                  .withValues(alpha: 0.8),
+                              color: theme.colorScheme.onSurfaceVariant,
                             ),
                           ),
                         ],
@@ -174,20 +185,10 @@ class HotelOfferCard extends StatelessWidget {
                       const SizedBox.shrink(),
 
                     // Lat/Long Tag
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 8,
-                        vertical: 2,
-                      ),
-                      decoration: BoxDecoration(
-                        color: theme.colorScheme.surfaceContainerHighest,
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: Text(
-                        '📍 ${offer.latitude.toStringAsFixed(1)}° N, ${offer.longitude.toStringAsFixed(1)}° E',
-                        style: theme.textTheme.labelSmall?.copyWith(
-                          color: theme.colorScheme.onSurfaceVariant,
-                        ),
+                    Text(
+                      '📍 ${offer.latitude.toStringAsFixed(1)}° N, ${offer.longitude.toStringAsFixed(1)}° E',
+                      style: theme.textTheme.labelSmall?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
                       ),
                     ),
                   ],

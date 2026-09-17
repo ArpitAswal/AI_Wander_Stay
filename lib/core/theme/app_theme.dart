@@ -29,7 +29,7 @@ class AppTheme {
         surface: AppColors
             .surfaceLight, // For the BottomSheet/DialogBox background color
         surfaceContainer: AppColors
-            .surfaceContainerLight, // For any Card/Container on the BottomSheet/DialogBox
+            .surfaceContainerLight, // For any Card/Container on the BottomSheet/DialogBox/Widget when color not define
         surfaceTint: AppColors
             .iconLightColor, // Icon color for the BottomSheet/DialogBox/FormField
         onSurface: AppColors
@@ -39,6 +39,7 @@ class AppTheme {
         outline: AppColors
             .outlineLight, // For borders specially for text fields and divider
         error: AppColors.lightError, // For error or warning or remove texts
+        secondary: AppColors.secondaryLight, // Common theme brand label color
         tertiary: AppColors
             .tertiaryLight, // Common text colors for both light and dark theme
       ),
@@ -154,6 +155,7 @@ class AppTheme {
         outline: AppColors
             .outlineDark, // For borders specially for text fields and divider
         error: AppColors.darkError, // For error or warning or remove texts
+        secondary: AppColors.secondaryDark, // Common theme brand label color
         tertiary: AppColors
             .tertiaryDark, // Common text colors for both light and dark theme
       ),

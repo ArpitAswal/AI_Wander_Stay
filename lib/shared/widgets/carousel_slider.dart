@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../shared/models/image_view_model.dart';
 import '../../../../shared/widgets/image_view.dart';
+import '../../core/extensions/media_query_extension.dart';
 
 /// Re-export CarouselSliderController and CarouselOptions for parent customization if needed
 export 'package:carousel_slider/carousel_slider.dart'
@@ -124,11 +125,14 @@ class _CarouselSliderState extends State<CarouselSlider> {
         height: widget.height,
         width: widget.width ?? double.infinity,
         decoration: BoxDecoration(
-          color: colorScheme.surfaceContainerHighest,
+          color: theme.colorScheme.surfaceContainer,
           borderRadius: radius,
         ),
-        child: const Center(
-          child: Icon(Icons.image_not_supported_outlined, size: 36),
+        alignment: AlignmentGeometry.center,
+        child: Icon(
+          Icons.image_not_supported,
+          size: context.screenWidth * 0.2,
+          color: theme.colorScheme.primaryContainer,
         ),
       );
     }

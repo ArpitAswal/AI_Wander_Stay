@@ -95,7 +95,6 @@ class _HomeScreenState extends State<HomeScreen> {
             content: context.strings.locationExplanation,
             confirmLabel: context.strings.gotoSettings,
             cancelLabel: context.strings.cancelLabel,
-            titleAlign: Alignment.center,
             onConfirm: () {
               _didOpenSettings = true;
               context.read<HomeDestinationCubit>().openSetting();
@@ -109,7 +108,7 @@ class _HomeScreenState extends State<HomeScreen> {
         } else if (state is HomeLocationDenied) {
           context.showCustomBottomSheet(
             context: context,
-            action: () {
+            allowAction: () {
               context.read<HomeDestinationCubit>().proceedWithLocation();
               if (context.canPop()) {
                 context.pop();
@@ -117,7 +116,7 @@ class _HomeScreenState extends State<HomeScreen> {
             },
             title: context.strings.locationPermissionOff,
             subtitle: context.strings.enableLocationRationale,
-            btnLabel: context.strings.enableLabel,
+            allowLabel: context.strings.enableLabel,
             cancelLabel: context.strings.cancelLabel,
             cancelAction: () {
               context.read<HomeDestinationCubit>().searchWithQuery('');
@@ -125,6 +124,9 @@ class _HomeScreenState extends State<HomeScreen> {
                 context.pop();
               }
             },
+            isDismissible: false,
+            isEnableDrag: false,
+            iconAsset: AppAssets.locationOff,
           );
         } else if (state is HomeLoading &&
             (showPlaces != null && showPlaces!.isNotEmpty)) {
@@ -150,8 +152,8 @@ class _HomeScreenState extends State<HomeScreen> {
       child: Scaffold(
         backgroundColor: Colors.transparent,
         body: AppBackground(
+          showAmbientGlows: false,
           child: SafeArea(
-            bottom: false,
             child: Padding(
               padding: const EdgeInsets.fromLTRB(
                 AppDimens.paddingMedium,
@@ -170,23 +172,19 @@ class _HomeScreenState extends State<HomeScreen> {
                         child: Text(
                           context.strings.welcomeMessage,
                           textAlign: TextAlign.start,
-                          style:
-                              context.textTheme.headlineMedium?.copyWith(
-                                fontWeight: FontWeight.bold,
-                                color: context.theme.colorScheme.primary,
-                              ) ??
-                              const TextStyle(
-                                fontSize: 18,
-                                fontWeight: FontWeight.bold,
-                              ),
+                          style: context.textTheme.titleLarge?.copyWith(
+                            color: context.theme.colorScheme.primary,
+                          ),
                         ),
                       ),
                       const SizedBox(width: AppDimens.paddingSmall),
                       ImageView(
                         image: ImageViewData.asset(AppAssets.placeholder),
-                        width: context.textTheme.headlineMedium?.fontSize,
-                        height: context.textTheme.headlineMedium?.fontSize,
+                        width: context.screenWidth * 0.1,
+                        height: context.screenWidth * 0.1,
+                        fit: BoxFit.contain,
                         alignment: Alignment.center,
+                        color: context.colorScheme.primary,
                       ),
                     ],
                   ),
@@ -197,53 +195,50 @@ class _HomeScreenState extends State<HomeScreen> {
                         builder: (context, state) {
                           if (state is HomeFailure &&
                               (showPlaces == null || showPlaces!.isEmpty)) {
-                            return Center(
-                              child: Padding(
-                                padding: const EdgeInsets.all(
-                                  AppDimens.paddingMedium,
-                                ),
-                                child: Column(
-                                  mainAxisSize: MainAxisSize.min,
-                                  mainAxisAlignment: MainAxisAlignment.start,
-                                  crossAxisAlignment: CrossAxisAlignment.center,
-                                  children: [
-                                    // Look up the dynamic error translation key (e.g. 'network_error') in the localization map
-                                    ImageView(
-                                      image: ImageViewData.asset(
-                                        AppAssets.placeholder,
-                                      ),
-                                      width: context.screenWidth * 0.3,
-                                      height: context.screenWidth * 0.3,
+                            return Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: AppDimens.paddingMedium,
+                              ),
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                mainAxisAlignment: MainAxisAlignment.start,
+                                crossAxisAlignment: CrossAxisAlignment.center,
+                                children: [
+                                  // Look up the dynamic error translation key (e.g. 'network_error') in the localization map
+                                  ImageView(
+                                    image: ImageViewData.asset(
+                                      AppAssets.placeholder,
                                     ),
-                                    const SizedBox(
-                                      height: AppDimens.paddingSmall,
-                                    ),
-                                    context.themedDangerButton(
-                                      label: context.strings.retry,
-                                      onPressed: () {
-                                        context
-                                            .read<HomeDestinationCubit>()
-                                            .searchWithQuery(state.query);
-                                      },
-                                      width: context.screenWidth * 0.3,
-                                      icon: Icons.travel_explore_outlined,
-                                    ),
-                                    const SizedBox(
-                                      height: AppDimens.paddingSmall,
-                                    ),
-                                    Text(
-                                      context.strings[state.message] ??
-                                          state.message,
-                                      style: context.textTheme.labelSmall
-                                          ?.copyWith(
-                                            color: Theme.of(
-                                              context,
-                                            ).colorScheme.error,
-                                          ),
-                                      textAlign: TextAlign.center,
-                                    ),
-                                  ],
-                                ),
+                                    width: context.screenWidth * 0.4,
+                                    height: context.screenWidth * 0.4,
+                                    fit: BoxFit.contain,
+                                    alignment: AlignmentGeometry.center,
+                                    color: context.colorScheme.primary,
+                                  ),
+
+                                  context.themedDangerButton(
+                                    label: context.strings.retry,
+                                    onPressed: () {
+                                      context
+                                          .read<HomeDestinationCubit>()
+                                          .searchWithQuery(state.query);
+                                    },
+                                    width: context.screenWidth * 0.3,
+                                    icon: Icons.travel_explore_outlined,
+                                  ),
+                                  const SizedBox(
+                                    height: AppDimens.paddingSmall,
+                                  ),
+                                  Text(
+                                    context.strings[state.message] ??
+                                        state.message,
+                                    style: context.textTheme.labelSmall
+                                        ?.copyWith(
+                                          color: context.colorScheme.error,
+                                        ),
+                                    textAlign: TextAlign.center,
+                                  ),
+                                ],
                               ),
                             );
                           } else if ((state is HomeInitial ||
@@ -260,13 +255,6 @@ class _HomeScreenState extends State<HomeScreen> {
                                 shape: RoundedRectangleBorder(
                                   borderRadius: BorderRadius.circular(
                                     context.screenWidth * 0.06,
-                                  ),
-                                  side: BorderSide(
-                                    color: Theme.of(context)
-                                        .colorScheme
-                                        .outlineVariant
-                                        .withValues(alpha: 0.5),
-                                    width: 1,
                                   ),
                                 ),
                                 clipBehavior: Clip.antiAlias,
@@ -291,12 +279,11 @@ class _HomeScreenState extends State<HomeScreen> {
                                     .getString(context),
                                 primaryButtonLabel: AppLocale.clearSearch
                                     .getString(context),
-                                primaryButtonIcon: Icons.clear_rounded,
                                 onPrimaryAction: () {
                                   _searchController.clear();
                                   context
                                       .read<HomeDestinationCubit>()
-                                      .searchWithQuery('');
+                                      .proceedWithLocation();
                                 },
                               );
                             }
@@ -355,22 +342,13 @@ class _SearchBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final isDarkMode = theme.brightness == Brightness.dark;
     return Container(
       width: context.screenWidth,
       margin: EdgeInsets.symmetric(vertical: AppDimens.paddingMedium),
       decoration: BoxDecoration(
+        color: context.colorScheme.surfaceContainer,
         borderRadius: BorderRadius.circular(28.0),
-        boxShadow: [
-          BoxShadow(
-            color: isDarkMode
-                ? Colors.black.withValues(alpha: 0.2)
-                : Colors.black.withValues(alpha: 0.05),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
-          ),
-        ],
+        border: Border.all(color: context.colorScheme.outline),
       ),
       child: ValueListenableBuilder<TextEditingValue>(
         valueListenable: controller,
@@ -378,13 +356,13 @@ class _SearchBar extends StatelessWidget {
           return context.themedTextField(
             controller: controller,
             hint: context.strings.enterCityCode,
-            prefixIcon: const Icon(Icons.search),
+            prefixIcon: Icon(Icons.search, color: context.colorScheme.primary),
             suffixIcon: value.text.isNotEmpty
                 ? IconButton(
                     onPressed: () {
                       controller.clear();
                     },
-                    icon: const Icon(Icons.clear),
+                    icon: Icon(Icons.clear, color: context.colorScheme.primary),
                   )
                 : null,
             border: OutlineInputBorder(

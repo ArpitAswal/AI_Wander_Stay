@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:persistent_bottom_nav_bar_v2/persistent_bottom_nav_bar_v2.dart';
+import 'package:wander_stay/core/constants/app_dimens.dart';
+import 'package:wander_stay/core/extensions/media_query_extension.dart';
 
 import '../../../core/extensions/app_strings.dart';
 
@@ -36,22 +38,21 @@ class MainNavigationShell extends StatelessWidget {
       body: navigationShell,
       bottomNavigationBar: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 12.0),
+          padding: AppDimens.containerPadding,
           child: Container(
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(28.0),
+              borderRadius: BorderRadius.circular(32.0),
               boxShadow: [
                 BoxShadow(
-                  color: theme.brightness == Brightness.dark
-                      ? Colors.black.withValues(alpha: 0.5)
-                      : Colors.black.withValues(alpha: 0.1),
-                  blurRadius: 15,
-                  offset: const Offset(0, 8),
+                  color: context.colorScheme.onSurfaceVariant,
+                  blurRadius: 12,
+                  spreadRadius: 0.0,
+                  offset: const Offset(0, 5),
                 ),
               ],
             ),
             child: ClipRRect(
-              borderRadius: BorderRadius.circular(28.0),
+              borderRadius: BorderRadius.circular(32.0),
               child: Style1BottomNavBar(
                 navBarConfig: NavBarConfig(
                   selectedIndex: navigationShell.currentIndex,
@@ -61,7 +62,10 @@ class MainNavigationShell extends StatelessWidget {
                       icon: const Icon(Icons.home),
                       inactiveIcon: const Icon(Icons.home_outlined),
                       title: strings.home,
-                      activeForegroundColor: theme.colorScheme.primary,
+                      textStyle: context.textTheme.bodyMedium!.copyWith(
+                        fontWeight: FontWeight.w600,
+                      ),
+                      activeForegroundColor: theme.colorScheme.primaryContainer,
                       inactiveForegroundColor:
                           theme.colorScheme.onSurfaceVariant,
                     ),
@@ -69,15 +73,21 @@ class MainNavigationShell extends StatelessWidget {
                       icon: const Icon(Icons.category),
                       inactiveIcon: const Icon(Icons.category_outlined),
                       title: strings.categories,
-                      activeForegroundColor: theme.colorScheme.primary,
+                      textStyle: context.textTheme.bodyMedium!.copyWith(
+                        fontWeight: FontWeight.w600,
+                      ),
+                      activeForegroundColor: theme.colorScheme.primaryContainer,
                       inactiveForegroundColor:
                           theme.colorScheme.onSurfaceVariant,
                     ),
                     ItemConfig(
                       icon: const Icon(Icons.map),
                       inactiveIcon: const Icon(Icons.map_outlined),
+                      textStyle: context.textTheme.bodyMedium!.copyWith(
+                        fontWeight: FontWeight.w600,
+                      ),
                       title: strings.map,
-                      activeForegroundColor: theme.colorScheme.primary,
+                      activeForegroundColor: theme.colorScheme.primaryContainer,
                       inactiveForegroundColor:
                           theme.colorScheme.onSurfaceVariant,
                     ),
@@ -85,7 +95,10 @@ class MainNavigationShell extends StatelessWidget {
                       icon: const Icon(Icons.history),
                       inactiveIcon: const Icon(Icons.history_outlined),
                       title: strings.history,
-                      activeForegroundColor: theme.colorScheme.primary,
+                      textStyle: context.textTheme.bodyMedium!.copyWith(
+                        fontWeight: FontWeight.w600,
+                      ),
+                      activeForegroundColor: theme.colorScheme.primaryContainer,
                       inactiveForegroundColor:
                           theme.colorScheme.onSurfaceVariant,
                     ),
@@ -93,7 +106,10 @@ class MainNavigationShell extends StatelessWidget {
                       icon: const Icon(Icons.person),
                       inactiveIcon: const Icon(Icons.person_outline),
                       title: strings.profile,
-                      activeForegroundColor: theme.colorScheme.primary,
+                      textStyle: context.textTheme.bodyMedium!.copyWith(
+                        fontWeight: FontWeight.w600,
+                      ),
+                      activeForegroundColor: theme.colorScheme.primaryContainer,
                       inactiveForegroundColor:
                           theme.colorScheme.onSurfaceVariant,
                     ),

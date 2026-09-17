@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_localization/flutter_localization.dart';
+import 'package:wander_stay/core/constants/app_dimens.dart';
 
 import '../extensions/media_query_extension.dart';
 import '../theme/app_colors.dart';
@@ -130,14 +131,14 @@ class _AnimatedMessageOverlayState extends State<_AnimatedMessageOverlay>
     final topPadding = MediaQuery.of(context).padding.top;
     final bottomPadding = MediaQuery.of(context).padding.bottom;
 
-    final double topInset = topPadding + 16;
-    final double bottomInset = bottomPadding + 16;
+    // final double topInset = topPadding + 16;
+    // final double bottomInset = bottomPadding + 16;
 
     return Positioned(
-      top: widget.slot == MessageSlot.top ? topInset : null,
-      bottom: widget.slot == MessageSlot.bottom ? bottomInset : null,
-      left: 16,
-      right: 16,
+      top: widget.slot == MessageSlot.top ? topPadding : null,
+      bottom: widget.slot == MessageSlot.bottom ? bottomPadding : null,
+      left: context.horizontalPadding,
+      right: context.horizontalPadding,
       child: SlideTransition(
         position: _slideAnimation,
         child: Material(
@@ -145,12 +146,10 @@ class _AnimatedMessageOverlayState extends State<_AnimatedMessageOverlay>
           child: GestureDetector(
             onVerticalDragEnd: (_) => dismiss(),
             child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+              padding: EdgeInsets.symmetric(vertical: 6, horizontal: 16),
               decoration: BoxDecoration(
                 color: colors['background'],
-                borderRadius: BorderRadius.circular(
-                  context.screenWidth * 0.012,
-                ),
+                borderRadius: BorderRadius.circular(context.screenWidth * 0.04),
                 boxShadow: [
                   BoxShadow(
                     color: Colors.black.withValues(alpha: 0.2),
@@ -161,8 +160,8 @@ class _AnimatedMessageOverlayState extends State<_AnimatedMessageOverlay>
               ),
               child: Row(
                 children: [
-                  Icon(_getIcon(widget.type), color: colors['icon'], size: 26),
-                  const SizedBox(width: 8),
+                  Icon(_getIcon(widget.type), color: colors['icon']),
+                  const SizedBox(width: AppDimens.spacingSmall),
                   Expanded(
                     child: Text(
                       widget.displayMessage,
@@ -183,6 +182,7 @@ class _AnimatedMessageOverlayState extends State<_AnimatedMessageOverlay>
                         foregroundColor: WidgetStatePropertyAll(
                           colors['background'],
                         ),
+                        padding: WidgetStatePropertyAll(EdgeInsets.zero),
                         shape: WidgetStatePropertyAll(
                           RoundedRectangleBorder(
                             borderRadius: BorderRadiusGeometry.circular(
@@ -195,7 +195,6 @@ class _AnimatedMessageOverlayState extends State<_AnimatedMessageOverlay>
                         widget.actionLabel!,
                         style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                           color: colors['background'],
-                          fontWeight: FontWeight.w600,
                         ),
                       ),
                     ),

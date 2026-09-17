@@ -1,13 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
-import 'package:wander_stay/core/constants/app_assets.dart';
 
 import '../../shared/models/image_view_model.dart';
 import '../../shared/widgets/image_view.dart';
 
 import '../constants/app_dimens.dart';
-import '../theme/app_colors.dart';
 import 'media_query_extension.dart';
 
 /// Extension methods on [BuildContext] for creating themed, reusable widgets.
@@ -228,6 +226,7 @@ extension WidgetExtensions on BuildContext {
     double? height,
     double? width,
     TextStyle? btnTextStyle,
+    BorderRadius? borderRadius,
   }) {
     height = isTablet ? 62 : 44;
     return GestureDetector(
@@ -236,7 +235,7 @@ extension WidgetExtensions on BuildContext {
         width: width ?? double.infinity,
         height: height,
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: borderRadius ?? BorderRadius.circular(14),
           color: colorScheme.error,
         ),
         padding: EdgeInsets.zero,
@@ -321,7 +320,8 @@ extension WidgetExtensions on BuildContext {
     required String cancelLabel,
     required VoidCallback onConfirm,
     required VoidCallback onCancel,
-    AlignmentGeometry titleAlign = Alignment.center,
+    BorderRadius? borderRadius,
+    Color? backgroundColor,
   }) {
     showDialog(
       context: this,
@@ -329,36 +329,33 @@ extension WidgetExtensions on BuildContext {
       builder: (dialogContext) {
         final theme = Theme.of(this);
         return Dialog(
-          backgroundColor: theme.colorScheme.surface,
+          backgroundColor: backgroundColor ?? theme.colorScheme.surface,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16.0),
+            borderRadius: borderRadius ?? BorderRadius.circular(16.0),
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               Padding(
                 padding: const EdgeInsets.symmetric(
-                  horizontal: 24.0,
                   vertical: 24.0,
+                  horizontal: 16.0,
                 ),
                 child: Column(
                   children: [
                     Text(
                       title,
-                      style: theme.textTheme.titleMedium?.copyWith(
-                        color: theme.colorScheme.onSurface,
-                        fontSize: 18.0,
-                      ),
+                      style: theme.textTheme.labelLarge,
                       textAlign: TextAlign.center,
                     ),
-                    const SizedBox(height: 12.0),
+                    const SizedBox(height: AppDimens.spacingSmall),
                     Text(
                       content,
                       style: theme.textTheme.bodyMedium?.copyWith(
                         color: theme.colorScheme.onSurfaceVariant,
                         height: 1.4,
                       ),
-                      textAlign: TextAlign.left,
+                      textAlign: TextAlign.center,
                     ),
                   ],
                 ),
@@ -366,7 +363,7 @@ extension WidgetExtensions on BuildContext {
               Divider(
                 height: 1.0,
                 thickness: 1.0,
-                color: AppColors.neutral.withValues(alpha: 0.3),
+                color: theme.colorScheme.outline,
               ),
               IntrinsicHeight(
                 child: Row(
@@ -385,10 +382,7 @@ extension WidgetExtensions on BuildContext {
                           alignment: Alignment.center,
                           child: Text(
                             cancelLabel,
-                            style: theme.textTheme.labelMedium?.copyWith(
-                              color: theme.colorScheme.onSurfaceVariant,
-                              fontWeight: FontWeight.w500,
-                            ),
+                            style: theme.textTheme.bodyLarge,
                           ),
                         ),
                       ),
@@ -396,7 +390,7 @@ extension WidgetExtensions on BuildContext {
                     VerticalDivider(
                       width: 1.0,
                       thickness: 1.0,
-                      color: AppColors.neutral.withValues(alpha: 0.3),
+                      color: theme.colorScheme.outline,
                     ),
                     Expanded(
                       child: InkWell(
@@ -412,9 +406,10 @@ extension WidgetExtensions on BuildContext {
                           alignment: Alignment.center,
                           child: Text(
                             confirmLabel,
-                            style: theme.textTheme.labelMedium?.copyWith(
-                              color: theme.colorScheme.primary,
-                              fontWeight: FontWeight.w500,
+                            style: theme.textTheme.bodyLarge?.copyWith(
+                              color: dialogContext.isDark
+                                  ? theme.colorScheme.primaryContainer
+                                  : theme.colorScheme.primary,
                             ),
                           ),
                         ),
@@ -432,31 +427,38 @@ extension WidgetExtensions on BuildContext {
 
   void showCustomBottomSheet({
     required BuildContext context,
-    required VoidCallback action,
+    required VoidCallback allowAction,
+    required String allowLabel,
     required String title,
-    required String subtitle,
-    required String btnLabel,
-    required String cancelLabel,
-    required VoidCallback cancelAction,
+    String? subtitle,
+    String? cancelLabel,
+    VoidCallback? cancelAction,
     TextStyle? btnTextStyle,
+    Color? backgroundColor,
+    ShapeBorder? bottomSheetShape,
+    String? iconAsset,
+    bool isDismissible = true,
+    bool isEnableDrag = true,
   }) {
     final theme = Theme.of(context);
 
     showModalBottomSheet(
       context: context,
       useRootNavigator: true,
-      isDismissible: false,
-      enableDrag: false,
-      backgroundColor: context.colorScheme.surface,
+      isDismissible: isDismissible,
+      enableDrag: isEnableDrag,
+      backgroundColor: backgroundColor ?? context.colorScheme.surface,
       elevation: 0,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.only(
-          topLeft: Radius.circular(context.screenWidth * 0.06),
-          topRight: Radius.circular(context.screenWidth * 0.06),
-        ),
-      ),
+      shape:
+          bottomSheetShape ??
+          RoundedRectangleBorder(
+            borderRadius: BorderRadius.only(
+              topLeft: Radius.circular(context.screenWidth * 0.08),
+              topRight: Radius.circular(context.screenWidth * 0.08),
+            ),
+          ),
       constraints: BoxConstraints(
-        maxHeight: context.screenHeight * 0.45,
+        maxHeight: context.screenHeight * 0.5,
         maxWidth: context.screenWidth,
       ),
       builder: (BuildContext context) {
@@ -464,50 +466,77 @@ extension WidgetExtensions on BuildContext {
           canPop: false,
           child: SafeArea(
             child: Padding(
-              padding: const EdgeInsets.all(AppDimens.paddingLarge),
+              padding: EdgeInsets.fromLTRB(
+                AppDimens.paddingLarge,
+                AppDimens.paddingMedium,
+                AppDimens.paddingLarge,
+                MediaQuery.of(context).viewInsets.bottom,
+              ),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  ImageView(
-                    image: ImageViewData.asset(AppAssets.locationOff),
-                    width: 48,
-                    height: 48,
+                  Row(
+                    mainAxisSize: MainAxisSize.max,
+                    mainAxisAlignment: MainAxisAlignment.start,
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      if (iconAsset != null) ...[
+                        ImageView(
+                          image: ImageViewData.asset(iconAsset),
+                          width: context.screenWidth * 0.08,
+                          height: context.screenWidth * 0.08,
+                          fit: BoxFit.contain,
+                          filterQuality: FilterQuality.high,
+                        ),
+                        const SizedBox(width: AppDimens.paddingMedium),
+                      ],
+                      Expanded(
+                        child: Text(
+                          title,
+                          style: theme.textTheme.titleMedium?.copyWith(
+                            fontWeight: FontWeight.bold,
+                          ),
+                          textAlign: TextAlign.start,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    ],
                   ),
+
+                  if (subtitle != null) ...[
+                    const SizedBox(height: AppDimens.paddingSmall),
+                    Text(
+                      subtitle,
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
+                      textAlign: TextAlign.start,
+                    ),
+                  ],
                   const SizedBox(height: AppDimens.paddingMedium),
-                  Text(
-                    title,
-                    style: theme.textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.bold,
+                  context.themedDangerButton(
+                    label: allowLabel,
+                    onPressed: allowAction,
+                    borderRadius: BorderRadius.circular(
+                      context.screenWidth * 0.2,
                     ),
-                    textAlign: TextAlign.center,
                   ),
-                  const SizedBox(height: AppDimens.paddingSmall),
-                  Text(
-                    subtitle,
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      color: theme.colorScheme.onSurfaceVariant,
-                    ),
-                    textAlign: TextAlign.center,
-                  ),
-                  const SizedBox(height: AppDimens.paddingLarge),
-                  context.themedElevatedButton(
-                    label: btnLabel,
-                    onPressed: action,
-                    background: context.errorColor,
-                    foreground: Colors.white,
-                  ),
-                  const SizedBox(height: AppDimens.paddingSmall),
-                  TextButton(
-                    onPressed: cancelAction,
-                    child: Text(
-                      cancelLabel,
-                      style: theme.textTheme.labelMedium?.copyWith(
-                        color: theme.colorScheme.primary,
-                        fontWeight: FontWeight.bold,
+                  if (cancelLabel != null && cancelAction != null) ...[
+                    Center(
+                      child: TextButton(
+                        onPressed: cancelAction,
+                        child: Text(
+                          cancelLabel,
+                          style: theme.textTheme.labelMedium?.copyWith(
+                            color: theme.colorScheme.primary,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
                       ),
                     ),
-                  ),
+                  ],
                 ],
               ),
             ),

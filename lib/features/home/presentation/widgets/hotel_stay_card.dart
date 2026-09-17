@@ -47,16 +47,11 @@ class _HotelStayCardState extends State<HotelStayCard> {
     final hotel = widget.hotel;
 
     return Card(
-      elevation: 4,
-      shadowColor: Colors.black.withValues(alpha: 0.1),
-      margin: const EdgeInsets.only(bottom: AppDimens.paddingMedium),
+      elevation: 0,
+      margin: const EdgeInsets.only(bottom: AppDimens.paddingSmall),
       clipBehavior: Clip.antiAlias,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(context.screenWidth * 0.06),
-        side: BorderSide(
-          color: colorScheme.outlineVariant.withValues(alpha: 0.5),
-          width: 1,
-        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -66,59 +61,50 @@ class _HotelStayCardState extends State<HotelStayCard> {
             children: [
               CarouselSlider(
                 imageUrls: hotel.photoUrls,
-                height: context.screenHeight * 0.24,
+                height: context.screenHeight * 0.25,
                 activeIndicatorColor: colorScheme.primaryContainer,
-                inactiveIndicatorColor: colorScheme.surface.withValues(
-                  alpha: 0.8,
-                ),
+                inactiveIndicatorColor: colorScheme.surface,
               ),
               if (hotel.reviewScoreWord.isNotEmpty || hotel.rating > 0)
                 Positioned(
                   top: AppDimens.paddingMedium,
                   right: AppDimens.paddingMedium,
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(
-                      context.screenWidth * 0.06,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppDimens.paddingMedium,
+                      vertical: AppDimens.paddingMedium / 4,
                     ),
-                    child: BackdropFilter(
-                      filter: ImageFilter.blur(sigmaX: 10.0, sigmaY: 10.0),
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: AppDimens.paddingSmall,
-                          vertical: AppDimens.paddingSmall / 2,
-                        ),
-                        decoration: BoxDecoration(
-                          color: colorScheme.surface.withValues(alpha: 0.5),
-                          borderRadius: BorderRadius.circular(
-                            context.screenWidth * 0.06,
-                          ),
-                          border: Border.all(
-                            color: colorScheme.surface.withValues(alpha: 0.45),
-                            width: 1,
-                          ),
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            if (hotel.rating > 0) ...[
-                              Icon(
-                                Icons.star_rounded,
-                                size: context.textTheme.headlineSmall?.fontSize,
-                                color: colorScheme.primaryContainer,
-                              ),
-                              const SizedBox(width: 4),
-                            ],
-                            Text(
-                              '${hotel.rating > 0 ? '${hotel.rating / 2} ' : ''}${hotel.reviewScoreWord}',
-                              style: textTheme.labelMedium?.copyWith(
-                                fontWeight: FontWeight.bold,
-                                letterSpacing: 0.5,
-                                color: colorScheme.onSurface,
-                              ),
-                            ),
-                          ],
-                        ),
+                    decoration: BoxDecoration(
+                      color: theme.scaffoldBackgroundColor.withValues(
+                        alpha: 0.7,
                       ),
+                      borderRadius: BorderRadius.circular(
+                        context.screenWidth * 0.06,
+                      ),
+                      border: (hotel.photoUrls.isEmpty)
+                          ? Border.all(color: context.colorScheme.onSurface)
+                          : null,
+                    ),
+                    alignment: AlignmentGeometry.center,
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        if (hotel.rating > 0) ...[
+                          Icon(
+                            Icons.star_rounded,
+                            size: context.textTheme.titleSmall?.fontSize,
+                            color: colorScheme.primaryContainer,
+                          ),
+                          const SizedBox(width: 4),
+                        ],
+                        Text(
+                          '${hotel.rating > 0 ? '${hotel.rating / 2} ' : ''}${hotel.reviewScoreWord}',
+                          style: theme.textTheme.labelSmall?.copyWith(
+                            color: theme.colorScheme.onSurface,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 ),
@@ -129,24 +115,27 @@ class _HotelStayCardState extends State<HotelStayCard> {
           Padding(
             padding: const EdgeInsets.all(AppDimens.paddingMedium),
             child: Column(
+              mainAxisSize: MainAxisSize.min,
+              mainAxisAlignment: MainAxisAlignment.start,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 // Hotel Name and Expand Toggle Row
                 Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  mainAxisSize: MainAxisSize.max,
                   children: [
-                    Expanded(
+                    Flexible(
                       child: Text(
                         hotel.name,
-                        style: textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.w700,
+                        style: theme.textTheme.labelLarge?.copyWith(
+                          fontWeight: FontWeight.bold,
                         ),
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                       ),
                     ),
-                    const SizedBox(width: AppDimens.spacingSmall),
-                    // Expand/Collapse Icon Button via ValueListenableBuilder (No setState)
+                    const SizedBox(width: AppDimens.paddingSmall / 2),
                     ValueListenableBuilder<bool>(
                       valueListenable: _isExpandedNotifier,
                       builder: (context, isExpanded, child) {
@@ -155,7 +144,7 @@ class _HotelStayCardState extends State<HotelStayCard> {
                             isExpanded
                                 ? Icons.keyboard_arrow_up_rounded
                                 : Icons.keyboard_arrow_down_rounded,
-                            size: context.textTheme.headlineLarge?.fontSize,
+                            size: context.textTheme.titleLarge?.fontSize,
                           ),
                           onTap: () {
                             _isExpandedNotifier.value = !isExpanded;
@@ -165,56 +154,57 @@ class _HotelStayCardState extends State<HotelStayCard> {
                     ),
                   ],
                 ),
-                const SizedBox(height: AppDimens.spacingSmall),
+                const SizedBox(height: AppDimens.spacingSmall / 2),
 
                 // Pricing and Taxes Section (Always visible)
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.start,
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    if (hotel.strikethroughPrice != null &&
-                        hotel.strikethroughPrice! > hotel.price) ...[
-                      Text(
-                        hotel.strikethroughPrice!.toStringAsFixed(2),
-                        style: textTheme.labelSmall?.copyWith(
-                          decoration: TextDecoration.lineThrough,
-                          color: colorScheme.outline,
-                        ),
+                SizedBox(
+                  width: double.infinity,
+                  child: Wrap(
+                    alignment: WrapAlignment.spaceBetween,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      Wrap(
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          if (hotel.strikethroughPrice != null &&
+                              hotel.strikethroughPrice! > hotel.price) ...[
+                            Text(
+                              hotel.strikethroughPrice!.toStringAsFixed(0),
+                              style: textTheme.labelMedium?.copyWith(
+                                decoration: TextDecoration.lineThrough,
+                                color: colorScheme.onSurfaceVariant,
+                              ),
+                            ),
+                            const SizedBox(width: AppDimens.spacingSmall),
+                          ],
+                          Text(
+                            "${hotel.price.toStringAsFixed(0)} ${hotel.currency}",
+                            style: textTheme.labelLarge?.copyWith(
+                              color: colorScheme.primary,
+                            ),
+                          ),
+                        ],
                       ),
-                      const SizedBox(width: 6),
+                      // Review Count
+                      if (hotel.reviewCount > 0)
+                        Text(
+                          '${hotel.reviewCount} ${AppLocale.reviews.getString(context)}',
+                          style: textTheme.labelLarge?.copyWith(
+                            color: colorScheme.onSurface,
+                          ),
+                        ),
                     ],
-                    Expanded(
-                      child: Text(
-                        "${hotel.price.toStringAsFixed(2)} ${hotel.currency}",
-                        style: textTheme.labelLarge?.copyWith(
-                          fontWeight: FontWeight.w900,
-                          color: colorScheme.primary,
-                        ),
-                        maxLines: 2,
-                        softWrap: true,
-                        textAlign: TextAlign.start,
-                      ),
-                    ),
-
-                    // Review Count
-                    if (hotel.reviewCount > 0) ...[
-                      const SizedBox(width: 6),
-                      Text(
-                        '${hotel.reviewCount} ${AppLocale.reviews.getString(context)}',
-                        style: textTheme.labelMedium?.copyWith(
-                          color: colorScheme.secondary,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ],
-                  ],
+                  ),
                 ),
                 const SizedBox(height: AppDimens.spacingSmall / 2),
                 Text(
                   AppLocale.taxesAndChargesIncluded.getString(context),
-                  style: textTheme.labelSmall?.copyWith(
+                  style: textTheme.bodyMedium?.copyWith(
                     color: colorScheme.onSurfaceVariant,
                   ),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  softWrap: true,
                 ),
 
                 // ── Expandable Details Section ──
@@ -233,8 +223,7 @@ class _HotelStayCardState extends State<HotelStayCard> {
                                     vertical: AppDimens.spacingSmall,
                                   ),
                                   child: Divider(
-                                    color: colorScheme.outlineVariant
-                                        .withValues(alpha: 0.4),
+                                    color: colorScheme.outline,
                                     height: 1,
                                   ),
                                 ),
@@ -242,6 +231,8 @@ class _HotelStayCardState extends State<HotelStayCard> {
                                 // Location & Accessibility Info
                                 if (hotel.accessibilityLabel.isNotEmpty)
                                   Row(
+                                    mainAxisSize: MainAxisSize.max,
+                                    mainAxisAlignment: MainAxisAlignment.start,
                                     crossAxisAlignment:
                                         CrossAxisAlignment.start,
                                     children: [
@@ -249,18 +240,21 @@ class _HotelStayCardState extends State<HotelStayCard> {
                                         Icons.location_on_rounded,
                                         size: context
                                             .textTheme
-                                            .titleMedium
+                                            .labelMedium
                                             ?.fontSize,
                                       ),
-                                      const SizedBox(width: 6),
+                                      const SizedBox(
+                                        width: AppDimens.spacingSmall,
+                                      ),
                                       Expanded(
                                         child: Text(
                                           hotel.accessibilityLabel,
-                                          style: textTheme.bodyLarge?.copyWith(
+                                          style: textTheme.bodyMedium?.copyWith(
                                             color: colorScheme.onSurfaceVariant,
                                           ),
                                           maxLines: 3,
                                           overflow: TextOverflow.ellipsis,
+                                          softWrap: true,
                                         ),
                                       ),
                                     ],
@@ -269,6 +263,7 @@ class _HotelStayCardState extends State<HotelStayCard> {
 
                                 // Check-in Timing with AM/PM & Timezone
                                 Row(
+                                  mainAxisSize: MainAxisSize.max,
                                   mainAxisAlignment: MainAxisAlignment.start,
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
@@ -276,16 +271,17 @@ class _HotelStayCardState extends State<HotelStayCard> {
                                       Icons.login_rounded,
                                       size: context
                                           .textTheme
-                                          .titleSmall
+                                          .labelMedium
                                           ?.fontSize,
                                     ),
-                                    const SizedBox(width: 6),
+                                    const SizedBox(
+                                      width: AppDimens.spacingSmall,
+                                    ),
                                     Expanded(
                                       child: Text(
                                         '${AppLocale.checkIn.getString(context)}: ${DateTimeFormatter.formatStayTiming(fromTime: hotel.checkinFrom, untilTime: hotel.checkinUntil, countryCode: hotel.countryCode, date: hotel.checkinDate)}',
                                         style: textTheme.bodyMedium?.copyWith(
                                           color: colorScheme.onSurfaceVariant,
-                                          fontWeight: FontWeight.w600,
                                         ),
                                       ),
                                     ),
@@ -295,6 +291,7 @@ class _HotelStayCardState extends State<HotelStayCard> {
 
                                 // Check-out Timing with AM/PM & Timezone
                                 Row(
+                                  mainAxisSize: MainAxisSize.max,
                                   mainAxisAlignment: MainAxisAlignment.start,
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
@@ -302,16 +299,17 @@ class _HotelStayCardState extends State<HotelStayCard> {
                                       Icons.logout_rounded,
                                       size: context
                                           .textTheme
-                                          .titleSmall
+                                          .labelMedium
                                           ?.fontSize,
                                     ),
-                                    const SizedBox(width: 6),
+                                    const SizedBox(
+                                      width: AppDimens.spacingSmall,
+                                    ),
                                     Expanded(
                                       child: Text(
                                         '${AppLocale.checkOut.getString(context)}: ${DateTimeFormatter.formatStayTiming(fromTime: hotel.checkoutFrom, untilTime: hotel.checkoutUntil, countryCode: hotel.countryCode, date: hotel.checkoutDate)}',
                                         style: textTheme.bodyMedium?.copyWith(
                                           color: colorScheme.onSurfaceVariant,
-                                          fontWeight: FontWeight.w600,
                                         ),
                                       ),
                                     ),
