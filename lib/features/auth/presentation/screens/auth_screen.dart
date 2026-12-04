@@ -1,21 +1,24 @@
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
 import 'package:wanderstay/core/extensions/app_extensions.dart';
 import 'package:wanderstay/core/router/app_routes.dart';
+import 'package:wanderstay/core/router/transitions/app_transition.dart';
 
 /// Minimal skeleton placeholder for the authentication gate.
 ///
-/// Allows browsing as a guest by returning to the previous route if pushed, or
-/// routing to [AppRoutes.explore] otherwise.
+/// Allows browsing as a guest by popping back if pushed, or routing to
+/// [AppRouteNames.explore] via `context.appNavigator`.
 class AuthScreen extends StatelessWidget {
   /// Creates the placeholder [AuthScreen].
   const AuthScreen({super.key});
 
   void _continueAsGuest(BuildContext context) {
-    if (context.canPop()) {
-      context.pop();
+    if (context.appNavigator.canPop) {
+      context.appNavigator.pop();
     } else {
-      context.go(AppRoutes.explore);
+      context.appNavigator.go(
+        AppRouteNames.explore,
+        transition: const AppFadeTransition(),
+      );
     }
   }
 

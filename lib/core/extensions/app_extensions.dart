@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:wanderstay/core/constants/app_constants.dart';
+import 'package:wanderstay/core/di/injection.dart';
 import 'package:wanderstay/core/enums/window_size_enums.dart';
+import 'package:wanderstay/core/router/app_navigator.dart';
 
 export 'package:wanderstay/core/enums/window_size_enums.dart';
 
@@ -66,6 +68,9 @@ extension BuildContextExtensions on BuildContext {
 
   /// Dismisses active text-field focus and closes the soft keyboard.
   void unfocusKeyboard() => FocusScope.of(this).unfocus();
+
+  /// Typed app-wide [AppNavigator] registered in `Injection` (`get_it`).
+  AppNavigator get appNavigator => Injection.getIt<AppNavigator>();
 
   // ---------------------------------------------------------------------------
   // Material 3 Adaptive Window Size Classes

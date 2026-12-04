@@ -155,4 +155,14 @@ abstract final class AppConstants {
 
   /// Display duration in seconds (`2`) for the Flutter `SplashScreen`.
   static const int splashDurationSeconds = 2;
+
+  // ---------------------------------------------------------------------------
+  // Navigation & Transitions — default route animation scalars.
+  // ---------------------------------------------------------------------------
+
+  /// Default route transition duration in milliseconds (`300`).
+  static const int defaultTransitionDurationMs = 300;
+
+  /// Default starting scale factor (`0.94`) for `AppScaleTransition`.
+  static const double defaultScaleBegin = 0.94;
 }

@@ -1,18 +1,20 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
 import 'package:wanderstay/core/constants/app_assets.dart';
 import 'package:wanderstay/core/constants/app_constants.dart';
 import 'package:wanderstay/core/di/injection.dart';
+import 'package:wanderstay/core/extensions/app_extensions.dart';
 import 'package:wanderstay/core/router/app_routes.dart';
+import 'package:wanderstay/core/router/transitions/app_transition.dart';
 import 'package:wanderstay/core/storage/preferences_service.dart';
 
 /// Flutter splash screen displayed immediately after the native launch screen.
 ///
 /// Shows [AppAssets.splashImage] for [AppConstants.splashDurationSeconds]
-/// before routing to [AppRoutes.onboarding] (first launch) or
-/// [AppRoutes.explore] (returning guest).
+/// before routing via `context.appNavigator` with an [AppFadeTransition] to
+/// [AppRouteNames.onboarding] (first launch) or [AppRouteNames.explore]
+/// (returning guest).
 class SplashScreen extends StatefulWidget {
   /// Creates the [SplashScreen].
   const SplashScreen({super.key});
@@ -37,7 +39,10 @@ class _SplashScreenState extends State<SplashScreen> {
     if (!mounted) return;
     final bool onboardingCompleted =
         Injection.getIt<PreferencesService>().isOnboardingCompleted;
-    context.go(onboardingCompleted ? AppRoutes.explore : AppRoutes.onboarding);
+    context.appNavigator.go(
+      onboardingCompleted ? AppRouteNames.explore : AppRouteNames.onboarding,
+      transition: const AppFadeTransition(),
+    );
   }
 
   @override

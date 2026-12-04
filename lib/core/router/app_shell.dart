@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:wanderstay/core/extensions/app_extensions.dart';
+import 'package:wanderstay/core/router/app_navigation_observer.dart';
+import 'package:wanderstay/core/router/app_routes.dart';
 
 /// Adaptive root navigation shell hosting WanderStay's primary tabs
 /// (`Explore`, `Saved`, `Profile`) via [StatefulNavigationShell].
@@ -17,6 +19,12 @@ class AppShell extends StatelessWidget {
 
   /// GoRouter stateful branch controller preserving scroll and widget state per tab.
   final StatefulNavigationShell navigationShell;
+
+  static const List<String> _branchNames = <String>[
+    AppRouteNames.explore,
+    AppRouteNames.saved,
+    AppRouteNames.profile,
+  ];
 
   static const List<NavigationDestination> _destinations =
       <NavigationDestination>[
@@ -57,6 +65,9 @@ class AppShell extends StatelessWidget {
   ];
 
   void _onDestinationSelected(int index) {
+    if (index != navigationShell.currentIndex) {
+      AppNavigationObserver.logTabSwitch(_branchNames[index]);
+    }
     navigationShell.goBranch(
       index,
       // Re-tapping the active tab returns it to its branch root.

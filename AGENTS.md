@@ -4,7 +4,7 @@
 **Project**: WanderStay — Flutter/Dart short-term vacation and event rental application.
 - **Architecture**: Feature-First MVVM (`lib/core/` + `lib/features/<feature>/{data,domain,presentation}/`)
 - **State Management**: `flutter_bloc` (`BLoC` & `Cubit`) with `equatable` + `ValueNotifier` for lightweight widget state (`CLAUDE.md §5`)
-- **Navigation**: `go_router` (`lib/core/router/app_router.dart`, `app_shell.dart`) wired via `MaterialApp.router`
+- **Navigation**: `go_router` (`AppRouter.create` in `lib/core/router/app_router.dart`, `AppRoutes`/`AppRouteNames`, `AppNavigator` via `context.appNavigator`, `AppTransitionPageBuilder`, `AppNavigationObserver`, `AppShell`) wired via `MaterialApp.router`
 - **DI**: `get_it` (`lib/core/di/injection.dart`)
 - **Networking & Storage**: `dio` (`lib/core/network/`) + `shared_preferences` / `flutter_secure_storage` (`lib/core/storage/`)
 - **Testing**: `flutter_test`, `bloc_test`, `mocktail`, `flutter_lints`
@@ -20,6 +20,7 @@
 5. **Search & Inspect First**: Read `pubspec.yaml`, `lib/core/`, and `CLAUDE.md` before introducing any new pattern, constant category, or dependency.
 6. **Constants Placement & Confirmation**: Keep general scalar values in `AppConstants` and domain-specific paths (`AppAssets`, `FirestorePaths`, `ApiConfig`) in dedicated classes. Always suggest target class options and confirm with the user before creating a new constant category.
 7. **Dart & Flutter Naming Conventions**: Follow official Dart/Flutter naming conventions (`UpperCamelCase` for types/extensions, `lowerCamelCase` for constants/members/functions, `snake_case` for files/directories).
+8. **GoRouter CRUD & Transition Discipline**: Screens/ViewModels must navigate solely via `context.appNavigator` and `AppRouteNames` (never raw `context.go`/`context.push`). Every `GoRoute` must define `name` (`AppRouteNames`), `path` (`AppRoutes`), and `pageBuilder` (`AppTransitionPageBuilder.build`), with scoped `AppNavigationObserver` logging and role-appropriate `AppTransition` selection (`AppFadeTransition` for gate/state switches, `AppSlideTransition.fromRight` for forward pushes, `fromBottom`/`AppScaleTransition` for modal/detail emphasis, `AppNoTransition` for initial/tab roots; see `CLAUDE.md §1`).
 
 ## 2. Standard Execution Workflow
 1. **Understand & Scope**: Read `context.md` (project root), `pubspec.yaml`, `CLAUDE.md`, and relevant `lib/` files.

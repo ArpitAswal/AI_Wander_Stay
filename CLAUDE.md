@@ -4,7 +4,19 @@
 - **Role**: Software Architect and Flutter Technical Consultant.
 - **Ownership**: Claude designs the end-to-end app flows, system architecture, feature logic, and adaptive layout structures for WanderStay (short-term vacation & event rentals).
 - **Strict Code Rule**: Do NOT write full widget implementations or Dart files autonomously. Propose architecture, interfaces, and contracts first. Only generate complete code when explicitly ordered: `"Write the code for [X]"`.
-- **Navigation**: Use **GoRouter** for declarative routing, nested navigation, parameter passing, and deep linking across the app.
+- **Navigation**: Use **GoRouter** (`AppRouter.create` registered in `get_it`, `StatefulShellRoute.indexedStack`, `errorBuilder` fallback) for declarative routing, nested navigation, parameter passing, and deep linking across the app.
+    - **Typed Navigation Only**: Screens and ViewModels MUST navigate via `context.appNavigator` (`AppNavigator` / `GoRouterAppNavigator`) using `AppRouteNames` — never call `context.go(...)`, `context.push(...)`, or raw path strings directly.
+    - **Route CRUD Checklist**:
+        1. Define both path (`AppRoutes`) and route name (`AppRouteNames`) in `lib/core/router/app_routes.dart`.
+        2. Register the `GoRoute` in `AppRouter.create` (`lib/core/router/app_router.dart`) using `pageBuilder: AppTransitionPageBuilder.build(...)` (never bare `builder:`), ensuring every page has a name for `AppNavigationObserver`.
+        3. Host primary tabs inside `StatefulShellRoute.indexedStack` (each branch attaches `AppNavigationObserver(scope: name)` and updates `AppShell` destinations/names); push detail, booking, and full-screen modal routes onto `rootNavigatorKey` so bottom navigation hides automatically.
+        4. Pass transient objects and per-call transitions via `AppNavigationOptions` (`payload` + `transition`) and read payloads with `AppNavigationOptions.payloadOf<T>(state)`.
+        5. Keep navigation enums (`AppSlideDirection`) in `lib/core/enums/navigation_enums.dart` and scalar defaults (`defaultTransitionDurationMs`, `defaultScaleBegin`) in `AppConstants`.
+    - **Transition Selection by Screen Role (`AppTransition`)**:
+        - **App-Level State Switches** (`Splash -> Onboarding/Explore`, `Onboarding -> Auth`, `Auth -> Explore`, `errorBuilder -> Explore`): `AppFadeTransition`.
+        - **Standard Forward Push / Sub-Flows** (`Profile -> Auth`, `Explore -> Property Details`, `Auth -> Sign In / Sign Up / Forgot Password`): `AppSlideTransition(AppSlideDirection.fromRight)` (`AppTransition.defaultPush`).
+        - **Bottom-Up Modals / Checkout / Filters** (full-screen booking summary, filter flows): `AppSlideTransition(AppSlideDirection.fromBottom)` or `AppScaleTransition` (for lightbox/media emphasis).
+        - **Initial Entry & Shell Tab Roots** (`Splash`, `StatefulShellRoute` branch roots): `AppNoTransition` (instant mount; tab switches logged via `AppNavigationObserver.logTabSwitch`).
 
 ## Official Reference Links
 - **Material 3 Guidelines**: https://m3.material.io/
