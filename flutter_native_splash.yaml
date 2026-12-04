@@ -1,19 +1,21 @@
+# Native splash configuration for flutter_native_splash.
+# Run: dart run flutter_native_splash:create
 flutter_native_splash:
+  # Fallback background color shown before the Flutter engine renders. Adjust to match the splash image.
+  color: "#FFFFFF"
 
-# Steps to make this work:
-# 1. Customize the parameters below.
-# 2. run the following command in the terminal:
-# dart run flutter_native_splash:create
+  # Full-bleed background image, scaled to cover the screen.
+  background_image: "assets/app_images/wanderstay_app_logo.png"
 
-  background_image:  "assets/app_images/app_logo.png"
-  background_image_dark: "assets/app_images/app_logo.png"
-
-#  image: "assets/app_images/splash_img.png"
-#  image_dark: "assets/app_images/splash_img.png"
-
-  fullscreen: true
-
-#! ANDROID 12+ configuration:
+  # Android 12+ uses a centered icon on a solid color instead of a full-bleed image.
   android_12:
+    image: "assets/app_images/wanderstay_app_logo.png"
+    color: "#FFFFFF"
 
-     image:  "assets/app_images/app_logo.png"
+  # Platform targets.
+  android: true
+  ios: true
+  web: false
+
+  # Hides the status bar during the splash for an immersive first impression.
+  fullscreen: true

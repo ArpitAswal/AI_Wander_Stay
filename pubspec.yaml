@@ -1,137 +1,95 @@
-name: wander_stay
-description: "A new Flutter project."
-# The following line prevents the package from being accidentally published to
-# pub.dev using `flutter pub publish`. This is preferred for private packages.
-publish_to: 'none' # Remove this line if you wish to publish to pub.dev
+# pubspec.yaml — WanderStay (Phase 0 & Phase 1)
 
-# The following defines the version and build number for your application.
-# A version number is three numbers separated by dots, like 1.2.43
-# followed by an optional build number separated by a +.
-# Both the version and the builder number may be overridden in flutter
-# build by specifying --build-name and --build-number, respectively.
-# In Android, build-name is used as versionName while build-number used as versionCode.
-# Read more about Android versioning at https://developer.android.com/studio/publish/versioning
-# In iOS, build-name is used as CFBundleShortVersionString while build-number is used as CFBundleVersion.
-# Read more about iOS versioning at
-# https://developer.apple.com/library/archive/documentation/General/Reference/InfoPlistKeyReference/Articles/CoreFoundationKeys.html
-# In Windows, build-name is used as the major, minor, and patch parts
-# of the product and file versions while build-number is used as the build suffix.
+name: wanderstay
+description: "WanderStay - short-term vacation and event rental application."
+publish_to: "none" # Prevents accidental publishing to pub.dev
 version: 1.0.0+1
 
 environment:
-  sdk: ^3.10.0
+  sdk: ">=3.5.0 <4.0.0" # Dart 3 records, patterns, and sealed classes are used by the architecture
 
-# Dependencies specify other packages that your package needs in order to work.
-# To automatically upgrade your package dependencies to the latest versions
-# consider running `flutter pub upgrade --major-versions`. Alternatively,
-# dependencies can be manually updated by changing the version numbers below to
-# the latest version available on pub.dev. To see which dependencies have newer
-# versions available, run `flutter pub outdated`.
 dependencies:
   flutter:
     sdk: flutter
 
-  # The following adds the Cupertino Icons font to your application.
-  # Use with the CupertinoIcons class for iOS style icons.
-  cupertino_icons: ^1.0.8
-  # Declarative routing package for Flutter
-  go_router: ^17.3.0
-  # Customizes the native splash screen
-  flutter_native_splash: ^2.4.7
-  # Localization support for the app
-  flutter_localization: 0.4.0
-  # Internationalization and localization support
-  intl: ^0.20.2
-  # State management using the BLoC pattern
-  flutter_bloc: ^9.1.1
-  # Simplifies equality comparisons for objects
+  # Localization: Flutter's official i18n delegates for AppLocalization.
+  flutter_localizations:
+    sdk: flutter
+
+  # Pinned by flutter_localizations; let the SDK resolve the compatible version.
+  intl: any
+
+  # State management: BLoC/Cubit for event-driven and synchronous flows (CLAUDE.md §5).
+  flutter_bloc: ^9.1.0
+
+  # Value equality for BLoC states and events, avoiding boilerplate == and hashCode overrides.
   equatable: ^2.0.7
-  # Onboarding screens UI package
-  flutter_overboard: ^3.1.3
-  # Core Firebase configuration and initialization
-  firebase_core: ^4.11.0
-  # Firebase Authentication service
-  firebase_auth: ^6.5.4
-  # Persistent storage for simple data (key-value pairs)
-  shared_preferences: ^2.5.5
-  # Secure storage for sensitive data (keychain/keystore)
-  flutter_secure_storage: ^10.3.1
-  # Font Awesome icons collection
-  font_awesome_flutter: ^11.0.0
-  # Google Sign-In integration
-  google_sign_in: ^7.2.0
-  # Apple Sign-In integration
-  sign_in_with_apple: ^8.1.0
-  # Firebase Cloud Firestore service
-  cloud_firestore: ^6.8.0
-  # HTTP client for making API requests
-  dio: ^5.11.0
-  # Geolocation plugin for querying device's current location
-  geolocator: ^12.0.0
-  # Geocoding plugin for translating coordinates to addresses
-  geocoding: ^5.0.0
-  # Provides smooth loading animations for image placeholders
-  loading_animation_widget: ^1.3.0
-  # Highly customizable persistent bottom navigation bar
-  persistent_bottom_nav_bar_v2: ^6.4.0
-  # Dynamic shimmer loading placeholder animations
-  shimmer: ^3.0.0
-  # Carousel slider widget for displaying images in a scrollable carousel
-  carousel_slider: ^5.1.2
+
+  # Declarative routing, nested ShellRoute navigation, parameter passing, and deep linking.
+  go_router: ^16.0.0
+
+  # Service locator for singleton instances (DioClient, storage services) with lazy registration.
+  get_it: ^8.0.0
+
+  # HTTP client with interceptors, timeouts, and base options for the Booking.com RapidAPI (CLAUDE.md §7).
+  dio: ^5.7.0
+
+  # Renders SVG vector icons (amenity badges, navigation icons) cleanly across screen densities.
+  flutter_svg: ^2.0.17
+
+  # Key-value storage for user flags and simple settings (theme, currency). Storage hierarchy tier 1.
+  shared_preferences: ^2.5.0
+
+  # Encrypted storage for RapidAPI keys and auth tokens. Platform Keychain/Keystore backed.
+  flutter_secure_storage: ^9.2.2
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
 
-  # The "flutter_lints" package below contains a set of recommended lints to
-  # encourage good coding practices. The lint set provided by the package is
-  # activated in the `analysis_options.yaml` file located at the root of your
-  # package. See that file for information about deactivating specific lint
-  # rules and activating additional ones.
-  flutter_lints: ^6.0.0
+  # Static analysis rules enforcing strict typing and idiomatic Dart.
+  flutter_lints: ^5.0.0
 
-# For information on the generic Dart part of this file, see the
-# following page: https://dart.dev/tools/pub/pubspec
+  # Unit testing for BLoC/Cubit state transitions and event sequences.
+  bloc_test: ^10.0.0
 
-# The following section is specific to Flutter packages.
+  # Mocking for repositories, DataSources, and Dio interceptors without code generation.
+  mocktail: ^1.0.4
+
+  # Generates native splash screens for Android, iOS, and Android 12+ from the config below.
+  flutter_native_splash: ^2.4.3
+
 flutter:
-
-  # The following line ensures that the Material Icons font is
-  # included with your application, so that you can use the icons in
-  # the material Icons class.
   uses-material-design: true
 
-  # To add assets to your application, add an assets section, like this:
+  # Asset roots. Subdirectories are not included recursively; list each folder explicitly if nested.
   assets:
     - assets/app_images/
 
-  # An image asset can refer to one or more resolution-specific "variants", see
-  # https://flutter.dev/to/resolution-aware-images
-
-  # For details regarding adding assets from package dependencies, see
-  # https://flutter.dev/to/asset-from-package
-
-  # To add custom fonts to your application, add a fonts section here,
-  # in this "flutter" section. Each entry in this list should have a
-  # "family" key with the font family name, and a "fonts" key with a
-  # list giving the asset and other descriptors for the font. For
-  # example:
+  # Roboto is the initial typeface (CLAUDE.md §9). Files must be placed in assets/fonts/roboto/.
   fonts:
+    - family: Roboto
+      fonts:
+        - asset: assets/fonts/roboto/Roboto-Light.ttf
+          weight: 300
+        - asset: assets/fonts/roboto/Roboto-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/roboto/Roboto-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/roboto/Roboto-Bold.ttf
+          weight: 700
     - family: Jakarta
       fonts:
+        - asset: assets/app_fonts/plus_jakarta_sans/PlusJakartaSans-Italic.ttf
+          weight: 400
+          style: italic
         - asset: assets/app_fonts/plus_jakarta_sans/PlusJakartaSans-Regular.ttf
           weight: 400
-        - asset: assets/app_fonts/plus_jakarta_sans/PlusJakartaSans-Bold.ttf
-          weight: 700
+        - asset: assets/app_fonts/plus_jakarta_sans/PlusJakartaSans-Medium.ttf
+          weight: 500  
         - asset: assets/app_fonts/plus_jakarta_sans/PlusJakartaSans-SemiBold.ttf
           weight: 600
+        - asset: assets/app_fonts/plus_jakarta_sans/PlusJakartaSans-Bold.ttf
+          weight: 700  
         - asset: assets/app_fonts/plus_jakarta_sans/PlusJakartaSans-ExtraBold.ttf
-          weight: 900
-        - asset: assets/app_fonts/plus_jakarta_sans/PlusJakartaSans-Italic.ttf
-          style: italic
-          weight: 400
-        - asset: assets/app_fonts/plus_jakarta_sans/PlusJakartaSans-Medium.ttf
-          weight: 500
-  #
-  # For details regarding fonts from package dependencies,
-  # see https://flutter.dev/to/font-from-package
+          weight: 800          

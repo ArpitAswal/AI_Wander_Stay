@@ -1,0 +1,42 @@
+# Project Context & Architectural Decisions
+
+> **Rule**: Keep this file strictly under 150 lines. Architecture and *why* decisions only — never code snippets or pixel math.
+
+## Stack & Architecture (Source of Truth: `pubspec.yaml` & `CLAUDE.md`)
+| Layer | Technology | Purpose |
+|---|---|---|
+| **Framework** | Flutter (`Dart >=3.5.0 <4.0.0`) | Cross-platform Android & iOS client |
+| **Architecture** | Feature-First MVVM | Strict `data` / `domain` / `presentation` isolation per feature |
+| **State Management** | `flutter_bloc` + `equatable` + `ValueNotifier` | Event-driven `BLoC`/`Cubit` flows with value-equal states |
+| **Navigation** | `go_router` (`MaterialApp.router`) | Declarative routes, nested `AppShell`, deep links |
+| **Dependency Injection** | `get_it` (`Injection`) | Singleton service & repository locator |
+| **Networking** | `dio` (`DioClient` + interceptors) | HTTP transport, retry, error mapping, key injection |
+| **Local Storage** | `shared_preferences` + `flutter_secure_storage` | Tiered flags/preferences and Keychain/Keystore secrets |
+| **UI & Theme** | `AppTheme`, `AppColors`, `AppGlassTheme`, `flutter_svg` | M3 palettes + translucent glassmorphism tokens (`Roboto`, `Jakarta`) |
+| **Testing** | `flutter_test`, `bloc_test`, `mocktail`, `flutter_lints` | Unit, BLoC state, and widget verification without codegen |
+
+## Folder Structure
+| Path | Responsibility |
+|---|---|
+| `lib/core/constants/` | `AppConstants` (scalar UI/math values only; domain constants get dedicated classes) |
+| `lib/core/di/` | `Injection` (`get_it` composition root) |
+| `lib/core/extensions/` | `BuildContextExtensions`, `StringExtensions`, `AppGlassTheme` (`context.glassTheme`) |
+| `lib/core/localization/` | `AppLocalization` + `flutter_localizations` delegates |
+| `lib/core/network/` | `ApiConfig`, `DioClient`, `ApiException`, `BaseDto`, interceptors (`ApiKey`, `ErrorMapping`, `Logging`, `Retry`) |
+| `lib/core/router/` | `AppRouter`, `AppShell` |
+| `lib/core/storage/` | `PreferencesService`, `SecureStorageService`, `BaseDao` |
+| `lib/core/theme/` | `AppColors`, `AppTextStyles`, `AppTheme` |
+| `lib/features/<feature>/` | `data/` (datasources, DTOs, DAOs, repos), `domain/` (entities, repo contracts), `presentation/` (views, blocs/cubits, widgets) |
+
+## Key Decisions
+| Date | Decision | Rationale |
+|---|---|---|
+| 2026-12 | `flutter_bloc` + `Equatable` over `Provider`/GetX | Supports both simple `Cubit` flows and debounced/stream-heavy `BLoC` booking/search flows |
+| 2026-12 | `GoRouter` + `get_it` | Centralizes nested shell tabs, deep linking, and lazy singleton wiring outside widget trees |
+| 2026-12 | Separate `AppGlassTheme` extension | Material 3 `ColorScheme` handles opaque roles cleanly while frosted blur/scrims stay isolated in a `ThemeExtension` |
+| 2026-12 | Scalar-only `AppConstants` | Keeps UI math separate from asset paths, Firestore collection paths, and API endpoints |
+| 2026-12 | Secrets via `.env` & `.gitignore` | Runtime keys stay out of VCS using `--dart-define-from-file=.env` and gitignored Firebase config files |
+
+## Current Focus
+- Phase 0/1 foundation complete (`AppTheme`, `AppColors`, `AppGlassTheme`, `AppConstants`); core network/storage/router stubs ready for feature design and implementation.
+- Networking JSON parsing strategy and local offline DB engine (`Hive`/`Isar`/`sqflite`) remain intentionally open pending feature design decisions.

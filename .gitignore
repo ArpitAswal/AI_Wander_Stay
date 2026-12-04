@@ -3,12 +3,15 @@
 # ===============================
 .env
 .env.*
+!.env.example
 secrets.json
 *.secrets.json
 *secret*.json
 *.jks
 *.keystore
 key.properties
+local.properties
+**/local.properties
 *.p8
 *.p12
 *.pem
@@ -25,9 +28,24 @@ firebase.json
 
 # Local project operating docs stay off the public repository.
 *.md
+
+# Whitelisted project documentation
 !/README.md
-!/.ai/app_summary.md
-!/.ai/app_implementation.md
+!/CHANGELOG.md
+!/AGENTS.md
+!/CLAUDE.md
+!/COMMANDS_GUIDE.md
+!/context.md
+!/PLAN.md
+
+
+# Whitelisted AI agent workflows, personas, rules, and skills
+!.agent/**
+!.codex/**
+!.gemini/**
+!personas/**
+!rules/**
+!skills/**
 
 # ===============================
 # 🧱 Flutter / Dart

@@ -1,0 +1,4 @@
+name = "build-fix"
+description = "Diagnoses and resolves Dart compiler, flutter analyze (flutter_lints v5), BLoC/Equatable, GoRouter, get_it, Dio, --dart-define-from-file=.env, and native Android/iOS build errors in WanderStay with minimal diffs."
+instructions_file = "personas/build-error-resolver.md"
+workflow_file = ".agent/workflows/build-fix.md"

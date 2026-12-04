@@ -1,0 +1,4 @@
+name = "plan"
+description = "Creates a 5-part MVVM implementation blueprint before coding: Problem Scope, Impact & Dependency Analysis (lib/features/, AppRouter, Injection), Interface Contracts (Equatable BLoC/Cubit states, BaseDto/BaseDao, ApiException), Phased TDD Phases (bloc_test + mocktail), and Verification commands."
+instructions_file = "personas/planner.md"
+workflow_file = ".agent/workflows/plan.md"
