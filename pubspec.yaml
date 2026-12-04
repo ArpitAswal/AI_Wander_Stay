@@ -43,6 +43,9 @@ dependencies:
   # Encrypted storage for RapidAPI keys and auth tokens. Platform Keychain/Keystore backed.
   flutter_secure_storage: ^9.2.2
 
+  # Preserves and removes the native splash screen during app bootstrap.
+  flutter_native_splash: ^2.4.3
+
 dev_dependencies:
   flutter_test:
     sdk: flutter
@@ -56,11 +59,10 @@ dev_dependencies:
   # Mocking for repositories, DataSources, and Dio interceptors without code generation.
   mocktail: ^1.0.4
 
-  # Generates native splash screens for Android, iOS, and Android 12+ from the config below.
-  flutter_native_splash: ^2.4.3
-
 flutter:
   uses-material-design: true
+  # Enables code generation for ARB localization files via l10n.yaml.
+  generate: true
 
   # Asset roots. Subdirectories are not included recursively; list each folder explicitly if nested.
   assets:
@@ -68,16 +70,6 @@ flutter:
 
   # Roboto is the initial typeface (CLAUDE.md §9). Files must be placed in assets/fonts/roboto/.
   fonts:
-    - family: Roboto
-      fonts:
-        - asset: assets/fonts/roboto/Roboto-Light.ttf
-          weight: 300
-        - asset: assets/fonts/roboto/Roboto-Regular.ttf
-          weight: 400
-        - asset: assets/fonts/roboto/Roboto-Medium.ttf
-          weight: 500
-        - asset: assets/fonts/roboto/Roboto-Bold.ttf
-          weight: 700
     - family: Jakarta
       fonts:
         - asset: assets/app_fonts/plus_jakarta_sans/PlusJakartaSans-Italic.ttf

@@ -7,16 +7,20 @@
 - **Shell vs. Component Constraints (`CLAUDE.md §4`):**
   - Use `MediaQuery.sizeOf(context)` and `MediaQuery.orientationOf(context)` (or responsive helpers in `lib/core/extensions/app_extensions.dart`) at the top-level screen scaffold / `AppShell` (`lib/core/router/app_shell.dart`) to switch between mobile `NavigationBar` (floating glass capsule) and tablet `NavigationRail` / persistent side panel.
   - Use `LayoutBuilder` for inner cards, search bars, and listing grids so components respond to their actual parent constraints rather than assuming full-screen width.
-- **Standard Viewport Envelopes:**
+- **Standard Viewport Envelopes (5 Material 3 Tiers via `AppConstants` & `context.windowWidthClass`):**
   - **Compact (`width < 600` OR `height <= 550`):**
-    - Single vertical scrollable feed/column.
-    - The `height <= 550` guard protects landscape phones and split-screen windows from vertical crushing: reduce vertical gaps, collapse tall hero headers, and enforce scrollability.
-  - **Landscape / Short Viewport Guard:** If `height <= 550` (or `constraints.maxHeight <= 550`), treat strictly as **Compact** (single-column scrollable), NEVER as 2-column Expanded.
-  - **Medium (`600 <= width <= 840` AND `height > 550`):**
-    - Center narrow forms/auth cards inside `ConstrainedBox(constraints: BoxConstraints(maxWidth: 600))`.
-    - Use 2-column `GridView` / `Wrap` for stay cards and category tiles.
-  - **Expanded (`width > 840` AND `height > 550`):**
-    - Master-detail or multi-pane composition (e.g., `Row` with stay feed/grid on the left + `ConstrainedBox` detail/map/booking summary pane on the right).
+    - Single vertical scrollable feed/column (`NavigationBar` floating glass capsule).
+    - The `height <= 550` (`AppConstants.shortViewportHeight`) guard protects landscape phones and split-screen windows from vertical crushing: reduce vertical gaps, collapse tall hero headers, and enforce scrollability.
+  - **Landscape / Short Viewport Guard:** If `height <= 550` (or `constraints.maxHeight <= 550`), treat strictly as **Compact** (`context.isCompactLayout`), NEVER as multi-column Expanded.
+  - **Medium (`600 <= width < 840` AND `height > 550`):**
+    - Switch `AppShell` to `NavigationRail` (`context.usesNavigationRail`).
+    - Center narrow forms/auth cards inside `ConstrainedBox(constraints: BoxConstraints(maxWidth: 600))` and use 2-column `GridView` / `Wrap` for stay cards.
+  - **Expanded (`840 <= width < 1200` AND `height > 550`):**
+    - Master-detail or 2-pane composition (`context.usesMasterDetail`, e.g., `Row` with stay feed/grid on the left + `ConstrainedBox` detail/map/booking summary pane on the right).
+  - **Large (`1200 <= width < 1600` AND `height > 550`):**
+    - Expanded `NavigationRail` / persistent side drawer + 3-column stay grid or split feed + interactive map/detail pane.
+  - **Extra-Large (`width >= 1600` AND `height > 550`):**
+    - Max-width centered content container (`ConstrainedBox`) with persistent navigation drawer + multi-pane workspace to prevent overly stretched lines.
 
 ## 2. Dynamic Spacing, Constants & Glassmorphism Parity
 

@@ -10,6 +10,7 @@
 - **Testing**: `flutter_test`, `bloc_test`, `mocktail`, `flutter_lints`
 - **Role Split**: `CLAUDE.md` governs Claude Code's architecture-first role (no full code generation unless ordered); Antigravity and Codex workflows execute slash commands using `AGENTS.md`, `.gemini/GEMINI.md`, and `.codex/`.
 - **context.md**: Consult `context.md` at the project root for active architectural decisions before every task.
+- **Official References**: [Material 3](https://m3.material.io/) · [Flutter Docs](https://flutter.dev/) · [pub.dev](https://pub.dev/)
 
 ## 1. Core Engineering Principles
 1. **Plan Before Code**: For any non-trivial feature, architectural change, or multi-file refactor, produce a concise implementation plan (`personas/planner.md`) covering affected feature layers, contracts, and edge cases before mutating source files.
@@ -17,6 +18,8 @@
 3. **Strict MVVM Separation**: Keep `DTO`s and `DAO`s inside `data/`, pure Dart entities and repository contracts inside `domain/`, and `BLoC`/`Cubit` + declarative widgets inside `presentation/`. Never import `package:flutter/material.dart` into `domain/` or `data/`.
 4. **Minimal Diff Discipline**: Modify only the files and lines required for the task. Never perform drive-by formatting, unprompted dependency updates, or speculative abstractions.
 5. **Search & Inspect First**: Read `pubspec.yaml`, `lib/core/`, and `CLAUDE.md` before introducing any new pattern, constant category, or dependency.
+6. **Constants Placement & Confirmation**: Keep general scalar values in `AppConstants` and domain-specific paths (`AppAssets`, `FirestorePaths`, `ApiConfig`) in dedicated classes. Always suggest target class options and confirm with the user before creating a new constant category.
+7. **Dart & Flutter Naming Conventions**: Follow official Dart/Flutter naming conventions (`UpperCamelCase` for types/extensions, `lowerCamelCase` for constants/members/functions, `snake_case` for files/directories).
 
 ## 2. Standard Execution Workflow
 1. **Understand & Scope**: Read `context.md` (project root), `pubspec.yaml`, `CLAUDE.md`, and relevant `lib/` files.

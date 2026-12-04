@@ -1,13 +1,158 @@
-class AppConstants {
-  // Prevents this utility class from being accidentally instantiated.
-  AppConstants._();
+/// General scalar UI and math constants for WanderStay.
+///
+/// Centralizes reusable numeric dimensions, radii, paddings, stroke widths,
+/// blur sigmas, and alpha opacities consumed by `AppTheme` and `AppGlassTheme`.
+///
+/// Domain-specific constants such as image asset paths, Firestore collection
+/// paths, and API endpoints belong in their own dedicated constant classes
+/// rather than here.
+abstract final class AppConstants {
+  // ---------------------------------------------------------------------------
+  // Radii — rounded corner radii applied across Material 3 components.
+  // ---------------------------------------------------------------------------
 
-  /// Minimum password length used by auth validation.
-  static const int maxPasswordLength = 6;
+  /// Corner radius (`20.0`) for default cards and frosted glass property cards.
+  static const double cardRadius = 20.0;
 
-  /// Legacy alias kept so older validation code continues to compile.
-  static const int MaxPasswordLength = maxPasswordLength;
+  /// Corner radius (`14.0`) for outlined search, date, and form text fields.
+  static const double inputRadius = 14.0;
 
-  /// Fallback default location when device location cannot be resolved.
-  static const String fallbackCountry = 'United States Country';
+  /// Corner radius (`12.0`) for floating snackbars.
+  static const double snackBarRadius = 12.0;
+
+  /// Top corner radius (`24.0`) for modal filter and booking bottom sheets.
+  static const double bottomSheetRadius = 24.0;
+
+  /// Corner radius (`10.0`) for filter and amenity chips.
+  static const double chipRadius = 10.0;
+
+  // ---------------------------------------------------------------------------
+  // Dimensions & Paddings — touch targets and inner component spacing.
+  // ---------------------------------------------------------------------------
+
+  /// Minimum height (`48.0`) for primary, filled, and outlined pill buttons
+  /// to satisfy comfortable mobile/tablet touch targets.
+  static const double buttonHeight = 48.0;
+
+  /// Minimum height (`40.0`) for compact inline text buttons.
+  static const double textButtonHeight = 40.0;
+
+  /// Horizontal padding (`24.0`) inside elevated, filled, and outlined buttons.
+  static const double buttonHorizontalPadding = 24.0;
+
+  /// Vertical padding (`12.0`) inside elevated, filled, and outlined buttons.
+  static const double buttonVerticalPadding = 12.0;
+
+  /// Horizontal padding (`14.0`) inside inline text buttons.
+  static const double textButtonHorizontalPadding = 14.0;
+
+  /// Vertical padding (`8.0`) inside inline text buttons.
+  static const double textButtonVerticalPadding = 8.0;
+
+  /// Horizontal content padding (`16.0`) inside form and search input fields.
+  static const double inputHorizontalPadding = 16.0;
+
+  /// Vertical content padding (`14.0`) inside form and search input fields.
+  static const double inputVerticalPadding = 14.0;
+
+  // ---------------------------------------------------------------------------
+  // Borders, Dividers & Elevation
+  // ---------------------------------------------------------------------------
+
+  /// Standard 1px stroke width (`1.0`) for resting outlines and glass edges.
+  static const double defaultBorderWidth = 1.0;
+
+  /// Emphasized 2px stroke width (`2.0`) for focused and error input borders.
+  static const double focusedBorderWidth = 2.0;
+
+  /// Hairline thickness (`1.0`) for section dividers.
+  static const double dividerThickness = 1.0;
+
+  /// Vertical/horizontal extent (`1.0`) allocated by default `Divider` widgets.
+  static const double dividerSpace = 1.0;
+
+  /// Flat `0.0` elevation used where tone-based surfaces or glass blur replace
+  /// Material drop shadows.
+  static const double zeroElevation = 0.0;
+
+  // ---------------------------------------------------------------------------
+  // Opacities & Glassmorphism Blur
+  // ---------------------------------------------------------------------------
+
+  /// M3 standard container opacity (`0.12`) for disabled button backgrounds.
+  static const double disabledContainerOpacity = 0.12;
+
+  /// M3 standard foreground opacity (`0.38`) for disabled button labels/icons.
+  static const double disabledContentOpacity = 0.38;
+
+  /// Backdrop barrier opacity (`0.45`) behind modal bottom sheets.
+  static const double modalScrimOpacity = 0.45;
+
+  /// Gaussian blur sigma (`20.0`) applied to `ImageFilter.blur` in glass panels.
+  static const double glassBlurSigma = 20.0;
+
+  /// Light-mode frosted card fill opacity (`0.86`) clearing WCAG 4.5:1 over photos.
+  static const double glassLightSurfaceOpacity = 0.86;
+
+  /// Light-mode floating nav/badge glass opacity (`0.92`).
+  static const double glassLightElevatedOpacity = 0.92;
+
+  /// Light-mode specular border top-left highlight opacity (`0.75`).
+  static const double glassLightBorderStartOpacity = 0.75;
+
+  /// Light-mode specular border bottom-right edge opacity (`0.45`).
+  static const double glassLightBorderEndOpacity = 0.45;
+
+  /// Dark-mode frosted card fill opacity (`0.78`) clearing WCAG 4.5:1 over photos.
+  static const double glassDarkSurfaceOpacity = 0.78;
+
+  /// Dark-mode floating nav/badge glass opacity (`0.86`).
+  static const double glassDarkElevatedOpacity = 0.86;
+
+  /// Dark-mode specular border top-left highlight opacity (`0.22`).
+  static const double glassDarkBorderStartOpacity = 0.22;
+
+  /// Dark-mode specular border bottom-right edge opacity (`0.06`).
+  static const double glassDarkBorderEndOpacity = 0.06;
+
+  /// Bottom-edge opacity (`0.55`) for gradient scrims protecting text on photos.
+  static const double photoScrimOpacity = 0.55;
+
+  /// Fully transparent alpha (`0.0`) used at the top stop of photo scrims.
+  static const double transparentOpacity = 0.0;
+
+  // ---------------------------------------------------------------------------
+  // Breakpoints — Material 3 window size classes & adaptive viewport guards.
+  // ---------------------------------------------------------------------------
+
+  /// Upper bound (`600.0`) for Material 3 Compact width (`width < 600` = phone).
+  static const double compactBreakpoint = 600.0;
+
+  /// Upper bound (`840.0`) for Material 3 Medium width (`600 <= width < 840`).
+  static const double mediumBreakpoint = 840.0;
+
+  /// Upper bound (`1200.0`) for Material 3 Expanded width (`840 <= width < 1200`).
+  static const double expandedBreakpoint = 1200.0;
+
+  /// Upper bound (`1600.0`) for Material 3 Large width (`1200 <= width < 1600`;
+  /// `>= 1600` is Extra-Large).
+  static const double largeBreakpoint = 1600.0;
+
+  /// Short-viewport height guard (`550.0`) from `flutter-adaptive-ui.md`:
+  /// viewports with `height <= 550` (e.g., landscape phones or split screen)
+  /// force Compact single-column layout to prevent vertical overflow.
+  static const double shortViewportHeight = 550.0;
+
+  /// Material 3 Compact vertical height threshold (`480.0`, `height < 480`).
+  static const double compactHeightBreakpoint = 480.0;
+
+  /// Material 3 Expanded vertical height threshold (`900.0`, `height >= 900`).
+  static const double expandedHeightBreakpoint = 900.0;
+
+  // ---------------------------------------------------------------------------
+  // Durations — timing constants for splash and UI transitions.
+  // ---------------------------------------------------------------------------
+
+  /// Display duration in seconds (`2`) for the Flutter `SplashScreen`.
+  static const int splashDurationSeconds = 2;
 }

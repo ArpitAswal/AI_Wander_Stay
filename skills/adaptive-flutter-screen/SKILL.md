@@ -19,8 +19,10 @@ Follow this exact 4-step pipeline for every screen request:
 ## Step 2: Responsive Layout Planning
 Map the screen against the read-only schema in `skills/adaptive-flutter-screen/templates/adaptive-screen-blueprint-design.md` (never overwrite the template):
 1. **Compact (`width < 600 || height <= 550`):** Single vertical scrollable column (`NavigationBar` glass shell on mobile), collapsed hero headers on short height (`<= 550`), safe keyboard clearance.
-2. **Medium (`600 <= width <= 840 && height > 550`):** Centered `ConstrainedBox(maxWidth: 600)` for narrow forms or 2-column `Wrap`/`GridView` for stay listings.
-3. **Expanded (`width > 840 && height > 550`):** Multi-pane master-detail `Row` (`NavigationRail` / side panel in `AppShell` + `Expanded` list/map + constrained detail/booking pane).
+2. **Medium (`600 <= width < 840 && height > 550`):** `NavigationRail` in `AppShell`, centered `ConstrainedBox(maxWidth: 600)` for narrow forms, or 2-column `Wrap`/`GridView` for stay listings.
+3. **Expanded (`840 <= width < 1200 && height > 550`):** Multi-pane master-detail `Row` (`NavigationRail` + `Expanded` list/map + constrained detail/booking pane).
+4. **Large (`1200 <= width < 1600 && height > 550`):** Expanded `NavigationRail` / persistent side drawer + 3-column stay grid or split feed + detail/map pane.
+5. **Extra-Large (`width >= 1600 && height > 550`):** Max-width centered layout container with persistent navigation drawer + multi-pane workspace.
 
 ## Step 3: Modular & Commented Code Implementation
 1. **Modularize:** Split large trees into `const`-friendly `StatelessWidget`s inside `lib/features/<feature>/presentation/widgets/`.

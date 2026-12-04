@@ -6,6 +6,11 @@
 - **Strict Code Rule**: Do NOT write full widget implementations or Dart files autonomously. Propose architecture, interfaces, and contracts first. Only generate complete code when explicitly ordered: `"Write the code for [X]"`.
 - **Navigation**: Use **GoRouter** for declarative routing, nested navigation, parameter passing, and deep linking across the app.
 
+## Official Reference Links
+- **Material 3 Guidelines**: https://m3.material.io/
+- **Flutter Documentation**: https://flutter.dev/
+- **Dart & Flutter Packages**: https://pub.dev/
+
 ## 2. Architecture, MVVM & Directory Standards
 - **Pattern**: Strict **MVVM (Model-View-ViewModel)** to separate UI views from business logic and repositories.
 - **Directory Structure Convention**:

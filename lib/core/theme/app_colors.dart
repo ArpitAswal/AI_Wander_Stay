@@ -1,82 +1,158 @@
 import 'package:flutter/material.dart';
 
-/// Centralized color system for WanderStay.
+/// Material 3 color palette for WanderStay.
 ///
-/// All colors are defined as named constants here.
-/// No color should ever be hardcoded anywhere else in the codebase.
-/// Supports full light/dark mode theming.
-class AppColors {
-  // ── Light Theme Colors ──────────────────────────────────────────────────
-  static const Color primaryLight = Color(0xFF745B00);
-  static const Color primaryContainerLight = Color(0xFFF2C200);
-  static const Color onPrimaryLight = Color(0xFFFFFFFF);
-  static const Color secondaryLight = Color(0XFFFFFFFF);
-  static const Color scaffoldBackgroundLight = Color(0xFFFAF9F6);
-  static const Color surfaceLight = Color(0xFFFAF9F6);
-  static const Color surfaceContainerLight = Color(0xFFEFEEEB);
-  static const Color onSurfaceLight = Color(0xFF1A1C1A);
-  static const Color onSurfaceVariantLight = Color(0xFF6B6B6B);
-  static const Color outlineLight = Color(0XFFBCAAA4);
-  static const Color outlineVariantLight = Color(0xFFD1C5AB);
-  static const Color glassBgLight = Color(
-    0x80FFFFFF,
-  ); // rgba(255, 255, 255, 0.5)
-  static const Color glassBorderLight = Color(0x33FFFFFF);
-  static const Color tertiaryLight = Color(0xFF121212);
+/// Defines complete Light and Dark [ColorScheme] configurations (all 46 M3
+/// color roles plus `brightness`) consumed by `AppTheme.light` and
+/// `AppTheme.dark` in `lib/core/theme/app_theme.dart`.
+///
+/// Translucent glassmorphism tokens are intentionally kept separate in
+/// `AppGlassTheme` (`lib/core/extensions/app_glass_theme.dart`) so this class
+/// strictly models opaque Material 3 semantic color roles.
+abstract final class AppColors {
+  /// Light mode Material 3 [ColorScheme] built on burnished gold (`primary`),
+  /// coastal teal (`tertiary`), and cool-alabaster neutral surfaces so frosted
+  /// glass overlays remain crisp without yellowing.
+  static const ColorScheme lightColorScheme = ColorScheme(
+    brightness: Brightness.light,
 
-  // ── Dark Theme Colors ───────────────────────────────────────────────────
-  static const Color primaryDark = Color(0xFFAF6400);
-  static const Color primaryContainerDark = Color(0xFFF2C200);
-  static const Color onPrimaryDark = Color(0XFF000000);
-  static const Color scaffoldBackgroundDark = Color(0xFF131313);
-  static const Color secondaryDark = Color(0XFFFFFFFF);
-  static const Color surfaceDark = Color(0XFF0E0E11);
-  static const Color surfaceContainerDark = Color(0XFF14161E);
-  static const Color onSurfaceDark = Color(0xFFE5E2E1);
-  static const Color onSurfaceVariantDark = Color(0xFFA3A3A3);
-  static const Color outlineDark = Color(0X1AFFFFFF);
-  static const Color outlineVariantDark = Color(0xFF4E4632);
-  static const Color glassBgDark = Color(0x601A1C1E); // rgba(26, 28, 30, 0.38)
-  static const Color glassBorderDark = Color(0x1AFFFFFF); // #FFFFFF1A
-  static const Color tertiaryDark = Color(0xFF121212);
+    // Primary: primary CTAs ("Book now"), links, focused inputs, and active text.
+    primary: Color(0xFF7D5700),
+    onPrimary: Color(0xFFFFFFFF),
+    // Primary container: FABs, prominent brand accents, and gold highlights.
+    primaryContainer: Color(0xFFF2C200),
+    onPrimaryContainer: Color(0xFF241A00),
+    // Primary fixed: brand-locked signature gold unchanged across Light/Dark,
+    // used for price badges and featured stay tags over property photography.
+    primaryFixed: Color(0xFFF2C200),
+    primaryFixedDim: Color(0xFFD9AD00),
+    onPrimaryFixed: Color(0xFF241A00),
+    onPrimaryFixedVariant: Color(0xFF4D3B00),
 
-  // Custom Gradient/Ambient Colors
-  static const Color midnightBlue = Color(0xFF0A0E17);
-  static const Color charcoalBlack = Color(0xFF121212);
-  static const Color mutedMetallic = Color(0xFFA3A3A3);
-  static const Color tealBlue = Color(0xFF57D5FE);
+    // Secondary: less prominent accents, tonal buttons, selected filter chips,
+    // and active bottom navigation pill indicators.
+    secondary: Color(0xFF6A5D2E),
+    onSecondary: Color(0xFFFFFFFF),
+    secondaryContainer: Color(0xFFFBE7A1),
+    onSecondaryContainer: Color(0xFF241A00),
+    secondaryFixed: Color(0xFFF1E2B3),
+    secondaryFixedDim: Color(0xFFD6C69A),
+    onSecondaryFixed: Color(0xFF241A00),
+    onSecondaryFixedVariant: Color(0xFF4F4420),
 
-  // Deprecated/Legacy colors preserved for Onboarding compatibility
-  static const Color neutral = Color(0xFF49454F);
-  static const Color onboardingLight = Color(0xFFFFD040);
+    // Tertiary: coastal teal balancing warm gold; used for amenity chips
+    // ("Sea view"), rating stars, and hospitality highlights.
+    tertiary: Color(0xFF006A6A),
+    onTertiary: Color(0xFFFFFFFF),
+    tertiaryContainer: Color(0xFF9FF2F0),
+    onTertiaryContainer: Color(0xFF002020),
+    tertiaryFixed: Color(0xFF9FF2F0),
+    tertiaryFixedDim: Color(0xFF83D6D4),
+    onTertiaryFixed: Color(0xFF002020),
+    onTertiaryFixedVariant: Color(0xFF004F4E),
 
-  // ── Status / Feedback Colors ──────────────────────────────────────────────
-  static const Color lightSuccess = Color(0xFF10B981);
-  static const Color darkSuccess = Color(0xFF059669);
-  static const Color lightError = Color(0xFFEF4444);
-  static const Color darkError = Color(0xFFAF1B1B);
-  static const Color lightWarning = Color(0xFFF59E0B);
-  static const Color darkWarning = Color(0xFFD97706);
-  static const Color info = Color(0xFF3B82F6);
+    // Error: form validation errors, payment failure banners, and alert states.
+    error: Color(0xFFB3261E),
+    onError: Color(0xFFFFFFFF),
+    errorContainer: Color(0xFFF9DEDC),
+    onErrorContainer: Color(0xFF410E0B),
 
-  // Authentication Background Gradients
-  static const LinearGradient lightGradient = LinearGradient(
-    begin: Alignment.topLeft,
-    end: Alignment.bottomRight,
-    colors: [
-      Color(0xFFFFFDF0), // mesh-start
-      Color(0xFFFFF9D4), // mesh-mid
-      Color(0xFFFFFFFF), // mesh-end
-    ],
+    // Neutral surfaces: page scaffolds, cards, sheets, and elevation hierarchy.
+    surface: Color(0xFFF8FAFC),
+    onSurface: Color(0xFF1A1C1E),
+    surfaceDim: Color(0xFFD8DDE3),
+    surfaceBright: Color(0xFFF8FAFC),
+    surfaceContainerLowest: Color(0xFFFFFFFF),
+    surfaceContainerLow: Color(0xFFF3F6F9),
+    surfaceContainer: Color(0xFFEDF1F5),
+    surfaceContainerHigh: Color(0xFFE9EDF2),
+    surfaceContainerHighest: Color(0xFFE6EBF0),
+
+    // Supporting text, icons, input outlines, and card borders.
+    onSurfaceVariant: Color(0xFF5A5F66),
+    outline: Color(0xFF72777F),
+    outlineVariant: Color(0xFFC9CED6),
+
+    // Elevation drop shadows and modal/bottom-sheet backdrop scrims.
+    shadow: Color(0xFF000000),
+    scrim: Color(0xFF000000),
+
+    // Inverse roles: floating snackbars and high-contrast toast actions.
+    inverseSurface: Color(0xFF2E3238),
+    onInverseSurface: Color(0xFFEEF1F5),
+    inversePrimary: Color(0xFFF2C200),
+    surfaceTint: Color(0xFF7D5700),
   );
 
-  static const LinearGradient darkGradient = LinearGradient(
-    begin: Alignment.topCenter,
-    end: Alignment.bottomCenter,
-    colors: [midnightBlue, charcoalBlack],
-  );
+  /// Dark mode Material 3 [ColorScheme] built on warm champagne-gold (`primary`),
+  /// muted deep-gold containers, and slate-obsidian surfaces for low-glare
+  /// night browsing and clean dark frosted glass.
+  static const ColorScheme darkColorScheme = ColorScheme(
+    brightness: Brightness.dark,
 
-  // Material Icon/IconButton color
-  static const Color iconLightColor = Color(0xFF745B00);
-  static const Color iconDarkColor = Color(0xFFF2C200);
+    // Primary: dark-mode gold CTAs, active links, and focused input borders.
+    primary: Color(0xFFEBC35A),
+    onPrimary: Color(0xFF3B2C00),
+    // Dark primaryContainer uses a deep gold tone so FABs and filled containers
+    // do not glare beside translucent dark glass panels.
+    primaryContainer: Color(0xFF574400),
+    onPrimaryContainer: Color(0xFFFFE082),
+    // Primary fixed matches Light mode for consistent brand price/hero badges.
+    primaryFixed: Color(0xFFF2C200),
+    primaryFixedDim: Color(0xFFD9AD00),
+    onPrimaryFixed: Color(0xFF241A00),
+    onPrimaryFixedVariant: Color(0xFF4D3B00),
+
+    // Secondary: soft champagne accents for chips, tonal actions, and nav pill.
+    secondary: Color(0xFFD2C6A0),
+    onSecondary: Color(0xFF373015),
+    secondaryContainer: Color(0xFF4A4226),
+    onSecondaryContainer: Color(0xFFF1E4B9),
+    secondaryFixed: Color(0xFFF1E2B3),
+    secondaryFixedDim: Color(0xFFD6C69A),
+    onSecondaryFixed: Color(0xFF241A00),
+    onSecondaryFixedVariant: Color(0xFF4F4420),
+
+    // Tertiary: luminous coastal aqua for ratings, sea-view tags, and badges.
+    tertiary: Color(0xFF7FD6D2),
+    onTertiary: Color(0xFF00302F),
+    tertiaryContainer: Color(0xFF004F4E),
+    onTertiaryContainer: Color(0xFFA3F3F0),
+    tertiaryFixed: Color(0xFF9FF2F0),
+    tertiaryFixedDim: Color(0xFF83D6D4),
+    onTertiaryFixed: Color(0xFF002020),
+    onTertiaryFixedVariant: Color(0xFF004F4E),
+
+    // Error: high-contrast coral/crimson roles for dark validation and banners.
+    error: Color(0xFFFFB4AB),
+    onError: Color(0xFF690005),
+    errorContainer: Color(0xFF93000A),
+    onErrorContainer: Color(0xFFFFDAD6),
+
+    // Neutral surfaces: deep obsidian-slate ladder for dark scaffolds and cards.
+    surface: Color(0xFF0E1217),
+    onSurface: Color(0xFFE2E6EC),
+    surfaceDim: Color(0xFF0E1217),
+    surfaceBright: Color(0xFF353B44),
+    surfaceContainerLowest: Color(0xFF090C10),
+    surfaceContainerLow: Color(0xFF151A20),
+    surfaceContainer: Color(0xFF1B2028),
+    surfaceContainerHigh: Color(0xFF20262E),
+    surfaceContainerHighest: Color(0xFF272D36),
+
+    // Supporting text, icons, input outlines, and card borders.
+    onSurfaceVariant: Color(0xFFC2C7CF),
+    outline: Color(0xFF8C9199),
+    outlineVariant: Color(0xFF41474F),
+
+    // Elevation drop shadows and modal/bottom-sheet backdrop scrims.
+    shadow: Color(0xFF000000),
+    scrim: Color(0xFF000000),
+
+    // Inverse roles: light snackbars and action buttons over dark screens.
+    inverseSurface: Color(0xFFE2E6EC),
+    onInverseSurface: Color(0xFF2A2F36),
+    inversePrimary: Color(0xFF7D5700),
+    surfaceTint: Color(0xFFEBC35A),
+  );
 }

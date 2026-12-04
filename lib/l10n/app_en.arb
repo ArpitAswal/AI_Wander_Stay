@@ -1,0 +1,21 @@
+{
+  "@@locale": "en",
+  "appTitle": "WanderStay",
+  "@appTitle": {
+    "description": "Application display name shown in titles and headers"
+  },
+  "exploreStays": "Explore stays",
+  "@exploreStays": {
+    "description": "Primary label for browsing vacation and event rentals"
+  },
+  "welcomeGuest": "Welcome, {guestName}",
+  "@welcomeGuest": {
+    "description": "Greeting message shown to signed-in guests",
+    "placeholders": {
+      "guestName": {
+        "type": "String",
+        "example": "Aarav"
+      }
+    }
+  }
+}

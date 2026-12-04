@@ -1,246 +1,261 @@
 import 'package:flutter/material.dart';
-import 'package:wander_stay/core/constants/app_dimens.dart';
-import 'package:wander_stay/core/extensions/media_query_extension.dart';
-import 'package:wander_stay/core/theme/app_text_styles.dart';
+import 'package:wanderstay/core/constants/app_constants.dart';
+import 'package:wanderstay/core/extensions/app_glass_theme.dart';
+import 'package:wanderstay/core/theme/app_colors.dart';
+import 'package:wanderstay/core/theme/app_text_styles.dart';
 
-import 'app_colors.dart';
-
-/// Centralized theme system for WanderStay.
+/// Central Material 3 theme builder for WanderStay.
 ///
-/// All theme configuration lives here.
-/// Both light and dark themes are fully defined.
-/// Never reference colors or text styles directly in widgets — use theme.
-class AppTheme {
-  // ── Light Theme ───────────────────────────────────────────────────────────
-  static ThemeData getLightTheme(BuildContext context) {
+/// Combines:
+/// - Opaque M3 palettes from `AppColors` (`lightColorScheme` / `darkColorScheme`)
+/// - Color-agnostic M3 type scale from `AppTextStyles.textTheme`
+/// - Glassmorphism tokens from `AppGlassTheme` (`ThemeExtension`)
+/// - Scalar dimensions and opacities from `AppConstants`
+///
+/// Consumed by `WanderStayApp` (`lib/app.dart`) in `MaterialApp.theme` and
+/// `MaterialApp.darkTheme`.
+abstract final class AppTheme {
+  // Global font family registered in pubspec.yaml (`assets/app_fonts/plus_jakarta_sans/`).
+  // Applied automatically across AppTextStyles via ThemeData.fontFamily.
+  static const String _fontFamily = 'Jakarta';
+
+  /// Light [ThemeData] used when `ThemeMode.light` (or light system mode) is active.
+  static ThemeData get light => _buildTheme(
+        colorScheme: AppColors.lightColorScheme,
+        glassTheme: AppGlassTheme.light,
+      );
+
+  /// Dark [ThemeData] used when `ThemeMode.dark` (or dark system mode) is active.
+  static ThemeData get dark => _buildTheme(
+        colorScheme: AppColors.darkColorScheme,
+        glassTheme: AppGlassTheme.dark,
+      );
+
+  /// Builds a unified Material 3 [ThemeData] from the supplied [colorScheme]
+  /// and [glassTheme] extension so Light and Dark component styling stay in sync.
+  static ThemeData _buildTheme({
+    required ColorScheme colorScheme,
+    required AppGlassTheme glassTheme,
+  }) {
+    final bool isDark = colorScheme.brightness == Brightness.dark;
+
     return ThemeData(
       useMaterial3: true,
-      brightness: Brightness.light,
-      scaffoldBackgroundColor: AppColors.scaffoldBackgroundLight,
-      fontFamily: 'Jakarta',
-      textTheme: AppTextStyles.lightTextTheme,
+      brightness: colorScheme.brightness,
+      fontFamily: _fontFamily,
+      colorScheme: colorScheme,
+      textTheme: AppTextStyles.textTheme,
+      scaffoldBackgroundColor: colorScheme.surface,
+      extensions: [glassTheme],
 
-      colorScheme: const ColorScheme.light(
-        primary: AppColors.primaryLight, // primary light brand color
-        primaryContainer:
-            AppColors.primaryContainerLight, // Common theme brand color
-        onPrimary: AppColors
-            .onPrimaryLight, // light color for widgets on top of primary
-        surface: AppColors
-            .surfaceLight, // For the BottomSheet/DialogBox background color
-        surfaceContainer: AppColors
-            .surfaceContainerLight, // For any Card/Container on the BottomSheet/DialogBox/Widget when color not define
-        surfaceTint: AppColors
-            .iconLightColor, // Icon color for the BottomSheet/DialogBox/FormField
-        onSurface: AppColors
-            .onSurfaceLight, // For the BottomSheet/DialogBox foreground (light) color and Text theme default colors
-        onSurfaceVariant:
-            AppColors.onSurfaceVariantLight, // For text variant theme color
-        outline: AppColors
-            .outlineLight, // For borders specially for text fields and divider
-        error: AppColors.lightError, // For error or warning or remove texts
-        secondary: AppColors.secondaryLight, // Common theme brand label color
-        tertiary: AppColors
-            .tertiaryLight, // Common text colors for both light and dark theme
+      // Transparent AppBar with zero scroll tint so frosted headers or hero
+      // photography can extend edge-to-edge cleanly behind the toolbar.
+      appBarTheme: AppBarTheme(
+        backgroundColor: Colors.transparent,
+        foregroundColor: colorScheme.onSurface,
+        elevation: AppConstants.zeroElevation,
+        scrolledUnderElevation: AppConstants.zeroElevation,
+        surfaceTintColor: Colors.transparent,
+        centerTitle: false,
       ),
 
-      // Icon Light Theme
-      iconTheme: IconThemeData(
-        color: AppColors.primaryLight,
-        size: context.isTablet
-            ? context.textTheme.headlineMedium?.fontSize
-            : context.textTheme.titleLarge?.fontSize,
+      // Default surface card styling; glassmorphic cards wrap content with
+      // BackdropFilter and read colors from context.glassTheme instead.
+      cardTheme: CardThemeData(
+        color: colorScheme.surfaceContainerLow,
+        // Disable M3 elevation tint so translucent/light cards stay neutral.
+        surfaceTintColor: Colors.transparent,
+        elevation: AppConstants.zeroElevation,
+        margin: EdgeInsets.zero,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppConstants.cardRadius),
+          side: BorderSide(color: colorScheme.outlineVariant),
+        ),
       ),
 
-      // Divider Light Theme color
-      dividerColor: AppColors.outlineLight,
-
-      // Elevated Button Theme
+      // Primary pill CTA ("Book now", "Confirm stay").
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
-          backgroundColor: AppColors.primaryContainerLight,
-          foregroundColor: AppColors.charcoalBlack,
-          elevation: 0,
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(28), // Fully rounded / pill
+          backgroundColor: colorScheme.primary,
+          foregroundColor: colorScheme.onPrimary,
+          disabledBackgroundColor: colorScheme.onSurface
+              .withValues(alpha: AppConstants.disabledContainerOpacity),
+          disabledForegroundColor: colorScheme.onSurface
+              .withValues(alpha: AppConstants.disabledContentOpacity),
+          elevation: AppConstants.zeroElevation,
+          minimumSize: const Size(0, AppConstants.buttonHeight),
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppConstants.buttonHorizontalPadding,
+            vertical: AppConstants.buttonVerticalPadding,
           ),
-          textStyle: context.textTheme.labelMedium,
+          shape: const StadiumBorder(),
         ),
       ),
 
-      // Outlined Button Theme
+      // M3 FilledButton aligned with primary pill CTAs.
+      filledButtonTheme: FilledButtonThemeData(
+        style: FilledButton.styleFrom(
+          backgroundColor: colorScheme.primary,
+          foregroundColor: colorScheme.onPrimary,
+          minimumSize: const Size(0, AppConstants.buttonHeight),
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppConstants.buttonHorizontalPadding,
+            vertical: AppConstants.buttonVerticalPadding,
+          ),
+          shape: const StadiumBorder(),
+        ),
+      ),
+
+      // Secondary outlined actions ("Compare", "Enquire").
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
-          foregroundColor: AppColors.onSurfaceLight,
-          backgroundColor: Colors.white,
-          elevation: 0,
-          alignment: AlignmentGeometry.center,
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
-            side: BorderSide(color: AppColors.outlineLight),
+          foregroundColor: colorScheme.primary,
+          minimumSize: const Size(0, AppConstants.buttonHeight),
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppConstants.buttonHorizontalPadding,
+            vertical: AppConstants.buttonVerticalPadding,
           ),
-          textStyle: context.textTheme.labelMedium,
+          side: BorderSide(color: colorScheme.outline),
+          shape: const StadiumBorder(),
         ),
       ),
 
-      // Text Field InputDecoration Theme
+      // Low-emphasis inline actions ("Details", "See all").
+      textButtonTheme: TextButtonThemeData(
+        style: TextButton.styleFrom(
+          foregroundColor: colorScheme.primary,
+          minimumSize: const Size(0, AppConstants.textButtonHeight),
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppConstants.textButtonHorizontalPadding,
+            vertical: AppConstants.textButtonVerticalPadding,
+          ),
+          shape: const StadiumBorder(),
+        ),
+      ),
+
+      // Search fields, date pickers, and guest/checkout form inputs.
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: AppColors.surfaceContainerLight,
-        hintStyle: const TextStyle(
-          color: AppColors.onSurfaceVariantLight,
-          fontFamily: 'Jakarta',
-          fontSize: 14,
-          fontWeight: FontWeight.w500,
+        fillColor: colorScheme.surfaceContainerLowest,
+        hintStyle: AppTextStyles.bodyLarge
+            .copyWith(color: colorScheme.onSurfaceVariant),
+        labelStyle: AppTextStyles.bodyLarge
+            .copyWith(color: colorScheme.onSurfaceVariant),
+        floatingLabelStyle:
+            AppTextStyles.bodySmall.copyWith(color: colorScheme.primary),
+        prefixIconColor: colorScheme.onSurfaceVariant,
+        suffixIconColor: colorScheme.onSurfaceVariant,
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: AppConstants.inputHorizontalPadding,
+          vertical: AppConstants.inputVerticalPadding,
         ),
-        labelStyle: const TextStyle(
-          color: AppColors.primaryLight,
-          fontFamily: 'Jakarta',
-          fontSize: 14,
-          fontWeight: FontWeight.w600,
-        ),
-        contentPadding: AppDimens.fieldPadding,
-        prefixIconColor: AppColors.primaryLight,
-        suffixIconColor: AppColors.primaryLight,
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(color: AppColors.outlineLight, width: 1.0),
+          borderRadius: BorderRadius.circular(AppConstants.inputRadius),
+          borderSide: BorderSide(
+            color: colorScheme.outline,
+            width: AppConstants.defaultBorderWidth,
+          ),
         ),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(color: AppColors.outlineLight, width: 1.0),
+          borderRadius: BorderRadius.circular(AppConstants.inputRadius),
+          borderSide: BorderSide(
+            color: colorScheme.outline,
+            width: AppConstants.defaultBorderWidth,
+          ),
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(color: AppColors.primaryLight, width: 1.5),
+          borderRadius: BorderRadius.circular(AppConstants.inputRadius),
+          borderSide: BorderSide(
+            color: colorScheme.primary,
+            width: AppConstants.focusedBorderWidth,
+          ),
         ),
         errorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(color: AppColors.lightError, width: 1.0),
+          borderRadius: BorderRadius.circular(AppConstants.inputRadius),
+          borderSide: BorderSide(
+            color: colorScheme.error,
+            width: AppConstants.defaultBorderWidth,
+          ),
         ),
         focusedErrorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(color: AppColors.lightError, width: 1.5),
-        ),
-      ),
-    );
-  }
-
-  // ── Dark Theme ───────────────────────────────────────────────────────────
-  static ThemeData getDarkTheme(BuildContext context) {
-    return ThemeData(
-      useMaterial3: true,
-      brightness: Brightness.dark,
-      scaffoldBackgroundColor: AppColors.scaffoldBackgroundDark,
-      fontFamily: 'Jakarta',
-      textTheme: AppTextStyles.darkTextTheme,
-      colorScheme: const ColorScheme.dark(
-        primary: AppColors.primaryDark, // primary dark brand color
-        primaryContainer:
-            AppColors.primaryContainerDark, // Common theme brand color
-        onPrimary:
-            AppColors.onPrimaryDark, // dark color for widgets on top of primary
-        surface: AppColors
-            .surfaceDark, // For the BottomSheet/DialogBox background color
-        surfaceContainer: AppColors
-            .surfaceContainerDark, // For any Card/Container on the BottomSheet/DialogBox
-        surfaceTint: AppColors
-            .iconDarkColor, // Icon color for the BottomSheet/DialogBox/FormField
-        onSurface: AppColors
-            .onSurfaceDark, // For the BottomSheet/DialogBox foreground (light) color and Text default colors
-        onSurfaceVariant:
-            AppColors.onSurfaceVariantDark, // For text variant theme color
-        outline: AppColors
-            .outlineDark, // For borders specially for text fields and divider
-        error: AppColors.darkError, // For error or warning or remove texts
-        secondary: AppColors.secondaryDark, // Common theme brand label color
-        tertiary: AppColors
-            .tertiaryDark, // Common text colors for both light and dark theme
-      ),
-
-      // Icon Light Theme
-      iconTheme: IconThemeData(
-        color: AppColors.iconDarkColor,
-        size: context.isTablet
-            ? context.textTheme.headlineMedium?.fontSize
-            : context.textTheme.titleLarge?.fontSize,
-      ),
-
-      // Divider Dark Theme color
-      dividerColor: AppColors.outlineDark,
-
-      // Elevated Button Theme
-      elevatedButtonTheme: ElevatedButtonThemeData(
-        style: ElevatedButton.styleFrom(
-          backgroundColor: AppColors.primaryContainerDark,
-          foregroundColor: AppColors.charcoalBlack,
-          elevation: 0,
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(28), // Fully rounded / pill
+          borderRadius: BorderRadius.circular(AppConstants.inputRadius),
+          borderSide: BorderSide(
+            color: colorScheme.error,
+            width: AppConstants.focusedBorderWidth,
           ),
-          alignment: AlignmentGeometry.center,
-          textStyle: context.textTheme.labelMedium,
         ),
       ),
 
-      // Outlined Button Theme
-      outlinedButtonTheme: OutlinedButtonThemeData(
-        style: OutlinedButton.styleFrom(
-          foregroundColor: AppColors.onSurfaceDark,
-          backgroundColor: Colors.transparent,
-          elevation: 0,
-          alignment: AlignmentGeometry.center,
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
-            side: BorderSide(color: AppColors.outlineDark),
+      // Bottom navigation bar styled transparent so AppShell can host it inside
+      // a frosted floating glass capsule with context.glassTheme.
+      navigationBarTheme: NavigationBarThemeData(
+        backgroundColor: Colors.transparent,
+        surfaceTintColor: Colors.transparent,
+        elevation: AppConstants.zeroElevation,
+        indicatorColor: colorScheme.secondaryContainer,
+        iconTheme: WidgetStateProperty.resolveWith((states) {
+          final bool selected = states.contains(WidgetState.selected);
+          return IconThemeData(
+            color: selected
+                ? colorScheme.onSecondaryContainer
+                : colorScheme.onSurfaceVariant,
+          );
+        }),
+        labelTextStyle: WidgetStateProperty.resolveWith((states) {
+          final bool selected = states.contains(WidgetState.selected);
+          return AppTextStyles.labelMedium.copyWith(
+            fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
+            color:
+                selected ? colorScheme.onSurface : colorScheme.onSurfaceVariant,
+          );
+        }),
+      ),
+
+      // Floating inverse snackbars (e.g., "Added to saved stays" + UNDO).
+      snackBarTheme: SnackBarThemeData(
+        backgroundColor: colorScheme.inverseSurface,
+        contentTextStyle: AppTextStyles.bodyMedium
+            .copyWith(color: colorScheme.onInverseSurface),
+        actionTextColor: colorScheme.inversePrimary,
+        behavior: SnackBarBehavior.floating,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppConstants.snackBarRadius),
+        ),
+      ),
+
+      // Modal filter/booking bottom sheets with M3 scrim backdrop protection.
+      bottomSheetTheme: BottomSheetThemeData(
+        backgroundColor:
+            isDark ? colorScheme.surfaceContainerHigh : colorScheme.surface,
+        surfaceTintColor: Colors.transparent,
+        modalBarrierColor:
+            colorScheme.scrim.withValues(alpha: AppConstants.modalScrimOpacity),
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(
+            top: Radius.circular(AppConstants.bottomSheetRadius),
           ),
-          textStyle: context.textTheme.labelMedium,
         ),
       ),
 
-      // Text Field InputDecoration Theme
-      inputDecorationTheme: InputDecorationTheme(
-        filled: true,
-        fillColor: AppColors.surfaceContainerDark,
-        hintStyle: const TextStyle(
-          color: AppColors.onSurfaceVariantDark,
-          fontFamily: 'Jakarta',
-          fontSize: 14,
-          fontWeight: FontWeight.w500,
+      // Filter and amenity chips ("Beachfront", "Pool", "Sea view").
+      chipTheme: ChipThemeData(
+        backgroundColor: Colors.transparent,
+        selectedColor: colorScheme.secondaryContainer,
+        labelStyle: AppTextStyles.labelMedium
+            .copyWith(color: colorScheme.onSurfaceVariant),
+        secondaryLabelStyle: AppTextStyles.labelMedium
+            .copyWith(color: colorScheme.onSecondaryContainer),
+        side: BorderSide(color: colorScheme.outline),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppConstants.chipRadius),
         ),
-        labelStyle: const TextStyle(
-          color: AppColors.primaryDark,
-          fontFamily: 'Jakarta',
-          fontSize: 14,
-          fontWeight: FontWeight.w600,
-        ),
-        contentPadding: AppDimens.fieldPadding,
-        prefixIconColor: AppColors.primaryContainerDark,
-        suffixIconColor: AppColors.primaryContainerDark,
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(color: AppColors.outlineDark, width: 1.0),
-        ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(color: AppColors.outlineDark, width: 1.0),
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(color: AppColors.primaryDark, width: 1.5),
-        ),
-        errorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(color: AppColors.darkError, width: 1.0),
-        ),
-        focusedErrorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(color: AppColors.darkError, width: 1.5),
-        ),
+      ),
+
+      // Hairline horizontal/vertical dividers between list sections.
+      dividerTheme: DividerThemeData(
+        color: colorScheme.outlineVariant,
+        thickness: AppConstants.dividerThickness,
+        space: AppConstants.dividerSpace,
       ),
     );
   }
