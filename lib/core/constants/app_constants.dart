@@ -165,4 +165,20 @@ abstract final class AppConstants {
 
   /// Default starting scale factor (`0.94`) for `AppScaleTransition`.
   static const double defaultScaleBegin = 0.94;
+
+  // ---------------------------------------------------------------------------
+  // Shared Layout & Accessibility — app-wide spacing and hit targets.
+  // ---------------------------------------------------------------------------
+
+  /// Standard horizontal/page edge padding (`24.0`) reused across screens.
+  static const double pagePadding = 24.0;
+
+  /// Standard vertical spacing (`16.0`) between content sections.
+  static const double sectionSpacing = 16.0;
+
+  /// Compact spacing (`8.0`) between closely related elements.
+  static const double itemSpacing = 8.0;
+
+  /// Minimum accessible tap target (`48.0`) enforced on interactive controls.
+  static const double minTapTargetSize = 48.0;
 }

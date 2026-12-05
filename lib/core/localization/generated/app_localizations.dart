@@ -115,6 +115,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Welcome, {guestName}'**
   String welcomeGuest(String guestName);
+
+  /// Skip button label on onboarding pages before the last slide
+  ///
+  /// In en, this message translates to:
+  /// **'Skip'**
+  String get onboardingSkip;
+
+  /// Primary button label advancing to the next onboarding slide
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get onboardingNext;
+
+  /// Primary button label on the final onboarding slide
+  ///
+  /// In en, this message translates to:
+  /// **'Get started'**
+  String get onboardingGetStarted;
+
+  /// Accessibility label announced for the onboarding page indicator
+  ///
+  /// In en, this message translates to:
+  /// **'Page {current} of {total}'**
+  String onboardingPageSemantic(int current, int total);
+
+  /// Title for onboarding slide 1
+  ///
+  /// In en, this message translates to:
+  /// **'Find stays that fit the trip'**
+  String get onboardingSlide1Title;
+
+  /// Description for onboarding slide 1
+  ///
+  /// In en, this message translates to:
+  /// **'Browse villas, lofts and event spaces by destination, dates and guests.'**
+  String get onboardingSlide1Description;
+
+  /// Title for onboarding slide 2
+  ///
+  /// In en, this message translates to:
+  /// **'Plan stays and events'**
+  String get onboardingSlide2Title;
+
+  /// Description for onboarding slide 2
+  ///
+  /// In en, this message translates to:
+  /// **'Filter by capacity and amenities for weddings, reunions and weekends away.'**
+  String get onboardingSlide2Description;
+
+  /// Title for onboarding slide 3
+  ///
+  /// In en, this message translates to:
+  /// **'Browse first, log in later'**
+  String get onboardingSlide3Title;
+
+  /// Description for onboarding slide 3
+  ///
+  /// In en, this message translates to:
+  /// **'Explore freely. Create an account only when you save or request a booking.'**
+  String get onboardingSlide3Description;
 }
 
 class _AppLocalizationsDelegate

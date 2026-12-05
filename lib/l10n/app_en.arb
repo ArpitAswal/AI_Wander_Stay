@@ -17,5 +17,55 @@
         "example": "Aarav"
       }
     }
+  },
+  "onboardingSkip": "Skip",
+  "@onboardingSkip": {
+    "description": "Skip button label on onboarding pages before the last slide"
+  },
+  "onboardingNext": "Next",
+  "@onboardingNext": {
+    "description": "Primary button label advancing to the next onboarding slide"
+  },
+  "onboardingGetStarted": "Get started",
+  "@onboardingGetStarted": {
+    "description": "Primary button label on the final onboarding slide"
+  },
+  "onboardingPageSemantic": "Page {current} of {total}",
+  "@onboardingPageSemantic": {
+    "description": "Accessibility label announced for the onboarding page indicator",
+    "placeholders": {
+      "current": {
+        "type": "int",
+        "example": "1"
+      },
+      "total": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "onboardingSlide1Title": "Find stays that fit the trip",
+  "@onboardingSlide1Title": {
+    "description": "Title for onboarding slide 1"
+  },
+  "onboardingSlide1Description": "Browse villas, lofts and event spaces by destination, dates and guests.",
+  "@onboardingSlide1Description": {
+    "description": "Description for onboarding slide 1"
+  },
+  "onboardingSlide2Title": "Plan stays and events",
+  "@onboardingSlide2Title": {
+    "description": "Title for onboarding slide 2"
+  },
+  "onboardingSlide2Description": "Filter by capacity and amenities for weddings, reunions and weekends away.",
+  "@onboardingSlide2Description": {
+    "description": "Description for onboarding slide 2"
+  },
+  "onboardingSlide3Title": "Browse first, log in later",
+  "@onboardingSlide3Title": {
+    "description": "Title for onboarding slide 3"
+  },
+  "onboardingSlide3Description": "Explore freely. Create an account only when you save or request a booking.",
+  "@onboardingSlide3Description": {
+    "description": "Description for onboarding slide 3"
   }
 }

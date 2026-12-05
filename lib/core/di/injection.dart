@@ -5,17 +5,19 @@ import 'package:wanderstay/core/router/app_navigator.dart';
 import 'package:wanderstay/core/router/app_router.dart';
 import 'package:wanderstay/core/router/go_router_app_navigator.dart';
 import 'package:wanderstay/core/storage/preferences_service.dart';
+import 'package:wanderstay/features/onboarding/data/repositories/onboarding_repository_impl.dart';
+import 'package:wanderstay/features/onboarding/domain/repositories/onboarding_repository.dart';
+import 'package:wanderstay/features/onboarding/presentation/viewmodels/onboarding_cubit.dart';
 
 /// Central service locator setup backed by [GetIt].
 ///
 /// Registers core singletons (storage, messenger key, router, typed navigator)
-/// during app bootstrap before `runApp` so `SplashScreen`, route guards, and
-/// `WanderStayApp` have immediate synchronous access without race conditions.
+/// and feature factories during app bootstrap before `runApp`.
 abstract final class Injection {
   /// Shared [GetIt] container used across the application.
   static final GetIt getIt = GetIt.instance;
 
-  /// Initializes and registers core application services.
+  /// Initializes and registers core application services and feature graphs.
   ///
   /// Safe to call multiple times in tests (skips already-registered types).
   static Future<void> init() async {
@@ -43,6 +45,22 @@ abstract final class Injection {
     if (!getIt.isRegistered<AppNavigator>()) {
       getIt.registerLazySingleton<AppNavigator>(
         () => GoRouterAppNavigator(getIt<GoRouter>()),
+      );
+    }
+
+    _registerOnboarding();
+  }
+
+  static void _registerOnboarding() {
+    if (!getIt.isRegistered<OnboardingRepository>()) {
+      getIt.registerLazySingleton<OnboardingRepository>(
+        () => OnboardingRepositoryImpl(getIt<PreferencesService>()),
+      );
+    }
+
+    if (!getIt.isRegistered<OnboardingCubit>()) {
+      getIt.registerFactory<OnboardingCubit>(
+        () => OnboardingCubit(getIt<OnboardingRepository>()),
       );
     }
   }

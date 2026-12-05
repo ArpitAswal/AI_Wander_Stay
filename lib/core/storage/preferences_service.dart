@@ -23,9 +23,14 @@ class PreferencesService {
 
   /// Synchronously reads whether the user has completed or skipped onboarding.
   ///
-  /// Defaults to `false` on fresh install (and after uninstall on iOS/Android).
-  bool get isOnboardingCompleted =>
-      _preferences.getBool(_onboardingCompletedKey) ?? false;
+  /// Defaults to `false` on fresh install, after uninstall, or if unreadable.
+  bool get isOnboardingCompleted {
+    try {
+      return _preferences.getBool(_onboardingCompletedKey) ?? false;
+    } catch (_) {
+      return false;
+    }
+  }
 
   /// Persists [value] for the onboarding completion flag.
   Future<bool> setOnboardingCompleted(bool value) =>

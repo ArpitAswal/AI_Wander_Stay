@@ -3,10 +3,12 @@ import 'package:go_router/go_router.dart';
 import 'package:wanderstay/core/di/injection.dart';
 import 'package:wanderstay/core/localization/app_localization.dart';
 import 'package:wanderstay/core/theme/app_theme.dart';
+import 'package:wanderstay/core/utils/orientation_policy.dart';
 
 /// Root WanderStay application widget wiring Material 3 themes, English/Hindi
-/// localization delegates, and declarative [GoRouter].
-class WanderStayApp extends StatelessWidget {
+/// localization delegates, declarative [GoRouter], and live [OrientationPolicy]
+/// updates on display metric changes (e.g., foldables).
+class WanderStayApp extends StatefulWidget {
   /// Creates the root [WanderStayApp] widget.
   ///
   /// Optional [router] and [scaffoldMessengerKey] parameters allow widget tests
@@ -24,6 +26,30 @@ class WanderStayApp extends StatelessWidget {
   final GlobalKey<ScaffoldMessengerState>? scaffoldMessengerKey;
 
   @override
+  State<WanderStayApp> createState() => _WanderStayAppState();
+}
+
+class _WanderStayAppState extends State<WanderStayApp>
+    with WidgetsBindingObserver {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void didChangeMetrics() {
+    super.didChangeMetrics();
+    OrientationPolicy.apply(WidgetsBinding.instance);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     return MaterialApp.router(
       debugShowCheckedModeBanner: false,
@@ -33,9 +59,9 @@ class WanderStayApp extends StatelessWidget {
       themeMode: ThemeMode.system,
       localizationsDelegates: AppLocalization.localizationsDelegates,
       supportedLocales: AppLocalization.supportedLocales,
-      scaffoldMessengerKey: scaffoldMessengerKey ??
+      scaffoldMessengerKey: widget.scaffoldMessengerKey ??
           Injection.getIt<GlobalKey<ScaffoldMessengerState>>(),
-      routerConfig: router ?? Injection.getIt<GoRouter>(),
+      routerConfig: widget.router ?? Injection.getIt<GoRouter>(),
     );
   }
 }

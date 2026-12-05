@@ -12,3 +12,30 @@
   - [x] `AppExtensions` (`BuildContext` theme, orientation, 5 M3 window-size classes with enums in `lib/core/enums/window_size_enums.dart`, `context.appNavigator`, `String` helpers)
   - [x] `AppLocalization` (English `en` & Hindi `hi` ARB `flutter gen-l10n`)
 - [x] Configure `GoRouter` base skeleton (`AppRouter.create` factory in `get_it`, `errorBuilder` fallback, `AppRoutes`/`AppRouteNames`, `AppNavigator`/`GoRouterAppNavigator`, `AppTransition`/`AppTransitionPageBuilder`, `AppNavigationObserver`, `AppShell` with Mobile `NavigationBar` vs Tablet `NavigationRail`, and bare placeholder screens)
+
+## Phase 1: Onboarding Flow ✅
+- [x] Native splash and Flutter `SplashScreen` route
+- [x] `PreferencesService` key for `onboarding_completed` (local only + `android:allowBackup="false"`)
+- [x] First-launch decision: show onboarding when the flag is missing or unreadable
+- [x] Onboarding carousel (`OnboardingCubit`)
+- [x] Stacked layout: phone and tablet portrait (tablet content max width 560, Skip in a fixed top row, primary button pinned)
+- [x] Split layout: tablet landscape, width ≥ 600 (6:5 hero and content, content max width 440, button pinned)
+- [x] Narrow-landscape fallback to stacked when the content pane is under 320dp (optional)
+- [x] Onboarding images (`assets/app_images/`) and copy in `AppLocalization`
+- [x] Handoff to `/auth` with fade transition (placeholder screen allowed)
+
+## Phase 2: Authentication 
+- [ ] Firebase packages (`firebase_core`, `firebase_auth`)
+- [ ] `AuthRepository`, `AuthUser`, `AuthFailure`, and mappers (safe defaults for missing fields)
+- [ ] `SessionCubit` and `RouterRefreshStream`
+- [ ] `AppRouteGuard`: `redirect` and `refreshListenable` (guest-only vs protected routes, validated `from` parameter)
+- [ ] `PreferencesService.readOnboardingStatus()` three-state read (present, absent, error)
+- [ ] `AppBootstrap` fresh-install reconciliation: sign out only when the read succeeded, the flag is absent, and a session exists
+- [ ] Auth gate (email, continue as guest)
+- [ ] Sign in, sign up, forgot password
+- [ ] Email verification
+- [ ] Auth routes (`/auth/sign-in`, `/auth/sign-up`, `/auth/forgot`) added to `AppRouter`
+
+## Phase 3: Social Login
+- [ ] Google sign-in
+- [ ] Sign in with Apple (requires Apple Developer account; mandatory if Google is offered on iOS)
