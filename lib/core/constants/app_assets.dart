@@ -7,6 +7,15 @@ abstract final class AppAssets {
   static const String splashImage =
       'assets/app_images/wanderstay_splash_img.png';
 
+  /// WanderStay emblem mark used on auth and brand lockups.
+  static const String appLogo = 'assets/app_images/wanderstay_app_logo.png';
+
+  /// Multi-color Google mark displayed on social authentication buttons.
+  static const String googleLogo = 'assets/app_images/google_logo.png';
+
+  /// Monochrome Apple mark displayed on social authentication buttons.
+  static const String appleLogo = 'assets/app_images/apple_logo.png';
+
   /// Hero illustration for onboarding slide 1 (discover stays).
   static const String onboardingFirst =
       'assets/app_images/onboarding_image_1.jpeg';
@@ -18,4 +27,10 @@ abstract final class AppAssets {
   /// Hero illustration for onboarding slide 3 (browse first, log in later).
   static const String onboardingThird =
       'assets/app_images/onboarding_image_3.jpeg';
+
+  /// Bundled Markdown file for WanderStay Terms of Service.
+  static const String termsOfService = 'assets/legal/terms_of_service.md';
+
+  /// Bundled Markdown file for WanderStay Privacy Policy.
+  static const String privacyPolicy = 'assets/legal/privacy_policy.md';
 }

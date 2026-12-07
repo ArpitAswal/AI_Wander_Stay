@@ -24,17 +24,17 @@
 - [x] Onboarding images (`assets/app_images/`) and copy in `AppLocalization`
 - [x] Handoff to `/auth` with fade transition (placeholder screen allowed)
 
-## Phase 2: Authentication 
+## Phase 2: Authentication
 - [ ] Firebase packages (`firebase_core`, `firebase_auth`)
-- [ ] `AuthRepository`, `AuthUser`, `AuthFailure`, and mappers (safe defaults for missing fields)
-- [ ] `SessionCubit` and `RouterRefreshStream`
-- [ ] `AppRouteGuard`: `redirect` and `refreshListenable` (guest-only vs protected routes, validated `from` parameter)
-- [ ] `PreferencesService.readOnboardingStatus()` three-state read (present, absent, error)
-- [ ] `AppBootstrap` fresh-install reconciliation: sign out only when the read succeeded, the flag is absent, and a session exists
-- [ ] Auth gate (email, continue as guest)
-- [ ] Sign in, sign up, forgot password
-- [ ] Email verification
-- [ ] Auth routes (`/auth/sign-in`, `/auth/sign-up`, `/auth/forgot`) added to `AppRouter`
+- [ ] `AuthRepository`, `AuthUser` (with `isEmailVerified`), `AuthFailure`, and mappers with safe defaults
+- [ ] `PasswordPolicy` (6+ characters, lowercase, uppercase, digit, special character) shared by `AuthValidators` and the live checklist
+- [ ] `SessionCubit` (guest, unverified, verified tiers), `signOut()`, and a user-changes stream
+- [ ] `RouterRefreshStream` and `AppRouteGuard` (guest-only, verified-only, `/verify-email`, validated `from`)
+- [ ] `PreferencesService.readOnboardingStatus()` three-state read, and `AppBootstrap` reconciliation that signs out only when the read succeeded and the flag is absent
+- [ ] Auth gate (email, continue as guest, close button when opened with `from`)
+- [ ] Sign in, sign up (`pushReplacement` between siblings), forgot password (`push`, pre-filled email)
+- [ ] Email verification: reload on resume and on "I've verified", 60-second resend cooldown, "Continue browsing" with `PopScope`
+- [ ] Profile sign-out with confirmation dialog, then `go` to Explore
 
 ## Phase 3: Social Login
 - [ ] Google sign-in

@@ -91,8 +91,9 @@ abstract final class AppConstants {
   /// Gaussian blur sigma (`20.0`) applied to `ImageFilter.blur` in glass panels.
   static const double glassBlurSigma = 20.0;
 
-  /// Light-mode frosted card fill opacity (`0.86`) clearing WCAG 4.5:1 over photos.
-  static const double glassLightSurfaceOpacity = 0.86;
+  /// Light-mode frosted card fill opacity (`0.72`) so `BackdropFilter` frost
+  /// shows through while clearing WCAG 4.5:1 over photos and gradients.
+  static const double glassLightSurfaceOpacity = 0.72;
 
   /// Light-mode floating nav/badge glass opacity (`0.92`).
   static const double glassLightElevatedOpacity = 0.92;
@@ -181,4 +182,7 @@ abstract final class AppConstants {
 
   /// Minimum accessible tap target (`48.0`) enforced on interactive controls.
   static const double minTapTargetSize = 48.0;
+
+  /// Standard Material 3 icon glyph size (`24.0`) for `IconButton` and nav icons.
+  static const double defaultIconSize = 24.0;
 }

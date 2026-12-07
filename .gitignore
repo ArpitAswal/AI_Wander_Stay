@@ -57,6 +57,7 @@ firebase.json
 .pub-cache/
 .pub/
 build/
+/web/
 
 # ===============================
 # 🧠 IDE

@@ -53,4 +53,122 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get onboardingSlide3Description =>
       'Explore freely. Create an account only when you save or request a booking.';
+
+  @override
+  String get signUpTitle => 'Create account';
+
+  @override
+  String get signUpSubtitle => 'Join WanderStay in a minute.';
+
+  @override
+  String get signUpHeroTagline => 'Curated stays, booked in a minute.';
+
+  @override
+  String get signUpHeroBody =>
+      'Save favorite hillside tents, overwater villas, and boutique hotels with transparent pricing and 24/7 support.';
+
+  @override
+  String get fullNameLabel => 'Full name';
+
+  @override
+  String get emailLabel => 'Email';
+
+  @override
+  String get passwordLabel => 'Password';
+
+  @override
+  String get passwordRuleMinLength => '6+ characters';
+
+  @override
+  String get passwordRuleLowercase => 'Lowercase';
+
+  @override
+  String get passwordRuleUppercase => 'Uppercase';
+
+  @override
+  String get passwordRuleDigit => 'Number';
+
+  @override
+  String get passwordRuleSpecial => 'Special char';
+
+  @override
+  String get nameRequiredError => 'Enter your full name.';
+
+  @override
+  String get emailRequiredError => 'Enter your email address.';
+
+  @override
+  String get emailInvalidError => 'Enter a valid email address.';
+
+  @override
+  String get passwordInvalidError => 'Meet all password requirements above.';
+
+  @override
+  String get legalPrefix => 'By continuing you agree to the ';
+
+  @override
+  String get termsOfService => 'Terms';
+
+  @override
+  String get legalAnd => ' and ';
+
+  @override
+  String get privacyPolicy => 'Privacy Policy';
+
+  @override
+  String get orDivider => 'or';
+
+  @override
+  String get continueWithGoogle => 'Continue with Google';
+
+  @override
+  String get alreadyHaveAccount => 'Already have an account?';
+
+  @override
+  String get logIn => 'Log in';
+
+  @override
+  String get retry => 'Retry';
+
+  @override
+  String get termsTitle => 'Terms of Service';
+
+  @override
+  String get privacyTitle => 'Privacy Policy';
+
+  @override
+  String get authBrandTagline => 'Find your next stay';
+
+  @override
+  String get authWelcomeTitle => 'Get started';
+
+  @override
+  String get authWelcomeSubtitle =>
+      'Log in or sign up to save stays and request bookings.';
+
+  @override
+  String get continueWithApple => 'Continue with Apple';
+
+  @override
+  String get continueWithEmail => 'Continue with email';
+
+  @override
+  String get continueAsGuest => 'Continue as guest';
+
+  @override
+  String get newToWanderStay => 'New to WanderStay?';
+
+  @override
+  String get authHighlightCurated => 'Curated stays';
+
+  @override
+  String get authHighlightPricing => 'Transparent pricing';
+
+  @override
+  String get authHighlightSupport => '24/7 support';
+
+  @override
+  String socialSignInComingSoon(String provider) {
+    return '$provider sign-in is coming soon.';
+  }
 }

@@ -1,0 +1,101 @@
+/// Single sealed exception hierarchy for all authentication failures across
+/// WanderStay.
+///
+/// Maps Firebase Auth error codes cleanly at the data boundary so Cubits/BLoCs
+/// can switch exhaustively on [AuthException] without exposing raw SDK details.
+sealed class AuthException implements Exception {
+  /// Creates an [AuthException] with a safe user-facing fallback [message].
+  const AuthException(this.message);
+
+  /// Safe, human-readable message describing the authentication failure.
+  final String message;
+
+  @override
+  String toString() => '$runtimeType($message)';
+}
+
+/// Invalid email or password during sign-in.
+final class InvalidCredentialsAuthException extends AuthException {
+  const InvalidCredentialsAuthException([
+    super.message = 'Invalid email or password.',
+  ]);
+}
+
+/// Account already exists for the provided email address.
+final class EmailAlreadyInUseAuthException extends AuthException {
+  const EmailAlreadyInUseAuthException([
+    super.message = 'An account already exists with this email.',
+  ]);
+}
+
+/// Password does not satisfy Firebase strength requirements.
+final class WeakPasswordAuthException extends AuthException {
+  const WeakPasswordAuthException([
+    super.message = 'Please choose a stronger password.',
+  ]);
+}
+
+/// Email address format is invalid.
+final class InvalidEmailAuthException extends AuthException {
+  const InvalidEmailAuthException([
+    super.message = 'Enter a valid email address.',
+  ]);
+}
+
+/// User account has been disabled in Firebase Auth.
+final class UserDisabledAuthException extends AuthException {
+  const UserDisabledAuthException([
+    super.message = 'This account has been disabled.',
+  ]);
+}
+
+/// Firebase rate limit triggered due to repeated attempts.
+final class TooManyRequestsAuthException extends AuthException {
+  const TooManyRequestsAuthException([
+    super.message = 'Too many attempts. Please wait a moment and try again.',
+  ]);
+}
+
+/// Email/password or provider sign-in method is disabled in Firebase Console.
+final class OperationNotAllowedAuthException extends AuthException {
+  const OperationNotAllowedAuthException([
+    super.message = 'This sign-in method is currently unavailable.',
+  ]);
+}
+
+/// Account already exists with a different sign-in provider (e.g., Google vs password).
+final class AccountExistsWithDifferentCredentialAuthException
+    extends AuthException {
+  const AccountExistsWithDifferentCredentialAuthException([
+    super.message =
+        'An account already exists with this email using a different sign-in method.',
+  ]);
+}
+
+/// Sensitive operation requires a recent sign-in.
+final class RequiresRecentLoginAuthException extends AuthException {
+  const RequiresRecentLoginAuthException([
+    super.message = 'Please sign in again to continue.',
+  ]);
+}
+
+/// Network connectivity failure during authentication.
+final class NetworkAuthException extends AuthException {
+  const NetworkAuthException([
+    super.message = 'Network error. Check your connection and try again.',
+  ]);
+}
+
+/// Sending verification or password-reset email failed.
+final class EmailSendFailedAuthException extends AuthException {
+  const EmailSendFailedAuthException([
+    super.message = 'Could not send email right now. Please try again.',
+  ]);
+}
+
+/// Unmapped or unexpected authentication error.
+final class UnknownAuthException extends AuthException {
+  const UnknownAuthException([
+    super.message = 'Authentication failed. Please try again.',
+  ]);
+}

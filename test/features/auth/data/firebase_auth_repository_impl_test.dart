@@ -1,0 +1,245 @@
+import 'dart:async';
+
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:mocktail/mocktail.dart';
+import 'package:wanderstay/core/error/firestore_exception.dart';
+import 'package:wanderstay/features/auth/data/datasources/firestore_user_dao.dart';
+import 'package:wanderstay/features/auth/data/mappers/firebase_user_mapper.dart';
+import 'package:wanderstay/features/auth/data/models/user_profile_dto.dart';
+import 'package:wanderstay/features/auth/data/repositories/firebase_auth_repository_impl.dart';
+import 'package:wanderstay/features/auth/domain/entities/auth_user.dart';
+import 'package:wanderstay/features/auth/domain/entities/sign_up_params.dart';
+import 'package:wanderstay/features/auth/domain/failures/auth_exception.dart';
+import 'package:wanderstay/features/auth/domain/rules/password_policy.dart';
+
+class _MockFirebaseAuth extends Mock implements FirebaseAuth {}
+
+class _MockUserCredential extends Mock implements UserCredential {}
+
+class _MockUser extends Mock implements User {}
+
+class _MockFirestoreUserDao extends Mock implements FirestoreUserDao {}
+
+class _MockFirebaseFirestore extends Mock implements FirebaseFirestore {}
+
+void main() {
+  late _MockFirebaseAuth mockAuth;
+  late _MockUser mockUser;
+  late _MockUserCredential mockCredential;
+  late _MockFirestoreUserDao mockUserDao;
+  late FirebaseAuthRepositoryImpl repository;
+
+  setUpAll(() {
+    registerFallbackValue(
+      const UserProfileDto(
+        uid: 'u',
+        displayName: 'n',
+        email: 'e',
+        emailVerified: false,
+      ),
+    );
+  });
+
+  setUp(() {
+    mockAuth = _MockFirebaseAuth();
+    mockUser = _MockUser();
+    mockCredential = _MockUserCredential();
+    mockUserDao = _MockFirestoreUserDao();
+    repository = FirebaseAuthRepositoryImpl(mockAuth, userDao: mockUserDao);
+
+    when(() => mockUser.uid).thenReturn('uid-123');
+    when(() => mockUser.email).thenReturn('alex@example.com');
+    when(() => mockUser.displayName).thenReturn('Alex');
+    when(() => mockUser.emailVerified).thenReturn(false);
+    when(() => mockCredential.user).thenReturn(mockUser);
+    when(() => mockAuth.currentUser).thenReturn(mockUser);
+    when(() => mockUserDao.upsertUser(any())).thenAnswer((_) async {});
+  });
+
+  group('PasswordPolicy & SignUpParams', () {
+    test('evaluates all 5 password rules accurately', () {
+      final PasswordEvaluation weak = PasswordPolicy.evaluate('abc');
+      expect(weak.hasMinLength, isFalse);
+      expect(weak.hasLowercase, isTrue);
+      expect(weak.hasUppercase, isFalse);
+      expect(weak.hasDigit, isFalse);
+      expect(weak.hasSpecialChar, isFalse);
+      expect(weak.isValid, isFalse);
+
+      final PasswordEvaluation strong = PasswordPolicy.evaluate('Abc12!');
+      expect(strong.isValid, isTrue);
+    });
+
+    test('SignUpParams trims name, trims+lowercases email, hides password', () {
+      final SignUpParams params = SignUpParams(
+        name: '  Alex Rivera  ',
+        email: '  Alex@Example.COM ',
+        password: 'SecretPassword1!',
+      );
+      expect(params.name, 'Alex Rivera');
+      expect(params.email, 'alex@example.com');
+      expect(params.toString(), isNot(contains('SecretPassword1!')));
+    });
+  });
+
+  group('UserProfileDto & FirestoreUserDao', () {
+    test('UserProfileDto parses defensibly and writes lowercase email', () {
+      final UserProfileDto dto = UserProfileDto.fromJson(<String, dynamic>{
+        'uid': 'uid-1',
+        'displayName': null,
+        'email': 'Test@Example.com',
+        'emailVerified': true,
+      });
+
+      expect(dto.uid, 'uid-1');
+      expect(dto.displayName, '');
+      expect(dto.emailVerified, isTrue);
+
+      final Map<String, dynamic> map = dto.toJson();
+      expect(map['emailLowercase'], 'test@example.com');
+      expect(map['uid'], 'uid-1');
+    });
+
+    test('FirestoreUserDao maps FirebaseException to AppFirestoreException',
+        () async {
+      final _MockFirebaseFirestore mockFs = _MockFirebaseFirestore();
+      final FirestoreUserDao dao = FirestoreUserDao(mockFs);
+
+      when(() => mockFs.collection(any())).thenThrow(FirebaseException(
+          plugin: 'cloud_firestore', code: 'permission-denied'));
+
+      await expectLater(
+        () => dao.upsertUser(
+          const UserProfileDto(
+            uid: 'u1',
+            displayName: 'Alex',
+            email: 'a@b.com',
+            emailVerified: false,
+          ),
+        ),
+        throwsA(isA<FirestorePermissionDeniedException>()),
+      );
+    });
+  });
+
+  group('FirebaseUserMapper', () {
+    test('maps nullable fields safely with empty string fallbacks', () {
+      when(() => mockUser.email).thenReturn(null);
+      when(() => mockUser.displayName).thenReturn(null);
+
+      expect(
+        FirebaseUserMapper.toDomain(mockUser),
+        const AuthUser(
+          uid: 'uid-123',
+          email: '',
+          displayName: '',
+          emailVerified: false,
+        ),
+      );
+      expect(FirebaseUserMapper.toDomain(null), isNull);
+    });
+
+    test('maps FirebaseAuthException codes to typed AuthException', () {
+      expect(
+        FirebaseUserMapper.mapException(
+          FirebaseAuthException(code: 'wrong-password'),
+        ),
+        isA<InvalidCredentialsAuthException>(),
+      );
+      expect(
+        FirebaseUserMapper.mapException(
+          FirebaseAuthException(code: 'email-already-in-use'),
+        ),
+        isA<EmailAlreadyInUseAuthException>(),
+      );
+      expect(
+        FirebaseUserMapper.mapException(
+          FirebaseAuthException(code: 'operation-not-allowed'),
+        ),
+        isA<OperationNotAllowedAuthException>(),
+      );
+      expect(
+        FirebaseUserMapper.mapException(
+          FirebaseAuthException(code: 'too-many-requests'),
+        ),
+        isA<TooManyRequestsAuthException>(),
+      );
+    });
+  });
+
+  group('FirebaseAuthRepositoryImpl', () {
+    test(
+        'signUpWithEmail saves Firestore profile, sends verification, reloads, and tolerates email/firestore failures',
+        () async {
+      when(
+        () => mockAuth.createUserWithEmailAndPassword(
+          email: 'alex@example.com',
+          password: 'Password1!',
+        ),
+      ).thenAnswer((_) async => mockCredential);
+      when(() => mockUser.updateDisplayName('Alex')).thenAnswer((_) async {});
+      when(() => mockUser.sendEmailVerification())
+          .thenThrow(FirebaseAuthException(code: 'too-many-requests'));
+      when(() => mockUser.reload()).thenAnswer((_) async {});
+      when(() => mockUserDao.upsertUser(any()))
+          .thenThrow(const FirestoreUnavailableException());
+
+      final AuthUser result = await repository.signUpWithEmail(
+        SignUpParams(
+          name: ' Alex ',
+          email: ' Alex@Example.com ',
+          password: 'Password1!',
+        ),
+      );
+
+      expect(result.uid, 'uid-123');
+      expect(result.displayName, 'Alex');
+      expect(result.emailVerified, isFalse);
+      verify(() => mockUser.updateDisplayName('Alex')).called(1);
+      verify(() => mockUserDao.upsertUser(any())).called(1);
+      verify(() => mockUser.reload()).called(1);
+    });
+
+    test('signInWithEmail maps FirebaseAuthException to AuthException',
+        () async {
+      when(
+        () => mockAuth.signInWithEmailAndPassword(
+          email: 'alex@example.com',
+          password: 'bad',
+        ),
+      ).thenThrow(FirebaseAuthException(code: 'invalid-credential'));
+
+      await expectLater(
+        () => repository.signInWithEmail(
+          email: 'alex@example.com',
+          password: 'bad',
+        ),
+        throwsA(isA<InvalidCredentialsAuthException>()),
+      );
+    });
+
+    test('userChanges maps stream emissions to AuthUser', () async {
+      final StreamController<User?> controller = StreamController<User?>();
+      addTearDown(controller.close);
+      when(() => mockAuth.userChanges()).thenAnswer((_) => controller.stream);
+
+      expectLater(
+        repository.userChanges,
+        emitsInOrder(<AuthUser?>[
+          null,
+          const AuthUser(
+            uid: 'uid-123',
+            email: 'alex@example.com',
+            displayName: 'Alex',
+            emailVerified: false,
+          ),
+        ]),
+      );
+
+      controller.add(null);
+      controller.add(mockUser);
+    });
+  });
+}

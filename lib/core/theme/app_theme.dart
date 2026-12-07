@@ -42,6 +42,7 @@ abstract final class AppTheme {
     return ThemeData(
       useMaterial3: true,
       brightness: colorScheme.brightness,
+      visualDensity: VisualDensity.adaptivePlatformDensity,
       fontFamily: _fontFamily,
       colorScheme: colorScheme,
       textTheme: AppTextStyles.textTheme,
@@ -84,6 +85,8 @@ abstract final class AppTheme {
               .withValues(alpha: AppConstants.disabledContentOpacity),
           elevation: AppConstants.zeroElevation,
           minimumSize: const Size(0, AppConstants.buttonHeight),
+          textStyle:
+              AppTextStyles.bodyMedium.copyWith(fontWeight: FontWeight.w500),
           padding: const EdgeInsets.symmetric(
             horizontal: AppConstants.buttonHorizontalPadding,
             vertical: AppConstants.buttonVerticalPadding,
@@ -98,6 +101,9 @@ abstract final class AppTheme {
           backgroundColor: colorScheme.primary,
           foregroundColor: colorScheme.onPrimary,
           minimumSize: const Size(0, AppConstants.buttonHeight),
+          textStyle: AppTextStyles.bodyMedium.copyWith(
+            fontWeight: FontWeight.w500,
+          ),
           padding: const EdgeInsets.symmetric(
             horizontal: AppConstants.buttonHorizontalPadding,
             vertical: AppConstants.buttonVerticalPadding,
@@ -110,13 +116,31 @@ abstract final class AppTheme {
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
           foregroundColor: colorScheme.primary,
+          backgroundColor: colorScheme.surfaceContainerLowest.withValues(
+            alpha: isDark ? 0.50 : 0.70,
+          ),
+          textStyle: AppTextStyles.bodyMedium.copyWith(
+            fontWeight: FontWeight.w500,
+          ),
           minimumSize: const Size(0, AppConstants.buttonHeight),
           padding: const EdgeInsets.symmetric(
             horizontal: AppConstants.buttonHorizontalPadding,
             vertical: AppConstants.buttonVerticalPadding,
           ),
-          side: BorderSide(color: colorScheme.outline),
+          side: BorderSide(color: colorScheme.primary),
           shape: const StadiumBorder(),
+        ),
+      ),
+
+      // Standard M3 IconButtons: constant 24dp glyph inside 48dp touch target,
+      // while ThemeData.visualDensity adapts pointer padding on desktop.
+      iconButtonTheme: IconButtonThemeData(
+        style: IconButton.styleFrom(
+          iconSize: AppConstants.defaultIconSize,
+          minimumSize: const Size(
+            AppConstants.minTapTargetSize,
+            AppConstants.minTapTargetSize,
+          ),
         ),
       ),
 
@@ -125,12 +149,20 @@ abstract final class AppTheme {
         style: TextButton.styleFrom(
           foregroundColor: colorScheme.primary,
           minimumSize: const Size(0, AppConstants.textButtonHeight),
+          textStyle: AppTextStyles.bodyMedium.copyWith(
+            fontWeight: FontWeight.w500,
+          ),
           padding: const EdgeInsets.symmetric(
             horizontal: AppConstants.textButtonHorizontalPadding,
             vertical: AppConstants.textButtonVerticalPadding,
           ),
           shape: const StadiumBorder(),
         ),
+      ),
+
+      iconTheme: IconThemeData(
+        color: colorScheme.primary,
+        size: AppConstants.defaultIconSize,
       ),
 
       // Search fields, date pickers, and guest/checkout form inputs.

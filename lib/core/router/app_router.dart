@@ -1,14 +1,23 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:wanderstay/core/enums/auth_enums.dart';
+import 'package:wanderstay/core/enums/navigation_enums.dart';
 import 'package:wanderstay/core/extensions/app_extensions.dart';
 import 'package:wanderstay/core/router/app_navigation_observer.dart';
+import 'package:wanderstay/core/router/app_route_guard.dart';
 import 'package:wanderstay/core/router/app_routes.dart';
 import 'package:wanderstay/core/router/app_shell.dart';
+import 'package:wanderstay/core/router/session_refresh_listenable.dart';
 import 'package:wanderstay/core/router/transitions/app_transition.dart';
 import 'package:wanderstay/core/router/transitions/app_transition_page_builder.dart';
 import 'package:wanderstay/core/storage/preferences_service.dart';
 import 'package:wanderstay/features/auth/presentation/screens/auth_screen.dart';
+import 'package:wanderstay/features/auth/presentation/screens/email_verification_screen.dart';
+import 'package:wanderstay/features/auth/presentation/screens/sign_in_screen.dart';
+import 'package:wanderstay/features/auth/presentation/screens/sign_up_screen.dart';
+import 'package:wanderstay/features/auth/presentation/viewmodels/session_cubit.dart';
 import 'package:wanderstay/features/explore/presentation/screens/explore_screen.dart';
+import 'package:wanderstay/features/legal/presentation/screens/legal_document_screen.dart';
 import 'package:wanderstay/features/onboarding/presentation/screens/onboarding_screen.dart';
 import 'package:wanderstay/features/profile/presentation/screens/profile_screen.dart';
 import 'package:wanderstay/features/saved/presentation/screens/saved_screen.dart';
@@ -17,25 +26,35 @@ import 'package:wanderstay/features/splash/presentation/screens/splash_screen.da
 /// Declarative [GoRouter] factory for WanderStay.
 ///
 /// Built via [AppRouter.create] and registered in `Injection` (`get_it`) so
-/// dependencies (`PreferencesService`, and later `SessionCubit`) can be injected
-/// cleanly and tests can construct isolated router instances.
-///
-/// Every route carries an explicit [AppRouteNames] identifier, renders via
-/// [AppTransitionPageBuilder] for per-call transitions, and logs navigation
-/// events to [AppNavigationObserver] on the root and branch navigators.
+/// dependencies (`PreferencesService`, `SessionCubit`) can be injected cleanly
+/// and tests can construct isolated router instances.
 abstract final class AppRouter {
-  /// Creates a configured [GoRouter] instance.
+  /// Creates a configured [GoRouter] instance guarded by [AppRouteGuard] and
+  /// refreshed automatically on [SessionCubit] tier/user transitions.
   static GoRouter create({
     required PreferencesService preferencesService,
+    required SessionCubit sessionCubit,
+    GlobalKey<NavigatorState>? navigatorKey,
     GlobalKey<ScaffoldMessengerState>? scaffoldMessengerKey,
-    String initialLocation = AppRoutes.root,
+    String initialLocation = AppRoutes.splash,
   }) {
     final GlobalKey<NavigatorState> rootNavigatorKey =
-        GlobalKey<NavigatorState>(debugLabel: 'rootNavigator');
+        navigatorKey ?? GlobalKey<NavigatorState>(debugLabel: 'rootNavigator');
+    final AppRouteGuard guard = AppRouteGuard(
+      preferencesService: preferencesService,
+      sessionCubit: sessionCubit,
+    );
+    final SessionRefreshListenable refreshListenable =
+        SessionRefreshListenable(sessionCubit);
 
     return GoRouter(
       navigatorKey: rootNavigatorKey,
       initialLocation: initialLocation,
+      refreshListenable: refreshListenable,
+      redirect: (BuildContext context, GoRouterState state) => guard.evaluate(
+        matchedLocation: state.matchedLocation,
+        fullUri: state.uri,
+      ),
       observers: <NavigatorObserver>[AppNavigationObserver(scope: 'root')],
       errorBuilder: (BuildContext context, GoRouterState state) =>
           _RouteNotFoundRedirect(
@@ -43,8 +62,18 @@ abstract final class AppRouter {
       ),
       routes: <RouteBase>[
         GoRoute(
-          name: AppRouteNames.splash,
+          name: AppRouteNames.root,
           path: AppRoutes.root,
+          pageBuilder: (BuildContext context, GoRouterState state) =>
+              AppTransitionPageBuilder.build<void>(
+            state: state,
+            child: const SizedBox.shrink(),
+            defaultTransition: const AppNoTransition(),
+          ),
+        ),
+        GoRoute(
+          name: AppRouteNames.splash,
+          path: AppRoutes.splash,
           pageBuilder: (BuildContext context, GoRouterState state) =>
               AppTransitionPageBuilder.build<void>(
             state: state,
@@ -69,6 +98,53 @@ abstract final class AppRouter {
               AppTransitionPageBuilder.build<void>(
             state: state,
             child: const AuthScreen(),
+          ),
+        ),
+        GoRoute(
+          name: AppRouteNames.signIn,
+          path: AppRoutes.signIn,
+          pageBuilder: (BuildContext context, GoRouterState state) =>
+              AppTransitionPageBuilder.build<void>(
+            state: state,
+            child: const SignInScreen(),
+            defaultTransition:
+                const AppSlideTransition(AppSlideDirection.fromRight),
+          ),
+        ),
+        GoRoute(
+          name: AppRouteNames.signUp,
+          path: AppRoutes.signUp,
+          pageBuilder: (BuildContext context, GoRouterState state) =>
+              AppTransitionPageBuilder.build<void>(
+            state: state,
+            child: const SignUpScreen(),
+            defaultTransition:
+                const AppSlideTransition(AppSlideDirection.fromRight),
+          ),
+        ),
+        GoRoute(
+          name: AppRouteNames.legal,
+          path: AppRoutes.legal,
+          pageBuilder: (BuildContext context, GoRouterState state) =>
+              AppTransitionPageBuilder.build<void>(
+            state: state,
+            child: LegalDocumentScreen(
+              document: LegalDocument.fromRouteParam(
+                state.pathParameters['document'],
+              ),
+            ),
+            defaultTransition:
+                const AppSlideTransition(AppSlideDirection.fromBottom),
+          ),
+        ),
+        GoRoute(
+          name: AppRouteNames.verifyEmail,
+          path: AppRoutes.verifyEmail,
+          pageBuilder: (BuildContext context, GoRouterState state) =>
+              AppTransitionPageBuilder.build<void>(
+            state: state,
+            child: const EmailVerificationScreen(),
+            defaultTransition: const AppFadeTransition(),
           ),
         ),
         StatefulShellRoute.indexedStack(
@@ -132,9 +208,6 @@ abstract final class AppRouter {
 
 /// Fallback screen rendered by `GoRouter.errorBuilder` for unknown or malformed
 /// routes/deep links.
-///
-/// Schedules typed navigation to [AppRouteNames.explore] after build and shows
-/// a `SnackBar` via [scaffoldMessengerKey].
 class _RouteNotFoundRedirect extends StatefulWidget {
   const _RouteNotFoundRedirect({
     this.scaffoldMessengerKey,

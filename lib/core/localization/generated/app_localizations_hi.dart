@@ -54,4 +54,123 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get onboardingSlide3Description =>
       'स्वतंत्र रूप से ब्राउज़ करें। केवल सेव या बुकिंग अनुरोध करते समय ही खाता बनाएं।';
+
+  @override
+  String get signUpTitle => 'खाता बनाएं';
+
+  @override
+  String get signUpSubtitle => 'एक मिनट में वंडरस्टे से जुड़ें।';
+
+  @override
+  String get signUpHeroTagline =>
+      'चुनिंदा ठहरने के स्थान, मिनटों में बुक करें।';
+
+  @override
+  String get signUpHeroBody =>
+      'पारदर्शी कीमत और 24/7 सहायता के साथ अपने पसंदीदा विला, हिलसाइड टेंट और बुटीक होटल सहेजें।';
+
+  @override
+  String get fullNameLabel => 'पूरा नाम';
+
+  @override
+  String get emailLabel => 'ईमेल';
+
+  @override
+  String get passwordLabel => 'पासवर्ड';
+
+  @override
+  String get passwordRuleMinLength => '6+ अक्षर';
+
+  @override
+  String get passwordRuleLowercase => 'छोटे अक्षर';
+
+  @override
+  String get passwordRuleUppercase => 'बड़े अक्षर';
+
+  @override
+  String get passwordRuleDigit => 'अंक';
+
+  @override
+  String get passwordRuleSpecial => 'विशेष चिह्न';
+
+  @override
+  String get nameRequiredError => 'अपना पूरा नाम दर्ज करें।';
+
+  @override
+  String get emailRequiredError => 'अपना ईमेल पता दर्ज करें।';
+
+  @override
+  String get emailInvalidError => 'मान्य ईमेल पता दर्ज करें।';
+
+  @override
+  String get passwordInvalidError => 'ऊपर दिए गए सभी पासवर्ड नियम पूरे करें।';
+
+  @override
+  String get legalPrefix => 'जारी रखने पर आप हमारी ';
+
+  @override
+  String get termsOfService => 'शर्तें';
+
+  @override
+  String get legalAnd => ' और ';
+
+  @override
+  String get privacyPolicy => 'गोपनीयता नीति';
+
+  @override
+  String get orDivider => 'या';
+
+  @override
+  String get continueWithGoogle => 'Google से जारी रखें';
+
+  @override
+  String get alreadyHaveAccount => 'क्या आपका पहले से खाता है?';
+
+  @override
+  String get logIn => 'लॉग इन करें';
+
+  @override
+  String get retry => 'पुनः प्रयास करें';
+
+  @override
+  String get termsTitle => 'सेवा की शर्तें';
+
+  @override
+  String get privacyTitle => 'गोपनीयता नीति';
+
+  @override
+  String get authBrandTagline => 'अपना अगला ठहरने का स्थान खोजें';
+
+  @override
+  String get authWelcomeTitle => 'शुरू करें';
+
+  @override
+  String get authWelcomeSubtitle =>
+      'ठहरने के स्थान सेव करने और बुकिंग अनुरोध करने के लिए लॉग इन या साइन अप करें।';
+
+  @override
+  String get continueWithApple => 'Apple से जारी रखें';
+
+  @override
+  String get continueWithEmail => 'ईमेल से जारी रखें';
+
+  @override
+  String get continueAsGuest => 'अतिथि के रूप में जारी रखें';
+
+  @override
+  String get newToWanderStay => 'वंडरस्टे पर नए हैं?';
+
+  @override
+  String get authHighlightCurated => 'चुनिंदा ठहरने के स्थान';
+
+  @override
+  String get authHighlightPricing => 'पारदर्शी कीमत';
+
+  @override
+  String get authHighlightSupport => '24/7 सहायता';
+
+  @override
+  String socialSignInComingSoon(String provider) {
+    return '$provider साइन-इन जल्द ही उपलब्ध होगा।';
+  }
 }

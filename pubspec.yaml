@@ -23,13 +23,13 @@ dependencies:
   flutter_bloc: ^9.1.0
 
   # Value equality for BLoC states and events, avoiding boilerplate == and hashCode overrides.
-  equatable: ^2.0.7
+  equatable: ^3.0.0
 
   # Declarative routing, nested ShellRoute navigation, parameter passing, and deep linking.
-  go_router: ^16.0.0
+  go_router: ^18.1.5
 
   # Service locator for singleton instances (DioClient, storage services) with lazy registration.
-  get_it: ^8.0.0
+  get_it: ^9.3.0
 
   # HTTP client with interceptors, timeouts, and base options for the Booking.com RapidAPI (CLAUDE.md §7).
   dio: ^5.7.0
@@ -41,17 +41,25 @@ dependencies:
   shared_preferences: ^2.5.0
 
   # Encrypted storage for RapidAPI keys and auth tokens. Platform Keychain/Keystore backed.
-  flutter_secure_storage: ^9.2.2
+  flutter_secure_storage: ^11.2.0
 
   # Preserves and removes the native splash screen during app bootstrap.
   flutter_native_splash: ^2.4.3
+
+  # Firebase core initialization, authentication, and Cloud Firestore persistence (Phase 2).
+  firebase_core: ^5.2.0
+  firebase_auth: ^7.1.0
+  cloud_firestore: ^7.2.0
+
+  # Renders bundled Markdown legal documents (Terms of Service & Privacy Policy).
+  flutter_markdown_plus: ^1.0.12
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
 
   # Static analysis rules enforcing strict typing and idiomatic Dart.
-  flutter_lints: ^5.0.0
+  flutter_lints: ^6.0.0
 
   # Unit testing for BLoC/Cubit state transitions and event sequences.
   bloc_test: ^10.0.0
@@ -67,6 +75,7 @@ flutter:
   # Asset roots. Subdirectories are not included recursively; list each folder explicitly if nested.
   assets:
     - assets/app_images/
+    - assets/legal/
 
   # Roboto is the initial typeface (CLAUDE.md §9). Files must be placed in assets/fonts/roboto/.
   fonts:

@@ -67,5 +67,52 @@
   "onboardingSlide3Description": "Explore freely. Create an account only when you save or request a booking.",
   "@onboardingSlide3Description": {
     "description": "Description for onboarding slide 3"
+  },
+  "signUpTitle": "Create account",
+  "signUpSubtitle": "Join WanderStay in a minute.",
+  "signUpHeroTagline": "Curated stays, booked in a minute.",
+  "signUpHeroBody": "Save favorite hillside tents, overwater villas, and boutique hotels with transparent pricing and 24/7 support.",
+  "fullNameLabel": "Full name",
+  "emailLabel": "Email",
+  "passwordLabel": "Password",
+  "passwordRuleMinLength": "6+ characters",
+  "passwordRuleLowercase": "Lowercase",
+  "passwordRuleUppercase": "Uppercase",
+  "passwordRuleDigit": "Number",
+  "passwordRuleSpecial": "Special char",
+  "nameRequiredError": "Enter your full name.",
+  "emailRequiredError": "Enter your email address.",
+  "emailInvalidError": "Enter a valid email address.",
+  "passwordInvalidError": "Meet all password requirements above.",
+  "legalPrefix": "By continuing you agree to the ",
+  "termsOfService": "Terms",
+  "legalAnd": " and ",
+  "privacyPolicy": "Privacy Policy",
+  "orDivider": "or",
+  "continueWithGoogle": "Continue with Google",
+  "alreadyHaveAccount": "Already have an account?",
+  "logIn": "Log in",
+  "retry": "Retry",
+  "termsTitle": "Terms of Service",
+  "privacyTitle": "Privacy Policy",
+  "authBrandTagline": "Find your next stay",
+  "authWelcomeTitle": "Get started",
+  "authWelcomeSubtitle": "Log in or sign up to save stays and request bookings.",
+  "continueWithApple": "Continue with Apple",
+  "continueWithEmail": "Continue with email",
+  "continueAsGuest": "Continue as guest",
+  "newToWanderStay": "New to WanderStay?",
+  "authHighlightCurated": "Curated stays",
+  "authHighlightPricing": "Transparent pricing",
+  "authHighlightSupport": "24/7 support",
+  "socialSignInComingSoon": "{provider} sign-in is coming soon.",
+  "@socialSignInComingSoon": {
+    "description": "Temporary feedback when tapping a social auth provider before Phase 3 integration",
+    "placeholders": {
+      "provider": {
+        "type": "String",
+        "example": "Google"
+      }
+    }
   }
 }

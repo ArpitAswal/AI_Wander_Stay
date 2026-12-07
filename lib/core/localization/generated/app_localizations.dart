@@ -175,6 +175,234 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Explore freely. Create an account only when you save or request a booking.'**
   String get onboardingSlide3Description;
+
+  /// No description provided for @signUpTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Create account'**
+  String get signUpTitle;
+
+  /// No description provided for @signUpSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Join WanderStay in a minute.'**
+  String get signUpSubtitle;
+
+  /// No description provided for @signUpHeroTagline.
+  ///
+  /// In en, this message translates to:
+  /// **'Curated stays, booked in a minute.'**
+  String get signUpHeroTagline;
+
+  /// No description provided for @signUpHeroBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Save favorite hillside tents, overwater villas, and boutique hotels with transparent pricing and 24/7 support.'**
+  String get signUpHeroBody;
+
+  /// No description provided for @fullNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Full name'**
+  String get fullNameLabel;
+
+  /// No description provided for @emailLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Email'**
+  String get emailLabel;
+
+  /// No description provided for @passwordLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Password'**
+  String get passwordLabel;
+
+  /// No description provided for @passwordRuleMinLength.
+  ///
+  /// In en, this message translates to:
+  /// **'6+ characters'**
+  String get passwordRuleMinLength;
+
+  /// No description provided for @passwordRuleLowercase.
+  ///
+  /// In en, this message translates to:
+  /// **'Lowercase'**
+  String get passwordRuleLowercase;
+
+  /// No description provided for @passwordRuleUppercase.
+  ///
+  /// In en, this message translates to:
+  /// **'Uppercase'**
+  String get passwordRuleUppercase;
+
+  /// No description provided for @passwordRuleDigit.
+  ///
+  /// In en, this message translates to:
+  /// **'Number'**
+  String get passwordRuleDigit;
+
+  /// No description provided for @passwordRuleSpecial.
+  ///
+  /// In en, this message translates to:
+  /// **'Special char'**
+  String get passwordRuleSpecial;
+
+  /// No description provided for @nameRequiredError.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your full name.'**
+  String get nameRequiredError;
+
+  /// No description provided for @emailRequiredError.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your email address.'**
+  String get emailRequiredError;
+
+  /// No description provided for @emailInvalidError.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid email address.'**
+  String get emailInvalidError;
+
+  /// No description provided for @passwordInvalidError.
+  ///
+  /// In en, this message translates to:
+  /// **'Meet all password requirements above.'**
+  String get passwordInvalidError;
+
+  /// No description provided for @legalPrefix.
+  ///
+  /// In en, this message translates to:
+  /// **'By continuing you agree to the '**
+  String get legalPrefix;
+
+  /// No description provided for @termsOfService.
+  ///
+  /// In en, this message translates to:
+  /// **'Terms'**
+  String get termsOfService;
+
+  /// No description provided for @legalAnd.
+  ///
+  /// In en, this message translates to:
+  /// **' and '**
+  String get legalAnd;
+
+  /// No description provided for @privacyPolicy.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy Policy'**
+  String get privacyPolicy;
+
+  /// No description provided for @orDivider.
+  ///
+  /// In en, this message translates to:
+  /// **'or'**
+  String get orDivider;
+
+  /// No description provided for @continueWithGoogle.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue with Google'**
+  String get continueWithGoogle;
+
+  /// No description provided for @alreadyHaveAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Already have an account?'**
+  String get alreadyHaveAccount;
+
+  /// No description provided for @logIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Log in'**
+  String get logIn;
+
+  /// No description provided for @retry.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get retry;
+
+  /// No description provided for @termsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Terms of Service'**
+  String get termsTitle;
+
+  /// No description provided for @privacyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy Policy'**
+  String get privacyTitle;
+
+  /// No description provided for @authBrandTagline.
+  ///
+  /// In en, this message translates to:
+  /// **'Find your next stay'**
+  String get authBrandTagline;
+
+  /// No description provided for @authWelcomeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Get started'**
+  String get authWelcomeTitle;
+
+  /// No description provided for @authWelcomeSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Log in or sign up to save stays and request bookings.'**
+  String get authWelcomeSubtitle;
+
+  /// No description provided for @continueWithApple.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue with Apple'**
+  String get continueWithApple;
+
+  /// No description provided for @continueWithEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue with email'**
+  String get continueWithEmail;
+
+  /// No description provided for @continueAsGuest.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue as guest'**
+  String get continueAsGuest;
+
+  /// No description provided for @newToWanderStay.
+  ///
+  /// In en, this message translates to:
+  /// **'New to WanderStay?'**
+  String get newToWanderStay;
+
+  /// No description provided for @authHighlightCurated.
+  ///
+  /// In en, this message translates to:
+  /// **'Curated stays'**
+  String get authHighlightCurated;
+
+  /// No description provided for @authHighlightPricing.
+  ///
+  /// In en, this message translates to:
+  /// **'Transparent pricing'**
+  String get authHighlightPricing;
+
+  /// No description provided for @authHighlightSupport.
+  ///
+  /// In en, this message translates to:
+  /// **'24/7 support'**
+  String get authHighlightSupport;
+
+  /// Temporary feedback when tapping a social auth provider before Phase 3 integration
+  ///
+  /// In en, this message translates to:
+  /// **'{provider} sign-in is coming soon.'**
+  String socialSignInComingSoon(String provider);
 }
 
 class _AppLocalizationsDelegate
