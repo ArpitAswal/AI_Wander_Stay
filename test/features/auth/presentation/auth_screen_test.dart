@@ -211,10 +211,12 @@ void main() {
         await tester.pumpWidget(buildApp(size: const Size(390, 844)));
         await tester.pumpAndSettle();
 
-        // Social stub feedback.
+        // Social stub feedback via StatusMessage overlay.
         await tester.tap(find.text('Continue with Google'));
-        await tester.pumpAndSettle();
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 300));
         expect(find.text('Google sign-in is coming soon.'), findsOneWidget);
+        await tester.pumpAndSettle(const Duration(seconds: 5));
 
         // Email login -> Sign In placeholder screen.
         await tester.ensureVisible(find.text('Continue with email'));

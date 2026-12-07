@@ -58,6 +58,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get signUpTitle => 'Create account';
 
   @override
+  String get creatingAccount => 'Creating account...';
+
+  @override
   String get signUpSubtitle => 'Join WanderStay in a minute.';
 
   @override
@@ -71,10 +74,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get fullNameLabel => 'Full name';
 
   @override
+  String get fullNameHint => 'Enter your full name';
+
+  @override
   String get emailLabel => 'Email';
 
   @override
+  String get emailHint => 'you@example.com';
+
+  @override
   String get passwordLabel => 'Password';
+
+  @override
+  String get passwordHint => 'Create a strong password';
 
   @override
   String get passwordRuleMinLength => '6+ characters';

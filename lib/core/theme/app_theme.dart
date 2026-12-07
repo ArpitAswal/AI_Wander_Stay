@@ -47,7 +47,7 @@ abstract final class AppTheme {
       colorScheme: colorScheme,
       textTheme: AppTextStyles.textTheme,
       scaffoldBackgroundColor: colorScheme.surface,
-      extensions: [glassTheme],
+      extensions: <ThemeExtension<dynamic>>[glassTheme],
 
       // Transparent AppBar with zero scroll tint so frosted headers or hero
       // photography can extend edge-to-edge cleanly behind the toolbar.
@@ -169,12 +169,13 @@ abstract final class AppTheme {
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: colorScheme.surfaceContainerLowest,
-        hintStyle: AppTextStyles.bodyLarge
+        hintStyle: AppTextStyles.bodyMedium
             .copyWith(color: colorScheme.onSurfaceVariant),
-        labelStyle: AppTextStyles.bodyLarge
+        labelStyle: AppTextStyles.bodyMedium
             .copyWith(color: colorScheme.onSurfaceVariant),
+        errorStyle: AppTextStyles.bodySmall.copyWith(color: colorScheme.error),
         floatingLabelStyle:
-            AppTextStyles.bodySmall.copyWith(color: colorScheme.primary),
+            AppTextStyles.bodySmall.copyWith(color: colorScheme.primary, fontWeight: FontWeight.w500),
         prefixIconColor: colorScheme.onSurfaceVariant,
         suffixIconColor: colorScheme.onSurfaceVariant,
         contentPadding: const EdgeInsets.symmetric(

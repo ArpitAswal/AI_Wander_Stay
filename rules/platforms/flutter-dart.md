@@ -19,12 +19,16 @@
 ## 2. Constants, Theme, Assets & Encapsulation
 - **Constant Placement (`CLAUDE.md §3`)**: Keep `AppConstants` (`lib/core/constants/app_constants.dart`) strictly for general scalar UI/math constants (radii, paddings, border widths, opacities, blur sigmas, durations). Put domain-specific constants (image/SVG paths, Firestore collection paths, API endpoints) in dedicated classes (`AppAssets`, `FirestorePaths`, `ApiConfig`). Confirm target class placement before adding a new constant category.
 - **Theme & Glassmorphism**: Read M3 colors from `Theme.of(context).colorScheme`, typography from `AppTextStyles` / `Theme.of(context).textTheme`, and translucent surfaces/scrims from `context.glassTheme` (`AppGlassTheme`). Registered fonts in `pubspec.yaml`: `Roboto` and `Jakarta` (`AppTheme` defaults to `Jakarta`).
+- **Shared Core UI & Feedback Primitives**:
+  - **Buttons**: Use `context.themedElevatedButton`, `context.themedOutlinedButton`, and `context.themedTextButton` (`lib/core/extensions/app_button_extensions.dart`) to inherit `AppTheme` and override properties cleanly via `copyWith`.
+  - **Inputs & Validators**: Use `AppTextField` (`lib/core/widgets/app_text_field.dart`, backed by `TextFormField`) for all `Form` and standalone text fields, and `AppValidators` (`lib/core/utils/app_validators.dart`) for all field validations.
+  - **Loading & Status Messages**: Drive blocking async submissions with `LoadingOverlay` (`context.showLoading(message: ...)` / `context.hideLoading()` in `lib/core/utils/loading_overlay.dart`, plus `LoadingOverlay.hide()` in `dispose()`) instead of in-button spinners, and display snackbars/toasts solely through `MessageUtils` / `status_message.dart` (`context.showSuccess`, `context.showError`, `context.showWarning`).
 - **Naming & Encapsulation**: Use `UpperCamelCase` for types/extensions, `lowerCamelCase` for members/constants, `snake_case` for files/folders. Keep non-exported helpers library-private (`_`), and apply `abstract interface class`, `sealed class`, `implements`, and `mixin` deliberately.
 
 ## 3. Rebuild Discipline, Lifecycle & Defensive Code
 - **Aggressive `const`**: Add `const` constructors everywhere possible; use `ListView.builder` / `SliverList` for dynamic lists rather than unbounded `Column` inside `SingleChildScrollView`.
 - **Dispose Resources**: Close/dispose every `Bloc`/`Cubit`, `TextEditingController`, `ScrollController`, `FocusNode`, `StreamSubscription`, `Timer`, and `ValueNotifier` in `dispose()` / `close()`.
-- **Async `BuildContext` Safety**: After any `await`, verify `if (!context.mounted) return;` before calling `context.go()` / `context.push()`, showing snackbars, or reading inherited widgets.
+- **Async `BuildContext` & Keyboard Safety**: After any `await`, verify `if (!context.mounted) return;` before navigating, showing overlays (`LoadingOverlay`/`MessageUtils`), or reading inherited widgets. Call `context.unfocusKeyboard()` (`FocusManager.instance.primaryFocus?.unfocus()`) before pushing sub-routes and after returning so `ModalRoute` focus restoration never reopens the soft keyboard; keep form `SingleChildScrollView`s on manual keyboard dismiss (`ScrollViewKeyboardDismissBehavior.manual`) with tap-outside unfocus instead of `onDrag`.
 - **Crash-Proof Parsing**: Handle missing, null, or malformed payload fields cleanly in `DTO`/`DAO` mappers with safe fallback defaults; map network/storage exceptions to typed failures (`ApiException`) rather than crashing.
 
 ## 4. Documentation & Code-Trace Verification

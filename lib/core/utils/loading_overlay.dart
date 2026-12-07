@@ -39,6 +39,14 @@ class LoadingOverlay {
       barrierColor: Colors.black.withValues(alpha: 0.5),
       builder: (BuildContext ctx) {
         _dialogContext = ctx;
+        if (!_isShowing) {
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (ctx.mounted &&
+                Navigator.of(ctx, rootNavigator: true).canPop()) {
+              Navigator.of(ctx, rootNavigator: true).pop();
+            }
+          });
+        }
         return PopScope(
           // Prevent back button / swipe to close
           canPop: false,
@@ -53,17 +61,23 @@ class LoadingOverlay {
 
   /// Hide the loading overlay
   static void hide() {
-    if (!_isShowing || _dialogContext == null) return;
+    if (!_isShowing) return;
+
+    final BuildContext? dialogCtx = _dialogContext;
+    _isShowing = false;
+    _dialogContext = null;
+
+    if (dialogCtx == null || !dialogCtx.mounted) return;
 
     try {
-      if (Navigator.of(_dialogContext!).canPop()) {
-        Navigator.of(_dialogContext!).pop();
+      final NavigatorState navigator =
+          Navigator.of(dialogCtx, rootNavigator: true);
+      if (navigator.canPop()) {
+        navigator.pop();
       }
     } catch (_) {
       // ignore
     }
-    _isShowing = false;
-    _dialogContext = null;
   }
 
   /// Wrap an async operation with loading overlay

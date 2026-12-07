@@ -23,13 +23,14 @@ Resolve layout decisions in strict order:
 ## 2. Strict Anti-Overwrite Guardrails
 
 - **Preserve Business Logic & State:** Never delete or alter `BLoC`/`Cubit` events, repository calls, `GoRouter` arguments/redirects, or form validators.
-- **Protect Shared Theme & Constants:** Do not break `AppTheme`, `AppColors`, `AppTextStyles`, `AppGlassTheme`, or `AppConstants`. Reuse `context.glassTheme` and `AppConstants` scalar tokens instead of duplicating colors/radii locally.
+- **Protect Shared Theme & Primitives:** Do not break `AppTheme`, `AppColors`, `AppTextStyles`, `AppGlassTheme`, `AppConstants`, `AppTextField`, `AppValidators`, `LoadingOverlay`, `MessageUtils` (`status_message.dart`), or `AppButtonExtensions`. Reuse them instead of duplicating colors, inputs, buttons, loaders, validators, or snackbars locally.
 - **Do Not Lock In the Template:** Never overwrite `skills/adaptive-flutter-screen/templates/adaptive-screen-blueprint-design.md` with hardcoded data from one screen.
 
 ## 3. Code Quality & Modularity Mandate
 
 - Eliminate redundant widget nesting and add `const` constructors everywhere possible.
-- Extract sections into focused `StatelessWidget`s inside `lib/features/<feature>/presentation/widgets/`.
+- Extract sections into focused `StatelessWidget`s inside `lib/features/<feature>/presentation/widgets/` with strictly acyclic imports (`Screen -> Widgets`, never `Widget -> Screen`), using `AppTextField`, `AppButtonExtensions`, `AppValidators`, `LoadingOverlay`, and `status_message.dart`.
+- Keep form scroll views on manual keyboard dismissal (`ScrollViewKeyboardDismissBehavior.manual` + tap-outside `unfocusKeyboard()`) rather than `onDrag`.
 - Add concise Dartdoc (`///`) on public screen/widget classes and inline comments (`// ...`) above breakpoint branches (`height <= 550` guard, tablet multi-pane splits), scroll wrappers, and `BlocSelector` scopes.
 
 ## 4. Execution Boundary

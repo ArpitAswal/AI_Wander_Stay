@@ -66,8 +66,9 @@ extension BuildContextExtensions on BuildContext {
   /// `true` when the soft keyboard or bottom system inset is visible.
   bool get isKeyboardOpen => viewInsets.bottom > 0;
 
-  /// Dismisses active text-field focus and closes the soft keyboard.
-  void unfocusKeyboard() => FocusScope.of(this).unfocus();
+  /// Dismisses active text-field focus and closes the soft keyboard without
+  /// leaving leaf fields retained in the route's focus scope.
+  void unfocusKeyboard() => FocusManager.instance.primaryFocus?.unfocus();
 
   /// Typed app-wide [AppNavigator] registered in `Injection` (`get_it`).
   AppNavigator get appNavigator => Injection.getIt<AppNavigator>();

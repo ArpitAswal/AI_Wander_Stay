@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mocktail/mocktail.dart';
@@ -18,6 +19,7 @@ import 'package:wanderstay/features/auth/domain/failures/auth_exception.dart';
 import 'package:wanderstay/features/auth/domain/repositories/auth_repository.dart';
 import 'package:wanderstay/features/auth/presentation/viewmodels/session_cubit.dart';
 import 'package:wanderstay/features/auth/presentation/viewmodels/sign_up_cubit.dart';
+import 'package:wanderstay/features/auth/presentation/widgets/auth_brand_header.dart';
 
 class _MockAuthRepository extends Mock implements AuthRepository {}
 
@@ -78,15 +80,23 @@ void main() {
   });
 
   tearDown(() async {
+    rootBundle.clear();
     router.dispose();
     await sessionCubit.close();
     await userController.close();
     await Injection.getIt.reset();
   });
 
-  Widget buildRouterSubject({Size size = const Size(390, 844)}) {
+  Widget buildRouterSubject({
+    Size size = const Size(390, 844),
+    EdgeInsets viewInsets = EdgeInsets.zero,
+  }) {
     return MediaQuery(
-      data: MediaQueryData(size: size, disableAnimations: true),
+      data: MediaQueryData(
+        size: size,
+        viewInsets: viewInsets,
+        disableAnimations: true,
+      ),
       child: MaterialApp.router(
         theme: AppTheme.light,
         localizationsDelegates: AppLocalization.localizationsDelegates,
@@ -107,6 +117,20 @@ void main() {
           matching: find.byType(EditableText),
         ),
       );
+
+  Future<void> settleRouteWithAssetLoad(WidgetTester tester) async {
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+    for (int i = 0;
+        i < 40 && find.byType(CircularProgressIndicator).evaluate().isNotEmpty;
+        i++) {
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 50)),
+      );
+      await tester.pump();
+    }
+    await tester.pumpAndSettle();
+  }
 
   group('SignUpScreen adaptive UI and flows', () {
     testWidgets(
@@ -187,7 +211,7 @@ void main() {
           find.textContaining('Terms', findRichText: true),
         );
         await tester.tapOnText(find.textRange.ofSubstring('Terms'));
-        await tester.pumpAndSettle();
+        await settleRouteWithAssetLoad(tester);
 
         expect(find.text('Terms of Service'), findsWidgets);
 
@@ -208,9 +232,106 @@ void main() {
           find.textContaining('Privacy Policy', findRichText: true),
         );
         await tester.tapOnText(find.textRange.ofSubstring('Privacy'));
-        await tester.pumpAndSettle();
+        await settleRouteWithAssetLoad(tester);
 
         expect(find.text('Privacy Policy'), findsWidgets);
+      },
+    );
+
+    testWidgets(
+      'unfocuses active text field before opening Terms and keeps keyboard closed when returning',
+      (WidgetTester tester) async {
+        tester.view.physicalSize = const Size(390, 844);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.reset);
+
+        await tester.pumpWidget(buildRouterSubject());
+        await tester.pumpAndSettle();
+
+        await tester.tap(fieldByLabel('Email'));
+        await tester.pump();
+        expect(editableFor(tester, 'Email').focusNode.hasFocus, isTrue);
+
+        await tester.ensureVisible(
+          find.textContaining('Terms', findRichText: true),
+        );
+        await tester.tapOnText(find.textRange.ofSubstring('Terms'));
+        await settleRouteWithAssetLoad(tester);
+
+        expect(find.text('Terms of Service'), findsWidgets);
+
+        await tester.tap(find.byIcon(Icons.close));
+        await tester.pumpAndSettle();
+
+        expect(editableFor(tester, 'Email').focusNode.hasFocus, isFalse);
+      },
+    );
+
+    testWidgets(
+      'keeps active text field focus when dragging to scroll',
+      (WidgetTester tester) async {
+        tester.view.physicalSize = const Size(390, 844);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.reset);
+
+        await tester.pumpWidget(
+          buildRouterSubject(
+            viewInsets: const EdgeInsets.only(bottom: 320),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        await tester.tap(fieldByLabel('Email'));
+        await tester.pump();
+        expect(editableFor(tester, 'Email').focusNode.hasFocus, isTrue);
+
+        await tester.drag(
+          find.byType(SingleChildScrollView).first,
+          const Offset(0, -140),
+        );
+        await tester.pumpAndSettle();
+
+        expect(editableFor(tester, 'Email').focusNode.hasFocus, isTrue);
+      },
+    );
+
+    testWidgets(
+      'shows localized Creating account... overlay during submit and dismisses on failure',
+      (WidgetTester tester) async {
+        tester.view.physicalSize = const Size(390, 844);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.reset);
+
+        final Completer<AuthUser> completer = Completer<AuthUser>();
+        when(() => mockAuth.signUpWithEmail(any()))
+            .thenAnswer((_) => completer.future);
+
+        await tester.pumpWidget(buildRouterSubject());
+        await tester.pumpAndSettle();
+
+        await tester.enterText(fieldByLabel('Full name'), 'Alex Morgan');
+        await tester.enterText(fieldByLabel('Email'), 'alex@example.com');
+        await tester.enterText(fieldByLabel('Password'), 'Passw0rd!');
+
+        final Finder submitButton = find.widgetWithText(
+          ElevatedButton,
+          'Create account',
+        );
+        await tester.ensureVisible(submitButton);
+        await tester.tap(submitButton);
+        await tester.pump();
+        await tester.pump();
+
+        expect(find.text('Creating account...'), findsOneWidget);
+
+        completer.completeError(const NetworkAuthException());
+        await tester.pumpAndSettle();
+
+        expect(find.text('Creating account...'), findsNothing);
+        expect(
+          find.text('Network error. Check your connection and try again.'),
+          findsOneWidget,
+        );
       },
     );
 
@@ -316,7 +437,105 @@ void main() {
 
         expect(find.text('Curated stays, booked in a minute.'), findsOneWidget);
         expect(find.text('Create account'), findsWidgets);
+        expect(find.byIcon(Icons.arrow_back), findsOneWidget);
         expect(tester.takeException(), isNull);
+      },
+    );
+
+    testWidgets(
+      'renders Tablet Portrait layout with trust strip and back button cleanly',
+      (WidgetTester tester) async {
+        tester.view.physicalSize = const Size(768, 1024);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.reset);
+
+        await tester
+            .pumpWidget(buildRouterSubject(size: const Size(768, 1024)));
+        await tester.pumpAndSettle();
+
+        expect(find.byType(AuthHighlightStrip), findsOneWidget);
+        expect(find.byIcon(Icons.arrow_back), findsOneWidget);
+        expect(find.text('Curated stays, booked in a minute.'), findsNothing);
+        expect(tester.takeException(), isNull);
+      },
+    );
+
+    testWidgets(
+      'keeps Short Landscape single-column and keyboard insets scrollable without overflow',
+      (WidgetTester tester) async {
+        tester.view.physicalSize = const Size(680, 390);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.reset);
+
+        await tester.pumpWidget(
+          buildRouterSubject(
+            size: const Size(680, 390),
+            viewInsets: const EdgeInsets.only(bottom: 180),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.text('Curated stays, booked in a minute.'), findsNothing);
+        expect(find.byIcon(Icons.arrow_back), findsOneWidget);
+
+        final Finder submitButton = find.widgetWithText(
+          ElevatedButton,
+          'Create account',
+        );
+        await tester.ensureVisible(submitButton);
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+      },
+    );
+
+    testWidgets(
+      'keeps mobile portrait form scrollable above open keyboard without overflow',
+      (WidgetTester tester) async {
+        tester.view.physicalSize = const Size(390, 844);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.reset);
+
+        await tester.pumpWidget(
+          buildRouterSubject(
+            viewInsets: const EdgeInsets.only(bottom: 320),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        final Finder submitButton = find.widgetWithText(
+          ElevatedButton,
+          'Create account',
+        );
+        await tester.ensureVisible(submitButton);
+        await tester.pumpAndSettle();
+
+        expect(find.byIcon(Icons.arrow_back), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      },
+    );
+
+    testWidgets(
+      'shows status warning overlay when Continue with Google is tapped',
+      (WidgetTester tester) async {
+        tester.view.physicalSize = const Size(390, 844);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.reset);
+
+        await tester.pumpWidget(buildRouterSubject());
+        await tester.pumpAndSettle();
+
+        final Finder googleButton = find.widgetWithText(
+          OutlinedButton,
+          'Continue with Google',
+        );
+        await tester.ensureVisible(googleButton);
+        await tester.tap(googleButton);
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 300));
+
+        expect(find.text('Google sign-in is coming soon.'), findsOneWidget);
+
+        await tester.pumpAndSettle(const Duration(seconds: 5));
       },
     );
   });

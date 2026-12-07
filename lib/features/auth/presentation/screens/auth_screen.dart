@@ -4,6 +4,7 @@ import 'package:wanderstay/core/extensions/app_extensions.dart';
 import 'package:wanderstay/core/localization/app_localization.dart';
 import 'package:wanderstay/core/router/app_routes.dart';
 import 'package:wanderstay/core/router/transitions/app_transition.dart';
+import 'package:wanderstay/core/utils/status_message.dart';
 import 'package:wanderstay/features/auth/presentation/widgets/auth_brand_header.dart';
 import 'package:wanderstay/features/auth/presentation/widgets/auth_gate_card.dart';
 import 'package:wanderstay/features/auth/presentation/widgets/auth_glass_card.dart';
@@ -45,16 +46,8 @@ class AuthScreen extends StatelessWidget {
   }
 
   void _onSocialTap(BuildContext context, String provider) {
-    final ScaffoldMessengerState? messenger =
-        ScaffoldMessenger.maybeOf(context);
-    if (messenger == null) return;
-
     final AppLocalizations l10n = AppLocalization.of(context);
-    messenger
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(content: Text(l10n.socialSignInComingSoon(provider))),
-      );
+    context.showWarning(l10n.socialSignInComingSoon(provider));
   }
 
   AuthGateCard _buildGateCardContent(

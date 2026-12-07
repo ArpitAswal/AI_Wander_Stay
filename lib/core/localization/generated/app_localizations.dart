@@ -182,6 +182,12 @@ abstract class AppLocalizations {
   /// **'Create account'**
   String get signUpTitle;
 
+  /// No description provided for @creatingAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Creating account...'**
+  String get creatingAccount;
+
   /// No description provided for @signUpSubtitle.
   ///
   /// In en, this message translates to:
@@ -206,17 +212,35 @@ abstract class AppLocalizations {
   /// **'Full name'**
   String get fullNameLabel;
 
+  /// No description provided for @fullNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your full name'**
+  String get fullNameHint;
+
   /// No description provided for @emailLabel.
   ///
   /// In en, this message translates to:
   /// **'Email'**
   String get emailLabel;
 
+  /// No description provided for @emailHint.
+  ///
+  /// In en, this message translates to:
+  /// **'you@example.com'**
+  String get emailHint;
+
   /// No description provided for @passwordLabel.
   ///
   /// In en, this message translates to:
   /// **'Password'**
   String get passwordLabel;
+
+  /// No description provided for @passwordHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a strong password'**
+  String get passwordHint;
 
   /// No description provided for @passwordRuleMinLength.
   ///

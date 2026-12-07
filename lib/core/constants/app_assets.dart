@@ -33,4 +33,7 @@ abstract final class AppAssets {
 
   /// Bundled Markdown file for WanderStay Privacy Policy.
   static const String privacyPolicy = 'assets/legal/privacy_policy.md';
+
+  /// Hero illustration for sign-up screen.
+  static const String signUpHero = 'assets/app_images/signUp_hero.png';
 }

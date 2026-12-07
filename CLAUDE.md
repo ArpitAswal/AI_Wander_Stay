@@ -42,7 +42,11 @@
     - **AppTheme**: Light, dark, and theme configurations in a single class.
     - **AppLocalization**: Strings, translation keys, and locale handlers in a single class.
     - **AppConstants**: General scalar constants (dimensions, paddings, radii, math/opacity/blur values, durations, and generic strings) in a single class. Domain-specific constants such as image asset paths, Firestore collection/document paths, or API endpoints belong in their own dedicated classes (e.g., `AppAssets`, `FirestorePaths`, `ApiConfig`). Before placing a new category of constants, suggest the target class options first and confirm with the user where they should reside.
-    - **AppExtensions**: BuildContext extensions (theme, media query, navigation), String extensions, etc.
+    - **AppExtensions & AppButtonExtensions**: BuildContext extensions (`theme`, `colorScheme`, `textTheme`, navigation, `unfocusKeyboard` via `FocusManager.instance.primaryFocus?.unfocus()`) and themed button builders (`themedElevatedButton`, `themedOutlinedButton`, `themedTextButton` with `copyWith` property overrides).
+    - **AppTextField**: Single reusable M3 input widget (`lib/core/widgets/app_text_field.dart`, wrapping `TextFormField`) inheriting `AppTheme.inputDecorationTheme` for both `Form` and standalone inputs (with `isPassword` visibility toggle, `labelStyle`/`hintStyle`/`decoration` overrides, and keyboard `scrollPadding`).
+    - **AppValidators**: Single centralized validator utility (`lib/core/utils/app_validators.dart`) returning localized `AppLocalizations` messages for all UI text fields (delegating domain password rules to `PasswordPolicy`).
+    - **LoadingOverlay**: Global blocking loading indicator (`lib/core/utils/loading_overlay.dart`, `context.showLoading(message: ...)` / `context.hideLoading()`) with localized action messages instead of placing `CircularProgressIndicator` inside CTA buttons.
+    - **MessageUtils (`status_message.dart`)**: Unified overlay snackbar/toast manager (`context.showSuccess`, `context.showError`, `context.showWarning` in `lib/core/utils/status_message.dart`) enforcing channel deduplication and priority preemption instead of raw `ScaffoldMessenger.showSnackBar`.
 - **MaterialApp Integration**: Wire all theme, localization, and GoRouter configurations directly through `MaterialApp.router`.
 - **Clarification Rule**: If there is ever any doubt, ambiguity, or multiple valid approaches for a utility or feature, **always pause and discuss with the user first** before proceeding.
 

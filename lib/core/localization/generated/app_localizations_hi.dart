@@ -59,6 +59,9 @@ class AppLocalizationsHi extends AppLocalizations {
   String get signUpTitle => 'खाता बनाएं';
 
   @override
+  String get creatingAccount => 'खाता बनाया जा रहा है...';
+
+  @override
   String get signUpSubtitle => 'एक मिनट में वंडरस्टे से जुड़ें।';
 
   @override
@@ -73,10 +76,19 @@ class AppLocalizationsHi extends AppLocalizations {
   String get fullNameLabel => 'पूरा नाम';
 
   @override
+  String get fullNameHint => 'अपना पूरा नाम दर्ज करें';
+
+  @override
   String get emailLabel => 'ईमेल';
 
   @override
+  String get emailHint => 'you@example.com';
+
+  @override
   String get passwordLabel => 'पासवर्ड';
+
+  @override
+  String get passwordHint => 'मज़बूत पासवर्ड बनाएं';
 
   @override
   String get passwordRuleMinLength => '6+ अक्षर';

@@ -20,12 +20,14 @@
 |---|---|
 | `lib/core/constants/` | `AppConstants` (scalar UI/math values only; domain constants get dedicated classes) |
 | `lib/core/di/` | `Injection` (`get_it` composition root) |
-| `lib/core/extensions/` | `BuildContextExtensions`, `StringExtensions`, `AppGlassTheme` (`context.glassTheme`) |
+| `lib/core/extensions/` | `BuildContextExtensions`, `AppButtonExtensions` (`themed*Button`), `AppGlassTheme` (`context.glassTheme`) |
 | `lib/core/localization/` | `AppLocalization` + `flutter_localizations` delegates |
 | `lib/core/network/` | `ApiConfig`, `DioClient`, `ApiException`, `BaseDto`, interceptors (`ApiKey`, `ErrorMapping`, `Logging`, `Retry`) |
 | `lib/core/router/` | `AppRouter`, `AppShell` |
 | `lib/core/storage/` | `PreferencesService`, `SecureStorageService`, `BaseDao` |
 | `lib/core/theme/` | `AppColors`, `AppTextStyles`, `AppTheme` |
+| `lib/core/utils/` | `AppValidators`, `LoadingOverlay`, `MessageUtils` (`status_message.dart`), `OrientationPolicy` |
+| `lib/core/widgets/` | Shared reusable M3 widgets (`AppTextField`) |
 | `lib/features/<feature>/` | `data/` (datasources, DTOs, DAOs, repos), `domain/` (entities, repo contracts), `presentation/` (views, blocs/cubits, widgets) |
 
 ## Key Decisions
@@ -35,6 +37,7 @@
 | 2026-12 | `GoRouter` + `get_it` | Centralizes nested shell tabs, deep linking, and lazy singleton wiring outside widget trees |
 | 2026-12 | Separate `AppGlassTheme` extension | Material 3 `ColorScheme` handles opaque roles cleanly while frosted blur/scrims stay isolated in a `ThemeExtension` |
 | 2026-12 | Scalar-only `AppConstants` | Keeps UI math separate from asset paths, Firestore collection paths, and API endpoints |
+| 2026-12 | Single-class UI primitives (`AppTextField`, `AppValidators`, `AppButtonExtensions`, `LoadingOverlay`, `MessageUtils`) | Centralizes theme overrides, localization-aware validation, blocking action loaders, and priority-preempted feedback |
 | 2026-12 | Secrets via `.env` & `.gitignore` | Runtime keys stay out of VCS using `--dart-define-from-file=.env` and gitignored Firebase config files |
 
 ## Current Focus

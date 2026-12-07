@@ -12,7 +12,7 @@ Follow this exact 4-step pipeline for every screen request:
    - **Refactor Mode (File Exists):** Open the target view under `lib/features/<feature>/presentation/` and trace its widget hierarchy, controllers, `BLoC`/`Cubit` bindings, and `GoRouter` calls.
    - **Greenfield Mode (New Screen):** Create the view under `lib/features/<feature>/presentation/views/`, wire its `BLoC`/`Cubit`, and register the route in `lib/core/router/app_router.dart` (and `AppShell` if part of main tabs).
 2. **Audit Project Capabilities:**
-   - Reuse `AppTheme`, `AppColors`, `AppTextStyles`, `AppGlassTheme` (`context.glassTheme`), `AppConstants`, `BuildContextExtensions` (`lib/core/extensions/app_extensions.dart`), and `AppLocalization` (`lib/core/localization/app_localization.dart`).
+   - Reuse `AppTheme`, `AppColors`, `AppTextStyles`, `AppGlassTheme` (`context.glassTheme`), `AppConstants`, `AppTextField` (`lib/core/widgets/app_text_field.dart`), `AppButtonExtensions` (`lib/core/extensions/app_button_extensions.dart`), `AppValidators` (`lib/core/utils/app_validators.dart`), `LoadingOverlay`, `MessageUtils` (`lib/core/utils/status_message.dart`), `BuildContextExtensions` (`lib/core/extensions/app_extensions.dart`), and `AppLocalization` (`lib/core/localization/app_localization.dart`).
    - Identify `BLoC`/`Cubit` or local `ValueNotifier` bindings used by the screen.
 3. **Identify Preservation Targets (Refactor Mode):** List all callbacks, `GoRouter` calls, controllers, and state logic that must remain untouched.
 
@@ -25,8 +25,8 @@ Map the screen against the read-only schema in `skills/adaptive-flutter-screen/t
 5. **Extra-Large (`width >= 1600 && height > 550`):** Max-width centered layout container with persistent navigation drawer + multi-pane workspace.
 
 ## Step 3: Modular & Commented Code Implementation
-1. **Modularize:** Split large trees into `const`-friendly `StatelessWidget`s inside `lib/features/<feature>/presentation/widgets/`.
-2. **Apply Constants, Glass Tokens & Scroll Safety:** Use `AppConstants` scalars, `context.glassTheme` (`photoScrim`, `onPhoto`, `glassSurface`), and `SingleChildScrollView` / `CustomScrollView` for short viewports and keyboards.
+1. **Modularize:** Split large trees into focused, acyclic widgets inside `lib/features/<feature>/presentation/widgets/` (`Screen -> Widgets`, never importing the screen back into its widgets), reusing `AppTextField` and `AppButtonExtensions`.
+2. **Apply Constants, Glass Tokens & Scroll Safety:** Use `AppConstants` scalars, `context.glassTheme` (`photoScrim`, `onPhoto`, `glassSurface`), and `SingleChildScrollView` / `CustomScrollView` (keeping default `ScrollViewKeyboardDismissBehavior.manual` + tap-outside `context.unfocusKeyboard()` on forms) for short viewports and soft keyboards.
 3. **Wire State Narrowly:** Trigger actions with `context.read<B>()` and rebuild narrowly with `BlocSelector` / `BlocBuilder` / `ValueListenableBuilder`.
 4. **Document in Code:** Add concise Dartdoc (`///`) on public screens/widgets and inline comments (`// ...`) above breakpoint branches, scroll wrappers, and state selectors.
 
@@ -36,5 +36,5 @@ Map the screen against the read-only schema in `skills/adaptive-flutter-screen/t
    - [ ] Business logic, `BLoC`/`Cubit`, controllers, and `AppRouter` preserved.
    - [ ] `templates/adaptive-screen-blueprint-design.md` NOT overwritten.
    - [ ] `width < 600 || height <= 550` handled with zero overflow.
-   - [ ] `AppTheme`, `AppGlassTheme`, `AppConstants`, and `AppLocalization` reused.
+   - [ ] `AppTheme`, `AppGlassTheme`, `AppConstants`, `AppLocalization`, and shared core primitives (`AppTextField`, `AppButtonExtensions`, `AppValidators`, `LoadingOverlay`, `status_message.dart`) reused.
 3. Summarize responsive changes and stop for review.
