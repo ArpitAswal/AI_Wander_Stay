@@ -1,4 +1,5 @@
 import 'package:wanderstay/features/auth/domain/entities/auth_user.dart';
+import 'package:wanderstay/features/auth/domain/entities/sign_in_params.dart';
 import 'package:wanderstay/features/auth/domain/entities/sign_up_params.dart';
 
 /// Domain contract for authentication and session lifecycle operations.
@@ -9,11 +10,8 @@ abstract interface class AuthRepository {
   /// Synchronous snapshot of the currently signed-in user, or `null`.
   AuthUser? get currentUser;
 
-  /// Signs in an existing user with [email] and [password].
-  Future<AuthUser> signInWithEmail({
-    required String email,
-    required String password,
-  });
+  /// Signs in an existing user with [params].
+  Future<AuthUser> signInWithEmail(SignInParams params);
 
   /// Creates a new user account with [params], sets display name, syncs the
   /// Firestore profile document, sends verification email, and reloads user.

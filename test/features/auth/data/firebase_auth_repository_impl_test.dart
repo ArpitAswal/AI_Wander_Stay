@@ -10,6 +10,7 @@ import 'package:wanderstay/features/auth/data/mappers/firebase_user_mapper.dart'
 import 'package:wanderstay/features/auth/data/models/user_profile_dto.dart';
 import 'package:wanderstay/features/auth/data/repositories/firebase_auth_repository_impl.dart';
 import 'package:wanderstay/features/auth/domain/entities/auth_user.dart';
+import 'package:wanderstay/features/auth/domain/entities/sign_in_params.dart';
 import 'package:wanderstay/features/auth/domain/entities/sign_up_params.dart';
 import 'package:wanderstay/features/auth/domain/failures/auth_exception.dart';
 import 'package:wanderstay/features/auth/domain/rules/password_policy.dart';
@@ -81,6 +82,18 @@ void main() {
       expect(params.name, 'Alex Rivera');
       expect(params.email, 'alex@example.com');
       expect(params.toString(), isNot(contains('SecretPassword1!')));
+    });
+
+    test(
+        'SignInParams trims+lowercases email, preserves password, hides password',
+        () {
+      final SignInParams params = SignInParams(
+        email: '  Alex@Example.COM ',
+        password: ' Secret Password ',
+      );
+      expect(params.email, 'alex@example.com');
+      expect(params.password, ' Secret Password ');
+      expect(params.toString(), isNot(contains('Secret Password')));
     });
   });
 
@@ -213,8 +226,10 @@ void main() {
 
       await expectLater(
         () => repository.signInWithEmail(
-          email: 'alex@example.com',
-          password: 'bad',
+          SignInParams(
+            email: 'alex@example.com',
+            password: 'bad',
+          ),
         ),
         throwsA(isA<InvalidCredentialsAuthException>()),
       );

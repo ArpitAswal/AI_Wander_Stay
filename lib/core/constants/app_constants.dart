@@ -185,4 +185,11 @@ abstract final class AppConstants {
 
   /// Standard Material 3 icon glyph size (`24.0`) for `IconButton` and nav icons.
   static const double defaultIconSize = 24.0;
+
+  // ---------------------------------------------------------------------------
+  // Support & Contact
+  // ---------------------------------------------------------------------------
+
+  /// Placeholder support email shown when users need assistance with disabled accounts.
+  static const String supportEmail = 'support@wanderstay.app';
 }

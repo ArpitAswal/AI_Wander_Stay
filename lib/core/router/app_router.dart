@@ -8,6 +8,7 @@ import 'package:wanderstay/core/router/app_route_guard.dart';
 import 'package:wanderstay/core/router/app_routes.dart';
 import 'package:wanderstay/core/router/app_shell.dart';
 import 'package:wanderstay/core/router/session_refresh_listenable.dart';
+import 'package:wanderstay/core/router/transitions/app_navigation_options.dart';
 import 'package:wanderstay/core/router/transitions/app_transition.dart';
 import 'package:wanderstay/core/router/transitions/app_transition_page_builder.dart';
 import 'package:wanderstay/core/storage/preferences_service.dart';
@@ -97,7 +98,11 @@ abstract final class AppRouter {
           pageBuilder: (BuildContext context, GoRouterState state) =>
               AppTransitionPageBuilder.build<void>(
             state: state,
-            child: const AuthScreen(),
+            child: AuthScreen(
+              redirectFrom: AppRoutes.validateRedirectTarget(
+                state.uri.queryParameters[AppRoutes.fromQueryParam],
+              ),
+            ),
           ),
         ),
         GoRoute(
@@ -106,7 +111,12 @@ abstract final class AppRouter {
           pageBuilder: (BuildContext context, GoRouterState state) =>
               AppTransitionPageBuilder.build<void>(
             state: state,
-            child: const SignInScreen(),
+            child: SignInScreen(
+              initialEmail: AppNavigationOptions.payloadOf<String>(state),
+              redirectFrom: AppRoutes.validateRedirectTarget(
+                state.uri.queryParameters[AppRoutes.fromQueryParam],
+              ),
+            ),
             defaultTransition:
                 const AppSlideTransition(AppSlideDirection.fromRight),
           ),
@@ -117,7 +127,11 @@ abstract final class AppRouter {
           pageBuilder: (BuildContext context, GoRouterState state) =>
               AppTransitionPageBuilder.build<void>(
             state: state,
-            child: const SignUpScreen(),
+            child: SignUpScreen(
+              redirectFrom: AppRoutes.validateRedirectTarget(
+                state.uri.queryParameters[AppRoutes.fromQueryParam],
+              ),
+            ),
             defaultTransition:
                 const AppSlideTransition(AppSlideDirection.fromRight),
           ),

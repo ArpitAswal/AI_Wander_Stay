@@ -7,10 +7,12 @@ import 'package:wanderstay/core/router/app_navigator.dart';
 import 'package:wanderstay/core/router/app_router.dart';
 import 'package:wanderstay/core/router/go_router_app_navigator.dart';
 import 'package:wanderstay/core/storage/preferences_service.dart';
+import 'package:wanderstay/core/storage/secure_storage_service.dart';
 import 'package:wanderstay/features/auth/data/datasources/firestore_user_dao.dart';
 import 'package:wanderstay/features/auth/data/repositories/firebase_auth_repository_impl.dart';
 import 'package:wanderstay/features/auth/domain/repositories/auth_repository.dart';
 import 'package:wanderstay/features/auth/presentation/viewmodels/session_cubit.dart';
+import 'package:wanderstay/features/auth/presentation/viewmodels/sign_in_cubit.dart';
 import 'package:wanderstay/features/auth/presentation/viewmodels/sign_up_cubit.dart';
 import 'package:wanderstay/features/onboarding/data/repositories/onboarding_repository_impl.dart';
 import 'package:wanderstay/features/onboarding/domain/repositories/onboarding_repository.dart';
@@ -33,6 +35,12 @@ abstract final class Injection {
       final PreferencesService preferencesService =
           await PreferencesService.init();
       getIt.registerSingleton<PreferencesService>(preferencesService);
+    }
+
+    if (!getIt.isRegistered<SecureStorageService>()) {
+      getIt.registerLazySingleton<SecureStorageService>(
+        SecureStorageService.new,
+      );
     }
 
     _registerAuth(authRepository: authRepository);
@@ -95,6 +103,17 @@ abstract final class Injection {
         SessionCubit(
           getIt<AuthRepository>(),
           getIt<PreferencesService>(),
+        ),
+      );
+    }
+
+    if (!getIt.isRegistered<SignInCubit>()) {
+      getIt.registerFactory<SignInCubit>(
+        () => SignInCubit(
+          getIt<AuthRepository>(),
+          getIt<SessionCubit>(),
+          preferencesService: getIt<PreferencesService>(),
+          secureStorageService: getIt<SecureStorageService>(),
         ),
       );
     }

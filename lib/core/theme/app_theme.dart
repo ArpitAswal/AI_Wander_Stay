@@ -174,8 +174,8 @@ abstract final class AppTheme {
         labelStyle: AppTextStyles.bodyMedium
             .copyWith(color: colorScheme.onSurfaceVariant),
         errorStyle: AppTextStyles.bodySmall.copyWith(color: colorScheme.error),
-        floatingLabelStyle:
-            AppTextStyles.bodySmall.copyWith(color: colorScheme.primary, fontWeight: FontWeight.w500),
+        floatingLabelStyle: AppTextStyles.bodySmall
+            .copyWith(color: colorScheme.primary, fontWeight: FontWeight.w500),
         prefixIconColor: colorScheme.onSurfaceVariant,
         suffixIconColor: colorScheme.onSurfaceVariant,
         contentPadding: const EdgeInsets.symmetric(

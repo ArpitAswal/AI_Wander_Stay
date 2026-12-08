@@ -16,7 +16,10 @@ import 'package:wanderstay/features/auth/presentation/widgets/auth_glass_card.da
 /// guest browsing ([AppRouteNames.explore] or popping when pushed modally).
 class AuthScreen extends StatelessWidget {
   /// Creates the [AuthScreen].
-  const AuthScreen({super.key});
+  const AuthScreen({this.redirectFrom, super.key});
+
+  /// Optional validated destination preserved when opening sign-in or sign-up.
+  final String? redirectFrom;
 
   static const double _cardMaxWidth = 440.0;
   static const double _tabletCardMaxWidth = 380.0;
@@ -26,12 +29,23 @@ class AuthScreen extends StatelessWidget {
   static const int _brandPaneFlex = 1;
   static const int _cardPaneFlex = 1;
 
+  Map<String, dynamic> get _fromQuery =>
+      (redirectFrom != null && redirectFrom!.isNotEmpty)
+          ? <String, dynamic>{AppRoutes.fromQueryParam: redirectFrom}
+          : const <String, dynamic>{};
+
   void _continueWithEmail(BuildContext context) {
-    context.appNavigator.push<void>(AppRouteNames.signIn);
+    context.appNavigator.push<void>(
+      AppRouteNames.signIn,
+      queryParameters: _fromQuery,
+    );
   }
 
   void _createAccount(BuildContext context) {
-    context.appNavigator.push<void>(AppRouteNames.signUp);
+    context.appNavigator.push<void>(
+      AppRouteNames.signUp,
+      queryParameters: _fromQuery,
+    );
   }
 
   void _continueAsGuest(BuildContext context) {

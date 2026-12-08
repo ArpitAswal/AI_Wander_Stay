@@ -115,7 +115,51 @@ class AppLocalizationsHi extends AppLocalizations {
   String get emailInvalidError => 'मान्य ईमेल पता दर्ज करें।';
 
   @override
+  String get passwordRequiredError => 'अपना पासवर्ड दर्ज करें।';
+
+  @override
   String get passwordInvalidError => 'ऊपर दिए गए सभी पासवर्ड नियम पूरे करें।';
+
+  @override
+  String get signInSubtitle =>
+      'वापसी पर स्वागत है। सहेजे गए ठहरने के स्थान और बुकिंग देखने के लिए साइन इन करें।';
+
+  @override
+  String get signInSecurityNote =>
+      'आपका सत्र और सहेजे गए क्रेडेंशियल डिवाइस पर एन्क्रिप्टेड रहते हैं।';
+
+  @override
+  String get loggingIn => 'लॉग इन हो रहा है...';
+
+  @override
+  String get signInHeroTagline => 'जहां आपने छोड़ा था, वहीं से जारी रखें।';
+
+  @override
+  String get signInHeroBody =>
+      'सहेजे गए विला, आगामी बुकिंग और होस्ट के साथ त्वरित चैट तक पहुंचें।';
+
+  @override
+  String get signInBookingContextChip => 'बुकिंग जारी रखने के लिए लॉग इन करें';
+
+  @override
+  String get rememberMe => 'मुझे याद रखें';
+
+  @override
+  String get forgotPassword => 'पासवर्ड भूल गए?';
+
+  @override
+  String get newHerePrompt => 'यहां नए हैं?';
+
+  @override
+  String get signUpAction => 'साइन अप करें';
+
+  @override
+  String get contactSupport => 'सहायता से संपर्क करें';
+
+  @override
+  String disabledAccountSupportMessage(String email) {
+    return 'यह खाता अक्षम कर दिया गया है। सहायता के लिए $email पर संपर्क करें।';
+  }
 
   @override
   String get legalPrefix => 'जारी रखने पर आप हमारी ';

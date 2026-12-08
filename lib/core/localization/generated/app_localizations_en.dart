@@ -113,7 +113,51 @@ class AppLocalizationsEn extends AppLocalizations {
   String get emailInvalidError => 'Enter a valid email address.';
 
   @override
+  String get passwordRequiredError => 'Enter your password.';
+
+  @override
   String get passwordInvalidError => 'Meet all password requirements above.';
+
+  @override
+  String get signInSubtitle =>
+      'Welcome back. Sign in to view saved stays and bookings.';
+
+  @override
+  String get signInSecurityNote =>
+      'Your session and saved credentials are encrypted on device.';
+
+  @override
+  String get loggingIn => 'Logging in...';
+
+  @override
+  String get signInHeroTagline => 'Pick up right where you left off.';
+
+  @override
+  String get signInHeroBody =>
+      'Access saved villas, upcoming reservations, and instant messaging with hosts.';
+
+  @override
+  String get signInBookingContextChip => 'Log in to continue booking';
+
+  @override
+  String get rememberMe => 'Remember me';
+
+  @override
+  String get forgotPassword => 'Forgot password?';
+
+  @override
+  String get newHerePrompt => 'New here?';
+
+  @override
+  String get signUpAction => 'Sign up';
+
+  @override
+  String get contactSupport => 'Contact support';
+
+  @override
+  String disabledAccountSupportMessage(String email) {
+    return 'This account has been disabled. Contact $email for help.';
+  }
 
   @override
   String get legalPrefix => 'By continuing you agree to the ';

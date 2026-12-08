@@ -290,11 +290,89 @@ abstract class AppLocalizations {
   /// **'Enter a valid email address.'**
   String get emailInvalidError;
 
+  /// No description provided for @passwordRequiredError.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your password.'**
+  String get passwordRequiredError;
+
   /// No description provided for @passwordInvalidError.
   ///
   /// In en, this message translates to:
   /// **'Meet all password requirements above.'**
   String get passwordInvalidError;
+
+  /// No description provided for @signInSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome back. Sign in to view saved stays and bookings.'**
+  String get signInSubtitle;
+
+  /// No description provided for @signInSecurityNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Your session and saved credentials are encrypted on device.'**
+  String get signInSecurityNote;
+
+  /// No description provided for @loggingIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Logging in...'**
+  String get loggingIn;
+
+  /// No description provided for @signInHeroTagline.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick up right where you left off.'**
+  String get signInHeroTagline;
+
+  /// No description provided for @signInHeroBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Access saved villas, upcoming reservations, and instant messaging with hosts.'**
+  String get signInHeroBody;
+
+  /// No description provided for @signInBookingContextChip.
+  ///
+  /// In en, this message translates to:
+  /// **'Log in to continue booking'**
+  String get signInBookingContextChip;
+
+  /// No description provided for @rememberMe.
+  ///
+  /// In en, this message translates to:
+  /// **'Remember me'**
+  String get rememberMe;
+
+  /// No description provided for @forgotPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Forgot password?'**
+  String get forgotPassword;
+
+  /// No description provided for @newHerePrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'New here?'**
+  String get newHerePrompt;
+
+  /// No description provided for @signUpAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign up'**
+  String get signUpAction;
+
+  /// No description provided for @contactSupport.
+  ///
+  /// In en, this message translates to:
+  /// **'Contact support'**
+  String get contactSupport;
+
+  /// Error notification shown when signing in to a disabled account
+  ///
+  /// In en, this message translates to:
+  /// **'This account has been disabled. Contact {email} for help.'**
+  String disabledAccountSupportMessage(String email);
 
   /// No description provided for @legalPrefix.
   ///

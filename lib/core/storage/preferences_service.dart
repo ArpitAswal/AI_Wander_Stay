@@ -11,6 +11,8 @@ class PreferencesService {
   PreferencesService(this._preferences);
 
   static const String _onboardingCompletedKey = 'onboarding_completed';
+  static const String _rememberMeKey = 'remember_me';
+  static const String _rememberedEmailKey = 'remembered_email';
 
   final SharedPreferences _preferences;
 
@@ -35,4 +37,36 @@ class PreferencesService {
   /// Persists [value] for the onboarding completion flag.
   Future<bool> setOnboardingCompleted(bool value) =>
       _preferences.setBool(_onboardingCompletedKey, value);
+
+  /// Whether the user opted in to remembering their sign-in credentials.
+  bool get rememberMe {
+    try {
+      return _preferences.getBool(_rememberMeKey) ?? false;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  /// Persists [value] for the "Remember me" toggle.
+  Future<bool> setRememberMe(bool value) =>
+      _preferences.setBool(_rememberMeKey, value);
+
+  /// Saved lowercase email address from the last "Remember me" login, or `null`.
+  String? get rememberedEmail {
+    try {
+      final String? value = _preferences.getString(_rememberedEmailKey);
+      return (value == null || value.isEmpty) ? null : value;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// Persists or clears the remembered email address.
+  Future<bool> setRememberedEmail(String? value) {
+    final String normalized = value?.trim().toLowerCase() ?? '';
+    if (normalized.isEmpty) {
+      return _preferences.remove(_rememberedEmailKey);
+    }
+    return _preferences.setString(_rememberedEmailKey, normalized);
+  }
 }

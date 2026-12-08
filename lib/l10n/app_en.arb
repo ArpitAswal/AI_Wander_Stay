@@ -87,7 +87,29 @@
   "nameRequiredError": "Enter your full name.",
   "emailRequiredError": "Enter your email address.",
   "emailInvalidError": "Enter a valid email address.",
+  "passwordRequiredError": "Enter your password.",
   "passwordInvalidError": "Meet all password requirements above.",
+  "signInSubtitle": "Welcome back. Sign in to view saved stays and bookings.",
+  "signInSecurityNote": "Your session and saved credentials are encrypted on device.",
+  "loggingIn": "Logging in...",
+  "signInHeroTagline": "Pick up right where you left off.",
+  "signInHeroBody": "Access saved villas, upcoming reservations, and instant messaging with hosts.",
+  "signInBookingContextChip": "Log in to continue booking",
+  "rememberMe": "Remember me",
+  "forgotPassword": "Forgot password?",
+  "newHerePrompt": "New here?",
+  "signUpAction": "Sign up",
+  "contactSupport": "Contact support",
+  "disabledAccountSupportMessage": "This account has been disabled. Contact {email} for help.",
+  "@disabledAccountSupportMessage": {
+    "description": "Error notification shown when signing in to a disabled account",
+    "placeholders": {
+      "email": {
+        "type": "String",
+        "example": "support@wanderstay.app"
+      }
+    }
+  },
   "legalPrefix": "By continuing you agree to the ",
   "termsOfService": "Terms",
   "legalAnd": " and ",

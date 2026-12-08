@@ -36,4 +36,6 @@ abstract final class AppAssets {
 
   /// Hero illustration for sign-up screen.
   static const String signUpHero = 'assets/app_images/signUp_hero.png';
+
+  static const String signInHero = 'assets/app_images/signIn_hero.png';
 }

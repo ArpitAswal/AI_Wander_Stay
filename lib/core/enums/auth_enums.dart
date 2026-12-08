@@ -61,3 +61,18 @@ enum SignUpStatus {
   /// Submission succeeded; navigation is handled by `AppRouteGuard`.
   success,
 }
+
+/// Submission lifecycle states exposed by `SignInCubit`.
+enum SignInStatus {
+  /// Waiting for user input.
+  idle,
+
+  /// Authentication request in flight (fields and submit button disabled).
+  submitting,
+
+  /// Submission failed with an email error or banner message.
+  failure,
+
+  /// Submission succeeded; navigation is handled by `AppRouteGuard`.
+  success,
+}

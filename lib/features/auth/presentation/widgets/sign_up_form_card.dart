@@ -9,7 +9,9 @@ import 'package:wanderstay/core/localization/app_localization.dart';
 import 'package:wanderstay/core/widgets/app_text_field.dart';
 import 'package:wanderstay/features/auth/presentation/viewmodels/sign_up_cubit.dart';
 import 'package:wanderstay/features/auth/presentation/viewmodels/sign_up_state.dart';
+import 'package:wanderstay/features/auth/presentation/widgets/auth_error_banner.dart';
 import 'package:wanderstay/features/auth/presentation/widgets/password_strength_checklist.dart';
+import 'package:wanderstay/features/auth/presentation/widgets/social_auth_button.dart';
 
 /// Registration form card rendered inside [SignUpScreen].
 ///
@@ -37,6 +39,7 @@ class SignUpFormCard extends StatelessWidget {
     required this.onSubmit,
     required this.onGoogleTap,
     required this.onGoToSignIn,
+    this.onGoToSignInWithEmail,
     this.isTablet = false,
     this.isCompactShort = false,
     super.key,
@@ -95,6 +98,9 @@ class SignUpFormCard extends StatelessWidget {
 
   /// Triggered when navigating to the login screen.
   final VoidCallback onGoToSignIn;
+
+  /// Triggered from `emailAlreadyInUse` to navigate with the typed email prefilled.
+  final VoidCallback? onGoToSignInWithEmail;
 
   /// Enables tablet typography scale and spacing.
   final bool isTablet;
@@ -176,7 +182,8 @@ class SignUpFormCard extends StatelessWidget {
               Align(
                 alignment: AlignmentDirectional.centerEnd,
                 child: context.themedTextButton(
-                  onPressed: enabled ? onGoToSignIn : null,
+                  onPressed:
+                      enabled ? (onGoToSignInWithEmail ?? onGoToSignIn) : null,
                   label: l10n.logIn,
                 ),
               ),
@@ -200,10 +207,10 @@ class SignUpFormCard extends StatelessWidget {
             PasswordStrengthChecklist(passwordController: passwordController),
             if (state.bannerMessage != null) ...<Widget>[
               SizedBox(height: fieldGap),
-              _ErrorBanner(
+              AuthErrorBanner(
                 message: state.bannerMessage!,
-                retryLabel: state.isRetryable ? l10n.retry : null,
-                onRetry: state.isRetryable && enabled ? onSubmit : null,
+                actionLabel: state.isRetryable ? l10n.retry : null,
+                onAction: state.isRetryable && enabled ? onSubmit : null,
               ),
             ],
             SizedBox(
@@ -267,7 +274,8 @@ class SignUpFormCard extends StatelessWidget {
             ),
             SizedBox(height: fieldGap),
             // Phase 3 will wire native Google Sign-In; shows coming-soon feedback.
-            _GoogleSignUpButton(
+            SocialAuthButton(
+              assetPath: AppAssets.googleLogo,
               label: l10n.continueWithGoogle,
               onPressed: enabled ? onGoogleTap : null,
             ),
@@ -285,104 +293,15 @@ class SignUpFormCard extends StatelessWidget {
                 context.themedTextButton(
                   onPressed: enabled ? onGoToSignIn : null,
                   label: l10n.logIn,
-                  style: context.theme.textButtonTheme.style?.copyWith(
-                    padding: const WidgetStatePropertyAll<EdgeInsetsGeometry>(
-                      EdgeInsets.symmetric(
-                        horizontal: AppConstants.itemSpacing,
-                        vertical: AppConstants.itemSpacing / 2,
-                      ),
-                    ),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppConstants.itemSpacing,
+                    vertical: AppConstants.itemSpacing / 2,
                   ),
                 ),
               ],
             ),
           ],
         ),
-      ),
-    );
-  }
-}
-
-class _GoogleSignUpButton extends StatelessWidget {
-  const _GoogleSignUpButton({
-    required this.label,
-    required this.onPressed,
-  });
-
-  static const double _iconSize = 20.0;
-
-  final String label;
-  final VoidCallback? onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    return context.themedOutlinedButton(
-      onPressed: onPressed,
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        mainAxisSize: MainAxisSize.min,
-        children: <Widget>[
-          Image.asset(
-            AppAssets.googleLogo,
-            width: _iconSize,
-            height: _iconSize,
-            excludeFromSemantics: true,
-          ),
-          const SizedBox(width: AppConstants.itemSpacing * 1.25),
-          Flexible(
-            child: Text(
-              label,
-              overflow: TextOverflow.ellipsis,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _ErrorBanner extends StatelessWidget {
-  const _ErrorBanner({
-    required this.message,
-    this.retryLabel,
-    this.onRetry,
-  });
-
-  final String message;
-  final String? retryLabel;
-  final VoidCallback? onRetry;
-
-  @override
-  Widget build(BuildContext context) {
-    final ColorScheme scheme = context.colorScheme;
-
-    return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppConstants.sectionSpacing,
-        vertical: AppConstants.itemSpacing,
-      ),
-      decoration: BoxDecoration(
-        color: scheme.errorContainer,
-        borderRadius: BorderRadius.circular(AppConstants.snackBarRadius),
-      ),
-      child: Row(
-        children: <Widget>[
-          Icon(Icons.error_outline, color: scheme.onErrorContainer, size: 20),
-          const SizedBox(width: AppConstants.itemSpacing),
-          Expanded(
-            child: Text(
-              message,
-              style: context.textTheme.bodySmall?.copyWith(
-                color: scheme.onErrorContainer,
-              ),
-            ),
-          ),
-          if (retryLabel != null && onRetry != null)
-            context.themedTextButton(
-              onPressed: onRetry,
-              label: retryLabel!,
-            ),
-        ],
       ),
     );
   }

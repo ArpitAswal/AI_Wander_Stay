@@ -31,7 +31,11 @@ void main() {
 
       expect(
         AppValidators.password('', l10n, requirePolicy: false),
-        l10n.passwordInvalidError,
+        l10n.passwordRequiredError,
+      );
+      expect(
+        AppValidators.password('   ', l10n, requirePolicy: false),
+        isNull,
       );
       expect(
         AppValidators.password('anypass', l10n, requirePolicy: false),

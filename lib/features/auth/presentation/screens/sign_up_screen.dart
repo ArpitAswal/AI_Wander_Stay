@@ -17,6 +17,7 @@ import 'package:wanderstay/core/utils/status_message.dart';
 import 'package:wanderstay/features/auth/domain/entities/sign_up_params.dart';
 import 'package:wanderstay/features/auth/presentation/viewmodels/sign_up_cubit.dart';
 import 'package:wanderstay/features/auth/presentation/viewmodels/sign_up_state.dart';
+import 'package:wanderstay/features/auth/presentation/widgets/auth_back_button.dart';
 import 'package:wanderstay/features/auth/presentation/widgets/auth_brand_header.dart';
 import 'package:wanderstay/features/auth/presentation/widgets/auth_glass_card.dart';
 import 'package:wanderstay/features/auth/presentation/widgets/sign_up_form_card.dart';
@@ -29,19 +30,24 @@ import 'package:wanderstay/features/auth/presentation/widgets/sign_up_form_card.
 /// `SessionCubit` + `AppRouteGuard` (`/auth/sign-up` -> `/verify-email`).
 class SignUpScreen extends StatelessWidget {
   /// Creates the [SignUpScreen].
-  const SignUpScreen({super.key});
+  const SignUpScreen({this.redirectFrom, super.key});
+
+  /// Optional validated destination preserved when switching to sign-in.
+  final String? redirectFrom;
 
   @override
   Widget build(BuildContext context) {
     return BlocProvider<SignUpCubit>(
       create: (_) => Injection.getIt<SignUpCubit>(),
-      child: const _SignUpView(),
+      child: _SignUpView(redirectFrom: redirectFrom),
     );
   }
 }
 
 class _SignUpView extends StatefulWidget {
-  const _SignUpView();
+  const _SignUpView({this.redirectFrom});
+
+  final String? redirectFrom;
 
   @override
   State<_SignUpView> createState() => _SignUpViewState();
@@ -119,9 +125,18 @@ class _SignUpViewState extends State<_SignUpView> {
     }
   }
 
-  void _goToSignIn() {
+  void _goToSignIn({bool prefillEmail = false}) {
     _clearFieldFocus();
-    context.appNavigator.pushReplacement<void>(AppRouteNames.signIn);
+    final String? from = widget.redirectFrom;
+    final String trimmedEmail = _emailController.text.trim().toLowerCase();
+    context.appNavigator.pushReplacement<void>(
+      AppRouteNames.signIn,
+      transition: const AppFadeTransition(),
+      payload: prefillEmail && trimmedEmail.isNotEmpty ? trimmedEmail : null,
+      queryParameters: (from != null && from.isNotEmpty)
+          ? <String, dynamic>{AppRoutes.fromQueryParam: from}
+          : const <String, dynamic>{},
+    );
   }
 
   void _onGoogleTap(AppLocalizations l10n) {
@@ -180,7 +195,8 @@ class _SignUpViewState extends State<_SignUpView> {
       validatePassword: (String? v) => AppValidators.password(v, l10n),
       onSubmit: () => _onSubmit(l10n),
       onGoogleTap: () => _onGoogleTap(l10n),
-      onGoToSignIn: _goToSignIn,
+      onGoToSignIn: () => _goToSignIn(),
+      onGoToSignInWithEmail: () => _goToSignIn(prefillEmail: true),
       isTablet: isTablet,
       isCompactShort: isCompactShort,
     );
@@ -273,7 +289,7 @@ class _SignUpViewState extends State<_SignUpView> {
                     SafeArea(
                       child: Padding(
                         padding: const EdgeInsets.all(AppConstants.itemSpacing),
-                        child: _BackButton(onPressed: _handleBack),
+                        child: AuthBackButton(onPressed: _handleBack),
                       ),
                     ),
                   ],
@@ -357,7 +373,7 @@ class _SignUpViewState extends State<_SignUpView> {
                       PositionedDirectional(
                         top: AppConstants.itemSpacing,
                         start: AppConstants.itemSpacing,
-                        child: _BackButton(onPressed: _handleBack),
+                        child: AuthBackButton(onPressed: _handleBack),
                       ),
                     ],
                   ),
@@ -389,7 +405,7 @@ class _SignUpViewState extends State<_SignUpView> {
                       ),
                       child: Align(
                         alignment: AlignmentDirectional.centerStart,
-                        child: _BackButton(onPressed: _handleBack),
+                        child: AuthBackButton(onPressed: _handleBack),
                       ),
                     ),
                     Expanded(
@@ -456,31 +472,6 @@ class _SignUpViewState extends State<_SignUpView> {
   }
 }
 
-class _BackButton extends StatelessWidget {
-  const _BackButton({required this.onPressed});
-
-  final VoidCallback onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    final ColorScheme scheme = context.colorScheme;
-
-    return IconButton(
-      onPressed: onPressed,
-      icon: const Icon(Icons.arrow_back),
-      tooltip: MaterialLocalizations.of(context).backButtonTooltip,
-      constraints: const BoxConstraints(
-        minWidth: AppConstants.minTapTargetSize,
-        minHeight: AppConstants.minTapTargetSize,
-      ),
-      style: IconButton.styleFrom(
-        backgroundColor: scheme.surfaceContainerLowest.withValues(alpha: 0.65),
-        foregroundColor: scheme.onSurface,
-      ),
-    );
-  }
-}
-
 class _LandscapeBrandPane extends StatelessWidget {
   const _LandscapeBrandPane({required this.l10n});
 
@@ -494,7 +485,7 @@ class _LandscapeBrandPane extends StatelessWidget {
       fit: StackFit.expand,
       children: <Widget>[
         Image.asset(
-          AppAssets.signUpHero,
+          context.isDark ? AppAssets.signInHero : AppAssets.signUpHero,
           fit: BoxFit.cover,
         ),
         DecoratedBox(

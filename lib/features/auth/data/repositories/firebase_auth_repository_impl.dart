@@ -4,6 +4,7 @@ import 'package:wanderstay/features/auth/data/datasources/firestore_user_dao.dar
 import 'package:wanderstay/features/auth/data/mappers/firebase_user_mapper.dart';
 import 'package:wanderstay/features/auth/data/models/user_profile_dto.dart';
 import 'package:wanderstay/features/auth/domain/entities/auth_user.dart';
+import 'package:wanderstay/features/auth/domain/entities/sign_in_params.dart';
 import 'package:wanderstay/features/auth/domain/entities/sign_up_params.dart';
 import 'package:wanderstay/features/auth/domain/failures/auth_exception.dart';
 import 'package:wanderstay/features/auth/domain/repositories/auth_repository.dart';
@@ -29,15 +30,12 @@ final class FirebaseAuthRepositoryImpl implements AuthRepository {
       FirebaseUserMapper.toDomain(_firebaseAuth.currentUser);
 
   @override
-  Future<AuthUser> signInWithEmail({
-    required String email,
-    required String password,
-  }) async {
+  Future<AuthUser> signInWithEmail(SignInParams params) async {
     try {
       final UserCredential credential =
           await _firebaseAuth.signInWithEmailAndPassword(
-        email: email.trim().toLowerCase(),
-        password: password,
+        email: params.email,
+        password: params.password,
       );
       final AuthUser? user = FirebaseUserMapper.toDomain(credential.user);
       if (user == null) throw const UnknownAuthException();

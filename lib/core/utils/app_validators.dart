@@ -41,7 +41,7 @@ abstract final class AppValidators {
   }) {
     final String raw = value ?? '';
     if (!requirePolicy) {
-      return raw.isEmpty ? l10n.passwordInvalidError : null;
+      return raw.isEmpty ? l10n.passwordRequiredError : null;
     }
     if (!PasswordPolicy.evaluate(raw).isValid) {
       return l10n.passwordInvalidError;

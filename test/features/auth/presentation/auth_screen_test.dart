@@ -15,6 +15,7 @@ import 'package:wanderstay/core/theme/app_theme.dart';
 import 'package:wanderstay/features/auth/domain/entities/auth_user.dart';
 import 'package:wanderstay/features/auth/domain/repositories/auth_repository.dart';
 import 'package:wanderstay/features/auth/presentation/viewmodels/session_cubit.dart';
+import 'package:wanderstay/features/auth/presentation/viewmodels/sign_in_cubit.dart';
 import 'package:wanderstay/features/auth/presentation/viewmodels/sign_up_cubit.dart';
 
 class _MockAuthRepository extends Mock implements AuthRepository {}
@@ -51,6 +52,9 @@ void main() {
     Injection.getIt.registerSingleton<PreferencesService>(mockPrefs);
     Injection.getIt.registerSingleton<AuthRepository>(mockAuth);
     Injection.getIt.registerSingleton<SessionCubit>(sessionCubit);
+    Injection.getIt.registerFactory<SignInCubit>(
+      () => SignInCubit(mockAuth, sessionCubit),
+    );
     Injection.getIt.registerFactory<SignUpCubit>(
       () => SignUpCubit(mockAuth, sessionCubit),
     );
@@ -218,14 +222,17 @@ void main() {
         expect(find.text('Google sign-in is coming soon.'), findsOneWidget);
         await tester.pumpAndSettle(const Duration(seconds: 5));
 
-        // Email login -> Sign In placeholder screen.
+        // Email login -> Sign In screen.
         await tester.ensureVisible(find.text('Continue with email'));
         await tester.tap(find.text('Continue with email'));
         await tester.pumpAndSettle();
-        expect(find.text('Sign In'), findsOneWidget);
+        expect(
+          find.text('Welcome back. Sign in to view saved stays and bookings.'),
+          findsOneWidget,
+        );
 
         // Pop back to AuthScreen.
-        await tester.tap(find.byType(BackButton));
+        await tester.tap(find.byIcon(Icons.arrow_back));
         await tester.pumpAndSettle();
         expect(find.text('Get started'), findsOneWidget);
 

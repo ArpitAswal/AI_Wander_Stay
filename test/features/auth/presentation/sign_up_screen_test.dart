@@ -18,6 +18,7 @@ import 'package:wanderstay/features/auth/domain/entities/sign_up_params.dart';
 import 'package:wanderstay/features/auth/domain/failures/auth_exception.dart';
 import 'package:wanderstay/features/auth/domain/repositories/auth_repository.dart';
 import 'package:wanderstay/features/auth/presentation/viewmodels/session_cubit.dart';
+import 'package:wanderstay/features/auth/presentation/viewmodels/sign_in_cubit.dart';
 import 'package:wanderstay/features/auth/presentation/viewmodels/sign_up_cubit.dart';
 import 'package:wanderstay/features/auth/presentation/widgets/auth_brand_header.dart';
 
@@ -70,6 +71,9 @@ void main() {
     Injection.getIt.registerSingleton<PreferencesService>(mockPrefs);
     Injection.getIt.registerSingleton<AuthRepository>(mockAuth);
     Injection.getIt.registerSingleton<SessionCubit>(sessionCubit);
+    Injection.getIt.registerFactory<SignInCubit>(
+      () => SignInCubit(mockAuth, sessionCubit),
+    );
     Injection.getIt.registerFactory<SignUpCubit>(
       () => SignUpCubit(mockAuth, sessionCubit),
     );
@@ -336,7 +340,7 @@ void main() {
     );
 
     testWidgets(
-      'shows inline Log in action for emailAlreadyInUse and navigates without prefill',
+      'shows inline Log in action for emailAlreadyInUse and prefills email on SignInScreen',
       (WidgetTester tester) async {
         tester.view.physicalSize = const Size(390, 844);
         tester.view.devicePixelRatio = 1.0;
@@ -372,8 +376,14 @@ void main() {
         await tester.tap(loginButtons.first);
         await tester.pumpAndSettle();
 
-        expect(find.text('Sign In'), findsOneWidget);
-        expect(find.text('alex@example.com'), findsNothing);
+        expect(
+          find.text('Welcome back. Sign in to view saved stays and bookings.'),
+          findsOneWidget,
+        );
+        expect(
+          editableFor(tester, 'Email').controller.text,
+          'alex@example.com',
+        );
       },
     );
 
