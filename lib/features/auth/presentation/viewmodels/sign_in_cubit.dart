@@ -50,9 +50,10 @@ class SignInCubit extends Cubit<SignInState> {
     emit(state.copyWith(rememberMe: value));
   }
 
-  /// Authenticates an existing account with [params].
-  Future<void> submit(SignInParams params) async {
-    if (state.isSubmitting) return;
+  /// Authenticates an existing account with [params], returning `true` on
+  /// success.
+  Future<bool> submit(SignInParams params) async {
+    if (state.isSubmitting) return false;
     emit(
       SignInState(
         status: SignInStatus.submitting,
@@ -74,18 +75,23 @@ class SignInCubit extends Cubit<SignInState> {
           ),
         );
       }
+      return true;
     } on AuthException catch (error) {
-      if (isClosed) return;
-      emit(_mapFailureToState(error));
+      if (!isClosed) {
+        emit(_mapFailureToState(error));
+      }
+      return false;
     } catch (_) {
-      if (isClosed) return;
-      emit(
-        SignInState(
-          status: SignInStatus.failure,
-          bannerMessage: 'Authentication failed. Please try again.',
-          rememberMe: state.rememberMe,
-        ),
-      );
+      if (!isClosed) {
+        emit(
+          SignInState(
+            status: SignInStatus.failure,
+            bannerMessage: 'Authentication failed. Please try again.',
+            rememberMe: state.rememberMe,
+          ),
+        );
+      }
+      return false;
     }
   }
 
@@ -159,6 +165,7 @@ class SignInCubit extends Cubit<SignInState> {
       WeakPasswordAuthException() ||
       RequiresRecentLoginAuthException() ||
       EmailSendFailedAuthException() ||
+      UserNotFoundAuthException() ||
       UnknownAuthException() =>
         SignInState(
           status: SignInStatus.failure,

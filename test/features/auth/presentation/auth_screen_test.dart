@@ -276,5 +276,31 @@ void main() {
         expect(find.text('Explore'), findsWidgets);
       },
     );
+
+    testWidgets(
+      'hides Continue as guest and shows Close button when opened with from target',
+      (WidgetTester tester) async {
+        tester.view.physicalSize = const Size(390, 844);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.reset);
+
+        await initRouter(
+          initialLocation: '${AppRoutes.auth}?from=%2Fbooking%2Fsummary',
+        );
+        await tester.pumpWidget(buildApp(size: const Size(390, 844)));
+        await tester.pumpAndSettle();
+
+        expect(find.text('Get started'), findsOneWidget);
+        expect(find.text('Continue as guest'), findsNothing);
+        expect(find.byIcon(Icons.close), findsOneWidget);
+
+        await tester.tap(find.byIcon(Icons.close));
+        await tester.pumpAndSettle();
+        expect(
+          router.routeInformationProvider.value.uri.path,
+          AppRoutes.explore,
+        );
+      },
+    );
   });
 }

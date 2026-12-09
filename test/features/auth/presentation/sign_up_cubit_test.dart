@@ -80,7 +80,7 @@ void main() {
     );
 
     blocTest<SignUpCubit, SignUpState>(
-      'maps EmailAlreadyInUseAuthException to emailError + isEmailInUse',
+      'maps EmailAlreadyInUseAuthException to bannerMessage + isEmailInUse',
       build: () {
         when(() => mockAuth.signUpWithEmail(any()))
             .thenThrow(const EmailAlreadyInUseAuthException());
@@ -91,7 +91,8 @@ void main() {
         SignUpState(status: SignUpStatus.submitting),
         SignUpState(
           status: SignUpStatus.failure,
-          emailError: 'An account already exists with this email.',
+          bannerMessage:
+              'An account already exists with this email. Try to log in.',
           isEmailInUse: true,
         ),
       ],

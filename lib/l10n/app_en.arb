@@ -140,5 +140,75 @@
         "example": "Google"
       }
     }
-  }
+  },
+  "verifyEmailTitle": "Verify your email",
+  "verifyEmailSentPrefix": "We sent a link to",
+  "verifyEmailInstruction": "Open it, then come back.",
+  "verifyEmailBookingContextChip": "Verify to continue booking",
+  "verifyEmailStatusSent": "Email sent",
+  "verifyEmailNotVerified": "Not verified yet. Open the link in the email.",
+  "verifyEmailTooManyRequests": "Too many requests. Please wait before resending.",
+  "verifyEmailNetworkError": "No connection. Check your network and try again.",
+  "verifyEmailGenericError": "Could not complete that request right now. Please try again.",
+  "verifyEmailDiscardFailed": "Could not switch email right now. Please try again.",
+  "verifyEmailPrimaryButton": "I've verified",
+  "verifyEmailCheckingOverlay": "Checking verification...",
+  "verifyEmailResendingOverlay": "Sending verification email...",
+  "verifyEmailDiscardingOverlay": "Updating account...",
+  "verifyEmailResendButton": "Resend email",
+  "verifyEmailResendCooldownButton": "Resend email ({time})",
+  "@verifyEmailResendCooldownButton": {
+    "description": "Disabled resend button label showing formatted m:ss countdown",
+    "placeholders": {
+      "time": {
+        "type": "String",
+        "example": "0:42"
+      }
+    }
+  },
+  "verifyEmailSpamHint": "Can't find it? Check spam.",
+  "verifyEmailProminentHint": "Didn't get it? Check your spam folder, or use a different email.",
+  "continueBrowsing": "Continue browsing",
+  "useDifferentEmail": "Use a different email",
+  "discardAccountDialogTitle": "Use a different email?",
+  "discardAccountDialogBody": "This removes the account for {email}. You can then sign up again with a different email.",
+  "@discardAccountDialogBody": {
+    "description": "Confirmation message warning that discarding an unverified account is permanent",
+    "placeholders": {
+      "email": {
+        "type": "String",
+        "example": "alex@example.com"
+      }
+    }
+  },
+  "cancel": "Cancel",
+  "removeAccountConfirm": "Remove & sign up",
+  "forgotPasswordTitle": "Reset your password",
+  "forgotPasswordSubtitle": "Enter your email and we'll send you a link to reset it.",
+  "sendingResetLink": "Sending reset link...",
+  "sendResetLink": "Send reset link",
+  "sendResetLinkCooldownButton": "Send reset link ({time})",
+  "@sendResetLinkCooldownButton": {
+    "description": "Disabled primary button label showing remaining reset cooldown time",
+    "placeholders": {
+      "time": {
+        "type": "String",
+        "example": "0:42"
+      }
+    }
+  },
+  "forgotPasswordSentTitle": "Check your email",
+  "forgotPasswordSentPrefix": "If an account exists for ",
+  "forgotPasswordSentSuffix": ", we've sent a link to reset your password.",
+  "tryDifferentEmail": "Enter a different email",
+  "backToLogIn": "Back to log in",
+  "profileTitle": "Profile",
+  "signOut": "Sign out",
+  "signOutDialogTitle": "Sign out of WanderStay?",
+  "signOutDialogBody": "You can log back in at any time.",
+  "signOutFailed": "Couldn't sign out. Try again.",
+  "loginSuccessToast": "Logged in successfully.",
+  "signUpSuccessToast": "Account created! Please verify your email.",
+  "resetPasswordSentToast": "Reset link sent. Check your email.",
+  "signOutSuccessToast": "Signed out successfully."
 }

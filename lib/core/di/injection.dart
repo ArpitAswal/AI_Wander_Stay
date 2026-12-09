@@ -11,6 +11,8 @@ import 'package:wanderstay/core/storage/secure_storage_service.dart';
 import 'package:wanderstay/features/auth/data/datasources/firestore_user_dao.dart';
 import 'package:wanderstay/features/auth/data/repositories/firebase_auth_repository_impl.dart';
 import 'package:wanderstay/features/auth/domain/repositories/auth_repository.dart';
+import 'package:wanderstay/features/auth/presentation/viewmodels/email_verification_cubit.dart';
+import 'package:wanderstay/features/auth/presentation/viewmodels/forgot_password_cubit.dart';
 import 'package:wanderstay/features/auth/presentation/viewmodels/session_cubit.dart';
 import 'package:wanderstay/features/auth/presentation/viewmodels/sign_in_cubit.dart';
 import 'package:wanderstay/features/auth/presentation/viewmodels/sign_up_cubit.dart';
@@ -88,7 +90,7 @@ abstract final class Injection {
     }
 
     if (!getIt.isRegistered<AuthRepository>()) {
-      getIt.registerFactory<AuthRepository>(
+      getIt.registerLazySingleton<AuthRepository>(
         () =>
             authRepository ??
             FirebaseAuthRepositoryImpl(
@@ -103,7 +105,23 @@ abstract final class Injection {
         SessionCubit(
           getIt<AuthRepository>(),
           getIt<PreferencesService>(),
+          secureStorageService: getIt<SecureStorageService>(),
         ),
+      );
+    }
+
+    if (!getIt.isRegistered<EmailVerificationCubit>()) {
+      getIt.registerFactory<EmailVerificationCubit>(
+        () => EmailVerificationCubit(
+          getIt<AuthRepository>(),
+          getIt<SessionCubit>(),
+        ),
+      );
+    }
+
+    if (!getIt.isRegistered<ForgotPasswordCubit>()) {
+      getIt.registerFactory<ForgotPasswordCubit>(
+        () => ForgotPasswordCubit(getIt<AuthRepository>()),
       );
     }
 

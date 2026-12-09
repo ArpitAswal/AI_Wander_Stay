@@ -122,6 +122,14 @@ abstract final class AppRouteNames {
   /// Route name for [AppRoutes.profile] (`ProfileScreen`).
   static const String profile = 'profile';
 
+  /// Modal route name logged by `AppNavigationObserver` for profile sign-out.
+  static const String signOutConfirmDialog = 'signOutConfirmDialog';
+
+  /// Modal route name logged by `AppNavigationObserver` for discarding an
+  /// unverified account.
+  static const String discardAccountConfirmDialog =
+      'discardAccountConfirmDialog';
+
   /// Route name for [AppRoutes.bookingSummary].
   static const String bookingSummary = 'bookingSummary';
 

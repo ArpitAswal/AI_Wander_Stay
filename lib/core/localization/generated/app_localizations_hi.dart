@@ -229,4 +229,149 @@ class AppLocalizationsHi extends AppLocalizations {
   String socialSignInComingSoon(String provider) {
     return '$provider साइन-इन जल्द ही उपलब्ध होगा।';
   }
+
+  @override
+  String get verifyEmailTitle => 'अपना ईमेल सत्यापित करें';
+
+  @override
+  String get verifyEmailSentPrefix => 'हमने इस पते पर एक लिंक भेजा है:';
+
+  @override
+  String get verifyEmailInstruction => 'उसे खोलें, फिर वापस आएं।';
+
+  @override
+  String get verifyEmailBookingContextChip =>
+      'बुकिंग जारी रखने के लिए सत्यापित करें';
+
+  @override
+  String get verifyEmailStatusSent => 'ईमेल भेजा गया';
+
+  @override
+  String get verifyEmailNotVerified =>
+      'अभी सत्यापित नहीं हुआ है। ईमेल में दिया गया लिंक खोलें।';
+
+  @override
+  String get verifyEmailTooManyRequests =>
+      'बहुत अधिक अनुरोध। कृपया पुनः भेजने से पहले प्रतीक्षा करें।';
+
+  @override
+  String get verifyEmailNetworkError =>
+      'कनेक्शन नहीं है। अपना नेटवर्क जांचें और पुनः प्रयास करें।';
+
+  @override
+  String get verifyEmailGenericError =>
+      'अभी यह अनुरोध पूरा नहीं हो सका। कृपया पुनः प्रयास करें।';
+
+  @override
+  String get verifyEmailDiscardFailed =>
+      'अभी ईमेल बदला नहीं जा सका। कृपया पुनः प्रयास करें।';
+
+  @override
+  String get verifyEmailPrimaryButton => 'मैंने सत्यापित कर दिया';
+
+  @override
+  String get verifyEmailCheckingOverlay => 'सत्यापन जांचा जा रहा है...';
+
+  @override
+  String get verifyEmailResendingOverlay => 'सत्यापन ईमेल भेजा जा रहा है...';
+
+  @override
+  String get verifyEmailDiscardingOverlay => 'खाता अपडेट किया जा रहा है...';
+
+  @override
+  String get verifyEmailResendButton => 'ईमेल पुनः भेजें';
+
+  @override
+  String verifyEmailResendCooldownButton(String time) {
+    return 'ईमेल पुनः भेजें ($time)';
+  }
+
+  @override
+  String get verifyEmailSpamHint => 'ईमेल नहीं मिला? स्पैम फ़ोल्डर देखें।';
+
+  @override
+  String get verifyEmailProminentHint =>
+      'ईमेल नहीं मिला? अपना स्पैम फ़ोल्डर देखें, या किसी दूसरे ईमेल का उपयोग करें।';
+
+  @override
+  String get continueBrowsing => 'ब्राउज़ करना जारी रखें';
+
+  @override
+  String get useDifferentEmail => 'दूसरा ईमेल उपयोग करें';
+
+  @override
+  String get discardAccountDialogTitle => 'दूसरा ईमेल उपयोग करें?';
+
+  @override
+  String discardAccountDialogBody(String email) {
+    return 'इससे $email का खाता स्थायी रूप से हट जाएगा। इसके बाद आप किसी दूसरे ईमेल से फिर से साइन अप कर सकते हैं।';
+  }
+
+  @override
+  String get cancel => 'रद्द करें';
+
+  @override
+  String get removeAccountConfirm => 'हटाएं और साइन अप करें';
+
+  @override
+  String get forgotPasswordTitle => 'अपना पासवर्ड रीसेट करें';
+
+  @override
+  String get forgotPasswordSubtitle =>
+      'अपना ईमेल दर्ज करें और हम आपको रीसेट लिंक भेजेंगे।';
+
+  @override
+  String get sendingResetLink => 'रीसेट लिंक भेजा जा रहा है...';
+
+  @override
+  String get sendResetLink => 'रीसेट लिंक भेजें';
+
+  @override
+  String sendResetLinkCooldownButton(String time) {
+    return 'रीसेट लिंक भेजें ($time)';
+  }
+
+  @override
+  String get forgotPasswordSentTitle => 'अपना ईमेल जांचें';
+
+  @override
+  String get forgotPasswordSentPrefix => 'यदि ';
+
+  @override
+  String get forgotPasswordSentSuffix =>
+      ' के लिए कोई खाता मौजूद है, तो हमने पासवर्ड रीसेट करने का लिंक भेज दिया है।';
+
+  @override
+  String get tryDifferentEmail => 'कोई दूसरा ईमेल दर्ज करें';
+
+  @override
+  String get backToLogIn => 'लॉग इन पर वापस जाएं';
+
+  @override
+  String get profileTitle => 'प्रोफ़ाइल';
+
+  @override
+  String get signOut => 'साइन आउट';
+
+  @override
+  String get signOutDialogTitle => 'WanderStay से साइन आउट करें?';
+
+  @override
+  String get signOutDialogBody => 'आप किसी भी समय फिर से लॉग इन कर सकते हैं।';
+
+  @override
+  String get signOutFailed => 'साइन आउट नहीं हो सका। पुनः प्रयास करें।';
+
+  @override
+  String get loginSuccessToast => 'सफलतापूर्वक लॉग इन हो गया।';
+
+  @override
+  String get signUpSuccessToast =>
+      'खाता बन गया! कृपया अपना ईमेल सत्यापित करें।';
+
+  @override
+  String get resetPasswordSentToast => 'रीसेट लिंक भेजा गया। अपना ईमेल जांचें।';
+
+  @override
+  String get signOutSuccessToast => 'सफलतापूर्वक साइन आउट हो गया।';
 }

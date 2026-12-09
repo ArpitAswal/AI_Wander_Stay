@@ -291,6 +291,15 @@ class _MessageManager {
   /// Dedup/priority rules apply *within* the same [channel] only.
   /// Two different channels can show simultaneously — if they share the same
   /// screen edge, the later one is stacked with an offset.
+  _LiveMessage? _liveChannelMessage(_Channel channel) {
+    final msg = _channelMessage(channel);
+    if (msg != null && !msg.entry.mounted) {
+      _setChannel(channel, null);
+      return null;
+    }
+    return msg;
+  }
+
   void show({
     required OverlayState overlay,
     required MessageConfig config,
@@ -300,7 +309,7 @@ class _MessageManager {
     if (!overlay.mounted) return;
 
     final targetSlot = config._slot;
-    final current = _channelMessage(channel);
+    final current = _liveChannelMessage(channel);
 
     if (current != null) {
       // 1. Content deduplication: If exact same message and type is already showing, extend visibility
@@ -325,7 +334,7 @@ class _MessageManager {
     // 3. Stacking offset check against the other channel:
     final otherChannel =
         channel == _Channel.snackbar ? _Channel.toast : _Channel.snackbar;
-    final otherMsg = _channelMessage(otherChannel);
+    final otherMsg = _liveChannelMessage(otherChannel);
     final bool needsStack = otherMsg != null && otherMsg.slot == targetSlot;
 
     _insert(
@@ -628,7 +637,7 @@ class MessageUtils {
   ) {
     // Look up the overlay from the given context, or fall back to the global
     // navigator key's overlay for out-of-context notifications (e.g. session expired).
-    final OverlayState? overlay = Overlay.maybeOf(context) ??
+    final OverlayState? overlay = Overlay.maybeOf(context, rootOverlay: true) ??
         (Injection.getIt.isRegistered<GlobalKey<NavigatorState>>()
             ? Injection.getIt<GlobalKey<NavigatorState>>().currentState?.overlay
             : null);
@@ -651,17 +660,11 @@ class MessageUtils {
 Color _getBackgroundColor(MessageType type, bool isDark) {
   switch (type) {
     case MessageType.success:
-      return isDark
-          ? AppColors.darkColorScheme.tertiaryContainer
-          : AppColors.lightColorScheme.tertiary;
+      return isDark ? AppColors.darkSuccess : AppColors.lightSuccess;
     case MessageType.error:
-      return isDark
-          ? AppColors.darkColorScheme.errorContainer
-          : AppColors.lightColorScheme.error;
+      return isDark ? AppColors.darkError : AppColors.lightError;
     case MessageType.warning:
-      return isDark
-          ? AppColors.darkColorScheme.primaryContainer
-          : AppColors.lightColorScheme.primary;
+      return isDark ? AppColors.darkWarning : AppColors.lightWarning;
   }
 }
 

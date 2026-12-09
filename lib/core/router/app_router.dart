@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:wanderstay/core/enums/auth_enums.dart';
 import 'package:wanderstay/core/enums/navigation_enums.dart';
@@ -14,6 +15,7 @@ import 'package:wanderstay/core/router/transitions/app_transition_page_builder.d
 import 'package:wanderstay/core/storage/preferences_service.dart';
 import 'package:wanderstay/features/auth/presentation/screens/auth_screen.dart';
 import 'package:wanderstay/features/auth/presentation/screens/email_verification_screen.dart';
+import 'package:wanderstay/features/auth/presentation/screens/forgot_password_screen.dart';
 import 'package:wanderstay/features/auth/presentation/screens/sign_in_screen.dart';
 import 'package:wanderstay/features/auth/presentation/screens/sign_up_screen.dart';
 import 'package:wanderstay/features/auth/presentation/viewmodels/session_cubit.dart';
@@ -48,14 +50,28 @@ abstract final class AppRouter {
     final SessionRefreshListenable refreshListenable =
         SessionRefreshListenable(sessionCubit);
 
-    return GoRouter(
+    late final GoRouter router;
+    router = GoRouter(
       navigatorKey: rootNavigatorKey,
       initialLocation: initialLocation,
       refreshListenable: refreshListenable,
-      redirect: (BuildContext context, GoRouterState state) => guard.evaluate(
-        matchedLocation: state.matchedLocation,
-        fullUri: state.uri,
-      ),
+      redirect: (BuildContext context, GoRouterState state) {
+        final RouteMatchList current =
+            router.routerDelegate.currentConfiguration;
+        final bool isRefreshingCurrentStack =
+            current.matches.isNotEmpty && state.uri == current.uri;
+        final RouteMatchBase? topMatch =
+            isRefreshingCurrentStack ? current.matches.last : null;
+        final String effectiveLocation =
+            topMatch?.matchedLocation ?? state.matchedLocation;
+        final Uri effectiveUri =
+            topMatch is ImperativeRouteMatch ? topMatch.matches.uri : state.uri;
+
+        return guard.evaluate(
+          matchedLocation: effectiveLocation,
+          fullUri: effectiveUri,
+        );
+      },
       observers: <NavigatorObserver>[AppNavigationObserver(scope: 'root')],
       errorBuilder: (BuildContext context, GoRouterState state) =>
           _RouteNotFoundRedirect(
@@ -122,6 +138,19 @@ abstract final class AppRouter {
           ),
         ),
         GoRoute(
+          name: AppRouteNames.forgotPassword,
+          path: AppRoutes.forgotPassword,
+          pageBuilder: (BuildContext context, GoRouterState state) =>
+              AppTransitionPageBuilder.build<void>(
+            state: state,
+            child: ForgotPasswordScreen(
+              initialEmail: AppNavigationOptions.payloadOf<String>(state),
+            ),
+            defaultTransition:
+                const AppSlideTransition(AppSlideDirection.fromRight),
+          ),
+        ),
+        GoRoute(
           name: AppRouteNames.signUp,
           path: AppRoutes.signUp,
           pageBuilder: (BuildContext context, GoRouterState state) =>
@@ -157,7 +186,11 @@ abstract final class AppRouter {
           pageBuilder: (BuildContext context, GoRouterState state) =>
               AppTransitionPageBuilder.build<void>(
             state: state,
-            child: const EmailVerificationScreen(),
+            child: EmailVerificationScreen(
+              redirectFrom: AppRoutes.validateRedirectTarget(
+                state.uri.queryParameters[AppRoutes.fromQueryParam],
+              ),
+            ),
             defaultTransition: const AppFadeTransition(),
           ),
         ),
@@ -170,7 +203,10 @@ abstract final class AppRouter {
               AppTransitionPageBuilder.build<void>(
             state: state,
             name: AppRouteNames.shell,
-            child: AppShell(navigationShell: navigationShell),
+            child: BlocProvider<SessionCubit>.value(
+              value: sessionCubit,
+              child: AppShell(navigationShell: navigationShell),
+            ),
             defaultTransition: const AppFadeTransition(),
           ),
           branches: <StatefulShellBranch>[
@@ -193,6 +229,7 @@ abstract final class AppRouter {
         ),
       ],
     );
+    return router;
   }
 
   /// Helper building a named [StatefulShellBranch] with its own scoped

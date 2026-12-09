@@ -505,6 +505,264 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{provider} sign-in is coming soon.'**
   String socialSignInComingSoon(String provider);
+
+  /// No description provided for @verifyEmailTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify your email'**
+  String get verifyEmailTitle;
+
+  /// No description provided for @verifyEmailSentPrefix.
+  ///
+  /// In en, this message translates to:
+  /// **'We sent a link to'**
+  String get verifyEmailSentPrefix;
+
+  /// No description provided for @verifyEmailInstruction.
+  ///
+  /// In en, this message translates to:
+  /// **'Open it, then come back.'**
+  String get verifyEmailInstruction;
+
+  /// No description provided for @verifyEmailBookingContextChip.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify to continue booking'**
+  String get verifyEmailBookingContextChip;
+
+  /// No description provided for @verifyEmailStatusSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Email sent'**
+  String get verifyEmailStatusSent;
+
+  /// No description provided for @verifyEmailNotVerified.
+  ///
+  /// In en, this message translates to:
+  /// **'Not verified yet. Open the link in the email.'**
+  String get verifyEmailNotVerified;
+
+  /// No description provided for @verifyEmailTooManyRequests.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many requests. Please wait before resending.'**
+  String get verifyEmailTooManyRequests;
+
+  /// No description provided for @verifyEmailNetworkError.
+  ///
+  /// In en, this message translates to:
+  /// **'No connection. Check your network and try again.'**
+  String get verifyEmailNetworkError;
+
+  /// No description provided for @verifyEmailGenericError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not complete that request right now. Please try again.'**
+  String get verifyEmailGenericError;
+
+  /// No description provided for @verifyEmailDiscardFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not switch email right now. Please try again.'**
+  String get verifyEmailDiscardFailed;
+
+  /// No description provided for @verifyEmailPrimaryButton.
+  ///
+  /// In en, this message translates to:
+  /// **'I\'ve verified'**
+  String get verifyEmailPrimaryButton;
+
+  /// No description provided for @verifyEmailCheckingOverlay.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking verification...'**
+  String get verifyEmailCheckingOverlay;
+
+  /// No description provided for @verifyEmailResendingOverlay.
+  ///
+  /// In en, this message translates to:
+  /// **'Sending verification email...'**
+  String get verifyEmailResendingOverlay;
+
+  /// No description provided for @verifyEmailDiscardingOverlay.
+  ///
+  /// In en, this message translates to:
+  /// **'Updating account...'**
+  String get verifyEmailDiscardingOverlay;
+
+  /// No description provided for @verifyEmailResendButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Resend email'**
+  String get verifyEmailResendButton;
+
+  /// Disabled resend button label showing formatted m:ss countdown
+  ///
+  /// In en, this message translates to:
+  /// **'Resend email ({time})'**
+  String verifyEmailResendCooldownButton(String time);
+
+  /// No description provided for @verifyEmailSpamHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Can\'t find it? Check spam.'**
+  String get verifyEmailSpamHint;
+
+  /// No description provided for @verifyEmailProminentHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Didn\'t get it? Check your spam folder, or use a different email.'**
+  String get verifyEmailProminentHint;
+
+  /// No description provided for @continueBrowsing.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue browsing'**
+  String get continueBrowsing;
+
+  /// No description provided for @useDifferentEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Use a different email'**
+  String get useDifferentEmail;
+
+  /// No description provided for @discardAccountDialogTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Use a different email?'**
+  String get discardAccountDialogTitle;
+
+  /// Confirmation message warning that discarding an unverified account is permanent
+  ///
+  /// In en, this message translates to:
+  /// **'This removes the account for {email}. You can then sign up again with a different email.'**
+  String discardAccountDialogBody(String email);
+
+  /// No description provided for @cancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get cancel;
+
+  /// No description provided for @removeAccountConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove & sign up'**
+  String get removeAccountConfirm;
+
+  /// No description provided for @forgotPasswordTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset your password'**
+  String get forgotPasswordTitle;
+
+  /// No description provided for @forgotPasswordSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your email and we\'ll send you a link to reset it.'**
+  String get forgotPasswordSubtitle;
+
+  /// No description provided for @sendingResetLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Sending reset link...'**
+  String get sendingResetLink;
+
+  /// No description provided for @sendResetLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Send reset link'**
+  String get sendResetLink;
+
+  /// Disabled primary button label showing remaining reset cooldown time
+  ///
+  /// In en, this message translates to:
+  /// **'Send reset link ({time})'**
+  String sendResetLinkCooldownButton(String time);
+
+  /// No description provided for @forgotPasswordSentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Check your email'**
+  String get forgotPasswordSentTitle;
+
+  /// No description provided for @forgotPasswordSentPrefix.
+  ///
+  /// In en, this message translates to:
+  /// **'If an account exists for '**
+  String get forgotPasswordSentPrefix;
+
+  /// No description provided for @forgotPasswordSentSuffix.
+  ///
+  /// In en, this message translates to:
+  /// **', we\'ve sent a link to reset your password.'**
+  String get forgotPasswordSentSuffix;
+
+  /// No description provided for @tryDifferentEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a different email'**
+  String get tryDifferentEmail;
+
+  /// No description provided for @backToLogIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to log in'**
+  String get backToLogIn;
+
+  /// No description provided for @profileTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile'**
+  String get profileTitle;
+
+  /// No description provided for @signOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out'**
+  String get signOut;
+
+  /// No description provided for @signOutDialogTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out of WanderStay?'**
+  String get signOutDialogTitle;
+
+  /// No description provided for @signOutDialogBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You can log back in at any time.'**
+  String get signOutDialogBody;
+
+  /// No description provided for @signOutFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t sign out. Try again.'**
+  String get signOutFailed;
+
+  /// No description provided for @loginSuccessToast.
+  ///
+  /// In en, this message translates to:
+  /// **'Logged in successfully.'**
+  String get loginSuccessToast;
+
+  /// No description provided for @signUpSuccessToast.
+  ///
+  /// In en, this message translates to:
+  /// **'Account created! Please verify your email.'**
+  String get signUpSuccessToast;
+
+  /// No description provided for @resetPasswordSentToast.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset link sent. Check your email.'**
+  String get resetPasswordSentToast;
+
+  /// No description provided for @signOutSuccessToast.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed out successfully.'**
+  String get signOutSuccessToast;
 }
 
 class _AppLocalizationsDelegate

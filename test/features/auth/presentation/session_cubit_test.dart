@@ -6,7 +6,9 @@ import 'package:mocktail/mocktail.dart';
 import 'package:wanderstay/core/enums/auth_enums.dart';
 import 'package:wanderstay/core/router/session_refresh_listenable.dart';
 import 'package:wanderstay/core/storage/preferences_service.dart';
+import 'package:wanderstay/core/storage/secure_storage_service.dart';
 import 'package:wanderstay/features/auth/domain/entities/auth_user.dart';
+import 'package:wanderstay/features/auth/domain/failures/auth_exception.dart';
 import 'package:wanderstay/features/auth/domain/repositories/auth_repository.dart';
 import 'package:wanderstay/features/auth/presentation/viewmodels/session_cubit.dart';
 import 'package:wanderstay/features/auth/presentation/viewmodels/session_state.dart';
@@ -14,6 +16,8 @@ import 'package:wanderstay/features/auth/presentation/viewmodels/session_state.d
 class _MockAuthRepository extends Mock implements AuthRepository {}
 
 class _MockPreferencesService extends Mock implements PreferencesService {}
+
+class _MockSecureStorageService extends Mock implements SecureStorageService {}
 
 void main() {
   late _MockAuthRepository mockAuth;
@@ -123,6 +127,54 @@ void main() {
       userController.add(verifiedUser);
       await Future<void>.delayed(Duration.zero);
       expect(notifications, 2);
+    });
+
+    test(
+        'discardUnverifiedAccount aborts if verified, clears credentials on delete, and falls back to signOut on requiresRecentLogin',
+        () async {
+      final _MockSecureStorageService mockSecure = _MockSecureStorageService();
+      when(() => mockPrefs.setRememberMe(any())).thenAnswer((_) async => true);
+      when(() => mockPrefs.setRememberedEmail(any()))
+          .thenAnswer((_) async => true);
+      when(() => mockSecure.writeRememberedPassword(any()))
+          .thenAnswer((_) async {});
+      when(() => mockAuth.currentUser).thenReturn(unverifiedUser);
+
+      final SessionCubit cubit = SessionCubit(
+        mockAuth,
+        mockPrefs,
+        secureStorageService: mockSecure,
+      );
+      addTearDown(cubit.close);
+
+      // Case 1: already verified on reload -> aborts delete, promotes tier.
+      when(() => mockAuth.reloadUser()).thenAnswer((_) async => verifiedUser);
+      expect(
+        await cubit.discardUnverifiedAccount(),
+        DiscardAccountOutcome.alreadyVerified,
+      );
+      expect(cubit.state.tier, AuthTier.verified);
+      verifyNever(() => mockAuth.discardUnverifiedAccount());
+
+      // Case 2: unverified -> deletes account and wipes remembered creds.
+      when(() => mockAuth.reloadUser()).thenAnswer((_) async => unverifiedUser);
+      when(() => mockAuth.discardUnverifiedAccount()).thenAnswer((_) async {});
+      expect(
+        await cubit.discardUnverifiedAccount(),
+        DiscardAccountOutcome.discarded,
+      );
+      expect(cubit.state.tier, AuthTier.guest);
+      verify(() => mockSecure.writeRememberedPassword(null)).called(1);
+
+      // Case 3: requiresRecentLogin -> falls back to signOut.
+      when(() => mockAuth.discardUnverifiedAccount())
+          .thenThrow(const RequiresRecentLoginAuthException());
+      expect(
+        await cubit.discardUnverifiedAccount(),
+        DiscardAccountOutcome.signedOutFallback,
+      );
+      verify(() => mockAuth.signOut()).called(1);
+      expect(cubit.state.tier, AuthTier.guest);
     });
   });
 }

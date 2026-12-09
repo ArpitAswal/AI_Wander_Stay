@@ -13,13 +13,28 @@ import 'package:wanderstay/features/auth/domain/repositories/auth_repository.dar
 /// [FirestoreUserDao] profile sync.
 final class FirebaseAuthRepositoryImpl implements AuthRepository {
   /// Creates a [FirebaseAuthRepositoryImpl].
-  const FirebaseAuthRepositoryImpl(
+  FirebaseAuthRepositoryImpl(
     this._firebaseAuth, {
     FirestoreUserDao? userDao,
-  }) : _userDao = userDao;
+    DateTime Function()? now,
+  })  : _userDao = userDao,
+        _now = now ?? DateTime.now;
 
   final FirebaseAuth _firebaseAuth;
   final FirestoreUserDao? _userDao;
+  final DateTime Function() _now;
+  DateTime? _lastVerificationSentAt;
+  DateTime? _lastPasswordResetSentAt;
+
+  @override
+  DateTime? get lastVerificationSentAt => _lastVerificationSentAt;
+
+  @override
+  DateTime? get lastPasswordResetSentAt => _lastPasswordResetSentAt;
+
+  @override
+  Future<void> setLanguageCode(String? languageCode) =>
+      _firebaseAuth.setLanguageCode(languageCode);
 
   @override
   Stream<AuthUser?> get userChanges =>
@@ -81,9 +96,10 @@ final class FirebaseAuthRepositoryImpl implements AuthRepository {
       }
 
       // A failure sending the initial verification email does not fail sign-up;
-      // the user can resend from EmailVerificationScreen.
+      // the user can resend immediately from EmailVerificationScreen.
       try {
         await createdUser.sendEmailVerification();
+        _lastVerificationSentAt = _now();
       } catch (_) {}
 
       // Reload so displayName and emailVerified reflect final server state.
@@ -116,7 +132,16 @@ final class FirebaseAuthRepositoryImpl implements AuthRepository {
       await _firebaseAuth.sendPasswordResetEmail(
         email: email.trim().toLowerCase(),
       );
+      _lastPasswordResetSentAt = _now();
     } on FirebaseAuthException catch (e) {
+      // Fold user-not-found into silent success to prevent account enumeration.
+      if (e.code == 'user-not-found') {
+        _lastPasswordResetSentAt = _now();
+        return;
+      }
+      if (e.code == 'too-many-requests') {
+        _lastPasswordResetSentAt = _now();
+      }
       throw FirebaseUserMapper.mapException(e);
     } catch (e) {
       if (e is AuthException) rethrow;
@@ -130,7 +155,13 @@ final class FirebaseAuthRepositoryImpl implements AuthRepository {
     if (user == null) throw const RequiresRecentLoginAuthException();
     try {
       await user.sendEmailVerification();
+      _lastVerificationSentAt = _now();
     } on FirebaseAuthException catch (e) {
+      if (e.code == 'too-many-requests') {
+        _lastVerificationSentAt = _now();
+      } else if (e.code == 'user-not-found') {
+        throw const UserNotFoundAuthException();
+      }
       throw FirebaseUserMapper.mapException(e);
     } catch (e) {
       if (e is AuthException) rethrow;
@@ -146,6 +177,11 @@ final class FirebaseAuthRepositoryImpl implements AuthRepository {
       await user.reload();
       return FirebaseUserMapper.toDomain(_firebaseAuth.currentUser);
     } on FirebaseAuthException catch (e) {
+      if (_isSessionTerminatedError(e.code)) {
+        _lastVerificationSentAt = null;
+        await _firebaseAuth.signOut();
+        return null;
+      }
       throw FirebaseUserMapper.mapException(e);
     } catch (e) {
       if (e is AuthException) rethrow;
@@ -154,5 +190,43 @@ final class FirebaseAuthRepositoryImpl implements AuthRepository {
   }
 
   @override
-  Future<void> signOut() => _firebaseAuth.signOut();
+  Future<void> discardUnverifiedAccount() async {
+    final User? user = _firebaseAuth.currentUser;
+    if (user == null) return;
+    try {
+      await user.reload();
+      final User? refreshed = _firebaseAuth.currentUser;
+      if (refreshed == null) {
+        _lastVerificationSentAt = null;
+        return;
+      }
+      if (refreshed.emailVerified) {
+        return;
+      }
+      await refreshed.delete();
+      _lastVerificationSentAt = null;
+    } on FirebaseAuthException catch (e) {
+      if (_isSessionTerminatedError(e.code)) {
+        _lastVerificationSentAt = null;
+        await _firebaseAuth.signOut();
+        return;
+      }
+      throw FirebaseUserMapper.mapException(e);
+    } catch (e) {
+      if (e is AuthException) rethrow;
+      throw const UnknownAuthException();
+    }
+  }
+
+  @override
+  Future<void> signOut() async {
+    _lastVerificationSentAt = null;
+    await _firebaseAuth.signOut();
+  }
+
+  static bool _isSessionTerminatedError(String code) {
+    return code == 'user-not-found' ||
+        code == 'user-disabled' ||
+        code == 'user-token-expired';
+  }
 }

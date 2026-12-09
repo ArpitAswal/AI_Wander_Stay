@@ -76,3 +76,73 @@ enum SignInStatus {
   /// Submission succeeded; navigation is handled by `AppRouteGuard`.
   success,
 }
+
+/// Async action states exposed by `EmailVerificationCubit`.
+enum EmailVerificationStatus {
+  /// Waiting for user action or background resume check.
+  idle,
+
+  /// Reloading the Firebase user to check `emailVerified`.
+  checking,
+
+  /// Resending the verification email.
+  resending,
+
+  /// Reloading and discarding an unverified account before switching email.
+  discarding,
+}
+
+/// Severity classification for inline status feedback on `EmailVerificationScreen`.
+enum EmailVerificationNoticeType {
+  /// Confirmation message (such as `"Email sent"`).
+  info,
+
+  /// Non-fatal guidance (such as `"Not verified yet. Open the link in the email."`).
+  warning,
+
+  /// Recoverable error (rate limit, network failure, or unknown error).
+  error,
+}
+
+/// Outcome of `SessionCubit.discardUnverifiedAccount()`.
+enum DiscardAccountOutcome {
+  /// Unverified account was deleted (or already gone remotely) and signed out.
+  discarded,
+
+  /// Firebase demanded re-authentication before delete, so the client fell back
+  /// to plain sign-out.
+  signedOutFallback,
+
+  /// Re-check before delete detected `emailVerified == true`; delete aborted.
+  alreadyVerified,
+}
+
+/// Lifecycle states exposed by `ForgotPasswordCubit`.
+enum ForgotPasswordStatus {
+  /// Waiting for user input on the email request form.
+  idle,
+
+  /// Initial password-reset request is in flight (`LoadingOverlay` visible).
+  submitting,
+
+  /// Request succeeded (anti-enumeration `"Check your email"` view active).
+  sent,
+
+  /// A follow-up `"Resend email"` request is in flight from the success view.
+  resending,
+
+  /// Submission failed with an inline email error or banner message.
+  failure,
+}
+
+/// Localized banner categories emitted by `ForgotPasswordCubit`.
+enum ForgotPasswordBannerKind {
+  /// Firebase rate-limited reset requests.
+  tooManyRequests,
+
+  /// Network connectivity error (`Retry` action shown).
+  networkError,
+
+  /// Unmapped server/unknown error (`Retry` action shown).
+  genericError,
+}

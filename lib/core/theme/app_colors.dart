@@ -155,4 +155,23 @@ abstract final class AppColors {
     inversePrimary: Color(0xFF7D5700),
     surfaceTint: Color(0xFFEBC35A),
   );
+
+  // ── Status / Feedback Colors ───────────────────────────────────────────────
+  /// Emerald success fill for light-mode snackbars and toasts.
+  static const Color lightSuccess = Color(0xFF10B981);
+
+  /// Deep emerald success fill for dark-mode snackbars and toasts.
+  static const Color darkSuccess = Color(0xFF059669);
+
+  /// Crimson error fill for light-mode snackbars and toasts.
+  static const Color lightError = Color(0xFFEF4444);
+
+  /// Muted crimson error fill for dark-mode snackbars and toasts.
+  static const Color darkError = Color(0xFFAE2C2C);
+
+  /// Amber warning fill for light-mode snackbars and toasts.
+  static const Color lightWarning = Color(0xFFF59E0B);
+
+  /// Deep amber warning fill for dark-mode snackbars and toasts.
+  static const Color darkWarning = Color(0xFFD97706);
 }

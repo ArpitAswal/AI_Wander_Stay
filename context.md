@@ -27,7 +27,7 @@
 | `lib/core/storage/` | `PreferencesService`, `SecureStorageService`, `BaseDao` |
 | `lib/core/theme/` | `AppColors`, `AppTextStyles`, `AppTheme` |
 | `lib/core/utils/` | `AppValidators`, `LoadingOverlay`, `MessageUtils` (`status_message.dart`), `OrientationPolicy` |
-| `lib/core/widgets/` | Shared reusable M3 widgets (`AppTextField`) |
+| `lib/core/widgets/` | Shared reusable M3 widgets (`AppTextField`, `AppConfirmDialog`) |
 | `lib/features/<feature>/` | `data/` (datasources, DTOs, DAOs, repos), `domain/` (entities, repo contracts), `presentation/` (views, blocs/cubits, widgets) |
 
 ## Key Decisions

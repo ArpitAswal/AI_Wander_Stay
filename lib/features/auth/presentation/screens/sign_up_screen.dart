@@ -105,11 +105,19 @@ class _SignUpViewState extends State<_SignUpView> {
   }
 
   void _handleBack() {
+    if (context.read<SignUpCubit>().state.isSubmitting) return;
     _clearFieldFocus();
     if (context.appNavigator.canPop) {
       context.appNavigator.pop();
     } else {
-      context.appNavigator.go(AppRouteNames.auth);
+      final String? from = widget.redirectFrom;
+      context.appNavigator.go(
+        AppRouteNames.auth,
+        queryParameters: (from != null && from.isNotEmpty)
+            ? <String, dynamic>{AppRoutes.fromQueryParam: from}
+            : const <String, dynamic>{},
+        transition: const AppFadeTransition(),
+      );
     }
   }
 
@@ -144,7 +152,7 @@ class _SignUpViewState extends State<_SignUpView> {
     context.showWarning(l10n.socialSignInComingSoon('Google'));
   }
 
-  void _onSubmit(AppLocalizations l10n) {
+  Future<void> _onSubmit(AppLocalizations l10n) async {
     if (!_submittedOnce) {
       setState(() => _submittedOnce = true);
     }
@@ -162,13 +170,19 @@ class _SignUpViewState extends State<_SignUpView> {
     }
 
     _clearFieldFocus();
-    context.read<SignUpCubit>().submit(
+    final OverlayState overlay = Overlay.of(context);
+    final String successMessage = l10n.signUpSuccessToast;
+    final bool ok = await context.read<SignUpCubit>().submit(
           SignUpParams(
             name: _nameController.text,
             email: _emailController.text,
             password: _passwordController.text,
           ),
+          languageCode: Localizations.localeOf(context).languageCode,
         );
+    if (ok && overlay.mounted) {
+      MessageUtils.showSuccessToastWithOverlay(overlay, successMessage);
+    }
   }
 
   SignUpFormCard _buildFormCard(
@@ -206,69 +220,156 @@ class _SignUpViewState extends State<_SignUpView> {
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalization.of(context);
 
-    return BlocConsumer<SignUpCubit, SignUpState>(
-      listenWhen: (SignUpState previous, SignUpState current) =>
-          previous.isSubmitting != current.isSubmitting,
-      listener: (BuildContext context, SignUpState state) {
-        if (state.isSubmitting) {
-          context.showLoading(message: l10n.creatingAccount);
-        } else {
-          context.hideLoading();
+    return PopScope(
+      canPop: context.appNavigator.canPop,
+      onPopInvokedWithResult: (bool didPop, Object? _) {
+        if (!didPop) {
+          _handleBack();
         }
       },
-      builder: (BuildContext context, SignUpState state) {
-        // Tablet landscape: editorial photo left pane + glass form card right pane.
-        if (!context.isCompactLayout && context.isLandscape) {
-          return Scaffold(
-            body: GestureDetector(
-              behavior: HitTestBehavior.translucent,
-              onTap: _clearFieldFocus,
-              child: AuthBackdrop(
-                child: Stack(
-                  children: <Widget>[
-                    Row(
-                      children: <Widget>[
-                        Expanded(
-                          flex: _landscapeHeroFlex,
-                          child: _LandscapeBrandPane(l10n: l10n),
-                        ),
-                        Expanded(
-                          flex: _landscapeFormFlex,
-                          child: SafeArea(
-                            left: false,
-                            child: LayoutBuilder(
-                              builder: (
-                                BuildContext context,
-                                BoxConstraints constraints,
-                              ) {
-                                const double topPadding =
-                                    AppConstants.pagePadding;
-                                const double bottomPadding =
-                                    AppConstants.pagePadding * 1.5;
-                                return SingleChildScrollView(
-                                  physics: const ClampingScrollPhysics(),
-                                  padding: const EdgeInsets.fromLTRB(
-                                    AppConstants.pagePadding,
-                                    topPadding,
-                                    AppConstants.pagePadding,
-                                    bottomPadding,
-                                  ),
-                                  child: ConstrainedBox(
-                                    constraints: BoxConstraints(
-                                      minHeight: (constraints.maxHeight -
-                                              topPadding -
-                                              bottomPadding)
-                                          .clamp(0.0, double.infinity),
+      child: BlocConsumer<SignUpCubit, SignUpState>(
+        listenWhen: (SignUpState previous, SignUpState current) =>
+            previous.isSubmitting != current.isSubmitting,
+        listener: (BuildContext context, SignUpState state) {
+          if (state.isSubmitting) {
+            context.showLoading(message: l10n.creatingAccount);
+          } else {
+            context.hideLoading();
+          }
+        },
+        builder: (BuildContext context, SignUpState state) {
+          // Tablet landscape: editorial photo left pane + glass form card right pane.
+          if (!context.isCompactLayout && context.isLandscape) {
+            return Scaffold(
+              body: GestureDetector(
+                behavior: HitTestBehavior.translucent,
+                onTap: _clearFieldFocus,
+                child: AuthBackdrop(
+                  child: Stack(
+                    children: <Widget>[
+                      Row(
+                        children: <Widget>[
+                          Expanded(
+                            flex: _landscapeHeroFlex,
+                            child: _LandscapeBrandPane(l10n: l10n),
+                          ),
+                          Expanded(
+                            flex: _landscapeFormFlex,
+                            child: SafeArea(
+                              left: false,
+                              child: LayoutBuilder(
+                                builder: (
+                                  BuildContext context,
+                                  BoxConstraints constraints,
+                                ) {
+                                  const double topPadding =
+                                      AppConstants.pagePadding;
+                                  const double bottomPadding =
+                                      AppConstants.pagePadding * 1.5;
+                                  return SingleChildScrollView(
+                                    physics: const ClampingScrollPhysics(),
+                                    padding: const EdgeInsets.fromLTRB(
+                                      AppConstants.pagePadding,
+                                      topPadding,
+                                      AppConstants.pagePadding,
+                                      bottomPadding,
                                     ),
-                                    child: Center(
-                                      child: ConstrainedBox(
-                                        constraints: const BoxConstraints(
-                                          maxWidth:
-                                              _tabletLandscapeFormMaxWidth,
+                                    child: ConstrainedBox(
+                                      constraints: BoxConstraints(
+                                        minHeight: (constraints.maxHeight -
+                                                topPadding -
+                                                bottomPadding)
+                                            .clamp(0.0, double.infinity),
+                                      ),
+                                      child: Center(
+                                        child: ConstrainedBox(
+                                          constraints: const BoxConstraints(
+                                            maxWidth:
+                                                _tabletLandscapeFormMaxWidth,
+                                          ),
+                                          child: AuthGlassCard(
+                                            padding: const EdgeInsets.all(
+                                              AppConstants.pagePadding * 1.25,
+                                            ),
+                                            child: _buildFormCard(
+                                              state,
+                                              l10n,
+                                              isTablet: true,
+                                            ),
+                                          ),
                                         ),
-                                        child: AuthGlassCard(
+                                      ),
+                                    ),
+                                  );
+                                },
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      SafeArea(
+                        child: Padding(
+                          padding:
+                              const EdgeInsets.all(AppConstants.itemSpacing),
+                          child: AuthBackButton(onPressed: _handleBack),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            );
+          }
+
+          // Tablet portrait: centered glass form card + bottom trust strip.
+          if (!context.isCompactLayout && context.isPortrait) {
+            return Scaffold(
+              body: GestureDetector(
+                behavior: HitTestBehavior.translucent,
+                onTap: _clearFieldFocus,
+                child: AuthBackdrop(
+                  child: SafeArea(
+                    child: Stack(
+                      children: <Widget>[
+                        LayoutBuilder(
+                          builder: (
+                            BuildContext context,
+                            BoxConstraints constraints,
+                          ) {
+                            const double topClearance =
+                                AppConstants.minTapTargetSize +
+                                    AppConstants.sectionSpacing;
+                            const double bottomPadding =
+                                AppConstants.pagePadding * 1.5;
+
+                            return SingleChildScrollView(
+                              physics: const ClampingScrollPhysics(),
+                              padding: const EdgeInsets.fromLTRB(
+                                AppConstants.pagePadding * 1.5,
+                                topClearance,
+                                AppConstants.pagePadding * 1.5,
+                                bottomPadding,
+                              ),
+                              child: ConstrainedBox(
+                                constraints: BoxConstraints(
+                                  minHeight: (constraints.maxHeight -
+                                          topClearance -
+                                          bottomPadding)
+                                      .clamp(0.0, double.infinity),
+                                ),
+                                child: Center(
+                                  child: ConstrainedBox(
+                                    constraints: const BoxConstraints(
+                                      maxWidth: _tabletPortraitMaxWidth,
+                                    ),
+                                    child: Column(
+                                      mainAxisSize: MainAxisSize.min,
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.stretch,
+                                      children: <Widget>[
+                                        AuthGlassCard(
                                           padding: const EdgeInsets.all(
-                                            AppConstants.pagePadding * 1.25,
+                                            AppConstants.pagePadding * 1.5,
                                           ),
                                           child: _buildFormCard(
                                             state,
@@ -276,104 +377,112 @@ class _SignUpViewState extends State<_SignUpView> {
                                             isTablet: true,
                                           ),
                                         ),
-                                      ),
+                                        const SizedBox(
+                                          height: AppConstants.pagePadding,
+                                        ),
+                                        AuthHighlightStrip(
+                                          l10n: l10n,
+                                          alignment: WrapAlignment.center,
+                                        ),
+                                      ],
                                     ),
                                   ),
-                                );
-                              },
-                            ),
-                          ),
+                                ),
+                              ),
+                            );
+                          },
+                        ),
+                        PositionedDirectional(
+                          top: AppConstants.itemSpacing,
+                          start: AppConstants.itemSpacing,
+                          child: AuthBackButton(onPressed: _handleBack),
                         ),
                       ],
                     ),
-                    SafeArea(
-                      child: Padding(
-                        padding: const EdgeInsets.all(AppConstants.itemSpacing),
-                        child: AuthBackButton(onPressed: _handleBack),
-                      ),
-                    ),
-                  ],
+                  ),
                 ),
               ),
-            ),
-          );
-        }
+            );
+          }
 
-        // Tablet portrait: centered glass form card + bottom trust strip.
-        if (!context.isCompactLayout && context.isPortrait) {
+          // Mobile portrait & short landscape: anchored back button above
+          // keyboard-safe scrollable form card.
+          final bool isShort = context.isShortViewport;
+          final bool isCompactPhone = context.isCompact;
+
           return Scaffold(
             body: GestureDetector(
               behavior: HitTestBehavior.translucent,
               onTap: _clearFieldFocus,
               child: AuthBackdrop(
                 child: SafeArea(
-                  child: Stack(
+                  child: Column(
                     children: <Widget>[
-                      LayoutBuilder(
-                        builder: (
-                          BuildContext context,
-                          BoxConstraints constraints,
-                        ) {
-                          const double topClearance =
-                              AppConstants.minTapTargetSize +
-                                  AppConstants.sectionSpacing;
-                          const double bottomPadding =
-                              AppConstants.pagePadding * 1.5;
+                      Padding(
+                        padding: const EdgeInsetsDirectional.fromSTEB(
+                          AppConstants.sectionSpacing,
+                          AppConstants.itemSpacing / 2,
+                          AppConstants.sectionSpacing,
+                          AppConstants.itemSpacing,
+                        ),
+                        child: Align(
+                          alignment: AlignmentDirectional.centerStart,
+                          child: AuthBackButton(onPressed: _handleBack),
+                        ),
+                      ),
+                      Expanded(
+                        child: LayoutBuilder(
+                          builder: (
+                            BuildContext context,
+                            BoxConstraints constraints,
+                          ) {
+                            final double topPadding = isShort || isCompactPhone
+                                ? AppConstants.itemSpacing
+                                : AppConstants.sectionSpacing;
+                            const double bottomPadding =
+                                AppConstants.pagePadding;
+                            final double horizontalPadding = isShort
+                                ? AppConstants.sectionSpacing
+                                : AppConstants.pagePadding;
 
-                          return SingleChildScrollView(
-                            physics: const ClampingScrollPhysics(),
-                            padding: const EdgeInsets.fromLTRB(
-                              AppConstants.pagePadding * 1.5,
-                              topClearance,
-                              AppConstants.pagePadding * 1.5,
-                              bottomPadding,
-                            ),
-                            child: ConstrainedBox(
-                              constraints: BoxConstraints(
-                                minHeight: (constraints.maxHeight -
-                                        topClearance -
-                                        bottomPadding)
-                                    .clamp(0.0, double.infinity),
+                            return SingleChildScrollView(
+                              physics: const ClampingScrollPhysics(),
+                              padding: EdgeInsets.fromLTRB(
+                                horizontalPadding,
+                                topPadding,
+                                horizontalPadding,
+                                bottomPadding,
                               ),
-                              child: Center(
-                                child: ConstrainedBox(
-                                  constraints: const BoxConstraints(
-                                    maxWidth: _tabletPortraitMaxWidth,
-                                  ),
-                                  child: Column(
-                                    mainAxisSize: MainAxisSize.min,
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.stretch,
-                                    children: <Widget>[
-                                      AuthGlassCard(
-                                        padding: const EdgeInsets.all(
-                                          AppConstants.pagePadding * 1.5,
-                                        ),
-                                        child: _buildFormCard(
-                                          state,
-                                          l10n,
-                                          isTablet: true,
-                                        ),
+                              child: ConstrainedBox(
+                                constraints: BoxConstraints(
+                                  minHeight: (constraints.maxHeight -
+                                          topPadding -
+                                          bottomPadding)
+                                      .clamp(0.0, double.infinity),
+                                ),
+                                child: Center(
+                                  child: ConstrainedBox(
+                                    constraints: const BoxConstraints(
+                                      maxWidth: _mobileCardMaxWidth,
+                                    ),
+                                    child: AuthGlassCard(
+                                      padding: EdgeInsets.all(
+                                        isShort
+                                            ? AppConstants.sectionSpacing * 1.25
+                                            : AppConstants.pagePadding,
                                       ),
-                                      const SizedBox(
-                                        height: AppConstants.pagePadding,
+                                      child: _buildFormCard(
+                                        state,
+                                        l10n,
+                                        isCompactShort: isShort,
                                       ),
-                                      AuthHighlightStrip(
-                                        l10n: l10n,
-                                        alignment: WrapAlignment.center,
-                                      ),
-                                    ],
+                                    ),
                                   ),
                                 ),
                               ),
-                            ),
-                          );
-                        },
-                      ),
-                      PositionedDirectional(
-                        top: AppConstants.itemSpacing,
-                        start: AppConstants.itemSpacing,
-                        child: AuthBackButton(onPressed: _handleBack),
+                            );
+                          },
+                        ),
                       ),
                     ],
                   ),
@@ -381,93 +490,8 @@ class _SignUpViewState extends State<_SignUpView> {
               ),
             ),
           );
-        }
-
-        // Mobile portrait & short landscape: anchored back button above
-        // keyboard-safe scrollable form card.
-        final bool isShort = context.isShortViewport;
-        final bool isCompactPhone = context.isCompact;
-
-        return Scaffold(
-          body: GestureDetector(
-            behavior: HitTestBehavior.translucent,
-            onTap: _clearFieldFocus,
-            child: AuthBackdrop(
-              child: SafeArea(
-                child: Column(
-                  children: <Widget>[
-                    Padding(
-                      padding: const EdgeInsetsDirectional.fromSTEB(
-                        AppConstants.sectionSpacing,
-                        AppConstants.itemSpacing / 2,
-                        AppConstants.sectionSpacing,
-                        AppConstants.itemSpacing,
-                      ),
-                      child: Align(
-                        alignment: AlignmentDirectional.centerStart,
-                        child: AuthBackButton(onPressed: _handleBack),
-                      ),
-                    ),
-                    Expanded(
-                      child: LayoutBuilder(
-                        builder: (
-                          BuildContext context,
-                          BoxConstraints constraints,
-                        ) {
-                          final double topPadding = isShort || isCompactPhone
-                              ? AppConstants.itemSpacing
-                              : AppConstants.sectionSpacing;
-                          const double bottomPadding = AppConstants.pagePadding;
-                          final double horizontalPadding = isShort
-                              ? AppConstants.sectionSpacing
-                              : AppConstants.pagePadding;
-
-                          return SingleChildScrollView(
-                            physics: const ClampingScrollPhysics(),
-                            padding: EdgeInsets.fromLTRB(
-                              horizontalPadding,
-                              topPadding,
-                              horizontalPadding,
-                              bottomPadding,
-                            ),
-                            child: ConstrainedBox(
-                              constraints: BoxConstraints(
-                                minHeight: (constraints.maxHeight -
-                                        topPadding -
-                                        bottomPadding)
-                                    .clamp(0.0, double.infinity),
-                              ),
-                              child: Center(
-                                child: ConstrainedBox(
-                                  constraints: const BoxConstraints(
-                                    maxWidth: _mobileCardMaxWidth,
-                                  ),
-                                  child: AuthGlassCard(
-                                    padding: EdgeInsets.all(
-                                      isShort
-                                          ? AppConstants.sectionSpacing * 1.25
-                                          : AppConstants.pagePadding,
-                                    ),
-                                    child: _buildFormCard(
-                                      state,
-                                      l10n,
-                                      isCompactShort: isShort,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ),
-                          );
-                        },
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        );
-      },
+        },
+      ),
     );
   }
 }

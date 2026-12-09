@@ -19,36 +19,55 @@ class SignUpCubit extends Cubit<SignUpState> {
   final AuthRepository _authRepository;
   final SessionCubit _sessionCubit;
 
-  /// Submits [params] to create a Firebase Auth account and Firestore profile.
-  Future<void> submit(SignUpParams params) async {
-    if (state.isSubmitting) return;
+  /// Submits [params] to create a Firebase Auth account and Firestore profile,
+  /// returning `true` on success.
+  Future<bool> submit(
+    SignUpParams params, {
+    String? languageCode,
+  }) async {
+    if (state.isSubmitting) return false;
     emit(const SignUpState(status: SignUpStatus.submitting));
 
     try {
-      await _sessionCubit.runAtomicAuth(
-        () => _authRepository.signUpWithEmail(params),
-      );
+      await _sessionCubit.runAtomicAuth(() async {
+        if (languageCode != null && languageCode.isNotEmpty) {
+          await _authRepository.setLanguageCode(languageCode);
+        }
+        return _authRepository.signUpWithEmail(params);
+      });
       if (!isClosed) {
         emit(const SignUpState(status: SignUpStatus.success));
       }
+      return true;
     } on AuthException catch (error) {
-      if (isClosed) return;
-      emit(_mapFailureToState(error));
+      if (!isClosed) {
+        emit(_mapFailureToState(error));
+      }
+      return false;
     } catch (_) {
-      if (isClosed) return;
-      emit(
-        const SignUpState(
-          status: SignUpStatus.failure,
-          bannerMessage: 'Authentication failed. Please try again.',
-        ),
-      );
+      if (!isClosed) {
+        emit(
+          const SignUpState(
+            status: SignUpStatus.failure,
+            bannerMessage: 'Authentication failed. Please try again.',
+          ),
+        );
+      }
+      return false;
     }
   }
 
-  /// Clears server-returned email error when the user edits the email input.
+  /// Clears server-returned email error (or email-in-use banner) when the user
+  /// edits the email input.
   void clearEmailError() {
     if (state.emailError == null && !state.isEmailInUse) return;
-    emit(state.copyWith(clearEmailError: true, isEmailInUse: false));
+    emit(
+      state.copyWith(
+        clearEmailError: true,
+        clearBannerMessage: state.isEmailInUse,
+        isEmailInUse: false,
+      ),
+    );
   }
 
   /// Clears server-returned password error when the user edits the password input.
@@ -61,7 +80,7 @@ class SignUpCubit extends Cubit<SignUpState> {
     return switch (error) {
       EmailAlreadyInUseAuthException() => SignUpState(
           status: SignUpStatus.failure,
-          emailError: error.message,
+          bannerMessage: error.message,
           isEmailInUse: true,
         ),
       InvalidEmailAuthException() => SignUpState(
@@ -84,6 +103,7 @@ class SignUpCubit extends Cubit<SignUpState> {
       AccountExistsWithDifferentCredentialAuthException() ||
       EmailSendFailedAuthException() ||
       InvalidCredentialsAuthException() ||
+      UserNotFoundAuthException() ||
       UnknownAuthException() =>
         SignUpState(
           status: SignUpStatus.failure,

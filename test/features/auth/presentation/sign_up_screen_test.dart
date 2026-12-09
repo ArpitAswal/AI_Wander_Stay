@@ -17,6 +17,7 @@ import 'package:wanderstay/features/auth/domain/entities/auth_user.dart';
 import 'package:wanderstay/features/auth/domain/entities/sign_up_params.dart';
 import 'package:wanderstay/features/auth/domain/failures/auth_exception.dart';
 import 'package:wanderstay/features/auth/domain/repositories/auth_repository.dart';
+import 'package:wanderstay/features/auth/presentation/viewmodels/email_verification_cubit.dart';
 import 'package:wanderstay/features/auth/presentation/viewmodels/session_cubit.dart';
 import 'package:wanderstay/features/auth/presentation/viewmodels/sign_in_cubit.dart';
 import 'package:wanderstay/features/auth/presentation/viewmodels/sign_up_cubit.dart';
@@ -58,6 +59,8 @@ void main() {
 
     when(() => mockAuth.userChanges).thenAnswer((_) => userController.stream);
     when(() => mockAuth.currentUser).thenReturn(null);
+    when(() => mockAuth.lastVerificationSentAt).thenReturn(null);
+    when(() => mockAuth.setLanguageCode(any())).thenAnswer((_) async {});
     when(() => mockPrefs.isOnboardingCompleted).thenReturn(true);
 
     sessionCubit = SessionCubit(mockAuth, mockPrefs);
@@ -76,6 +79,9 @@ void main() {
     );
     Injection.getIt.registerFactory<SignUpCubit>(
       () => SignUpCubit(mockAuth, sessionCubit),
+    );
+    Injection.getIt.registerFactory<EmailVerificationCubit>(
+      () => EmailVerificationCubit(mockAuth, sessionCubit),
     );
     Injection.getIt.registerSingleton<GoRouter>(router);
     Injection.getIt.registerSingleton<AppNavigator>(
@@ -365,15 +371,17 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(
-          find.text('An account already exists with this email.'),
+          find.text(
+            'An account already exists with this email. Try to log in.',
+          ),
           findsOneWidget,
         );
-        // One Log in button inline below Email + one in bottom row.
+        // Single Log in button in the bottom footer (no duplicate banner button).
         final Finder loginButtons = find.widgetWithText(TextButton, 'Log in');
-        expect(loginButtons, findsNWidgets(2));
+        expect(loginButtons, findsOneWidget);
 
-        await tester.ensureVisible(loginButtons.first);
-        await tester.tap(loginButtons.first);
+        await tester.ensureVisible(loginButtons);
+        await tester.tap(loginButtons);
         await tester.pumpAndSettle();
 
         expect(
@@ -546,6 +554,80 @@ void main() {
         expect(find.text('Google sign-in is coming soon.'), findsOneWidget);
 
         await tester.pumpAndSettle(const Duration(seconds: 5));
+      },
+    );
+
+    testWidgets(
+      'navigates to verify-email (not explore) when SignUpScreen is pushed from AuthScreen',
+      (WidgetTester tester) async {
+        tester.view.physicalSize = const Size(390, 844);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.reset);
+
+        await Injection.getIt.reset();
+        userController = StreamController<AuthUser?>.broadcast();
+        when(() => mockAuth.userChanges)
+            .thenAnswer((_) => userController.stream);
+        when(() => mockAuth.currentUser).thenReturn(null);
+        when(() => mockAuth.lastVerificationSentAt).thenReturn(null);
+        when(() => mockAuth.setLanguageCode(any())).thenAnswer((_) async {});
+        when(() => mockAuth.signUpWithEmail(any())).thenAnswer((_) async {
+          userController.add(unverifiedUser);
+          return unverifiedUser;
+        });
+
+        sessionCubit = SessionCubit(mockAuth, mockPrefs);
+        router = AppRouter.create(
+          preferencesService: mockPrefs,
+          sessionCubit: sessionCubit,
+          initialLocation: AppRoutes.auth,
+        );
+        Injection.getIt.registerSingleton<PreferencesService>(mockPrefs);
+        Injection.getIt.registerSingleton<AuthRepository>(mockAuth);
+        Injection.getIt.registerSingleton<SessionCubit>(sessionCubit);
+        Injection.getIt.registerFactory<SignInCubit>(
+          () => SignInCubit(mockAuth, sessionCubit),
+        );
+        Injection.getIt.registerFactory<SignUpCubit>(
+          () => SignUpCubit(mockAuth, sessionCubit),
+        );
+        Injection.getIt.registerFactory<EmailVerificationCubit>(
+          () => EmailVerificationCubit(mockAuth, sessionCubit),
+        );
+        Injection.getIt.registerSingleton<GoRouter>(router);
+        Injection.getIt.registerSingleton<AppNavigator>(
+          GoRouterAppNavigator(router),
+        );
+
+        await tester.pumpWidget(buildRouterSubject());
+        await tester.pumpAndSettle();
+
+        await tester.ensureVisible(find.text('Create account'));
+        await tester.tap(find.text('Create account'));
+        await tester.pumpAndSettle();
+
+        await tester.enterText(fieldByLabel('Full name'), 'Alex Morgan');
+        await tester.enterText(fieldByLabel('Email'), 'alex@example.com');
+        await tester.enterText(fieldByLabel('Password'), 'Passw0rd!');
+
+        final Finder submitButton = find.widgetWithText(
+          ElevatedButton,
+          'Create account',
+        );
+        await tester.ensureVisible(submitButton);
+        await tester.tap(submitButton);
+        await tester.pumpAndSettle();
+
+        expect(find.text('Verify your email'), findsOneWidget);
+        expect(
+          find.text('Account created! Please verify your email.'),
+          findsOneWidget,
+        );
+        expect(
+          router.routeInformationProvider.value.uri.path,
+          AppRoutes.verifyEmail,
+        );
+        await tester.pumpAndSettle(const Duration(seconds: 3));
       },
     );
   });

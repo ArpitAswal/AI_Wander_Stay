@@ -26,7 +26,13 @@ extension AppButtonExtensions on BuildContext {
     TextStyle? labelStyle,
   }) {
     assert(label != null || child != null, 'Provide either label or child.');
-    final Widget content = child ?? Text(label!, style: labelStyle);
+    final Widget content = child ??
+        Text(label!,
+            style: labelStyle ??
+                textTheme.bodyMedium?.copyWith(
+                  color: colorScheme.onPrimary,
+                  fontWeight: FontWeight.w600,
+                ));
     final ButtonStyle? effectiveStyle = _mergeStyle(
       style ?? theme.elevatedButtonTheme.style,
       backgroundColor: backgroundColor,
@@ -72,7 +78,13 @@ extension AppButtonExtensions on BuildContext {
     TextStyle? labelStyle,
   }) {
     assert(label != null || child != null, 'Provide either label or child.');
-    final Widget content = child ?? Text(label!, style: labelStyle);
+    final Widget content = child ??
+        Text(label!,
+            style: labelStyle ??
+                textTheme.bodyMedium?.copyWith(
+                  color: colorScheme.onPrimary,
+                  fontWeight: FontWeight.w600,
+                ));
     final ButtonStyle? effectiveStyle = _mergeStyle(
       style ?? theme.outlinedButtonTheme.style,
       backgroundColor: backgroundColor,

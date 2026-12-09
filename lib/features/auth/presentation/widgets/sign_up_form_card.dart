@@ -178,15 +178,6 @@ class SignUpFormCard extends StatelessWidget {
               validator: validateEmail,
               onChanged: (_) => cubit.clearEmailError(),
             ),
-            if (state.isEmailInUse)
-              Align(
-                alignment: AlignmentDirectional.centerEnd,
-                child: context.themedTextButton(
-                  onPressed:
-                      enabled ? (onGoToSignInWithEmail ?? onGoToSignIn) : null,
-                  label: l10n.logIn,
-                ),
-              ),
             SizedBox(height: fieldGap),
             AppTextField(
               controller: passwordController,
@@ -291,7 +282,11 @@ class SignUpFormCard extends StatelessWidget {
                   ),
                 ),
                 context.themedTextButton(
-                  onPressed: enabled ? onGoToSignIn : null,
+                  onPressed: enabled
+                      ? (state.isEmailInUse
+                          ? (onGoToSignInWithEmail ?? onGoToSignIn)
+                          : onGoToSignIn)
+                      : null,
                   label: l10n.logIn,
                   padding: const EdgeInsets.symmetric(
                     horizontal: AppConstants.itemSpacing,

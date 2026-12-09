@@ -157,6 +157,13 @@ abstract final class AppConstants {
   /// Display duration in seconds (`2`) for the Flutter `SplashScreen`.
   static const int splashDurationSeconds = 2;
 
+  /// Cooldown in seconds (`60`) between verification email resend requests.
+  static const int verificationResendCooldownSeconds = 60;
+
+  /// Delay in seconds (`180`) before elevating the spam/different-email hint on
+  /// `EmailVerificationScreen`.
+  static const int verificationHelpHintDelaySeconds = 180;
+
   // ---------------------------------------------------------------------------
   // Navigation & Transitions — default route animation scalars.
   // ---------------------------------------------------------------------------

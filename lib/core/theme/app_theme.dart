@@ -112,10 +112,12 @@ abstract final class AppTheme {
         ),
       ),
 
-      // Secondary outlined actions ("Compare", "Enquire").
+      // Secondary outlined actions ("Compare", "Enquire", cooldown "Resend").
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
           foregroundColor: colorScheme.primary,
+          disabledForegroundColor: colorScheme.onSurface
+              .withValues(alpha: AppConstants.disabledContentOpacity),
           backgroundColor: colorScheme.surfaceContainerLowest.withValues(
             alpha: isDark ? 0.50 : 0.70,
           ),
@@ -127,8 +129,17 @@ abstract final class AppTheme {
             horizontal: AppConstants.buttonHorizontalPadding,
             vertical: AppConstants.buttonVerticalPadding,
           ),
-          side: BorderSide(color: colorScheme.primary),
           shape: const StadiumBorder(),
+        ).copyWith(
+          side: WidgetStateProperty.resolveWith<BorderSide?>(
+            (Set<WidgetState> states) {
+              final Color borderColor = states.contains(WidgetState.disabled)
+                  ? colorScheme.onSurface
+                      .withValues(alpha: AppConstants.disabledContainerOpacity)
+                  : colorScheme.primary;
+              return BorderSide(color: borderColor);
+            },
+          ),
         ),
       ),
 
@@ -289,6 +300,20 @@ abstract final class AppTheme {
         color: colorScheme.outlineVariant,
         thickness: AppConstants.dividerThickness,
         space: AppConstants.dividerSpace,
+      ),
+
+      // Default Material 3 confirmation & alert dialogs.
+      dialogTheme: DialogThemeData(
+        backgroundColor: colorScheme.surfaceContainerHigh,
+        surfaceTintColor: Colors.transparent,
+        elevation: AppConstants.zeroElevation,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppConstants.cardRadius),
+        ),
+        titleTextStyle:
+            AppTextStyles.titleLarge.copyWith(color: colorScheme.onSurface),
+        contentTextStyle: AppTextStyles.bodyMedium
+            .copyWith(color: colorScheme.onSurfaceVariant),
       ),
     );
   }

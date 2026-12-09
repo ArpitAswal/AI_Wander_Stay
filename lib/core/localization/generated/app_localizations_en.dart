@@ -227,4 +227,147 @@ class AppLocalizationsEn extends AppLocalizations {
   String socialSignInComingSoon(String provider) {
     return '$provider sign-in is coming soon.';
   }
+
+  @override
+  String get verifyEmailTitle => 'Verify your email';
+
+  @override
+  String get verifyEmailSentPrefix => 'We sent a link to';
+
+  @override
+  String get verifyEmailInstruction => 'Open it, then come back.';
+
+  @override
+  String get verifyEmailBookingContextChip => 'Verify to continue booking';
+
+  @override
+  String get verifyEmailStatusSent => 'Email sent';
+
+  @override
+  String get verifyEmailNotVerified =>
+      'Not verified yet. Open the link in the email.';
+
+  @override
+  String get verifyEmailTooManyRequests =>
+      'Too many requests. Please wait before resending.';
+
+  @override
+  String get verifyEmailNetworkError =>
+      'No connection. Check your network and try again.';
+
+  @override
+  String get verifyEmailGenericError =>
+      'Could not complete that request right now. Please try again.';
+
+  @override
+  String get verifyEmailDiscardFailed =>
+      'Could not switch email right now. Please try again.';
+
+  @override
+  String get verifyEmailPrimaryButton => 'I\'ve verified';
+
+  @override
+  String get verifyEmailCheckingOverlay => 'Checking verification...';
+
+  @override
+  String get verifyEmailResendingOverlay => 'Sending verification email...';
+
+  @override
+  String get verifyEmailDiscardingOverlay => 'Updating account...';
+
+  @override
+  String get verifyEmailResendButton => 'Resend email';
+
+  @override
+  String verifyEmailResendCooldownButton(String time) {
+    return 'Resend email ($time)';
+  }
+
+  @override
+  String get verifyEmailSpamHint => 'Can\'t find it? Check spam.';
+
+  @override
+  String get verifyEmailProminentHint =>
+      'Didn\'t get it? Check your spam folder, or use a different email.';
+
+  @override
+  String get continueBrowsing => 'Continue browsing';
+
+  @override
+  String get useDifferentEmail => 'Use a different email';
+
+  @override
+  String get discardAccountDialogTitle => 'Use a different email?';
+
+  @override
+  String discardAccountDialogBody(String email) {
+    return 'This removes the account for $email. You can then sign up again with a different email.';
+  }
+
+  @override
+  String get cancel => 'Cancel';
+
+  @override
+  String get removeAccountConfirm => 'Remove & sign up';
+
+  @override
+  String get forgotPasswordTitle => 'Reset your password';
+
+  @override
+  String get forgotPasswordSubtitle =>
+      'Enter your email and we\'ll send you a link to reset it.';
+
+  @override
+  String get sendingResetLink => 'Sending reset link...';
+
+  @override
+  String get sendResetLink => 'Send reset link';
+
+  @override
+  String sendResetLinkCooldownButton(String time) {
+    return 'Send reset link ($time)';
+  }
+
+  @override
+  String get forgotPasswordSentTitle => 'Check your email';
+
+  @override
+  String get forgotPasswordSentPrefix => 'If an account exists for ';
+
+  @override
+  String get forgotPasswordSentSuffix =>
+      ', we\'ve sent a link to reset your password.';
+
+  @override
+  String get tryDifferentEmail => 'Enter a different email';
+
+  @override
+  String get backToLogIn => 'Back to log in';
+
+  @override
+  String get profileTitle => 'Profile';
+
+  @override
+  String get signOut => 'Sign out';
+
+  @override
+  String get signOutDialogTitle => 'Sign out of WanderStay?';
+
+  @override
+  String get signOutDialogBody => 'You can log back in at any time.';
+
+  @override
+  String get signOutFailed => 'Couldn\'t sign out. Try again.';
+
+  @override
+  String get loginSuccessToast => 'Logged in successfully.';
+
+  @override
+  String get signUpSuccessToast => 'Account created! Please verify your email.';
+
+  @override
+  String get resetPasswordSentToast => 'Reset link sent. Check your email.';
+
+  @override
+  String get signOutSuccessToast => 'Signed out successfully.';
 }

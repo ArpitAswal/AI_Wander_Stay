@@ -172,6 +172,42 @@ void main() {
     });
 
     test(
+        'Rule 3: guest on /verify-email redirects once to /auth/sign-up after unverified account discard',
+        () async {
+      when(() => mockAuth.currentUser).thenReturn(unverifiedUser);
+      when(() => mockPrefs.isOnboardingCompleted).thenReturn(true);
+      when(() => mockAuth.reloadUser()).thenAnswer((_) async => unverifiedUser);
+      when(() => mockAuth.discardUnverifiedAccount()).thenAnswer((_) async {});
+      when(() => mockPrefs.setRememberMe(any())).thenAnswer((_) async => true);
+      when(() => mockPrefs.setRememberedEmail(any()))
+          .thenAnswer((_) async => true);
+
+      final SessionCubit cubit = SessionCubit(mockAuth, mockPrefs);
+      addTearDown(cubit.close);
+      final AppRouteGuard guard =
+          AppRouteGuard(preferencesService: mockPrefs, sessionCubit: cubit);
+
+      await cubit.discardUnverifiedAccount();
+
+      // First Rule 3 evaluation consumes the one-shot discard redirect.
+      expect(
+        guard.evaluate(
+          matchedLocation: AppRoutes.verifyEmail,
+          fullUri: Uri.parse('/verify-email?from=%2Fbooking%2Fsummary'),
+        ),
+        '/auth/sign-up?from=%2Fbooking%2Fsummary',
+      );
+      // Subsequent Rule 3 evaluation falls back cleanly to /auth.
+      expect(
+        guard.evaluate(
+          matchedLocation: AppRoutes.verifyEmail,
+          fullUri: Uri.parse('/verify-email?from=%2Fbooking%2Fsummary'),
+        ),
+        '/auth?from=%2Fbooking%2Fsummary',
+      );
+    });
+
+    test(
         'Rule 4: verified-only route redirects guest to /auth and unverified to /verify-email',
         () {
       final AppRouteGuard guestGuard = createGuard(user: null);

@@ -18,6 +18,8 @@ import 'package:wanderstay/features/auth/domain/entities/auth_user.dart';
 import 'package:wanderstay/features/auth/domain/entities/sign_in_params.dart';
 import 'package:wanderstay/features/auth/domain/failures/auth_exception.dart';
 import 'package:wanderstay/features/auth/domain/repositories/auth_repository.dart';
+import 'package:wanderstay/features/auth/presentation/viewmodels/email_verification_cubit.dart';
+import 'package:wanderstay/features/auth/presentation/viewmodels/forgot_password_cubit.dart';
 import 'package:wanderstay/features/auth/presentation/viewmodels/session_cubit.dart';
 import 'package:wanderstay/features/auth/presentation/viewmodels/sign_in_cubit.dart';
 import 'package:wanderstay/features/auth/presentation/viewmodels/sign_up_cubit.dart';
@@ -74,6 +76,9 @@ void main() {
 
     when(() => mockAuth.userChanges).thenAnswer((_) => userController.stream);
     when(() => mockAuth.currentUser).thenReturn(null);
+    when(() => mockAuth.lastVerificationSentAt).thenReturn(null);
+    when(() => mockAuth.lastPasswordResetSentAt).thenReturn(null);
+    when(() => mockAuth.setLanguageCode(any())).thenAnswer((_) async {});
     when(() => mockPrefs.isOnboardingCompleted).thenReturn(true);
     when(() => mockPrefs.rememberMe).thenReturn(rememberMe);
     when(() => mockPrefs.rememberedEmail).thenReturn(rememberedEmail);
@@ -106,6 +111,12 @@ void main() {
     );
     Injection.getIt.registerFactory<SignUpCubit>(
       () => SignUpCubit(mockAuth, sessionCubit),
+    );
+    Injection.getIt.registerFactory<EmailVerificationCubit>(
+      () => EmailVerificationCubit(mockAuth, sessionCubit),
+    );
+    Injection.getIt.registerFactory<ForgotPasswordCubit>(
+      () => ForgotPasswordCubit(mockAuth),
     );
     Injection.getIt.registerSingleton<GoRouter>(router);
     Injection.getIt.registerSingleton<AppNavigator>(
@@ -217,6 +228,8 @@ void main() {
         await tester.enterText(fieldByLabel('Password'), 'Passw0rd!');
         await tester.tap(find.widgetWithText(ElevatedButton, 'Log in'));
         await tester.pumpAndSettle();
+        expect(find.text('Logged in successfully.'), findsOneWidget);
+        await tester.pumpAndSettle(const Duration(seconds: 3));
 
         expect(
           router.routerDelegate.currentConfiguration.uri.path,
@@ -329,11 +342,12 @@ void main() {
         await tester.pumpAndSettle();
 
         verify(() => mockAuth.signInWithEmail(any())).called(2);
+        await tester.pumpAndSettle(const Duration(seconds: 3));
       },
     );
 
     testWidgets(
-      'preserves from when switching to SignUp and keeps Google/ForgotPassword no-op',
+      'preserves from when switching to SignUp, opens ForgotPassword, and keeps Google no-op',
       (WidgetTester tester) async {
         tester.view.physicalSize = const Size(390, 844);
         tester.view.devicePixelRatio = 1.0;
@@ -346,6 +360,10 @@ void main() {
         await tester.pumpAndSettle();
 
         await tester.tap(find.widgetWithText(TextButton, 'Forgot password?'));
+        await tester.pumpAndSettle();
+        expect(find.text('Reset your password'), findsOneWidget);
+
+        await tester.tap(find.byIcon(Icons.arrow_back));
         await tester.pumpAndSettle();
         expect(
           find.text('Welcome back. Sign in to view saved stays and bookings.'),
@@ -474,6 +492,7 @@ void main() {
         verify(() => mockPrefs.setRememberMe(false)).called(1);
         verify(() => mockPrefs.setRememberedEmail(null)).called(1);
         verify(() => mockSecureStorage.writeRememberedPassword(null)).called(1);
+        await tester.pumpAndSettle(const Duration(seconds: 3));
       },
     );
 
@@ -508,6 +527,38 @@ void main() {
             .called(1);
         verify(() => mockSecureStorage.writeRememberedPassword('Passw0rd!'))
             .called(1);
+        await tester.pumpAndSettle(const Duration(seconds: 3));
+      },
+    );
+
+    testWidgets(
+      'preserves from parameter on back fallback and shows warning on Google tap',
+      (WidgetTester tester) async {
+        tester.view.physicalSize = const Size(390, 844);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.reset);
+
+        await initRouter(
+          initialLocation: '${AppRoutes.signIn}?from=%2Fexplore',
+        );
+
+        await tester.pumpWidget(buildRouterSubject());
+        await tester.pumpAndSettle();
+
+        await tester.ensureVisible(find.text('Continue with Google'));
+        await tester.tap(find.text('Continue with Google'));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 200));
+
+        expect(find.text('Google sign-in is coming soon.'), findsOneWidget);
+        await tester.pumpAndSettle(const Duration(seconds: 4));
+
+        await tester.tap(find.byIcon(Icons.arrow_back));
+        await tester.pumpAndSettle();
+
+        final Uri currentUri = router.routeInformationProvider.value.uri;
+        expect(currentUri.path, AppRoutes.auth);
+        expect(currentUri.queryParameters['from'], '/explore');
       },
     );
   });

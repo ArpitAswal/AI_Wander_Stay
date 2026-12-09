@@ -18,6 +18,7 @@ class AuthGateCard extends StatelessWidget {
     required this.onEmailTap,
     required this.onCreateAccountTap,
     required this.onGuestTap,
+    this.showGuestButton = true,
     this.isTablet = false,
     super.key,
   });
@@ -39,6 +40,9 @@ class AuthGateCard extends StatelessWidget {
 
   /// Triggered when the user taps `"Continue as guest"`.
   final VoidCallback onGuestTap;
+
+  /// Controls `"Continue as guest"` visibility (hidden when opened with `from`).
+  final bool showGuestButton;
 
   /// Enables tablet typography scale and spacing.
   final bool isTablet;
@@ -117,36 +121,38 @@ class AuthGateCard extends StatelessWidget {
             ),
           ],
         ),
-        Row(
-          children: <Widget>[
-            const Expanded(child: Divider()),
-            Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: AppConstants.sectionSpacing,
+        if (showGuestButton) ...<Widget>[
+          Row(
+            children: <Widget>[
+              const Expanded(child: Divider()),
+              Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppConstants.sectionSpacing,
+                ),
+                child: Text(
+                  l10n.orDivider,
+                  style: (isTablet
+                          ? context.textTheme.bodyMedium
+                          : context.textTheme.bodySmall)
+                      ?.copyWith(color: scheme.onSurfaceVariant),
+                ),
               ),
-              child: Text(
-                l10n.orDivider,
-                style: (isTablet
-                        ? context.textTheme.bodyMedium
-                        : context.textTheme.bodySmall)
-                    ?.copyWith(color: scheme.onSurfaceVariant),
-              ),
+              const Expanded(child: Divider()),
+            ],
+          ),
+          const SizedBox(height: AppConstants.itemSpacing / 2),
+          context.themedTextButton(
+            onPressed: onGuestTap,
+            label: l10n.continueAsGuest,
+            style: context.theme.textButtonTheme.style?.copyWith(
+              foregroundColor: WidgetStatePropertyAll<Color>(scheme.onSurface),
             ),
-            const Expanded(child: Divider()),
-          ],
-        ),
-        const SizedBox(height: AppConstants.itemSpacing / 2),
-        context.themedTextButton(
-          onPressed: onGuestTap,
-          label: l10n.continueAsGuest,
-          style: context.theme.textButtonTheme.style?.copyWith(
-            foregroundColor: WidgetStatePropertyAll<Color>(scheme.onSurface),
+            labelStyle: context.textTheme.bodyMedium?.copyWith(
+              color: scheme.onSurface,
+              fontWeight: FontWeight.w500,
+            ),
           ),
-          labelStyle: context.textTheme.bodyMedium?.copyWith(
-            color: scheme.onSurface,
-            fontWeight: FontWeight.w500,
-          ),
-        ),
+        ],
       ],
     );
   }
@@ -187,6 +193,10 @@ class _SocialAuthButton extends StatelessWidget {
             child: Text(
               label,
               overflow: TextOverflow.ellipsis,
+              style: context.textTheme.bodyMedium?.copyWith(
+                color: context.colorScheme.primary,
+                fontWeight: FontWeight.w600,
+              ),
             ),
           ),
         ],

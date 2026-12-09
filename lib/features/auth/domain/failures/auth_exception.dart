@@ -24,7 +24,7 @@ final class InvalidCredentialsAuthException extends AuthException {
 /// Account already exists for the provided email address.
 final class EmailAlreadyInUseAuthException extends AuthException {
   const EmailAlreadyInUseAuthException([
-    super.message = 'An account already exists with this email.',
+    super.message = 'An account already exists with this email. Try to log in.',
   ]);
 }
 
@@ -90,6 +90,13 @@ final class NetworkAuthException extends AuthException {
 final class EmailSendFailedAuthException extends AuthException {
   const EmailSendFailedAuthException([
     super.message = 'Could not send email right now. Please try again.',
+  ]);
+}
+
+/// User record no longer exists on Firebase Auth (deleted remotely).
+final class UserNotFoundAuthException extends AuthException {
+  const UserNotFoundAuthException([
+    super.message = 'This account could not be found.',
   ]);
 }
 

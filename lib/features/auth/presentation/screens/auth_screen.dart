@@ -64,6 +64,8 @@ class AuthScreen extends StatelessWidget {
     context.showWarning(l10n.socialSignInComingSoon(provider));
   }
 
+  bool get _hasFrom => redirectFrom != null && redirectFrom!.isNotEmpty;
+
   AuthGateCard _buildGateCardContent(
     BuildContext context,
     AppLocalizations l10n, {
@@ -71,6 +73,7 @@ class AuthScreen extends StatelessWidget {
   }) {
     return AuthGateCard(
       l10n: l10n,
+      showGuestButton: !_hasFrom,
       isTablet: isTablet,
       onGoogleTap: () => _onSocialTap(context, 'Google'),
       onAppleTap: () => _onSocialTap(context, 'Apple'),
@@ -83,7 +86,7 @@ class AuthScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalization.of(context);
-    final bool canDismiss = context.appNavigator.canPop;
+    final bool canDismiss = context.appNavigator.canPop || _hasFrom;
 
     // Tablet / wide landscape unified split frosted container.
     if (!context.isCompactLayout && context.isLandscape) {

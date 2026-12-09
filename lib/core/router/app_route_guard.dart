@@ -71,9 +71,13 @@ final class AppRouteGuard {
       return target;
     }
 
-    // Rule 3: Guest on /verify-email -> /auth (preserving valid from).
+    // Rule 3: Guest on /verify-email -> /auth/sign-up when discarding email,
+    // otherwise -> /auth (preserving valid from).
     if (tier == AuthTier.guest && matchedLocation == AppRoutes.verifyEmail) {
-      return _appendFrom(AppRoutes.auth, validFrom);
+      final String targetRoute = _sessionCubit.consumeRedirectVerifyToSignUp()
+          ? AppRoutes.signUp
+          : AppRoutes.auth;
+      return _appendFrom(targetRoute, validFrom);
     }
 
     // Rule 4: Verified-only route protection.

@@ -20,12 +20,32 @@ abstract interface class AuthRepository {
   /// Sends a password reset email to [email].
   Future<void> sendPasswordResetEmail(String email);
 
+  /// Timestamp of the most recent verification email send (or rate-limit
+  /// reset) in the current app session, or `null` if none is active.
+  DateTime? get lastVerificationSentAt;
+
+  /// Timestamp of the most recent password-reset email send (or rate-limit
+  /// reset) in the current app session, or `null` if none is active.
+  DateTime? get lastPasswordResetSentAt;
+
+  /// Sets Firebase Auth's email language code (for example `'en'` or `'hi'`).
+  Future<void> setLanguageCode(String? languageCode);
+
   /// Sends (or resends) the email verification link to the current user.
   Future<void> sendEmailVerification();
 
   /// Reloads the active Firebase user profile from the server so updated flags
   /// (such as `emailVerified`) propagate to [userChanges].
+  ///
+  /// Ends the local session and returns `null` if the account was deleted or
+  /// disabled remotely.
   Future<AuthUser?> reloadUser();
+
+  /// Deletes the current user only if `emailVerified == false`.
+  ///
+  /// Throws [RequiresRecentLoginAuthException] when Firebase demands fresh
+  /// credentials before deleting the account.
+  Future<void> discardUnverifiedAccount();
 
   /// Signs out the current user.
   Future<void> signOut();
