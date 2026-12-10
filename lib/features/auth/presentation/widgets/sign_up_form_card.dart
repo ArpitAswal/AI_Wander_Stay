@@ -1,7 +1,6 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:wanderstay/core/constants/app_assets.dart';
 import 'package:wanderstay/core/constants/app_constants.dart';
 import 'package:wanderstay/core/extensions/app_button_extensions.dart';
 import 'package:wanderstay/core/extensions/app_extensions.dart';
@@ -9,9 +8,11 @@ import 'package:wanderstay/core/localization/app_localization.dart';
 import 'package:wanderstay/core/widgets/app_text_field.dart';
 import 'package:wanderstay/features/auth/presentation/viewmodels/sign_up_cubit.dart';
 import 'package:wanderstay/features/auth/presentation/viewmodels/sign_up_state.dart';
+import 'package:wanderstay/features/auth/presentation/viewmodels/social_auth_state.dart';
 import 'package:wanderstay/features/auth/presentation/widgets/auth_error_banner.dart';
+import 'package:wanderstay/features/auth/presentation/widgets/auth_legal_notice.dart';
 import 'package:wanderstay/features/auth/presentation/widgets/password_strength_checklist.dart';
-import 'package:wanderstay/features/auth/presentation/widgets/social_auth_button.dart';
+import 'package:wanderstay/features/auth/presentation/widgets/social_auth_section.dart';
 
 /// Registration form card rendered inside [SignUpScreen].
 ///
@@ -24,6 +25,7 @@ class SignUpFormCard extends StatelessWidget {
     required this.formKey,
     required this.submittedOnce,
     required this.state,
+    required this.socialState,
     required this.l10n,
     required this.nameController,
     required this.emailController,
@@ -38,6 +40,7 @@ class SignUpFormCard extends StatelessWidget {
     required this.validatePassword,
     required this.onSubmit,
     required this.onGoogleTap,
+    required this.onContactSupport,
     required this.onGoToSignIn,
     this.onGoToSignInWithEmail,
     this.isTablet = false,
@@ -53,6 +56,9 @@ class SignUpFormCard extends StatelessWidget {
 
   /// Current [SignUpCubit] state.
   final SignUpState state;
+
+  /// Current [SocialAuthCubit] state.
+  final SocialAuthState socialState;
 
   /// Localized strings bundle.
   final AppLocalizations l10n;
@@ -96,6 +102,9 @@ class SignUpFormCard extends StatelessWidget {
   /// Triggered when tapping `"Continue with Google"`.
   final VoidCallback onGoogleTap;
 
+  /// Triggered when tapping `"Contact support"` on disabled account errors.
+  final VoidCallback onContactSupport;
+
   /// Triggered when navigating to the login screen.
   final VoidCallback onGoToSignIn;
 
@@ -110,7 +119,7 @@ class SignUpFormCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bool enabled = !state.isSubmitting;
+    final bool enabled = !state.isSubmitting && !socialState.isBusy;
     final ColorScheme scheme = context.colorScheme;
     final SignUpCubit cubit = context.read<SignUpCubit>();
     final double fieldGap = isCompactShort
@@ -174,7 +183,9 @@ class SignUpFormCard extends StatelessWidget {
               keyboardType: TextInputType.emailAddress,
               textInputAction: TextInputAction.next,
               autofillHints: const <String>[AutofillHints.email],
-              errorText: state.emailError,
+              errorText: state.emailErrorKey != null
+                  ? AppLocalization.resolveAuthError(l10n, state.emailErrorKey!)
+                  : null,
               validator: validateEmail,
               onChanged: (_) => cubit.clearEmailError(),
             ),
@@ -189,17 +200,23 @@ class SignUpFormCard extends StatelessWidget {
               enabled: enabled,
               textInputAction: TextInputAction.done,
               autofillHints: const <String>[AutofillHints.newPassword],
-              errorText: state.passwordError,
+              errorText: state.passwordErrorKey != null
+                  ? AppLocalization.resolveAuthError(
+                      l10n,
+                      state.passwordErrorKey!,
+                    )
+                  : null,
               validator: validatePassword,
               onChanged: (_) => cubit.clearPasswordError(),
               onFieldSubmitted: (_) => onSubmit(),
             ),
             const SizedBox(height: AppConstants.itemSpacing),
             PasswordStrengthChecklist(passwordController: passwordController),
-            if (state.bannerMessage != null) ...<Widget>[
+            if (state.bannerErrorKey != null) ...<Widget>[
               SizedBox(height: fieldGap),
               AuthErrorBanner(
-                message: state.bannerMessage!,
+                message: AppLocalization.resolveAuthError(
+                    l10n, state.bannerErrorKey!),
                 actionLabel: state.isRetryable ? l10n.retry : null,
                 onAction: state.isRetryable && enabled ? onSubmit : null,
               ),
@@ -214,35 +231,10 @@ class SignUpFormCard extends StatelessWidget {
               label: l10n.signUpTitle,
             ),
             SizedBox(height: fieldGap),
-            Text.rich(
-              TextSpan(
-                style: context.textTheme.bodySmall?.copyWith(
-                  color: scheme.onSurfaceVariant,
-                ),
-                children: <InlineSpan>[
-                  TextSpan(text: l10n.legalPrefix),
-                  TextSpan(
-                    text: l10n.termsOfService,
-                    style: TextStyle(
-                      color: scheme.primary,
-                      fontWeight: FontWeight.w600,
-                      decoration: TextDecoration.underline,
-                    ),
-                    recognizer: termsRecognizer,
-                  ),
-                  TextSpan(text: l10n.legalAnd),
-                  TextSpan(
-                    text: l10n.privacyPolicy,
-                    style: TextStyle(
-                      color: scheme.primary,
-                      fontWeight: FontWeight.w600,
-                      decoration: TextDecoration.underline,
-                    ),
-                    recognizer: privacyRecognizer,
-                  ),
-                ],
-              ),
-              textAlign: TextAlign.center,
+            AuthLegalNotice(
+              l10n: l10n,
+              termsRecognizer: termsRecognizer,
+              privacyRecognizer: privacyRecognizer,
             ),
             SizedBox(height: fieldGap),
             Row(
@@ -264,11 +256,12 @@ class SignUpFormCard extends StatelessWidget {
               ],
             ),
             SizedBox(height: fieldGap),
-            // Phase 3 will wire native Google Sign-In; shows coming-soon feedback.
-            SocialAuthButton(
-              assetPath: AppAssets.googleLogo,
-              label: l10n.continueWithGoogle,
-              onPressed: enabled ? onGoogleTap : null,
+            SocialAuthSection(
+              l10n: l10n,
+              socialState: socialState,
+              enabled: enabled,
+              onGoogleTap: onGoogleTap,
+              onContactSupport: onContactSupport,
             ),
             const SizedBox(height: AppConstants.itemSpacing),
             Wrap(

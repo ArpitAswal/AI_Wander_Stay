@@ -87,7 +87,7 @@ class ForgotPasswordCubit extends Cubit<ForgotPasswordState> {
 
   /// Clears server-returned field/banner errors when the user edits the email.
   void clearEmailError() {
-    if (state.emailError == null && state.bannerKind == null) return;
+    if (state.emailErrorKey == null && state.bannerKind == null) return;
     emit(state.copyWith(clearEmailError: true, clearBanner: true));
   }
 
@@ -123,7 +123,7 @@ class ForgotPasswordCubit extends Cubit<ForgotPasswordState> {
           status: isResend
               ? ForgotPasswordStatus.sent
               : ForgotPasswordStatus.failure,
-          emailError: error.message,
+          emailErrorKey: error.errorKey,
           clearBanner: true,
         ),
       );

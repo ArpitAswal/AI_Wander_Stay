@@ -54,6 +54,18 @@ dependencies:
   # Renders bundled Markdown legal documents (Terms of Service & Privacy Policy).
   flutter_markdown_plus: ^1.0.12
 
+  # Reads native bundle version dynamically for the Profile version footer.
+  package_info_plus: ^10.2.2
+
+  # Native Google Sign-In SDK (Phase 3 federated authentication).
+  google_sign_in: ^7.2.0
+
+  # Relational SQLite database for structured offline-first user, booking, and saved-stay caching.
+  sqflite: ^2.4.6
+
+  # Cross-platform file path resolution for locating the SQLite database file cleanly.
+  path: ^1.9.1
+
 dev_dependencies:
   flutter_test:
     sdk: flutter
@@ -66,6 +78,9 @@ dev_dependencies:
 
   # Mocking for repositories, DataSources, and Dio interceptors without code generation.
   mocktail: ^1.0.4
+
+  # In-memory SQLite FFI implementation for running real SQL DAO unit tests on VM without device channels.
+  sqflite_common_ffi: ^2.4.7
 
 flutter:
   uses-material-design: true
@@ -91,6 +106,18 @@ flutter:
         - asset: assets/app_fonts/plus_jakarta_sans/PlusJakartaSans-SemiBold.ttf
           weight: 600
         - asset: assets/app_fonts/plus_jakarta_sans/PlusJakartaSans-Bold.ttf
-          weight: 700  
+          weight: 700
         - asset: assets/app_fonts/plus_jakarta_sans/PlusJakartaSans-ExtraBold.ttf
-          weight: 800          
+          weight: 800
+    - family: NotoSansDevanagari
+      fonts:
+        - asset: assets/app_fonts/notosans_devanagari/NotoSansDevanagari-Regular.ttf
+          weight: 400
+        - asset: assets/app_fonts/notosans_devanagari/NotoSansDevanagari-Medium.ttf
+          weight: 500
+        - asset: assets/app_fonts/notosans_devanagari/NotoSansDevanagari-SemiBold.ttf
+          weight: 600
+        - asset: assets/app_fonts/notosans_devanagari/NotoSansDevanagari-Bold.ttf
+          weight: 700
+        - asset: assets/app_fonts/notosans_devanagari/NotoSansDevanagari-ExtraBold.ttf
+          weight: 800

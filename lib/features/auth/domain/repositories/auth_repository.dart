@@ -1,6 +1,8 @@
+import 'package:wanderstay/core/enums/auth_enums.dart';
 import 'package:wanderstay/features/auth/domain/entities/auth_user.dart';
 import 'package:wanderstay/features/auth/domain/entities/sign_in_params.dart';
 import 'package:wanderstay/features/auth/domain/entities/sign_up_params.dart';
+import 'package:wanderstay/features/auth/domain/entities/social_auth_types.dart';
 
 /// Domain contract for authentication and session lifecycle operations.
 abstract interface class AuthRepository {
@@ -46,6 +48,22 @@ abstract interface class AuthRepository {
   /// Throws [RequiresRecentLoginAuthException] when Firebase demands fresh
   /// credentials before deleting the account.
   Future<void> discardUnverifiedAccount();
+
+  /// Signs in interactively using Google and Firebase Auth.
+  Future<SocialSignInResult> signInWithGoogle();
+
+  // Future<SocialSignInResult> signInWithApple(); // Deferred until Apple Sign-In is supported on Android/iOS.
+
+  /// Metadata for an unconsumed in-memory OAuth credential awaiting password
+  /// confirmation on `SignInScreen`, or `null`.
+  PendingLink? get pendingLink;
+
+  /// Discards any held in-memory pending link credential.
+  void cancelPendingLink();
+
+  /// Consumes any non-fatal warning generated while attempting to complete a
+  /// pending link during `signInWithEmail`.
+  AuthErrorKey? consumeLastLinkWarning();
 
   /// Signs out the current user.
   Future<void> signOut();

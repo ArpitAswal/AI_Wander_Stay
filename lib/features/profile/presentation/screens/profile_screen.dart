@@ -1,32 +1,86 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 import 'package:wanderstay/core/constants/app_constants.dart';
+import 'package:wanderstay/core/enums/auth_enums.dart';
+import 'package:wanderstay/core/enums/navigation_enums.dart';
+import 'package:wanderstay/core/enums/profile_enums.dart';
 import 'package:wanderstay/core/extensions/app_button_extensions.dart';
 import 'package:wanderstay/core/extensions/app_extensions.dart';
 import 'package:wanderstay/core/localization/app_localization.dart';
 import 'package:wanderstay/core/router/app_routes.dart';
 import 'package:wanderstay/core/router/transitions/app_transition.dart';
+import 'package:wanderstay/core/settings/app_settings_cubit.dart';
 import 'package:wanderstay/core/utils/status_message.dart';
 import 'package:wanderstay/core/widgets/app_confirm_dialog.dart';
+import 'package:wanderstay/features/auth/domain/entities/auth_user.dart';
 import 'package:wanderstay/features/auth/presentation/viewmodels/session_cubit.dart';
+import 'package:wanderstay/features/auth/presentation/widgets/auth_error_banner.dart';
+import 'package:wanderstay/features/profile/domain/entities/user_profile.dart';
+import 'package:wanderstay/features/profile/presentation/viewmodels/user_profile_cubit.dart';
+import 'package:wanderstay/features/profile/presentation/viewmodels/user_profile_state.dart';
+import 'package:wanderstay/features/profile/presentation/widgets/profile_identity_card.dart';
+import 'package:wanderstay/features/profile/presentation/widgets/profile_legal_card.dart';
+import 'package:wanderstay/features/profile/presentation/widgets/profile_preferences_card.dart';
 
-/// Account profile tab hosted inside `AppShell`.
+/// Adaptive account & device-preferences tab hosted inside `AppShell`.
 ///
-/// Shows a width-constrained centered column with a primary `"Log in"` button
-/// to open [AppRouteNames.auth] when browsing as a guest (`AuthTier.guest`),
-/// and a confirmed `"Sign out"` action when authenticated.
+/// Supports Guest, Signed-in Unverified, and Signed-in Verified states alongside
+/// device-level Material 3 theme and English/Hindi language selectors across
+/// compact single-column phones, centered portrait tablets, and two-column wide
+/// landscape tablets.
 class ProfileScreen extends StatelessWidget {
   /// Creates the [ProfileScreen].
-  const ProfileScreen({super.key});
+  const ProfileScreen({
+    this.packageInfoLoader,
+    super.key,
+  });
 
-  static const double _contentMaxWidth = 460.0;
+  /// Optional [PackageInfo] loader override for widget testing.
+  final Future<PackageInfo> Function()? packageInfoLoader;
+
+  static const double _singleColumnMaxWidth = 520.0;
+  static const double _twoColumnMaxWidth = 960.0;
 
   void _onGuestLogInTap(BuildContext context) {
-    context.appNavigator.push<void>(AppRouteNames.auth);
+    context.appNavigator.push<void>(
+      AppRouteNames.auth,
+      queryParameters: const <String, dynamic>{
+        AppRoutes.fromQueryParam: AppRoutes.profile,
+      },
+    );
+  }
+
+  void _onVerifyTap(BuildContext context) {
+    context.appNavigator.push<void>(
+      AppRouteNames.verifyEmail,
+      queryParameters: const <String, dynamic>{
+        AppRoutes.fromQueryParam: AppRoutes.profile,
+      },
+    );
+  }
+
+  void _openLegal(BuildContext context, LegalDocument document) {
+    context.appNavigator.push<void>(
+      AppRouteNames.legal,
+      pathParameters: <String, String>{'document': document.routeParam},
+      transition: const AppSlideTransition(AppSlideDirection.fromBottom),
+    );
+  }
+
+  void _openLanguageSheet(BuildContext context, Locale? currentLocale) {
+    final AppSettingsCubit settingsCubit = context.read<AppSettingsCubit>();
+    ProfileLanguageBottomSheet.show(
+      context,
+      selectedLocale: currentLocale,
+      onLocaleSelected: settingsCubit.setLocale,
+    );
   }
 
   Future<void> _onSignOutTap(
-      BuildContext context, AppLocalizations l10n) async {
+    BuildContext context,
+    AppLocalizations l10n,
+  ) async {
     final SessionCubit sessionCubit = context.read<SessionCubit>();
     if (sessionCubit.state.isSigningOut) return;
 
@@ -55,75 +109,219 @@ class ProfileScreen extends StatelessWidget {
     }
   }
 
+  Widget _buildIdentitySection(
+    BuildContext context,
+    AppLocalizations l10n,
+    AuthTier tier,
+    AuthUser? user,
+  ) {
+    if (tier == AuthTier.guest || user == null) {
+      return ProfileGuestCard(
+        l10n: l10n,
+        onLogInTap: () => _onGuestLogInTap(context),
+      );
+    }
+
+    UserProfileState? profileState;
+    try {
+      profileState = context.watch<UserProfileCubit>().state;
+    } on ProviderNotFoundException {
+      // Allow isolated widget tests without UserProfileCubit mounted to render
+      // cleanly from SessionCubit's AuthUser fallback.
+      profileState = null;
+    }
+
+    final UserProfile? syncedProfile = profileState?.profile;
+    final UserProfile effectiveProfile =
+        (syncedProfile != null && syncedProfile.uid == user.uid)
+            ? syncedProfile
+            : UserProfile.fromAuthUser(user);
+    final ProfileSyncErrorKey? syncErrorKey = profileState?.syncErrorKey;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: <Widget>[
+        ProfileUserCard(
+          profile: effectiveProfile,
+          isVerified: tier == AuthTier.verified,
+          l10n: l10n,
+        ),
+        if (syncErrorKey != null) ...<Widget>[
+          const SizedBox(height: AppConstants.itemSpacing * 1.5),
+          AuthErrorBanner(
+            message:
+                AppLocalization.resolveProfileSyncError(l10n, syncErrorKey),
+            actionLabel: profileState!.isSyncRetryable
+                ? l10n.retry
+                : (profileState.isSupportActionable
+                    ? l10n.contactSupport
+                    : null),
+            onAction: profileState.isSyncing
+                ? null
+                : (profileState.isSyncRetryable
+                    ? () => context.read<UserProfileCubit>().refresh()
+                    : (profileState.isSupportActionable
+                        ? () => context.showError(
+                              AppLocalization.resolveProfileSyncError(
+                                l10n,
+                                syncErrorKey,
+                              ),
+                            )
+                        : null)),
+          ),
+        ],
+        if (tier == AuthTier.unverified) ...<Widget>[
+          const SizedBox(height: AppConstants.itemSpacing * 1.5),
+          ProfileVerifyBanner(
+            l10n: l10n,
+            onVerifyTap: () => _onVerifyTap(context),
+          ),
+        ],
+      ],
+    );
+  }
+
+  Widget _buildSignOutButton(
+    BuildContext context,
+    AppLocalizations l10n,
+    bool isSigningOut,
+  ) {
+    return context.themedOutlinedButton(
+      onPressed: isSigningOut ? null : () => _onSignOutTap(context, l10n),
+      label: l10n.signOut,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    final bool isAuthenticated = context.select(
-      (SessionCubit cubit) => cubit.state.isAuthenticated,
+    final AuthTier tier = context.select(
+      (SessionCubit cubit) => cubit.state.tier,
+    );
+    final AuthUser? user = context.select(
+      (SessionCubit cubit) => cubit.state.user,
     );
     final bool isSigningOut = context.select(
       (SessionCubit cubit) => cubit.state.isSigningOut,
     );
+    final ThemeMode themeMode = context.select(
+      (AppSettingsCubit cubit) => cubit.state.themeMode,
+    );
+    final Locale? locale = context.select(
+      (AppSettingsCubit cubit) => cubit.state.locale,
+    );
 
     final AppLocalizations l10n = AppLocalization.of(context);
+    final bool isAuthenticated = tier != AuthTier.guest && user != null;
     final bool isCompact = context.isCompact;
+    final bool useTwoColumn = context.usesMasterDetail && context.isLandscape;
+
+    final Widget identitySection =
+        _buildIdentitySection(context, l10n, tier, user);
+    final Widget preferencesSection = ProfilePreferencesCard(
+      l10n: l10n,
+      themeMode: themeMode,
+      locale: locale,
+      onThemeModeChanged: context.read<AppSettingsCubit>().setThemeMode,
+      onLanguageTap: () => _openLanguageSheet(context, locale),
+    );
+    final Widget legalSection = ProfileLegalCard(
+      l10n: l10n,
+      onOpenLegal: (LegalDocument doc) => _openLegal(context, doc),
+    );
+    final Widget versionFooter = ProfileVersionFooter(
+      packageInfoLoader: packageInfoLoader,
+    );
+
+    final double horizontalPadding =
+        isCompact ? AppConstants.pagePadding : AppConstants.pagePadding * 1.5;
 
     return Scaffold(
       body: SafeArea(
-        child: LayoutBuilder(
-          builder: (BuildContext context, BoxConstraints constraints) {
-            final double horizontalPadding = isCompact
-                ? AppConstants.pagePadding
-                : AppConstants.pagePadding * 1.5;
-
-            return SingleChildScrollView(
-              physics: const ClampingScrollPhysics(),
-              padding: EdgeInsets.symmetric(
-                horizontal: horizontalPadding,
-                vertical: AppConstants.pagePadding,
+        child: SingleChildScrollView(
+          physics: const ClampingScrollPhysics(),
+          padding: EdgeInsets.symmetric(
+            horizontal: horizontalPadding,
+            vertical: AppConstants.pagePadding,
+          ),
+          child: Center(
+            child: ConstrainedBox(
+              constraints: BoxConstraints(
+                maxWidth:
+                    useTwoColumn ? _twoColumnMaxWidth : _singleColumnMaxWidth,
               ),
-              child: ConstrainedBox(
-                constraints: BoxConstraints(
-                  minHeight:
-                      (constraints.maxHeight - AppConstants.pagePadding * 2)
-                          .clamp(0.0, double.infinity),
-                ),
-                child: Center(
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(
-                      maxWidth: _contentMaxWidth,
-                    ),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: <Widget>[
-                        Text(
-                          l10n.profileTitle,
-                          textAlign: TextAlign.center,
-                          style: (isCompact
-                                  ? context.textTheme.headlineSmall
-                                  : context.textTheme.headlineMedium)
-                              ?.copyWith(fontWeight: FontWeight.w700),
-                        ),
-                        const SizedBox(height: AppConstants.pagePadding),
-                        if (isAuthenticated)
-                          context.themedElevatedButton(
-                            onPressed: isSigningOut
-                                ? null
-                                : () => _onSignOutTap(context, l10n),
-                            label: l10n.signOut,
-                          )
-                        else
-                          context.themedElevatedButton(
-                            onPressed: () => _onGuestLogInTap(context),
-                            label: l10n.logIn,
-                          ),
-                      ],
-                    ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  Text(
+                    l10n.profileTitle,
+                    style: (isCompact
+                            ? context.textTheme.headlineSmall
+                            : context.textTheme.headlineMedium)
+                        ?.copyWith(fontWeight: FontWeight.w700),
                   ),
-                ),
+                  const SizedBox(height: AppConstants.sectionSpacing * 1.25),
+                  if (useTwoColumn)
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            mainAxisSize: MainAxisSize.min,
+                            children: <Widget>[
+                              identitySection,
+                              if (isAuthenticated) ...<Widget>[
+                                const SizedBox(
+                                  height: AppConstants.pagePadding,
+                                ),
+                                _buildSignOutButton(
+                                  context,
+                                  l10n,
+                                  isSigningOut,
+                                ),
+                              ],
+                            ],
+                          ),
+                        ),
+                        const SizedBox(width: AppConstants.pagePadding),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            mainAxisSize: MainAxisSize.min,
+                            children: <Widget>[
+                              preferencesSection,
+                              const SizedBox(
+                                height: AppConstants.pagePadding,
+                              ),
+                              legalSection,
+                              const SizedBox(
+                                height: AppConstants.sectionSpacing,
+                              ),
+                              versionFooter,
+                            ],
+                          ),
+                        ),
+                      ],
+                    )
+                  else ...<Widget>[
+                    identitySection,
+                    const SizedBox(height: AppConstants.pagePadding),
+                    preferencesSection,
+                    const SizedBox(height: AppConstants.pagePadding),
+                    legalSection,
+                    const SizedBox(height: AppConstants.sectionSpacing),
+                    versionFooter,
+                    if (isAuthenticated) ...<Widget>[
+                      const SizedBox(height: AppConstants.sectionSpacing),
+                      _buildSignOutButton(context, l10n, isSigningOut),
+                    ],
+                  ],
+                ],
               ),
-            );
-          },
+            ),
+          ),
         ),
       ),
     );

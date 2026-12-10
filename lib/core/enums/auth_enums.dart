@@ -146,3 +146,81 @@ enum ForgotPasswordBannerKind {
   /// Unmapped server/unknown error (`Retry` action shown).
   genericError,
 }
+
+/// Locale-independent authentication error keys stored in `SignInState`,
+/// `SignUpState`, and `ForgotPasswordState` so UI error messages re-localize
+/// immediately whenever app language changes.
+enum AuthErrorKey {
+  /// Invalid email or wrong password during sign-in.
+  invalidCredentials,
+
+  /// Account already exists for the email address during sign-up.
+  emailAlreadyInUse,
+
+  /// Password fails Firebase password strength rules.
+  weakPassword,
+
+  /// Email address syntax rejected by backend.
+  invalidEmail,
+
+  /// User account disabled by an administrator.
+  userDisabled,
+
+  /// Firebase rate limit exceeded.
+  tooManyRequests,
+
+  /// Sign-in/sign-up provider disabled in Firebase Console.
+  operationNotAllowed,
+
+  /// Email already registered under a different OAuth provider.
+  accountExistsWithDifferentCredential,
+
+  /// OAuth credential already belongs to another Firebase user account.
+  credentialAlreadyInUse,
+
+  /// Interactive federated sign-in flow cancelled by user.
+  cancelled,
+
+  /// Federated provider SDK is unavailable or unconfigured on this device.
+  providerUnavailable,
+
+  /// Sensitive action requires fresh sign-in.
+  requiresRecentLogin,
+
+  /// Offline or network connectivity interruption.
+  network,
+
+  /// Verification or password reset email dispatch failure.
+  emailSendFailed,
+
+  /// Account missing or deleted remotely.
+  userNotFound,
+
+  /// Fallback unexpected authentication failure.
+  unknown,
+}
+
+/// Supported authentication providers attached to an [AuthUser].
+enum AuthProviderType {
+  /// Email & password authentication (`password`).
+  password,
+
+  /// Google federated sign-in (`google.com`).
+  google,
+  // apple, // Deferred until Apple Sign-In is supported cleanly across platforms.
+}
+
+/// Lifecycle states exposed by `SocialAuthCubit`.
+enum SocialAuthStatus {
+  /// Idle, no social sign-in request active.
+  idle,
+
+  /// Interactive social picker / Firebase credential exchange in flight.
+  signingIn,
+
+  /// Google credential hit `account-exists-with-different-credential`.
+  accountExists,
+
+  /// Recoverable error (disabled account, network, provider unavailable, unknown).
+  failure,
+}

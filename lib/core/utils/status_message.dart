@@ -176,55 +176,65 @@ class _AnimatedMessageOverlayState extends State<_AnimatedMessageOverlay>
       bottom: widget.slot == _Slot.bottom ? bottomInset : null,
       left: 16,
       right: 16,
-      child: SlideTransition(
-        position: _slideAnimation,
-        child: Material(
-          color: Colors.transparent,
-          child: GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onVerticalDragEnd: (_) => dismiss(),
-            onHorizontalDragEnd: (_) => dismiss(),
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-              decoration: BoxDecoration(
-                color: backgroundColor,
-                borderRadius: BorderRadius.circular(12),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.22),
-                    blurRadius: 10,
-                    offset: const Offset(0, 3),
+      child: Align(
+        alignment: Alignment.center,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 440),
+          child: SlideTransition(
+            position: _slideAnimation,
+            child: Material(
+              color: Colors.transparent,
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onVerticalDragEnd: (_) => dismiss(),
+                onHorizontalDragEnd: (_) => dismiss(),
+                child: Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                  decoration: BoxDecoration(
+                    color: backgroundColor,
+                    borderRadius: BorderRadius.circular(12),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withValues(alpha: 0.22),
+                        blurRadius: 10,
+                        offset: const Offset(0, 3),
+                      ),
+                    ],
                   ),
-                ],
-              ),
-              child: Row(
-                children: [
-                  Icon(_getIcon(widget.type), color: Colors.white, size: 24),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Text(
-                      widget.displayMessage,
-                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                            color: Colors.white,
-                            fontWeight: FontWeight.w500,
-                          ),
-                    ),
-                  ),
-                  if (widget.actionLabel != null && widget.onAction != null)
-                    TextButton(
-                      onPressed: () {
-                        widget.onAction!();
-                        dismiss();
-                      },
-                      child: Text(
-                        widget.actionLabel!,
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontWeight: FontWeight.bold,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(_getIcon(widget.type),
+                          color: Colors.white, size: 24),
+                      const SizedBox(width: 12),
+                      Flexible(
+                        child: Text(
+                          widget.displayMessage,
+                          style:
+                              Theme.of(context).textTheme.bodyMedium?.copyWith(
+                                    color: Colors.white,
+                                    fontWeight: FontWeight.w500,
+                                  ),
                         ),
                       ),
-                    ),
-                ],
+                      if (widget.actionLabel != null && widget.onAction != null)
+                        TextButton(
+                          onPressed: () {
+                            widget.onAction!();
+                            dismiss();
+                          },
+                          child: Text(
+                            widget.actionLabel!,
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
               ),
             ),
           ),
@@ -561,6 +571,27 @@ class MessageUtils {
         message: resolvedMessage,
         type: MessageType.success,
         duration: duration ?? const Duration(seconds: 2),
+      ),
+      displayMessage: resolvedMessage,
+      channel: _Channel.toast,
+    );
+  }
+
+  /// Show a warning toast using a pre-captured [OverlayState].
+  ///
+  /// Safe to call after async gaps. [resolvedMessage] should already be
+  /// translated.
+  static void showWarningToastWithOverlay(
+    OverlayState overlay,
+    String resolvedMessage, {
+    Duration? duration,
+  }) {
+    _MessageManager.instance.show(
+      overlay: overlay,
+      config: MessageConfig(
+        message: resolvedMessage,
+        type: MessageType.warning,
+        duration: duration ?? const Duration(seconds: 4),
       ),
       displayMessage: resolvedMessage,
       channel: _Channel.toast,

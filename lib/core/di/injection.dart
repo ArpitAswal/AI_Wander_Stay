@@ -6,9 +6,12 @@ import 'package:go_router/go_router.dart';
 import 'package:wanderstay/core/router/app_navigator.dart';
 import 'package:wanderstay/core/router/app_router.dart';
 import 'package:wanderstay/core/router/go_router_app_navigator.dart';
+import 'package:wanderstay/core/settings/app_settings_cubit.dart';
+import 'package:wanderstay/core/storage/local_database_service.dart';
 import 'package:wanderstay/core/storage/preferences_service.dart';
 import 'package:wanderstay/core/storage/secure_storage_service.dart';
 import 'package:wanderstay/features/auth/data/datasources/firestore_user_dao.dart';
+import 'package:wanderstay/features/auth/data/datasources/google_sign_in_client.dart';
 import 'package:wanderstay/features/auth/data/repositories/firebase_auth_repository_impl.dart';
 import 'package:wanderstay/features/auth/domain/repositories/auth_repository.dart';
 import 'package:wanderstay/features/auth/presentation/viewmodels/email_verification_cubit.dart';
@@ -16,9 +19,14 @@ import 'package:wanderstay/features/auth/presentation/viewmodels/forgot_password
 import 'package:wanderstay/features/auth/presentation/viewmodels/session_cubit.dart';
 import 'package:wanderstay/features/auth/presentation/viewmodels/sign_in_cubit.dart';
 import 'package:wanderstay/features/auth/presentation/viewmodels/sign_up_cubit.dart';
+import 'package:wanderstay/features/auth/presentation/viewmodels/social_auth_cubit.dart';
 import 'package:wanderstay/features/onboarding/data/repositories/onboarding_repository_impl.dart';
 import 'package:wanderstay/features/onboarding/domain/repositories/onboarding_repository.dart';
 import 'package:wanderstay/features/onboarding/presentation/viewmodels/onboarding_cubit.dart';
+import 'package:wanderstay/features/profile/data/datasources/local_user_dao.dart';
+import 'package:wanderstay/features/profile/data/repositories/user_profile_repository_impl.dart';
+import 'package:wanderstay/features/profile/domain/repositories/user_profile_repository.dart';
+import 'package:wanderstay/features/profile/presentation/viewmodels/user_profile_cubit.dart';
 
 /// Central service locator setup backed by [GetIt].
 ///
@@ -30,9 +38,12 @@ abstract final class Injection {
 
   /// Initializes and registers core application services and feature graphs.
   ///
-  /// Optional [authRepository] allows widget tests to inject a mock without
-  /// requiring native Firebase initialization.
-  static Future<void> init({AuthRepository? authRepository}) async {
+  /// Optional [authRepository] and [userProfileRepository] allow widget tests to
+  /// inject mocks without requiring native Firebase initialization.
+  static Future<void> init({
+    AuthRepository? authRepository,
+    UserProfileRepository? userProfileRepository,
+  }) async {
     if (!getIt.isRegistered<PreferencesService>()) {
       final PreferencesService preferencesService =
           await PreferencesService.init();
@@ -45,7 +56,25 @@ abstract final class Injection {
       );
     }
 
-    _registerAuth(authRepository: authRepository);
+    if (!getIt.isRegistered<LocalDatabaseService>()) {
+      getIt.registerLazySingleton<LocalDatabaseService>(
+        LocalDatabaseService.new,
+      );
+    }
+
+    if (!getIt.isRegistered<AppSettingsCubit>()) {
+      getIt.registerSingleton<AppSettingsCubit>(
+        AppSettingsCubit(getIt<PreferencesService>()),
+      );
+    }
+
+    _registerAuth(
+      authRepository: authRepository,
+      userProfileRepository: userProfileRepository,
+    );
+    if (authRepository == null || userProfileRepository != null) {
+      _registerProfile();
+    }
 
     if (!getIt.isRegistered<GlobalKey<NavigatorState>>()) {
       getIt.registerSingleton<GlobalKey<NavigatorState>>(
@@ -82,10 +111,36 @@ abstract final class Injection {
   static void _registerAuth({
     AuthRepository? authRepository,
     FirestoreUserDao? userDao,
+    UserProfileRepository? userProfileRepository,
   }) {
     if (!getIt.isRegistered<FirestoreUserDao>()) {
       getIt.registerFactory<FirestoreUserDao>(
         () => userDao ?? FirestoreUserDao(FirebaseFirestore.instance),
+      );
+    }
+
+    if (!getIt.isRegistered<LocalUserDao>()) {
+      getIt.registerLazySingleton<LocalUserDao>(
+        () => LocalUserDao(getIt<LocalDatabaseService>()),
+      );
+    }
+
+    if (!getIt.isRegistered<UserProfileRepository>()) {
+      getIt.registerLazySingleton<UserProfileRepository>(
+        () =>
+            userProfileRepository ??
+            UserProfileRepositoryImpl(
+              firestoreUserDao: getIt<FirestoreUserDao>(),
+              localUserDao: getIt<LocalUserDao>(),
+            ),
+      );
+    }
+
+    if (!getIt.isRegistered<GoogleSignInClient>()) {
+      const String googleWebClientId =
+          String.fromEnvironment('GOOGLE_WEB_CLIENT_ID');
+      getIt.registerLazySingleton<GoogleSignInClient>(
+        () => GoogleSignInClientImpl(serverClientId: googleWebClientId),
       );
     }
 
@@ -96,16 +151,23 @@ abstract final class Injection {
             FirebaseAuthRepositoryImpl(
               FirebaseAuth.instance,
               userDao: getIt<FirestoreUserDao>(),
+              userProfileRepository: getIt<UserProfileRepository>(),
+              googleSignInClient: getIt<GoogleSignInClient>(),
             ),
       );
     }
 
     if (!getIt.isRegistered<SessionCubit>()) {
+      final bool hasProfileRepo =
+          authRepository == null || userProfileRepository != null;
       getIt.registerSingleton<SessionCubit>(
         SessionCubit(
           getIt<AuthRepository>(),
           getIt<PreferencesService>(),
           secureStorageService: getIt<SecureStorageService>(),
+          onSignOutCleanup: hasProfileRepo
+              ? () => getIt<UserProfileRepository>().clearLocalProfile()
+              : null,
         ),
       );
     }
@@ -140,6 +202,26 @@ abstract final class Injection {
       getIt.registerFactory<SignUpCubit>(
         () => SignUpCubit(
           getIt<AuthRepository>(),
+          getIt<SessionCubit>(),
+        ),
+      );
+    }
+
+    if (!getIt.isRegistered<SocialAuthCubit>()) {
+      getIt.registerFactory<SocialAuthCubit>(
+        () => SocialAuthCubit(
+          getIt<AuthRepository>(),
+          getIt<SessionCubit>(),
+        ),
+      );
+    }
+  }
+
+  static void _registerProfile() {
+    if (!getIt.isRegistered<UserProfileCubit>()) {
+      getIt.registerSingleton<UserProfileCubit>(
+        UserProfileCubit(
+          getIt<UserProfileRepository>(),
           getIt<SessionCubit>(),
         ),
       );

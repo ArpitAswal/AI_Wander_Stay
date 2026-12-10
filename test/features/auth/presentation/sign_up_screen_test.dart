@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:wanderstay/core/di/injection.dart';
+import 'package:wanderstay/core/enums/auth_enums.dart';
 import 'package:wanderstay/core/localization/app_localization.dart';
 import 'package:wanderstay/core/router/app_navigator.dart';
 import 'package:wanderstay/core/router/app_router.dart';
@@ -15,12 +16,14 @@ import 'package:wanderstay/core/storage/preferences_service.dart';
 import 'package:wanderstay/core/theme/app_theme.dart';
 import 'package:wanderstay/features/auth/domain/entities/auth_user.dart';
 import 'package:wanderstay/features/auth/domain/entities/sign_up_params.dart';
+import 'package:wanderstay/features/auth/domain/entities/social_auth_types.dart';
 import 'package:wanderstay/features/auth/domain/failures/auth_exception.dart';
 import 'package:wanderstay/features/auth/domain/repositories/auth_repository.dart';
 import 'package:wanderstay/features/auth/presentation/viewmodels/email_verification_cubit.dart';
 import 'package:wanderstay/features/auth/presentation/viewmodels/session_cubit.dart';
 import 'package:wanderstay/features/auth/presentation/viewmodels/sign_in_cubit.dart';
 import 'package:wanderstay/features/auth/presentation/viewmodels/sign_up_cubit.dart';
+import 'package:wanderstay/features/auth/presentation/viewmodels/social_auth_cubit.dart';
 import 'package:wanderstay/features/auth/presentation/widgets/auth_brand_header.dart';
 
 class _MockAuthRepository extends Mock implements AuthRepository {}
@@ -60,6 +63,9 @@ void main() {
     when(() => mockAuth.userChanges).thenAnswer((_) => userController.stream);
     when(() => mockAuth.currentUser).thenReturn(null);
     when(() => mockAuth.lastVerificationSentAt).thenReturn(null);
+    when(() => mockAuth.pendingLink).thenReturn(null);
+    when(() => mockAuth.cancelPendingLink()).thenReturn(null);
+    when(() => mockAuth.consumeLastLinkWarning()).thenReturn(null);
     when(() => mockAuth.setLanguageCode(any())).thenAnswer((_) async {});
     when(() => mockPrefs.isOnboardingCompleted).thenReturn(true);
 
@@ -79,6 +85,9 @@ void main() {
     );
     Injection.getIt.registerFactory<SignUpCubit>(
       () => SignUpCubit(mockAuth, sessionCubit),
+    );
+    Injection.getIt.registerFactory<SocialAuthCubit>(
+      () => SocialAuthCubit(mockAuth, sessionCubit),
     );
     Injection.getIt.registerFactory<EmailVerificationCubit>(
       () => EmailVerificationCubit(mockAuth, sessionCubit),
@@ -372,7 +381,7 @@ void main() {
 
         expect(
           find.text(
-            'An account already exists with this email. Try to log in.',
+            'An account already exists with this email. Log in with email or Google.',
           ),
           findsOneWidget,
         );
@@ -533,11 +542,21 @@ void main() {
     );
 
     testWidgets(
-      'shows status warning overlay when Continue with Google is tapped',
+      'Continue with Google on SignUpScreen routes accountExists to SignInScreen with pending link banner',
       (WidgetTester tester) async {
         tester.view.physicalSize = const Size(390, 844);
         tester.view.devicePixelRatio = 1.0;
         addTearDown(tester.view.reset);
+
+        when(() => mockAuth.pendingLink).thenReturn(
+          const PendingLink(
+            email: 'alex@example.com',
+            provider: AuthProviderType.google,
+          ),
+        );
+        when(() => mockAuth.signInWithGoogle()).thenThrow(
+          const AccountExistsWithDifferentCredentialAuthException(),
+        );
 
         await tester.pumpWidget(buildRouterSubject());
         await tester.pumpAndSettle();
@@ -548,12 +567,18 @@ void main() {
         );
         await tester.ensureVisible(googleButton);
         await tester.tap(googleButton);
-        await tester.pump();
-        await tester.pump(const Duration(milliseconds: 300));
+        await tester.pumpAndSettle();
 
-        expect(find.text('Google sign-in is coming soon.'), findsOneWidget);
-
-        await tester.pumpAndSettle(const Duration(seconds: 5));
+        expect(
+          router.routeInformationProvider.value.uri.path,
+          AppRoutes.signIn,
+        );
+        expect(
+          find.text(
+            'Log in with your password to link Google to alex@example.com.',
+          ),
+          findsOneWidget,
+        );
       },
     );
 
@@ -570,6 +595,9 @@ void main() {
             .thenAnswer((_) => userController.stream);
         when(() => mockAuth.currentUser).thenReturn(null);
         when(() => mockAuth.lastVerificationSentAt).thenReturn(null);
+        when(() => mockAuth.pendingLink).thenReturn(null);
+        when(() => mockAuth.cancelPendingLink()).thenReturn(null);
+        when(() => mockAuth.consumeLastLinkWarning()).thenReturn(null);
         when(() => mockAuth.setLanguageCode(any())).thenAnswer((_) async {});
         when(() => mockAuth.signUpWithEmail(any())).thenAnswer((_) async {
           userController.add(unverifiedUser);
@@ -590,6 +618,9 @@ void main() {
         );
         Injection.getIt.registerFactory<SignUpCubit>(
           () => SignUpCubit(mockAuth, sessionCubit),
+        );
+        Injection.getIt.registerFactory<SocialAuthCubit>(
+          () => SocialAuthCubit(mockAuth, sessionCubit),
         );
         Injection.getIt.registerFactory<EmailVerificationCubit>(
           () => EmailVerificationCubit(mockAuth, sessionCubit),

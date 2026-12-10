@@ -6,9 +6,12 @@ class SignInState extends Equatable {
   /// Creates a [SignInState].
   const SignInState({
     this.status = SignInStatus.idle,
-    this.emailError,
-    this.passwordError,
-    this.bannerMessage,
+    this.emailErrorKey,
+    this.passwordErrorKey,
+    this.bannerErrorKey,
+    this.pendingLinkEmail,
+    this.lastLinkWarningKey,
+    this.didLinkGoogle = false,
     this.isRetryable = false,
     this.isAccountDisabled = false,
     this.rememberMe = false,
@@ -17,15 +20,25 @@ class SignInState extends Equatable {
   /// Current submission lifecycle state (`idle`, `submitting`, `failure`, `success`).
   final SignInStatus status;
 
-  /// Inline error message attached to the email field (`InvalidEmailAuthException`).
-  final String? emailError;
+  /// Inline error key attached to the email field (`InvalidEmailAuthException`).
+  final AuthErrorKey? emailErrorKey;
 
-  /// Optional inline error message attached to the password field.
-  final String? passwordError;
+  /// Optional inline error key attached to the password field.
+  final AuthErrorKey? passwordErrorKey;
 
-  /// Form-level banner message for invalid credentials, disabled, rate limit,
+  /// Form-level banner error key for invalid credentials, disabled, rate limit,
   /// network, or generic failures.
-  final String? bannerMessage;
+  final AuthErrorKey? bannerErrorKey;
+
+  /// Non-null when an in-memory Google credential awaits password sign-in to
+  /// link with this email address.
+  final String? pendingLinkEmail;
+
+  /// Non-fatal link failure warning emitted after password login succeeds.
+  final AuthErrorKey? lastLinkWarningKey;
+
+  /// `true` when the latest email login also linked a pending Google credential.
+  final bool didLinkGoogle;
 
   /// `true` when failure is transient (`NetworkAuthException`) and Retry applies.
   final bool isRetryable;
@@ -42,23 +55,36 @@ class SignInState extends Equatable {
   /// Returns an updated immutable copy of this state.
   SignInState copyWith({
     SignInStatus? status,
-    String? emailError,
+    AuthErrorKey? emailErrorKey,
     bool clearEmailError = false,
-    String? passwordError,
+    AuthErrorKey? passwordErrorKey,
     bool clearPasswordError = false,
-    String? bannerMessage,
+    AuthErrorKey? bannerErrorKey,
     bool clearBannerMessage = false,
+    String? pendingLinkEmail,
+    bool clearPendingLink = false,
+    AuthErrorKey? lastLinkWarningKey,
+    bool clearLinkWarning = false,
+    bool? didLinkGoogle,
     bool? isRetryable,
     bool? isAccountDisabled,
     bool? rememberMe,
   }) {
     return SignInState(
       status: status ?? this.status,
-      emailError: clearEmailError ? null : (emailError ?? this.emailError),
-      passwordError:
-          clearPasswordError ? null : (passwordError ?? this.passwordError),
-      bannerMessage:
-          clearBannerMessage ? null : (bannerMessage ?? this.bannerMessage),
+      emailErrorKey:
+          clearEmailError ? null : (emailErrorKey ?? this.emailErrorKey),
+      passwordErrorKey: clearPasswordError
+          ? null
+          : (passwordErrorKey ?? this.passwordErrorKey),
+      bannerErrorKey:
+          clearBannerMessage ? null : (bannerErrorKey ?? this.bannerErrorKey),
+      pendingLinkEmail:
+          clearPendingLink ? null : (pendingLinkEmail ?? this.pendingLinkEmail),
+      lastLinkWarningKey: clearLinkWarning
+          ? null
+          : (lastLinkWarningKey ?? this.lastLinkWarningKey),
+      didLinkGoogle: didLinkGoogle ?? this.didLinkGoogle,
       isRetryable: isRetryable ?? this.isRetryable,
       isAccountDisabled: isAccountDisabled ?? this.isAccountDisabled,
       rememberMe: rememberMe ?? this.rememberMe,
@@ -68,9 +94,12 @@ class SignInState extends Equatable {
   @override
   List<Object?> get props => <Object?>[
         status,
-        emailError,
-        passwordError,
-        bannerMessage,
+        emailErrorKey,
+        passwordErrorKey,
+        bannerErrorKey,
+        pendingLinkEmail,
+        lastLinkWarningKey,
+        didLinkGoogle,
         isRetryable,
         isAccountDisabled,
         rememberMe,

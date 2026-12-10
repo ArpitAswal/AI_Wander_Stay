@@ -67,7 +67,7 @@ class _LegalDocumentScreenState extends State<LegalDocumentScreen> {
                 child: Padding(
                   padding: const EdgeInsets.all(AppConstants.pagePadding),
                   child: Text(
-                    'Unable to load document.',
+                    l10n.legalLoadError,
                     style: context.textTheme.bodyMedium?.copyWith(
                       color: context.colorScheme.error,
                     ),

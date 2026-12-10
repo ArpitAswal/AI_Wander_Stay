@@ -8,7 +8,7 @@ class ForgotPasswordState extends Equatable {
     this.status = ForgotPasswordStatus.idle,
     this.submittedEmail = '',
     this.cooldownRemainingSeconds = 0,
-    this.emailError,
+    this.emailErrorKey,
     this.bannerKind,
     this.sentNoticeSequence = 0,
     this.isRetryable = false,
@@ -23,8 +23,8 @@ class ForgotPasswordState extends Equatable {
   /// Seconds remaining in the shared 60-second resend cooldown (`0` = ready).
   final int cooldownRemainingSeconds;
 
-  /// Inline field validation/server error displayed under the email input.
-  final String? emailError;
+  /// Inline field validation/server error key displayed under the email input.
+  final AuthErrorKey? emailErrorKey;
 
   /// Localized banner error shown in [AuthErrorBanner] on failures.
   final ForgotPasswordBannerKind? bannerKind;
@@ -54,7 +54,7 @@ class ForgotPasswordState extends Equatable {
     ForgotPasswordStatus? status,
     String? submittedEmail,
     int? cooldownRemainingSeconds,
-    String? emailError,
+    AuthErrorKey? emailErrorKey,
     bool clearEmailError = false,
     ForgotPasswordBannerKind? bannerKind,
     bool clearBanner = false,
@@ -66,7 +66,8 @@ class ForgotPasswordState extends Equatable {
       submittedEmail: submittedEmail ?? this.submittedEmail,
       cooldownRemainingSeconds:
           cooldownRemainingSeconds ?? this.cooldownRemainingSeconds,
-      emailError: clearEmailError ? null : (emailError ?? this.emailError),
+      emailErrorKey:
+          clearEmailError ? null : (emailErrorKey ?? this.emailErrorKey),
       bannerKind: clearBanner ? null : (bannerKind ?? this.bannerKind),
       sentNoticeSequence: sentNoticeSequence ?? this.sentNoticeSequence,
       isRetryable: clearBanner ? false : (isRetryable ?? this.isRetryable),
@@ -78,7 +79,7 @@ class ForgotPasswordState extends Equatable {
         status,
         submittedEmail,
         cooldownRemainingSeconds,
-        emailError,
+        emailErrorKey,
         bannerKind,
         sentNoticeSequence,
         isRetryable,

@@ -49,7 +49,7 @@ class SignUpCubit extends Cubit<SignUpState> {
         emit(
           const SignUpState(
             status: SignUpStatus.failure,
-            bannerMessage: 'Authentication failed. Please try again.',
+            bannerErrorKey: AuthErrorKey.unknown,
           ),
         );
       }
@@ -60,7 +60,7 @@ class SignUpCubit extends Cubit<SignUpState> {
   /// Clears server-returned email error (or email-in-use banner) when the user
   /// edits the email input.
   void clearEmailError() {
-    if (state.emailError == null && !state.isEmailInUse) return;
+    if (state.emailErrorKey == null && !state.isEmailInUse) return;
     emit(
       state.copyWith(
         clearEmailError: true,
@@ -72,7 +72,7 @@ class SignUpCubit extends Cubit<SignUpState> {
 
   /// Clears server-returned password error when the user edits the password input.
   void clearPasswordError() {
-    if (state.passwordError == null) return;
+    if (state.passwordErrorKey == null) return;
     emit(state.copyWith(clearPasswordError: true));
   }
 
@@ -80,20 +80,20 @@ class SignUpCubit extends Cubit<SignUpState> {
     return switch (error) {
       EmailAlreadyInUseAuthException() => SignUpState(
           status: SignUpStatus.failure,
-          bannerMessage: error.message,
+          bannerErrorKey: error.errorKey,
           isEmailInUse: true,
         ),
       InvalidEmailAuthException() => SignUpState(
           status: SignUpStatus.failure,
-          emailError: error.message,
+          emailErrorKey: error.errorKey,
         ),
       WeakPasswordAuthException() => SignUpState(
           status: SignUpStatus.failure,
-          passwordError: error.message,
+          passwordErrorKey: error.errorKey,
         ),
       NetworkAuthException() => SignUpState(
           status: SignUpStatus.failure,
-          bannerMessage: error.message,
+          bannerErrorKey: error.errorKey,
           isRetryable: true,
         ),
       TooManyRequestsAuthException() ||
@@ -101,13 +101,16 @@ class SignUpCubit extends Cubit<SignUpState> {
       UserDisabledAuthException() ||
       RequiresRecentLoginAuthException() ||
       AccountExistsWithDifferentCredentialAuthException() ||
+      CredentialAlreadyInUseAuthException() ||
+      CancelledAuthException() ||
+      ProviderUnavailableAuthException() ||
       EmailSendFailedAuthException() ||
       InvalidCredentialsAuthException() ||
       UserNotFoundAuthException() ||
       UnknownAuthException() =>
         SignUpState(
           status: SignUpStatus.failure,
-          bannerMessage: error.message,
+          bannerErrorKey: error.errorKey,
         ),
     };
   }

@@ -1,23 +1,30 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
-import 'package:wanderstay/core/constants/app_assets.dart';
 import 'package:wanderstay/core/constants/app_constants.dart';
 import 'package:wanderstay/core/extensions/app_button_extensions.dart';
 import 'package:wanderstay/core/extensions/app_extensions.dart';
 import 'package:wanderstay/core/localization/app_localization.dart';
+import 'package:wanderstay/features/auth/presentation/viewmodels/social_auth_state.dart';
+import 'package:wanderstay/features/auth/presentation/widgets/auth_legal_notice.dart';
+import 'package:wanderstay/features/auth/presentation/widgets/social_auth_section.dart';
 
-/// Action card content rendered inside the authentication gate.
+/// Action card content rendered inside the authentication gate (`AuthScreen`).
 ///
-/// Hosts social sign-in buttons, email login, account creation link, and guest
-/// continuation without holding navigation or screen-layout dependencies.
+/// Hosts Google Sign-In first (with Apple deferred/commented out for Android),
+/// `"Continue with email"`, `"New to WanderStay? Create account"`, legal consent
+/// links, and `"Continue as guest"`.
 class AuthGateCard extends StatelessWidget {
   /// Creates an [AuthGateCard].
   const AuthGateCard({
     required this.l10n,
+    required this.socialState,
     required this.onGoogleTap,
-    required this.onAppleTap,
+    required this.onContactSupport,
     required this.onEmailTap,
     required this.onCreateAccountTap,
     required this.onGuestTap,
+    required this.termsRecognizer,
+    required this.privacyRecognizer,
     this.showGuestButton = true,
     this.isTablet = false,
     super.key,
@@ -26,20 +33,29 @@ class AuthGateCard extends StatelessWidget {
   /// Localized strings bundle.
   final AppLocalizations l10n;
 
-  /// Triggered when the user taps `"Continue with Google"`.
+  /// Active state of `SocialAuthCubit`.
+  final SocialAuthState socialState;
+
+  /// Triggered when tapping `"Continue with Google"` (or Retry on network error).
   final VoidCallback onGoogleTap;
 
-  /// Triggered when the user taps `"Continue with Apple"`.
-  final VoidCallback onAppleTap;
+  /// Triggered when tapping `"Contact support"` on disabled account errors.
+  final VoidCallback onContactSupport;
 
-  /// Triggered when the user taps `"Continue with email"`.
+  /// Triggered when tapping `"Continue with email"`.
   final VoidCallback onEmailTap;
 
-  /// Triggered when the user taps `"Create account"`.
+  /// Triggered when tapping `"Create account"`.
   final VoidCallback onCreateAccountTap;
 
-  /// Triggered when the user taps `"Continue as guest"`.
+  /// Triggered when tapping `"Continue as guest"`.
   final VoidCallback onGuestTap;
+
+  /// Tap recognizer for the Terms of Service link.
+  final TapGestureRecognizer termsRecognizer;
+
+  /// Tap recognizer for the Privacy Policy link.
+  final TapGestureRecognizer privacyRecognizer;
 
   /// Controls `"Continue as guest"` visibility (hidden when opened with `from`).
   final bool showGuestButton;
@@ -50,6 +66,7 @@ class AuthGateCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ColorScheme scheme = context.colorScheme;
+    final bool enabled = !socialState.isBusy;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -78,21 +95,16 @@ class AuthGateCard extends StatelessWidget {
           height:
               isTablet ? AppConstants.pagePadding : AppConstants.sectionSpacing,
         ),
-        _SocialAuthButton(
-          assetPath: AppAssets.googleLogo,
-          label: l10n.continueWithGoogle,
-          onPressed: onGoogleTap,
-        ),
-        const SizedBox(height: AppConstants.itemSpacing),
-        _SocialAuthButton(
-          assetPath: AppAssets.appleLogo,
-          iconColor: scheme.onSurface,
-          label: l10n.continueWithApple,
-          onPressed: onAppleTap,
+        SocialAuthSection(
+          l10n: l10n,
+          socialState: socialState,
+          enabled: enabled,
+          onGoogleTap: onGoogleTap,
+          onContactSupport: onContactSupport,
         ),
         const SizedBox(height: AppConstants.itemSpacing),
         context.themedElevatedButton(
-          onPressed: onEmailTap,
+          onPressed: enabled ? onEmailTap : null,
           icon: const Icon(Icons.mail_outline),
           label: l10n.continueWithEmail,
         ),
@@ -108,7 +120,7 @@ class AuthGateCard extends StatelessWidget {
               ),
             ),
             context.themedTextButton(
-              onPressed: onCreateAccountTap,
+              onPressed: enabled ? onCreateAccountTap : null,
               label: l10n.signUpTitle,
               style: context.theme.textButtonTheme.style?.copyWith(
                 padding: const WidgetStatePropertyAll<EdgeInsetsGeometry>(
@@ -121,7 +133,14 @@ class AuthGateCard extends StatelessWidget {
             ),
           ],
         ),
+        const SizedBox(height: AppConstants.itemSpacing),
+        AuthLegalNotice(
+          l10n: l10n,
+          termsRecognizer: termsRecognizer,
+          privacyRecognizer: privacyRecognizer,
+        ),
         if (showGuestButton) ...<Widget>[
+          const SizedBox(height: AppConstants.itemSpacing * 1.25),
           Row(
             children: <Widget>[
               const Expanded(child: Divider()),
@@ -142,7 +161,7 @@ class AuthGateCard extends StatelessWidget {
           ),
           const SizedBox(height: AppConstants.itemSpacing / 2),
           context.themedTextButton(
-            onPressed: onGuestTap,
+            onPressed: enabled ? onGuestTap : null,
             label: l10n.continueAsGuest,
             style: context.theme.textButtonTheme.style?.copyWith(
               foregroundColor: WidgetStatePropertyAll<Color>(scheme.onSurface),
@@ -154,53 +173,6 @@ class AuthGateCard extends StatelessWidget {
           ),
         ],
       ],
-    );
-  }
-}
-
-class _SocialAuthButton extends StatelessWidget {
-  const _SocialAuthButton({
-    required this.assetPath,
-    required this.label,
-    required this.onPressed,
-    this.iconColor,
-  });
-
-  static const double _iconSize = 20.0;
-
-  final String assetPath;
-  final String label;
-  final VoidCallback onPressed;
-  final Color? iconColor;
-
-  @override
-  Widget build(BuildContext context) {
-    return context.themedOutlinedButton(
-      onPressed: onPressed,
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        mainAxisSize: MainAxisSize.min,
-        children: <Widget>[
-          Image.asset(
-            assetPath,
-            width: _iconSize,
-            height: _iconSize,
-            color: iconColor,
-            excludeFromSemantics: true,
-          ),
-          const SizedBox(width: AppConstants.itemSpacing * 1.25),
-          Flexible(
-            child: Text(
-              label,
-              overflow: TextOverflow.ellipsis,
-              style: context.textTheme.bodyMedium?.copyWith(
-                color: context.colorScheme.primary,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-          ),
-        ],
-      ),
     );
   }
 }

@@ -40,10 +40,17 @@ class LoadingOverlay {
       builder: (BuildContext ctx) {
         _dialogContext = ctx;
         if (!_isShowing) {
+          final Route<dynamic>? route = ModalRoute.of(ctx);
           WidgetsBinding.instance.addPostFrameCallback((_) {
-            if (ctx.mounted &&
-                Navigator.of(ctx, rootNavigator: true).canPop()) {
-              Navigator.of(ctx, rootNavigator: true).pop();
+            try {
+              if (ctx.mounted &&
+                  route != null &&
+                  route.isActive &&
+                  route.navigator != null) {
+                route.navigator!.removeRoute(route);
+              }
+            } catch (_) {
+              // Route may already be popping/removed.
             }
           });
         }
@@ -70,6 +77,11 @@ class LoadingOverlay {
     if (dialogCtx == null || !dialogCtx.mounted) return;
 
     try {
+      final Route<dynamic>? route = ModalRoute.of(dialogCtx);
+      if (route != null && route.navigator != null) {
+        route.navigator!.removeRoute(route);
+        return;
+      }
       final NavigatorState navigator =
           Navigator.of(dialogCtx, rootNavigator: true);
       if (navigator.canPop()) {
@@ -132,13 +144,13 @@ class _LoadingOverlayWidget extends StatelessWidget {
       child: Center(
         child: ConstrainedBox(
           constraints: BoxConstraints(
-            minWidth: isTablet ? 200.0 : 160.0,
-            maxWidth: isTablet ? 260.0 : 220.0,
+            minWidth: isTablet ? 200.0 : 140.0,
+            maxWidth: isTablet ? 260.0 : 200.0,
           ),
           child: Container(
             padding: EdgeInsets.symmetric(
-              horizontal: isTablet ? 28.0 : 20.0,
-              vertical: isTablet ? 28.0 : 22.0,
+              horizontal: isTablet ? 28.0 : 18.0,
+              vertical: isTablet ? 30.0 : 23.0,
             ),
             decoration: BoxDecoration(
               color: theme.scaffoldBackgroundColor,

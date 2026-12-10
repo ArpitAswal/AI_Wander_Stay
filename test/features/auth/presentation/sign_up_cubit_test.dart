@@ -80,7 +80,7 @@ void main() {
     );
 
     blocTest<SignUpCubit, SignUpState>(
-      'maps EmailAlreadyInUseAuthException to bannerMessage + isEmailInUse',
+      'maps EmailAlreadyInUseAuthException to bannerErrorKey + isEmailInUse',
       build: () {
         when(() => mockAuth.signUpWithEmail(any()))
             .thenThrow(const EmailAlreadyInUseAuthException());
@@ -91,15 +91,14 @@ void main() {
         SignUpState(status: SignUpStatus.submitting),
         SignUpState(
           status: SignUpStatus.failure,
-          bannerMessage:
-              'An account already exists with this email. Try to log in.',
+          bannerErrorKey: AuthErrorKey.emailAlreadyInUse,
           isEmailInUse: true,
         ),
       ],
     );
 
     blocTest<SignUpCubit, SignUpState>(
-      'maps WeakPasswordAuthException to passwordError',
+      'maps WeakPasswordAuthException to passwordErrorKey',
       build: () {
         when(() => mockAuth.signUpWithEmail(any()))
             .thenThrow(const WeakPasswordAuthException());
@@ -110,13 +109,13 @@ void main() {
         SignUpState(status: SignUpStatus.submitting),
         SignUpState(
           status: SignUpStatus.failure,
-          passwordError: 'Please choose a stronger password.',
+          passwordErrorKey: AuthErrorKey.weakPassword,
         ),
       ],
     );
 
     blocTest<SignUpCubit, SignUpState>(
-      'maps NetworkAuthException to retryable bannerMessage',
+      'maps NetworkAuthException to retryable bannerErrorKey',
       build: () {
         when(() => mockAuth.signUpWithEmail(any()))
             .thenThrow(const NetworkAuthException());
@@ -127,14 +126,14 @@ void main() {
         SignUpState(status: SignUpStatus.submitting),
         SignUpState(
           status: SignUpStatus.failure,
-          bannerMessage: 'Network error. Check your connection and try again.',
+          bannerErrorKey: AuthErrorKey.network,
           isRetryable: true,
         ),
       ],
     );
 
     blocTest<SignUpCubit, SignUpState>(
-      'maps OperationNotAllowedAuthException to bannerMessage',
+      'maps OperationNotAllowedAuthException to bannerErrorKey',
       build: () {
         when(() => mockAuth.signUpWithEmail(any()))
             .thenThrow(const OperationNotAllowedAuthException());
@@ -145,7 +144,7 @@ void main() {
         SignUpState(status: SignUpStatus.submitting),
         SignUpState(
           status: SignUpStatus.failure,
-          bannerMessage: 'This sign-in method is currently unavailable.',
+          bannerErrorKey: AuthErrorKey.operationNotAllowed,
         ),
       ],
     );

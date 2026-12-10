@@ -102,7 +102,9 @@ class ForgotPasswordRequestCard extends StatelessWidget {
             labelText: l10n.emailLabel,
             hintText: l10n.emailHint,
             prefixIcon: const Icon(Icons.mail_outline),
-            errorText: state.emailError,
+            errorText: state.emailErrorKey != null
+                ? AppLocalization.resolveAuthError(l10n, state.emailErrorKey!)
+                : null,
             enabled: !state.isBusy,
             keyboardType: TextInputType.emailAddress,
             textInputAction: TextInputAction.done,

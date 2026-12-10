@@ -155,7 +155,7 @@ class _ForgotPasswordViewState extends State<_ForgotPasswordView>
         if (state.status == ForgotPasswordStatus.sent &&
             !state.isBusy &&
             state.bannerKind == null &&
-            state.emailError == null) {
+            state.emailErrorKey == null) {
           if (state.sentNoticeSequence > 0) {
             context.showSuccessToast(l10n.verifyEmailStatusSent);
           } else {

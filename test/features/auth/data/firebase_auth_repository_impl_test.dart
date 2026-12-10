@@ -4,16 +4,21 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:wanderstay/core/enums/auth_enums.dart';
 import 'package:wanderstay/core/error/firestore_exception.dart';
 import 'package:wanderstay/features/auth/data/datasources/firestore_user_dao.dart';
+import 'package:wanderstay/features/auth/data/datasources/google_sign_in_client.dart';
 import 'package:wanderstay/features/auth/data/mappers/firebase_user_mapper.dart';
 import 'package:wanderstay/features/auth/data/models/user_profile_dto.dart';
 import 'package:wanderstay/features/auth/data/repositories/firebase_auth_repository_impl.dart';
 import 'package:wanderstay/features/auth/domain/entities/auth_user.dart';
 import 'package:wanderstay/features/auth/domain/entities/sign_in_params.dart';
 import 'package:wanderstay/features/auth/domain/entities/sign_up_params.dart';
+import 'package:wanderstay/features/auth/domain/entities/social_auth_types.dart';
 import 'package:wanderstay/features/auth/domain/failures/auth_exception.dart';
 import 'package:wanderstay/features/auth/domain/rules/password_policy.dart';
+import 'package:wanderstay/features/profile/domain/entities/user_profile.dart';
+import 'package:wanderstay/features/profile/domain/repositories/user_profile_repository.dart';
 
 class _MockFirebaseAuth extends Mock implements FirebaseAuth {}
 
@@ -25,11 +30,23 @@ class _MockFirestoreUserDao extends Mock implements FirestoreUserDao {}
 
 class _MockFirebaseFirestore extends Mock implements FirebaseFirestore {}
 
+class _MockGoogleSignInClient extends Mock implements GoogleSignInClient {}
+
+class _MockAdditionalUserInfo extends Mock implements AdditionalUserInfo {}
+
+class _MockUserInfo extends Mock implements UserInfo {}
+
+class _FakeAuthCredential extends Fake implements AuthCredential {}
+
+class _MockUserProfileRepository extends Mock
+    implements UserProfileRepository {}
+
 void main() {
   late _MockFirebaseAuth mockAuth;
   late _MockUser mockUser;
   late _MockUserCredential mockCredential;
   late _MockFirestoreUserDao mockUserDao;
+  late _MockGoogleSignInClient mockGoogleClient;
   late FirebaseAuthRepositoryImpl repository;
 
   setUpAll(() {
@@ -41,6 +58,15 @@ void main() {
         emailVerified: false,
       ),
     );
+    registerFallbackValue(_FakeAuthCredential());
+    registerFallbackValue(
+      const AuthUser(
+        uid: 'u',
+        email: 'e',
+        displayName: 'n',
+        emailVerified: false,
+      ),
+    );
   });
 
   setUp(() {
@@ -48,15 +74,25 @@ void main() {
     mockUser = _MockUser();
     mockCredential = _MockUserCredential();
     mockUserDao = _MockFirestoreUserDao();
-    repository = FirebaseAuthRepositoryImpl(mockAuth, userDao: mockUserDao);
+    mockGoogleClient = _MockGoogleSignInClient();
+    repository = FirebaseAuthRepositoryImpl(
+      mockAuth,
+      userDao: mockUserDao,
+      googleSignInClient: mockGoogleClient,
+      googleCredentialBuilder: (String? idToken, String? accessToken) =>
+          _FakeAuthCredential(),
+    );
 
     when(() => mockUser.uid).thenReturn('uid-123');
     when(() => mockUser.email).thenReturn('alex@example.com');
     when(() => mockUser.displayName).thenReturn('Alex');
     when(() => mockUser.emailVerified).thenReturn(false);
+    when(() => mockUser.photoURL).thenReturn(null);
+    when(() => mockUser.providerData).thenReturn(const <UserInfo>[]);
     when(() => mockCredential.user).thenReturn(mockUser);
     when(() => mockAuth.currentUser).thenReturn(mockUser);
     when(() => mockUserDao.upsertUser(any())).thenAnswer((_) async {});
+    when(() => mockGoogleClient.signOut()).thenAnswer((_) async {});
   });
 
   group('PasswordPolicy & SignUpParams', () {
@@ -178,6 +214,38 @@ void main() {
           FirebaseAuthException(code: 'too-many-requests'),
         ),
         isA<TooManyRequestsAuthException>(),
+      );
+      expect(
+        FirebaseUserMapper.mapException(
+          FirebaseAuthException(code: 'credential-already-in-use'),
+        ),
+        isA<CredentialAlreadyInUseAuthException>(),
+      );
+      expect(
+        FirebaseUserMapper.mapException(
+          FirebaseAuthException(code: 'provider-already-linked'),
+        ),
+        isA<CredentialAlreadyInUseAuthException>(),
+      );
+    });
+
+    test('maps photoURL and distinct password/google providerData cleanly', () {
+      final _MockUserInfo passwordInfo = _MockUserInfo();
+      final _MockUserInfo googleInfo = _MockUserInfo();
+      when(() => passwordInfo.providerId).thenReturn('password');
+      when(() => googleInfo.providerId).thenReturn('google.com');
+      when(() => mockUser.photoURL).thenReturn('https://img.example/a.jpg');
+      when(() => mockUser.providerData)
+          .thenReturn(<UserInfo>[passwordInfo, googleInfo, googleInfo]);
+
+      final AuthUser? mapped = FirebaseUserMapper.toDomain(mockUser);
+      expect(mapped?.photoUrl, 'https://img.example/a.jpg');
+      expect(
+        mapped?.providers,
+        const <AuthProviderType>[
+          AuthProviderType.password,
+          AuthProviderType.google,
+        ],
       );
     });
   });
@@ -350,6 +418,262 @@ void main() {
         throwsA(isA<TooManyRequestsAuthException>()),
       );
       expect(timedRepo.lastPasswordResetSentAt, now);
+    });
+
+    test(
+        'signInWithGoogle hydrates new Google user and writes Firestore only on first sign-in',
+        () async {
+      final _MockAdditionalUserInfo addInfo = _MockAdditionalUserInfo();
+      final _MockUserInfo googleInfo = _MockUserInfo();
+      when(() => googleInfo.providerId).thenReturn('google.com');
+      when(() => mockUser.emailVerified).thenReturn(true);
+      when(() => mockUser.displayName).thenReturn(null);
+      when(() => mockUser.photoURL).thenReturn(null);
+      when(() => mockUser.providerData).thenReturn(<UserInfo>[googleInfo]);
+      when(() => mockUser.updateDisplayName('Alex Google'))
+          .thenAnswer((_) async {});
+      when(() => mockUser.updatePhotoURL('https://photo.example/a.png'))
+          .thenAnswer((_) async {});
+      when(() => mockUser.reload()).thenAnswer((_) async {});
+      when(() => mockUserDao.getUserByUid('uid-123'))
+          .thenAnswer((_) async => null);
+      when(() => addInfo.isNewUser).thenReturn(true);
+      when(() => mockCredential.additionalUserInfo).thenReturn(addInfo);
+
+      when(() => mockGoogleClient.authenticate()).thenAnswer(
+        (_) async => const GoogleSignInPayload(
+          email: 'alex@example.com',
+          displayName: 'Alex Google',
+          photoUrl: 'https://photo.example/a.png',
+          idToken: 'id-tok',
+          accessToken: 'acc-tok',
+        ),
+      );
+      when(() => mockAuth.signInWithCredential(any()))
+          .thenAnswer((_) async => mockCredential);
+
+      final SocialSignInResult res = await repository.signInWithGoogle();
+      expect(res.isNewUser, isTrue);
+      expect(res.user.providers, contains(AuthProviderType.google));
+      verify(() => mockUser.updateDisplayName('Alex Google')).called(1);
+      verify(() => mockUser.updatePhotoURL('https://photo.example/a.png'))
+          .called(1);
+      verify(() => mockUserDao.upsertUser(any())).called(1);
+    });
+
+    test(
+        'signInWithGoogle for returning user does not overwrite Firestore profile',
+        () async {
+      final _MockAdditionalUserInfo addInfo = _MockAdditionalUserInfo();
+      when(() => addInfo.isNewUser).thenReturn(false);
+      when(() => mockCredential.additionalUserInfo).thenReturn(addInfo);
+      when(() => mockUser.emailVerified).thenReturn(true);
+      when(() => mockGoogleClient.authenticate()).thenAnswer(
+        (_) async => const GoogleSignInPayload(
+          email: 'alex@example.com',
+          displayName: 'Alex',
+          photoUrl: 'https://photo.example/new.png',
+          idToken: 'id-tok',
+        ),
+      );
+      when(() => mockAuth.signInWithCredential(any()))
+          .thenAnswer((_) async => mockCredential);
+
+      final SocialSignInResult res = await repository.signInWithGoogle();
+      expect(res.isNewUser, isFalse);
+      verifyNever(() => mockUserDao.getUserByUid(any()));
+      verifyNever(() => mockUserDao.upsertUser(any()));
+    });
+
+    test(
+        'signInWithGoogle stores PendingLink on account-exists and signInWithEmail links matching credential',
+        () async {
+      when(() => mockGoogleClient.authenticate()).thenAnswer(
+        (_) async => const GoogleSignInPayload(
+          email: 'Alex@Example.com',
+          displayName: 'Alex',
+          idToken: 'id-tok',
+        ),
+      );
+      when(() => mockAuth.signInWithCredential(any())).thenThrow(
+        FirebaseAuthException(
+          code: 'account-exists-with-different-credential',
+          email: 'Alex@Example.com',
+        ),
+      );
+
+      await expectLater(
+        () => repository.signInWithGoogle(),
+        throwsA(isA<AccountExistsWithDifferentCredentialAuthException>()),
+      );
+      expect(
+        repository.pendingLink,
+        const PendingLink(
+          email: 'alex@example.com',
+          provider: AuthProviderType.google,
+        ),
+      );
+
+      when(
+        () => mockAuth.signInWithEmailAndPassword(
+          email: 'alex@example.com',
+          password: 'Password1!',
+        ),
+      ).thenAnswer((_) async => mockCredential);
+      when(() => mockUser.linkWithCredential(any()))
+          .thenAnswer((_) async => mockCredential);
+      when(() => mockUser.reload()).thenAnswer((_) async {});
+
+      await repository.signInWithEmail(
+        SignInParams(email: 'alex@example.com', password: 'Password1!'),
+      );
+      verify(() => mockUser.linkWithCredential(any())).called(1);
+      expect(repository.pendingLink, isNull);
+      expect(repository.consumeLastLinkWarning(), isNull);
+    });
+
+    test(
+        'signInWithEmail clears mismatched PendingLink and preserves login with warning if linkWithCredential hits credential-already-in-use',
+        () async {
+      when(() => mockGoogleClient.authenticate()).thenAnswer(
+        (_) async => const GoogleSignInPayload(
+          email: 'alex@example.com',
+          idToken: 'id-tok',
+        ),
+      );
+      when(() => mockAuth.signInWithCredential(any())).thenThrow(
+        FirebaseAuthException(
+          code: 'account-exists-with-different-credential',
+          email: 'alex@example.com',
+        ),
+      );
+
+      await expectLater(
+        () => repository.signInWithGoogle(),
+        throwsA(isA<AccountExistsWithDifferentCredentialAuthException>()),
+      );
+
+      // Case 1: credential-already-in-use sets warning, keeps user signed in.
+      when(
+        () => mockAuth.signInWithEmailAndPassword(
+          email: 'alex@example.com',
+          password: 'Password1!',
+        ),
+      ).thenAnswer((_) async => mockCredential);
+      when(() => mockUser.linkWithCredential(any())).thenThrow(
+        FirebaseAuthException(code: 'credential-already-in-use'),
+      );
+
+      await repository.signInWithEmail(
+        SignInParams(email: 'alex@example.com', password: 'Password1!'),
+      );
+      expect(repository.pendingLink, isNull);
+      expect(
+        repository.consumeLastLinkWarning(),
+        AuthErrorKey.credentialAlreadyInUse,
+      );
+      expect(repository.consumeLastLinkWarning(), isNull);
+
+      // Case 2: different email clears pending link before signing in.
+      clearInteractions(mockUser);
+      await expectLater(
+        () => repository.signInWithGoogle(),
+        throwsA(isA<AccountExistsWithDifferentCredentialAuthException>()),
+      );
+      when(
+        () => mockAuth.signInWithEmailAndPassword(
+          email: 'other@example.com',
+          password: 'Password1!',
+        ),
+      ).thenAnswer((_) async => mockCredential);
+      await repository.signInWithEmail(
+        SignInParams(email: 'other@example.com', password: 'Password1!'),
+      );
+      verifyNever(() => mockUser.linkWithCredential(any()));
+      expect(repository.pendingLink, isNull);
+    });
+
+    test('signOut calls GoogleSignInClient.signOut and clears pending link',
+        () async {
+      when(() => mockGoogleClient.authenticate()).thenAnswer(
+        (_) async => const GoogleSignInPayload(
+          email: 'alex@example.com',
+          idToken: 'id-tok',
+        ),
+      );
+      when(() => mockAuth.signInWithCredential(any())).thenThrow(
+        FirebaseAuthException(
+          code: 'account-exists-with-different-credential',
+          email: 'alex@example.com',
+        ),
+      );
+      await expectLater(
+        () => repository.signInWithGoogle(),
+        throwsA(isA<AccountExistsWithDifferentCredentialAuthException>()),
+      );
+      expect(repository.pendingLink, isNotNull);
+
+      when(() => mockAuth.signOut()).thenAnswer((_) async {});
+      await repository.signOut();
+      expect(repository.pendingLink, isNull);
+      verify(() => mockGoogleClient.signOut()).called(1);
+      verify(() => mockAuth.signOut()).called(1);
+    });
+
+    test(
+        'delegates dual-DB sync on signUp/reload, deletes Firestore+SQLite on unverified discard, and clears SQLite only on signOut',
+        () async {
+      final _MockUserProfileRepository mockProfileRepo =
+          _MockUserProfileRepository();
+      final FirebaseAuthRepositoryImpl syncedRepo = FirebaseAuthRepositoryImpl(
+        mockAuth,
+        userDao: mockUserDao,
+        userProfileRepository: mockProfileRepo,
+      );
+
+      when(() => mockProfileRepo.syncUserProfile(any())).thenAnswer(
+        (Invocation inv) async =>
+            UserProfile.fromAuthUser(inv.positionalArguments.first as AuthUser),
+      );
+      when(() => mockProfileRepo.deleteProfileData('uid-123'))
+          .thenAnswer((_) async {});
+      when(() => mockProfileRepo.clearLocalProfile()).thenAnswer((_) async {});
+      when(
+        () => mockAuth.createUserWithEmailAndPassword(
+          email: 'alex@example.com',
+          password: 'Password1!',
+        ),
+      ).thenAnswer((_) async => mockCredential);
+      when(() => mockUser.updateDisplayName('Alex')).thenAnswer((_) async {});
+      when(() => mockUser.sendEmailVerification()).thenAnswer((_) async {});
+      when(() => mockUser.reload()).thenAnswer((_) async {});
+      when(() => mockUser.delete()).thenAnswer((_) async {});
+      when(() => mockAuth.signOut()).thenAnswer((_) async {});
+
+      await syncedRepo.signUpWithEmail(
+        SignUpParams(
+          name: 'Alex',
+          email: 'alex@example.com',
+          password: 'Password1!',
+        ),
+      );
+      verify(() => mockProfileRepo.syncUserProfile(any())).called(1);
+      verifyNever(() => mockUserDao.upsertUser(any()));
+
+      when(() => mockUser.emailVerified).thenReturn(true);
+      await syncedRepo.reloadUser();
+      verify(() => mockProfileRepo.syncUserProfile(any())).called(1);
+
+      when(() => mockUser.emailVerified).thenReturn(false);
+      await syncedRepo.discardUnverifiedAccount();
+      verifyInOrder(<void Function()>[
+        () => mockProfileRepo.deleteProfileData('uid-123'),
+        () => mockUser.delete(),
+      ]);
+
+      await syncedRepo.signOut();
+      verify(() => mockProfileRepo.clearLocalProfile()).called(1);
+      verifyNever(() => mockProfileRepo.deleteProfileData(any()));
     });
   });
 }

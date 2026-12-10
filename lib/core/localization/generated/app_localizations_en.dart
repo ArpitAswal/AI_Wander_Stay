@@ -370,4 +370,180 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get signOutSuccessToast => 'Signed out successfully.';
+
+  @override
+  String get authErrorInvalidCredentials => 'Invalid email or password.';
+
+  @override
+  String get authErrorEmailAlreadyInUse =>
+      'An account already exists with this email. Log in with email or Google.';
+
+  @override
+  String get authErrorWeakPassword => 'Please choose a stronger password.';
+
+  @override
+  String get authErrorInvalidEmail => 'Enter a valid email address.';
+
+  @override
+  String get authErrorUserDisabled => 'This account has been disabled.';
+
+  @override
+  String get authErrorTooManyRequests =>
+      'Too many attempts. Please wait a moment and try again.';
+
+  @override
+  String get authErrorOperationNotAllowed =>
+      'This sign-in method is currently unavailable.';
+
+  @override
+  String get authErrorAccountExistsWithDifferentCredential =>
+      'An account already exists with this email using a different sign-in method.';
+
+  @override
+  String get authErrorCredentialAlreadyInUse =>
+      'This Google account is already linked to another account.';
+
+  @override
+  String get authErrorCancelled => '';
+
+  @override
+  String get authErrorProviderUnavailable =>
+      'Google Sign-In is unavailable on this device.';
+
+  @override
+  String get authErrorRequiresRecentLogin =>
+      'Please sign in again to continue.';
+
+  @override
+  String get authErrorNetwork =>
+      'Network error. Check your connection and try again.';
+
+  @override
+  String get authErrorEmailSendFailed =>
+      'Could not send email right now. Please try again.';
+
+  @override
+  String get authErrorUserNotFound => 'This account could not be found.';
+
+  @override
+  String get authErrorUnknown => 'Authentication failed. Please try again.';
+
+  @override
+  String get navExplore => 'Explore';
+
+  @override
+  String get navSaved => 'Saved';
+
+  @override
+  String get navProfile => 'Profile';
+
+  @override
+  String get legalLoadError => 'Unable to load document.';
+
+  @override
+  String get routeNotFoundRedirected =>
+      'Page not found. Redirected to Explore.';
+
+  @override
+  String get profileGuestTitle => 'Log in to see your profile';
+
+  @override
+  String get profileGuestSubtitle =>
+      'Bookings and saved stays sync across devices.';
+
+  @override
+  String get profileGuestCta => 'Log in or sign up';
+
+  @override
+  String get profileEmailVerifiedChip => 'Email verified';
+
+  @override
+  String get profileEmailUnverifiedChip => 'Email not verified';
+
+  @override
+  String get profileVerifyBannerBody =>
+      'Verify your email to request bookings.';
+
+  @override
+  String get profileVerifyAction => 'Verify';
+
+  @override
+  String get profileSectionPreferences => 'Preferences';
+
+  @override
+  String get profileThemeLabel => 'Theme';
+
+  @override
+  String get themeOptionAuto => 'Auto';
+
+  @override
+  String get themeOptionLight => 'Light';
+
+  @override
+  String get themeOptionDark => 'Dark';
+
+  @override
+  String get profileLanguageLabel => 'Language';
+
+  @override
+  String get languageAutoTitle => 'Auto';
+
+  @override
+  String languageAutoSubtitle(String language) {
+    return 'Follow device language ($language)';
+  }
+
+  @override
+  String get languageSheetTitle => 'Language';
+
+  @override
+  String get profileSectionLegal => 'Legal';
+
+  @override
+  String appVersionLabel(String version) {
+    return 'WanderStay v$version';
+  }
+
+  @override
+  String pendingLinkBannerMessage(String email) {
+    return 'Log in with your password to link Google to $email.';
+  }
+
+  @override
+  String get googleSignInLoading => 'Signing in with Google...';
+
+  @override
+  String get googleSignInSuccessToast => 'Signed in with Google.';
+
+  @override
+  String get googleLinkedSuccessToast => 'Google account linked!';
+
+  @override
+  String get googleLinkFailedWarningToast =>
+      'Signed in, but this Google account couldn\'t be linked.';
+
+  @override
+  String get profileProviderEmail => 'Email';
+
+  @override
+  String get profileProviderGoogle => 'Google';
+
+  @override
+  String profileSyncPermissionDenied(String email) {
+    return 'Cloud sync was blocked by server permissions. Contact $email for help.';
+  }
+
+  @override
+  String get profileSyncOffline =>
+      'You appear to be offline. Showing saved profile data.';
+
+  @override
+  String profileSyncLocalFailed(String email) {
+    return 'Could not save profile on this device. Restart the app or contact $email.';
+  }
+
+  @override
+  String profileSyncFailed(String email) {
+    return 'Could not sync your profile right now. Try again or contact $email.';
+  }
 }

@@ -90,7 +90,7 @@ void main() {
         const ForgotPasswordState(
           status: ForgotPasswordStatus.failure,
           submittedEmail: 'bad@example.com',
-          emailError: 'Enter a valid email address.',
+          emailErrorKey: AuthErrorKey.invalidEmail,
         ),
       ],
     );

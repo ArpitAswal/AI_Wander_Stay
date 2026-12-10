@@ -1,3 +1,5 @@
+import 'package:wanderstay/core/enums/auth_enums.dart';
+
 /// Single sealed exception hierarchy for all authentication failures across
 /// WanderStay.
 ///
@@ -9,6 +11,28 @@ sealed class AuthException implements Exception {
 
   /// Safe, human-readable message describing the authentication failure.
   final String message;
+
+  /// Locale-independent error key resolved to localized copy in the UI layer.
+  AuthErrorKey get errorKey => switch (this) {
+        InvalidCredentialsAuthException() => AuthErrorKey.invalidCredentials,
+        EmailAlreadyInUseAuthException() => AuthErrorKey.emailAlreadyInUse,
+        WeakPasswordAuthException() => AuthErrorKey.weakPassword,
+        InvalidEmailAuthException() => AuthErrorKey.invalidEmail,
+        UserDisabledAuthException() => AuthErrorKey.userDisabled,
+        TooManyRequestsAuthException() => AuthErrorKey.tooManyRequests,
+        OperationNotAllowedAuthException() => AuthErrorKey.operationNotAllowed,
+        AccountExistsWithDifferentCredentialAuthException() =>
+          AuthErrorKey.accountExistsWithDifferentCredential,
+        CredentialAlreadyInUseAuthException() =>
+          AuthErrorKey.credentialAlreadyInUse,
+        CancelledAuthException() => AuthErrorKey.cancelled,
+        ProviderUnavailableAuthException() => AuthErrorKey.providerUnavailable,
+        RequiresRecentLoginAuthException() => AuthErrorKey.requiresRecentLogin,
+        NetworkAuthException() => AuthErrorKey.network,
+        EmailSendFailedAuthException() => AuthErrorKey.emailSendFailed,
+        UserNotFoundAuthException() => AuthErrorKey.userNotFound,
+        UnknownAuthException() => AuthErrorKey.unknown,
+      };
 
   @override
   String toString() => '$runtimeType($message)';
@@ -69,6 +93,25 @@ final class AccountExistsWithDifferentCredentialAuthException
   const AccountExistsWithDifferentCredentialAuthException([
     super.message =
         'An account already exists with this email using a different sign-in method.',
+  ]);
+}
+
+/// Social credential is already linked to another Firebase account.
+final class CredentialAlreadyInUseAuthException extends AuthException {
+  const CredentialAlreadyInUseAuthException([
+    super.message = 'This Google account is already linked to another account.',
+  ]);
+}
+
+/// Interactive social sign-in picker was dismissed by the user.
+final class CancelledAuthException extends AuthException {
+  const CancelledAuthException([super.message = '']);
+}
+
+/// Social sign-in provider is unavailable or misconfigured on this device.
+final class ProviderUnavailableAuthException extends AuthException {
+  const ProviderUnavailableAuthException([
+    super.message = 'Google Sign-In is unavailable on this device.',
   ]);
 }
 

@@ -21,6 +21,7 @@ import 'package:wanderstay/features/auth/presentation/viewmodels/email_verificat
 import 'package:wanderstay/features/auth/presentation/viewmodels/session_cubit.dart';
 import 'package:wanderstay/features/auth/presentation/viewmodels/sign_in_cubit.dart';
 import 'package:wanderstay/features/auth/presentation/viewmodels/sign_up_cubit.dart';
+import 'package:wanderstay/features/auth/presentation/viewmodels/social_auth_cubit.dart';
 
 class _MockAuthRepository extends Mock implements AuthRepository {}
 
@@ -64,6 +65,9 @@ void main() {
     when(() => mockAuth.userChanges).thenAnswer((_) => userController.stream);
     when(() => mockAuth.currentUser).thenReturn(unverifiedUser);
     when(() => mockAuth.lastVerificationSentAt).thenReturn(lastSentAt);
+    when(() => mockAuth.pendingLink).thenReturn(null);
+    when(() => mockAuth.cancelPendingLink()).thenReturn(null);
+    when(() => mockAuth.consumeLastLinkWarning()).thenReturn(null);
     when(() => mockAuth.setLanguageCode(any())).thenAnswer((_) async {});
     when(() => mockAuth.signOut()).thenAnswer((_) async {});
     when(() => mockPrefs.isOnboardingCompleted).thenReturn(true);
@@ -94,6 +98,9 @@ void main() {
     );
     Injection.getIt.registerFactory<SignUpCubit>(
       () => SignUpCubit(mockAuth, sessionCubit),
+    );
+    Injection.getIt.registerFactory<SocialAuthCubit>(
+      () => SocialAuthCubit(mockAuth, sessionCubit),
     );
     Injection.getIt.registerFactory<EmailVerificationCubit>(
       () => EmailVerificationCubit(
@@ -133,7 +140,7 @@ void main() {
       'renders centered content with no back button, shows booking chip with from param, and keeps tablet single column',
       (WidgetTester tester) async {
         await initRouter(
-          initialLocation: '${AppRoutes.verifyEmail}?from=%2Fexplore%2F1',
+          initialLocation: '${AppRoutes.verifyEmail}?from=%2Fbooking%2Fsummary',
         );
 
         // Tablet landscape size: stays centered single column (no split layout).

@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:wanderstay/core/constants/app_constants.dart';
 import 'package:wanderstay/core/di/injection.dart';
+import 'package:wanderstay/core/enums/auth_enums.dart';
 import 'package:wanderstay/core/localization/app_localization.dart';
 import 'package:wanderstay/core/router/app_navigator.dart';
 import 'package:wanderstay/core/router/app_router.dart';
@@ -16,6 +17,7 @@ import 'package:wanderstay/core/storage/secure_storage_service.dart';
 import 'package:wanderstay/core/theme/app_theme.dart';
 import 'package:wanderstay/features/auth/domain/entities/auth_user.dart';
 import 'package:wanderstay/features/auth/domain/entities/sign_in_params.dart';
+import 'package:wanderstay/features/auth/domain/entities/social_auth_types.dart';
 import 'package:wanderstay/features/auth/domain/failures/auth_exception.dart';
 import 'package:wanderstay/features/auth/domain/repositories/auth_repository.dart';
 import 'package:wanderstay/features/auth/presentation/viewmodels/email_verification_cubit.dart';
@@ -23,6 +25,7 @@ import 'package:wanderstay/features/auth/presentation/viewmodels/forgot_password
 import 'package:wanderstay/features/auth/presentation/viewmodels/session_cubit.dart';
 import 'package:wanderstay/features/auth/presentation/viewmodels/sign_in_cubit.dart';
 import 'package:wanderstay/features/auth/presentation/viewmodels/sign_up_cubit.dart';
+import 'package:wanderstay/features/auth/presentation/viewmodels/social_auth_cubit.dart';
 import 'package:wanderstay/features/auth/presentation/widgets/auth_brand_header.dart';
 
 class _MockAuthRepository extends Mock implements AuthRepository {}
@@ -78,6 +81,9 @@ void main() {
     when(() => mockAuth.currentUser).thenReturn(null);
     when(() => mockAuth.lastVerificationSentAt).thenReturn(null);
     when(() => mockAuth.lastPasswordResetSentAt).thenReturn(null);
+    when(() => mockAuth.pendingLink).thenReturn(null);
+    when(() => mockAuth.cancelPendingLink()).thenReturn(null);
+    when(() => mockAuth.consumeLastLinkWarning()).thenReturn(null);
     when(() => mockAuth.setLanguageCode(any())).thenAnswer((_) async {});
     when(() => mockPrefs.isOnboardingCompleted).thenReturn(true);
     when(() => mockPrefs.rememberMe).thenReturn(rememberMe);
@@ -111,6 +117,9 @@ void main() {
     );
     Injection.getIt.registerFactory<SignUpCubit>(
       () => SignUpCubit(mockAuth, sessionCubit),
+    );
+    Injection.getIt.registerFactory<SocialAuthCubit>(
+      () => SocialAuthCubit(mockAuth, sessionCubit),
     );
     Injection.getIt.registerFactory<EmailVerificationCubit>(
       () => EmailVerificationCubit(mockAuth, sessionCubit),
@@ -532,7 +541,7 @@ void main() {
     );
 
     testWidgets(
-      'preserves from parameter on back fallback and shows warning on Google tap',
+      'preserves from parameter on back fallback and updates pending link in-place on Google accountExists',
       (WidgetTester tester) async {
         tester.view.physicalSize = const Size(390, 844);
         tester.view.devicePixelRatio = 1.0;
@@ -541,17 +550,48 @@ void main() {
         await initRouter(
           initialLocation: '${AppRoutes.signIn}?from=%2Fexplore',
         );
+        when(() => mockAuth.pendingLink).thenReturn(
+          const PendingLink(
+            email: 'alex@example.com',
+            provider: AuthProviderType.google,
+          ),
+        );
+        when(() => mockAuth.signInWithGoogle()).thenThrow(
+          const AccountExistsWithDifferentCredentialAuthException(),
+        );
 
         await tester.pumpWidget(buildRouterSubject());
         await tester.pumpAndSettle();
 
         await tester.ensureVisible(find.text('Continue with Google'));
         await tester.tap(find.text('Continue with Google'));
-        await tester.pump();
-        await tester.pump(const Duration(milliseconds: 200));
+        await tester.pumpAndSettle();
 
-        expect(find.text('Google sign-in is coming soon.'), findsOneWidget);
-        await tester.pumpAndSettle(const Duration(seconds: 4));
+        // Stays on SignInScreen in-place and shows the pending-link banner.
+        expect(
+          router.routeInformationProvider.value.uri.path,
+          AppRoutes.signIn,
+        );
+        expect(
+          find.text(
+            'Log in with your password to link Google to alex@example.com.',
+          ),
+          findsOneWidget,
+        );
+
+        // Editing email away cancels the pending link banner cleanly.
+        await tester.enterText(
+          find.widgetWithText(TextFormField, 'Email'),
+          'other@example.com',
+        );
+        await tester.pumpAndSettle();
+        verify(() => mockAuth.cancelPendingLink()).called(1);
+        expect(
+          find.text(
+            'Log in with your password to link Google to alex@example.com.',
+          ),
+          findsNothing,
+        );
 
         await tester.tap(find.byIcon(Icons.arrow_back));
         await tester.pumpAndSettle();
@@ -559,6 +599,61 @@ void main() {
         final Uri currentUri = router.routeInformationProvider.value.uri;
         expect(currentUri.path, AppRoutes.auth);
         expect(currentUri.queryParameters['from'], '/explore');
+      },
+    );
+
+    testWidgets(
+      'shows Google linked toast on matching password login and warning toast on link failure',
+      (WidgetTester tester) async {
+        tester.view.physicalSize = const Size(390, 844);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.reset);
+
+        await initRouter();
+        PendingLink? activePending = const PendingLink(
+          email: 'alex@example.com',
+          provider: AuthProviderType.google,
+        );
+        when(() => mockAuth.pendingLink).thenAnswer((_) => activePending);
+        when(() => mockAuth.cancelPendingLink()).thenAnswer((_) {
+          activePending = null;
+        });
+        when(() => mockAuth.signInWithEmail(any())).thenAnswer((_) async {
+          activePending = null;
+          userController.add(verifiedUser);
+          return verifiedUser;
+        });
+        when(() => mockAuth.consumeLastLinkWarning())
+            .thenReturn(AuthErrorKey.credentialAlreadyInUse);
+
+        await tester.pumpWidget(buildRouterSubject());
+        await tester.pumpAndSettle();
+
+        expect(
+          find.text(
+            'Log in with your password to link Google to alex@example.com.',
+          ),
+          findsOneWidget,
+        );
+        await tester.enterText(
+          find.widgetWithText(TextFormField, 'Password'),
+          'Passw0rd!',
+        );
+        final Finder loginBtn = find.widgetWithText(ElevatedButton, 'Log in');
+        await tester.ensureVisible(loginBtn);
+        await tester.tap(loginBtn);
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 200));
+
+        expect(
+          find.text("Signed in, but this Google account couldn't be linked."),
+          findsOneWidget,
+        );
+        await tester.pumpAndSettle(const Duration(seconds: 5));
+        expect(
+          router.routeInformationProvider.value.uri.path,
+          AppRoutes.explore,
+        );
       },
     );
   });

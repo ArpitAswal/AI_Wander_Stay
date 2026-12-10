@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:wanderstay/core/constants/app_assets.dart';
 import 'package:wanderstay/core/constants/app_constants.dart';
 import 'package:wanderstay/core/extensions/app_button_extensions.dart';
 import 'package:wanderstay/core/extensions/app_extensions.dart';
@@ -8,8 +7,9 @@ import 'package:wanderstay/core/localization/app_localization.dart';
 import 'package:wanderstay/core/widgets/app_text_field.dart';
 import 'package:wanderstay/features/auth/presentation/viewmodels/sign_in_cubit.dart';
 import 'package:wanderstay/features/auth/presentation/viewmodels/sign_in_state.dart';
+import 'package:wanderstay/features/auth/presentation/viewmodels/social_auth_state.dart';
 import 'package:wanderstay/features/auth/presentation/widgets/auth_error_banner.dart';
-import 'package:wanderstay/features/auth/presentation/widgets/social_auth_button.dart';
+import 'package:wanderstay/features/auth/presentation/widgets/social_auth_section.dart';
 
 /// Sign-in form card rendered inside [SignInScreen].
 ///
@@ -22,6 +22,7 @@ class SignInFormCard extends StatelessWidget {
     required this.formKey,
     required this.submittedOnce,
     required this.state,
+    required this.socialState,
     required this.l10n,
     required this.emailController,
     required this.passwordController,
@@ -33,6 +34,7 @@ class SignInFormCard extends StatelessWidget {
     required this.onRememberMeChanged,
     required this.onForgotPasswordTap,
     required this.onGoogleTap,
+    required this.onCancelPendingLink,
     required this.onContactSupport,
     required this.onGoToSignUp,
     this.showBookingContextChip = false,
@@ -49,6 +51,9 @@ class SignInFormCard extends StatelessWidget {
 
   /// Current [SignInCubit] state.
   final SignInState state;
+
+  /// Current [SocialAuthCubit] state.
+  final SocialAuthState socialState;
 
   /// Localized strings bundle.
   final AppLocalizations l10n;
@@ -83,6 +88,9 @@ class SignInFormCard extends StatelessWidget {
   /// Triggered when tapping `"Continue with Google"`.
   final VoidCallback onGoogleTap;
 
+  /// Triggered when dismissing the pending Google link banner.
+  final VoidCallback onCancelPendingLink;
+
   /// Triggered when tapping `"Contact support"` on disabled-account errors.
   final VoidCallback onContactSupport;
 
@@ -100,7 +108,7 @@ class SignInFormCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bool enabled = !state.isSubmitting;
+    final bool enabled = !state.isSubmitting && !socialState.isBusy;
     final ColorScheme scheme = context.colorScheme;
     final SignInCubit cubit = context.read<SignInCubit>();
     final double fieldGap = isCompactShort
@@ -173,6 +181,15 @@ class SignInFormCard extends StatelessWidget {
                 ),
               ),
             ],
+            if (state.pendingLinkEmail != null) ...<Widget>[
+              const SizedBox(height: AppConstants.itemSpacing * 1.5),
+              _PendingLinkBanner(
+                email: state.pendingLinkEmail!,
+                l10n: l10n,
+                enabled: enabled,
+                onCancel: onCancelPendingLink,
+              ),
+            ],
             SizedBox(
               height: isTablet
                   ? AppConstants.pagePadding
@@ -188,9 +205,18 @@ class SignInFormCard extends StatelessWidget {
               keyboardType: TextInputType.emailAddress,
               textInputAction: TextInputAction.next,
               autofillHints: const <String>[AutofillHints.email],
-              errorText: state.emailError,
+              errorText: state.emailErrorKey != null
+                  ? AppLocalization.resolveAuthError(l10n, state.emailErrorKey!)
+                  : null,
               validator: validateEmail,
-              onChanged: (_) => cubit.clearEmailError(),
+              onChanged: (String value) {
+                cubit.clearEmailError();
+                if (state.pendingLinkEmail != null &&
+                    value.trim().toLowerCase() !=
+                        state.pendingLinkEmail!.trim().toLowerCase()) {
+                  cubit.cancelPendingLink();
+                }
+              },
             ),
             SizedBox(height: fieldGap),
             AppTextField(
@@ -203,7 +229,12 @@ class SignInFormCard extends StatelessWidget {
               enabled: enabled,
               textInputAction: TextInputAction.done,
               autofillHints: const <String>[AutofillHints.password],
-              errorText: state.passwordError,
+              errorText: state.passwordErrorKey != null
+                  ? AppLocalization.resolveAuthError(
+                      l10n,
+                      state.passwordErrorKey!,
+                    )
+                  : null,
               validator: validatePassword,
               onChanged: (_) => cubit.clearPasswordRelatedFeedback(),
               onFieldSubmitted: (_) => onSubmit(),
@@ -259,10 +290,11 @@ class SignInFormCard extends StatelessWidget {
                 ),
               ],
             ),
-            if (state.bannerMessage != null) ...<Widget>[
+            if (state.bannerErrorKey != null) ...<Widget>[
               const SizedBox(height: AppConstants.itemSpacing),
               AuthErrorBanner(
-                message: state.bannerMessage!,
+                message: AppLocalization.resolveAuthError(
+                    l10n, state.bannerErrorKey!),
                 actionLabel: state.isRetryable
                     ? l10n.retry
                     : (state.isAccountDisabled ? l10n.contactSupport : null),
@@ -325,11 +357,12 @@ class SignInFormCard extends StatelessWidget {
               ],
             ),
             SizedBox(height: fieldGap),
-            // Phase 3 will wire native Google Sign-In; no-op button for now.
-            SocialAuthButton(
-              assetPath: AppAssets.googleLogo,
-              label: l10n.continueWithGoogle,
-              onPressed: enabled ? onGoogleTap : null,
+            SocialAuthSection(
+              l10n: l10n,
+              socialState: socialState,
+              enabled: enabled,
+              onGoogleTap: onGoogleTap,
+              onContactSupport: onContactSupport,
             ),
             const SizedBox(height: AppConstants.itemSpacing),
             Wrap(
@@ -354,6 +387,65 @@ class SignInFormCard extends StatelessWidget {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+class _PendingLinkBanner extends StatelessWidget {
+  const _PendingLinkBanner({
+    required this.email,
+    required this.l10n,
+    required this.enabled,
+    required this.onCancel,
+  });
+
+  final String email;
+  final AppLocalizations l10n;
+  final bool enabled;
+  final VoidCallback onCancel;
+
+  @override
+  Widget build(BuildContext context) {
+    final ColorScheme scheme = context.colorScheme;
+    return Container(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppConstants.sectionSpacing * 0.75,
+        vertical: AppConstants.itemSpacing,
+      ),
+      decoration: BoxDecoration(
+        color: scheme.secondaryContainer,
+        borderRadius: BorderRadius.circular(AppConstants.cardRadius / 2),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: <Widget>[
+          Icon(
+            Icons.link,
+            size: 18,
+            color: scheme.onSecondaryContainer,
+          ),
+          const SizedBox(width: AppConstants.itemSpacing),
+          Expanded(
+            child: Text(
+              l10n.pendingLinkBannerMessage(email),
+              style: context.textTheme.bodySmall?.copyWith(
+                color: scheme.onSecondaryContainer,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+          ),
+          const SizedBox(width: AppConstants.itemSpacing / 2),
+          context.themedTextButton(
+            onPressed: enabled ? onCancel : null,
+            label: l10n.cancel,
+            foregroundColor: scheme.onSecondaryContainer,
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppConstants.itemSpacing,
+              vertical: AppConstants.itemSpacing / 2,
+            ),
+          ),
+        ],
       ),
     );
   }

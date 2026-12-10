@@ -81,6 +81,14 @@ abstract final class AppRoutes {
     }
     return null;
   }
+
+  /// Returns `true` when [rawFrom] targets a protected booking route.
+  static bool isBookingDestination(String? rawFrom) {
+    final String? valid = validateRedirectTarget(rawFrom);
+    if (valid == null) return false;
+    final String path = Uri.tryParse(valid)?.path ?? valid;
+    return path == bookingSummary || path.startsWith('/booking/');
+  }
 }
 
 /// Centralized `GoRouter` route names used for typed navigation and debug

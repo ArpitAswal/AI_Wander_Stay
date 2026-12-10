@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+import 'package:wanderstay/core/enums/auth_enums.dart';
 
 /// Immutable domain entity representing the active authenticated user.
 ///
@@ -11,6 +12,8 @@ class AuthUser extends Equatable {
     required this.email,
     required this.displayName,
     required this.emailVerified,
+    this.photoUrl,
+    this.providers = const <AuthProviderType>[],
   });
 
   /// Unique Firebase user identifier.
@@ -25,21 +28,38 @@ class AuthUser extends Equatable {
   /// Whether the user's email address has been verified.
   final bool emailVerified;
 
+  /// Profile photo URL provided on first social sign-in (if any).
+  final String? photoUrl;
+
+  /// Linked authentication providers (`password`, `google`).
+  final List<AuthProviderType> providers;
+
   /// Returns an updated immutable copy of this user.
   AuthUser copyWith({
     String? uid,
     String? email,
     String? displayName,
     bool? emailVerified,
+    String? photoUrl,
+    List<AuthProviderType>? providers,
   }) {
     return AuthUser(
       uid: uid ?? this.uid,
       email: email ?? this.email,
       displayName: displayName ?? this.displayName,
       emailVerified: emailVerified ?? this.emailVerified,
+      photoUrl: photoUrl ?? this.photoUrl,
+      providers: providers ?? this.providers,
     );
   }
 
   @override
-  List<Object?> get props => <Object?>[uid, email, displayName, emailVerified];
+  List<Object?> get props => <Object?>[
+        uid,
+        email,
+        displayName,
+        emailVerified,
+        photoUrl,
+        providers,
+      ];
 }

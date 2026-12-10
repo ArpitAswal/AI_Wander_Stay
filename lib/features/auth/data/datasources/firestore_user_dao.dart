@@ -42,6 +42,20 @@ class FirestoreUserDao implements BaseDao {
     }
   }
 
+  /// Deletes the user document at `users/{uid}` when the user confirms account
+  /// deletion or discards an unverified account.
+  Future<void> deleteUser(String uid) async {
+    try {
+      await _firestore.collection(FirestorePaths.users).doc(uid).delete();
+    } on FirebaseException catch (e) {
+      // Treat already-absent cloud documents as deleted cleanly.
+      if (e.code == 'not-found') return;
+      throw _mapException(e);
+    } catch (_) {
+      throw const UnknownFirestoreException();
+    }
+  }
+
   static AppFirestoreException _mapException(FirebaseException error) {
     return switch (error.code) {
       'permission-denied' => const FirestorePermissionDeniedException(),

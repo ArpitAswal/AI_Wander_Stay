@@ -276,6 +276,9 @@ class EmailVerificationCubit extends Cubit<EmailVerificationState> {
       case UserDisabledAuthException():
       case OperationNotAllowedAuthException():
       case AccountExistsWithDifferentCredentialAuthException():
+      case CredentialAlreadyInUseAuthException():
+      case CancelledAuthException():
+      case ProviderUnavailableAuthException():
       case RequiresRecentLoginAuthException():
       case EmailSendFailedAuthException():
       case UnknownAuthException():

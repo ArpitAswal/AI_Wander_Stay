@@ -210,5 +210,109 @@
   "loginSuccessToast": "Logged in successfully.",
   "signUpSuccessToast": "Account created! Please verify your email.",
   "resetPasswordSentToast": "Reset link sent. Check your email.",
-  "signOutSuccessToast": "Signed out successfully."
+  "signOutSuccessToast": "Signed out successfully.",
+  "authErrorInvalidCredentials": "Invalid email or password.",
+  "authErrorEmailAlreadyInUse": "An account already exists with this email. Log in with email or Google.",
+  "authErrorWeakPassword": "Please choose a stronger password.",
+  "authErrorInvalidEmail": "Enter a valid email address.",
+  "authErrorUserDisabled": "This account has been disabled.",
+  "authErrorTooManyRequests": "Too many attempts. Please wait a moment and try again.",
+  "authErrorOperationNotAllowed": "This sign-in method is currently unavailable.",
+  "authErrorAccountExistsWithDifferentCredential": "An account already exists with this email using a different sign-in method.",
+  "authErrorCredentialAlreadyInUse": "This Google account is already linked to another account.",
+  "authErrorCancelled": "",
+  "authErrorProviderUnavailable": "Google Sign-In is unavailable on this device.",
+  "authErrorRequiresRecentLogin": "Please sign in again to continue.",
+  "authErrorNetwork": "Network error. Check your connection and try again.",
+  "authErrorEmailSendFailed": "Could not send email right now. Please try again.",
+  "authErrorUserNotFound": "This account could not be found.",
+  "authErrorUnknown": "Authentication failed. Please try again.",
+  "navExplore": "Explore",
+  "navSaved": "Saved",
+  "navProfile": "Profile",
+  "legalLoadError": "Unable to load document.",
+  "routeNotFoundRedirected": "Page not found. Redirected to Explore.",
+  "profileGuestTitle": "Log in to see your profile",
+  "profileGuestSubtitle": "Bookings and saved stays sync across devices.",
+  "profileGuestCta": "Log in or sign up",
+  "profileEmailVerifiedChip": "Email verified",
+  "profileEmailUnverifiedChip": "Email not verified",
+  "profileVerifyBannerBody": "Verify your email to request bookings.",
+  "profileVerifyAction": "Verify",
+  "profileSectionPreferences": "Preferences",
+  "profileThemeLabel": "Theme",
+  "themeOptionAuto": "Auto",
+  "themeOptionLight": "Light",
+  "themeOptionDark": "Dark",
+  "profileLanguageLabel": "Language",
+  "languageAutoTitle": "Auto",
+  "languageAutoSubtitle": "Follow device language ({language})",
+  "@languageAutoSubtitle": {
+    "description": "Subtitle for system default language option in the language picker sheet",
+    "placeholders": {
+      "language": {
+        "type": "String",
+        "example": "English"
+      }
+    }
+  },
+  "languageSheetTitle": "Language",
+  "profileSectionLegal": "Legal",
+  "appVersionLabel": "WanderStay v{version}",
+  "@appVersionLabel": {
+    "description": "Footer displaying WanderStay semantic app version",
+    "placeholders": {
+      "version": {
+        "type": "String",
+        "example": "1.0.0"
+      }
+    }
+  },
+  "pendingLinkBannerMessage": "Log in with your password to link Google to {email}.",
+  "@pendingLinkBannerMessage": {
+    "description": "Banner shown at top of Sign In when Google sign-in hits account-exists-with-different-credential",
+    "placeholders": {
+      "email": {
+        "type": "String",
+        "example": "alex@gmail.com"
+      }
+    }
+  },
+  "googleSignInLoading": "Signing in with Google...",
+  "googleSignInSuccessToast": "Signed in with Google.",
+  "googleLinkedSuccessToast": "Google account linked!",
+  "googleLinkFailedWarningToast": "Signed in, but this Google account couldn't be linked.",
+  "profileProviderEmail": "Email",
+  "profileProviderGoogle": "Google",
+  "profileSyncPermissionDenied": "Cloud sync was blocked by server permissions. Contact {email} for help.",
+  "@profileSyncPermissionDenied": {
+    "description": "Error shown when Cloud Firestore rejects profile read/write with permission-denied",
+    "placeholders": {
+      "email": {
+        "type": "String",
+        "example": "support@wanderstay.app"
+      }
+    }
+  },
+  "profileSyncOffline": "You appear to be offline. Showing saved profile data.",
+  "profileSyncLocalFailed": "Could not save profile on this device. Restart the app or contact {email}.",
+  "@profileSyncLocalFailed": {
+    "description": "Error shown when on-device SQLite cache fails",
+    "placeholders": {
+      "email": {
+        "type": "String",
+        "example": "support@wanderstay.app"
+      }
+    }
+  },
+  "profileSyncFailed": "Could not sync your profile right now. Try again or contact {email}.",
+  "@profileSyncFailed": {
+    "description": "Generic cloud profile sync failure message with support contact",
+    "placeholders": {
+      "email": {
+        "type": "String",
+        "example": "support@wanderstay.app"
+      }
+    }
+  }
 }

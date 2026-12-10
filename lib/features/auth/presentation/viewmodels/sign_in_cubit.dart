@@ -26,6 +26,7 @@ class SignInCubit extends Cubit<SignInState> {
         super(
           SignInState(
             rememberMe: preferencesService?.rememberMe ?? false,
+            pendingLinkEmail: _authRepository.pendingLink?.email,
           ),
         );
 
@@ -50,13 +51,55 @@ class SignInCubit extends Cubit<SignInState> {
     emit(state.copyWith(rememberMe: value));
   }
 
-  /// Authenticates an existing account with [params], returning `true` on
-  /// success.
-  Future<bool> submit(SignInParams params) async {
-    if (state.isSubmitting) return false;
+  /// Discards any held in-memory Google pending link credential.
+  void cancelPendingLink() {
+    _authRepository.cancelPendingLink();
+    if (!isClosed && state.pendingLinkEmail != null) {
+      emit(state.copyWith(clearPendingLink: true));
+    }
+  }
+
+  /// Syncs an active pending link email (for instance after Google Sign-In on
+  /// `SignInScreen` triggers `accountExists`) onto the form banner.
+  void syncPendingLinkEmail(String? email) {
+    emit(
+      state.copyWith(
+        pendingLinkEmail: email ?? _authRepository.pendingLink?.email,
+        clearEmailError: true,
+        clearPasswordError: true,
+        clearBannerMessage: true,
+        isRetryable: false,
+        isAccountDisabled: false,
+      ),
+    );
+  }
+
+  /// Authenticates an existing account with [params], returning the submit
+  /// outcome (whether login succeeded and whether a pending Google credential
+  /// linked or produced a non-fatal warning).
+  Future<({bool succeeded, bool didLinkGoogle, AuthErrorKey? linkWarningKey})>
+      submit(
+    SignInParams params,
+  ) async {
+    const ({
+      bool succeeded,
+      bool didLinkGoogle,
+      AuthErrorKey? linkWarningKey,
+    }) failedOutcome = (
+      succeeded: false,
+      didLinkGoogle: false,
+      linkWarningKey: null,
+    );
+    if (state.isSubmitting) return failedOutcome;
+    final String normalizedEmail = params.email.trim().toLowerCase();
+    final String? pendingEmail = _authRepository.pendingLink?.email;
+    final bool matchingPendingLink = pendingEmail != null &&
+        pendingEmail.trim().toLowerCase() == normalizedEmail;
+
     emit(
       SignInState(
         status: SignInStatus.submitting,
+        pendingLinkEmail: matchingPendingLink ? state.pendingLinkEmail : null,
         rememberMe: state.rememberMe,
       ),
     );
@@ -67,31 +110,41 @@ class SignInCubit extends Cubit<SignInState> {
         await _persistCredentialsPreference(params);
         return user;
       });
+      final AuthErrorKey? linkWarning =
+          _authRepository.consumeLastLinkWarning();
+      final bool didLink = matchingPendingLink && linkWarning == null;
       if (!isClosed) {
         emit(
           SignInState(
             status: SignInStatus.success,
+            lastLinkWarningKey: linkWarning,
+            didLinkGoogle: didLink,
             rememberMe: state.rememberMe,
           ),
         );
       }
-      return true;
+      return (
+        succeeded: true,
+        didLinkGoogle: didLink,
+        linkWarningKey: linkWarning,
+      );
     } on AuthException catch (error) {
       if (!isClosed) {
         emit(_mapFailureToState(error));
       }
-      return false;
+      return failedOutcome;
     } catch (_) {
       if (!isClosed) {
         emit(
           SignInState(
             status: SignInStatus.failure,
-            bannerMessage: 'Authentication failed. Please try again.',
+            bannerErrorKey: AuthErrorKey.unknown,
+            pendingLinkEmail: _authRepository.pendingLink?.email,
             rememberMe: state.rememberMe,
           ),
         );
       }
-      return false;
+      return failedOutcome;
     }
   }
 
@@ -113,7 +166,7 @@ class SignInCubit extends Cubit<SignInState> {
 
   /// Clears server-returned email error (or stale banner) when editing email.
   void clearEmailError() {
-    if (state.emailError == null && state.bannerMessage == null) return;
+    if (state.emailErrorKey == null && state.bannerErrorKey == null) return;
     emit(
       state.copyWith(
         clearEmailError: true,
@@ -126,7 +179,7 @@ class SignInCubit extends Cubit<SignInState> {
 
   /// Clears stale banner feedback when editing password.
   void clearPasswordRelatedFeedback() {
-    if (state.passwordError == null && state.bannerMessage == null) return;
+    if (state.passwordErrorKey == null && state.bannerErrorKey == null) return;
     emit(
       state.copyWith(
         clearPasswordError: true,
@@ -139,21 +192,25 @@ class SignInCubit extends Cubit<SignInState> {
 
   SignInState _mapFailureToState(AuthException error) {
     final bool keepRemember = state.rememberMe;
+    final String? keepPending = _authRepository.pendingLink?.email;
     return switch (error) {
       InvalidEmailAuthException() => SignInState(
           status: SignInStatus.failure,
-          emailError: error.message,
+          emailErrorKey: error.errorKey,
+          pendingLinkEmail: keepPending,
           rememberMe: keepRemember,
         ),
       UserDisabledAuthException() => SignInState(
           status: SignInStatus.failure,
-          bannerMessage: error.message,
+          bannerErrorKey: error.errorKey,
+          pendingLinkEmail: keepPending,
           isAccountDisabled: true,
           rememberMe: keepRemember,
         ),
       NetworkAuthException() => SignInState(
           status: SignInStatus.failure,
-          bannerMessage: error.message,
+          bannerErrorKey: error.errorKey,
+          pendingLinkEmail: keepPending,
           isRetryable: true,
           rememberMe: keepRemember,
         ),
@@ -161,6 +218,9 @@ class SignInCubit extends Cubit<SignInState> {
       TooManyRequestsAuthException() ||
       OperationNotAllowedAuthException() ||
       AccountExistsWithDifferentCredentialAuthException() ||
+      CredentialAlreadyInUseAuthException() ||
+      CancelledAuthException() ||
+      ProviderUnavailableAuthException() ||
       EmailAlreadyInUseAuthException() ||
       WeakPasswordAuthException() ||
       RequiresRecentLoginAuthException() ||
@@ -169,7 +229,8 @@ class SignInCubit extends Cubit<SignInState> {
       UnknownAuthException() =>
         SignInState(
           status: SignInStatus.failure,
-          bannerMessage: error.message,
+          bannerErrorKey: error.errorKey,
+          pendingLinkEmail: keepPending,
           rememberMe: keepRemember,
         ),
     };

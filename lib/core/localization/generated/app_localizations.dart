@@ -763,6 +763,306 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Signed out successfully.'**
   String get signOutSuccessToast;
+
+  /// No description provided for @authErrorInvalidCredentials.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid email or password.'**
+  String get authErrorInvalidCredentials;
+
+  /// No description provided for @authErrorEmailAlreadyInUse.
+  ///
+  /// In en, this message translates to:
+  /// **'An account already exists with this email. Log in with email or Google.'**
+  String get authErrorEmailAlreadyInUse;
+
+  /// No description provided for @authErrorWeakPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Please choose a stronger password.'**
+  String get authErrorWeakPassword;
+
+  /// No description provided for @authErrorInvalidEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid email address.'**
+  String get authErrorInvalidEmail;
+
+  /// No description provided for @authErrorUserDisabled.
+  ///
+  /// In en, this message translates to:
+  /// **'This account has been disabled.'**
+  String get authErrorUserDisabled;
+
+  /// No description provided for @authErrorTooManyRequests.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many attempts. Please wait a moment and try again.'**
+  String get authErrorTooManyRequests;
+
+  /// No description provided for @authErrorOperationNotAllowed.
+  ///
+  /// In en, this message translates to:
+  /// **'This sign-in method is currently unavailable.'**
+  String get authErrorOperationNotAllowed;
+
+  /// No description provided for @authErrorAccountExistsWithDifferentCredential.
+  ///
+  /// In en, this message translates to:
+  /// **'An account already exists with this email using a different sign-in method.'**
+  String get authErrorAccountExistsWithDifferentCredential;
+
+  /// No description provided for @authErrorCredentialAlreadyInUse.
+  ///
+  /// In en, this message translates to:
+  /// **'This Google account is already linked to another account.'**
+  String get authErrorCredentialAlreadyInUse;
+
+  /// No description provided for @authErrorCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **''**
+  String get authErrorCancelled;
+
+  /// No description provided for @authErrorProviderUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Google Sign-In is unavailable on this device.'**
+  String get authErrorProviderUnavailable;
+
+  /// No description provided for @authErrorRequiresRecentLogin.
+  ///
+  /// In en, this message translates to:
+  /// **'Please sign in again to continue.'**
+  String get authErrorRequiresRecentLogin;
+
+  /// No description provided for @authErrorNetwork.
+  ///
+  /// In en, this message translates to:
+  /// **'Network error. Check your connection and try again.'**
+  String get authErrorNetwork;
+
+  /// No description provided for @authErrorEmailSendFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not send email right now. Please try again.'**
+  String get authErrorEmailSendFailed;
+
+  /// No description provided for @authErrorUserNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'This account could not be found.'**
+  String get authErrorUserNotFound;
+
+  /// No description provided for @authErrorUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Authentication failed. Please try again.'**
+  String get authErrorUnknown;
+
+  /// No description provided for @navExplore.
+  ///
+  /// In en, this message translates to:
+  /// **'Explore'**
+  String get navExplore;
+
+  /// No description provided for @navSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved'**
+  String get navSaved;
+
+  /// No description provided for @navProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile'**
+  String get navProfile;
+
+  /// No description provided for @legalLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to load document.'**
+  String get legalLoadError;
+
+  /// No description provided for @routeNotFoundRedirected.
+  ///
+  /// In en, this message translates to:
+  /// **'Page not found. Redirected to Explore.'**
+  String get routeNotFoundRedirected;
+
+  /// No description provided for @profileGuestTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Log in to see your profile'**
+  String get profileGuestTitle;
+
+  /// No description provided for @profileGuestSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Bookings and saved stays sync across devices.'**
+  String get profileGuestSubtitle;
+
+  /// No description provided for @profileGuestCta.
+  ///
+  /// In en, this message translates to:
+  /// **'Log in or sign up'**
+  String get profileGuestCta;
+
+  /// No description provided for @profileEmailVerifiedChip.
+  ///
+  /// In en, this message translates to:
+  /// **'Email verified'**
+  String get profileEmailVerifiedChip;
+
+  /// No description provided for @profileEmailUnverifiedChip.
+  ///
+  /// In en, this message translates to:
+  /// **'Email not verified'**
+  String get profileEmailUnverifiedChip;
+
+  /// No description provided for @profileVerifyBannerBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify your email to request bookings.'**
+  String get profileVerifyBannerBody;
+
+  /// No description provided for @profileVerifyAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify'**
+  String get profileVerifyAction;
+
+  /// No description provided for @profileSectionPreferences.
+  ///
+  /// In en, this message translates to:
+  /// **'Preferences'**
+  String get profileSectionPreferences;
+
+  /// No description provided for @profileThemeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Theme'**
+  String get profileThemeLabel;
+
+  /// No description provided for @themeOptionAuto.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto'**
+  String get themeOptionAuto;
+
+  /// No description provided for @themeOptionLight.
+  ///
+  /// In en, this message translates to:
+  /// **'Light'**
+  String get themeOptionLight;
+
+  /// No description provided for @themeOptionDark.
+  ///
+  /// In en, this message translates to:
+  /// **'Dark'**
+  String get themeOptionDark;
+
+  /// No description provided for @profileLanguageLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Language'**
+  String get profileLanguageLabel;
+
+  /// No description provided for @languageAutoTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto'**
+  String get languageAutoTitle;
+
+  /// Subtitle for system default language option in the language picker sheet
+  ///
+  /// In en, this message translates to:
+  /// **'Follow device language ({language})'**
+  String languageAutoSubtitle(String language);
+
+  /// No description provided for @languageSheetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Language'**
+  String get languageSheetTitle;
+
+  /// No description provided for @profileSectionLegal.
+  ///
+  /// In en, this message translates to:
+  /// **'Legal'**
+  String get profileSectionLegal;
+
+  /// Footer displaying WanderStay semantic app version
+  ///
+  /// In en, this message translates to:
+  /// **'WanderStay v{version}'**
+  String appVersionLabel(String version);
+
+  /// Banner shown at top of Sign In when Google sign-in hits account-exists-with-different-credential
+  ///
+  /// In en, this message translates to:
+  /// **'Log in with your password to link Google to {email}.'**
+  String pendingLinkBannerMessage(String email);
+
+  /// No description provided for @googleSignInLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Signing in with Google...'**
+  String get googleSignInLoading;
+
+  /// No description provided for @googleSignInSuccessToast.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed in with Google.'**
+  String get googleSignInSuccessToast;
+
+  /// No description provided for @googleLinkedSuccessToast.
+  ///
+  /// In en, this message translates to:
+  /// **'Google account linked!'**
+  String get googleLinkedSuccessToast;
+
+  /// No description provided for @googleLinkFailedWarningToast.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed in, but this Google account couldn\'t be linked.'**
+  String get googleLinkFailedWarningToast;
+
+  /// No description provided for @profileProviderEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Email'**
+  String get profileProviderEmail;
+
+  /// No description provided for @profileProviderGoogle.
+  ///
+  /// In en, this message translates to:
+  /// **'Google'**
+  String get profileProviderGoogle;
+
+  /// Error shown when Cloud Firestore rejects profile read/write with permission-denied
+  ///
+  /// In en, this message translates to:
+  /// **'Cloud sync was blocked by server permissions. Contact {email} for help.'**
+  String profileSyncPermissionDenied(String email);
+
+  /// No description provided for @profileSyncOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'You appear to be offline. Showing saved profile data.'**
+  String get profileSyncOffline;
+
+  /// Error shown when on-device SQLite cache fails
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save profile on this device. Restart the app or contact {email}.'**
+  String profileSyncLocalFailed(String email);
+
+  /// Generic cloud profile sync failure message with support contact
+  ///
+  /// In en, this message translates to:
+  /// **'Could not sync your profile right now. Try again or contact {email}.'**
+  String profileSyncFailed(String email);
 }
 
 class _AppLocalizationsDelegate

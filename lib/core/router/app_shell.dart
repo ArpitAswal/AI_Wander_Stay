@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:wanderstay/core/extensions/app_extensions.dart';
+import 'package:wanderstay/core/localization/app_localization.dart';
 import 'package:wanderstay/core/router/app_navigation_observer.dart';
 import 'package:wanderstay/core/router/app_routes.dart';
 
@@ -26,43 +27,45 @@ class AppShell extends StatelessWidget {
     AppRouteNames.profile,
   ];
 
-  static const List<NavigationDestination> _destinations =
+  static List<NavigationDestination> _destinations(AppLocalizations l10n) =>
       <NavigationDestination>[
-    NavigationDestination(
-      icon: Icon(Icons.explore_outlined),
-      selectedIcon: Icon(Icons.explore),
-      label: 'Explore',
-    ),
-    NavigationDestination(
-      icon: Icon(Icons.bookmark_border),
-      selectedIcon: Icon(Icons.bookmark),
-      label: 'Saved',
-    ),
-    NavigationDestination(
-      icon: Icon(Icons.person_outline),
-      selectedIcon: Icon(Icons.person),
-      label: 'Profile',
-    ),
-  ];
+        NavigationDestination(
+          icon: const Icon(Icons.explore_outlined),
+          selectedIcon: const Icon(Icons.explore),
+          label: l10n.navExplore,
+        ),
+        NavigationDestination(
+          icon: const Icon(Icons.bookmark_border),
+          selectedIcon: const Icon(Icons.bookmark),
+          label: l10n.navSaved,
+        ),
+        NavigationDestination(
+          icon: const Icon(Icons.person_outline),
+          selectedIcon: const Icon(Icons.person),
+          label: l10n.navProfile,
+        ),
+      ];
 
-  static const List<NavigationRailDestination> _railDestinations =
+  static List<NavigationRailDestination> _railDestinations(
+    AppLocalizations l10n,
+  ) =>
       <NavigationRailDestination>[
-    NavigationRailDestination(
-      icon: Icon(Icons.explore_outlined),
-      selectedIcon: Icon(Icons.explore),
-      label: Text('Explore'),
-    ),
-    NavigationRailDestination(
-      icon: Icon(Icons.bookmark_border),
-      selectedIcon: Icon(Icons.bookmark),
-      label: Text('Saved'),
-    ),
-    NavigationRailDestination(
-      icon: Icon(Icons.person_outline),
-      selectedIcon: Icon(Icons.person),
-      label: Text('Profile'),
-    ),
-  ];
+        NavigationRailDestination(
+          icon: const Icon(Icons.explore_outlined),
+          selectedIcon: const Icon(Icons.explore),
+          label: Text(l10n.navExplore),
+        ),
+        NavigationRailDestination(
+          icon: const Icon(Icons.bookmark_border),
+          selectedIcon: const Icon(Icons.bookmark),
+          label: Text(l10n.navSaved),
+        ),
+        NavigationRailDestination(
+          icon: const Icon(Icons.person_outline),
+          selectedIcon: const Icon(Icons.person),
+          label: Text(l10n.navProfile),
+        ),
+      ];
 
   void _onDestinationSelected(int index) {
     if (index != navigationShell.currentIndex) {
@@ -77,6 +80,8 @@ class AppShell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final AppLocalizations l10n = AppLocalization.of(context);
+
     if (context.usesNavigationRail) {
       return Scaffold(
         body: Row(
@@ -85,7 +90,7 @@ class AppShell extends StatelessWidget {
               selectedIndex: navigationShell.currentIndex,
               onDestinationSelected: _onDestinationSelected,
               labelType: NavigationRailLabelType.all,
-              destinations: _railDestinations,
+              destinations: _railDestinations(l10n),
             ),
             const VerticalDivider(),
             Expanded(child: navigationShell),
@@ -99,7 +104,7 @@ class AppShell extends StatelessWidget {
       bottomNavigationBar: NavigationBar(
         selectedIndex: navigationShell.currentIndex,
         onDestinationSelected: _onDestinationSelected,
-        destinations: _destinations,
+        destinations: _destinations(l10n),
       ),
     );
   }

@@ -6,9 +6,9 @@ class SignUpState extends Equatable {
   /// Creates a [SignUpState].
   const SignUpState({
     this.status = SignUpStatus.idle,
-    this.emailError,
-    this.passwordError,
-    this.bannerMessage,
+    this.emailErrorKey,
+    this.passwordErrorKey,
+    this.bannerErrorKey,
     this.isRetryable = false,
     this.isEmailInUse = false,
   });
@@ -16,14 +16,14 @@ class SignUpState extends Equatable {
   /// Current submission status (`idle`, `submitting`, `failure`, `success`).
   final SignUpStatus status;
 
-  /// Inline error message attached to the email input field.
-  final String? emailError;
+  /// Inline error key attached to the email input field.
+  final AuthErrorKey? emailErrorKey;
 
-  /// Inline error message attached to the password input field.
-  final String? passwordError;
+  /// Inline error key attached to the password input field.
+  final AuthErrorKey? passwordErrorKey;
 
-  /// Top/form error banner message for non-field errors (network, rate limit, generic).
-  final String? bannerMessage;
+  /// Top/form error banner key for non-field errors (network, rate limit, generic).
+  final AuthErrorKey? bannerErrorKey;
 
   /// `true` when failure is transient (`NetworkAuthException`) and Retry applies.
   final bool isRetryable;
@@ -37,22 +37,24 @@ class SignUpState extends Equatable {
   /// Returns an updated immutable copy of this state.
   SignUpState copyWith({
     SignUpStatus? status,
-    String? emailError,
+    AuthErrorKey? emailErrorKey,
     bool clearEmailError = false,
-    String? passwordError,
+    AuthErrorKey? passwordErrorKey,
     bool clearPasswordError = false,
-    String? bannerMessage,
+    AuthErrorKey? bannerErrorKey,
     bool clearBannerMessage = false,
     bool? isRetryable,
     bool? isEmailInUse,
   }) {
     return SignUpState(
       status: status ?? this.status,
-      emailError: clearEmailError ? null : (emailError ?? this.emailError),
-      passwordError:
-          clearPasswordError ? null : (passwordError ?? this.passwordError),
-      bannerMessage:
-          clearBannerMessage ? null : (bannerMessage ?? this.bannerMessage),
+      emailErrorKey:
+          clearEmailError ? null : (emailErrorKey ?? this.emailErrorKey),
+      passwordErrorKey: clearPasswordError
+          ? null
+          : (passwordErrorKey ?? this.passwordErrorKey),
+      bannerErrorKey:
+          clearBannerMessage ? null : (bannerErrorKey ?? this.bannerErrorKey),
       isRetryable: isRetryable ?? this.isRetryable,
       isEmailInUse: isEmailInUse ?? this.isEmailInUse,
     );
@@ -61,9 +63,9 @@ class SignUpState extends Equatable {
   @override
   List<Object?> get props => <Object?>[
         status,
-        emailError,
-        passwordError,
-        bannerMessage,
+        emailErrorKey,
+        passwordErrorKey,
+        bannerErrorKey,
         isRetryable,
         isEmailInUse,
       ];

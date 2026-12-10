@@ -13,6 +13,8 @@ class PreferencesService {
   static const String _onboardingCompletedKey = 'onboarding_completed';
   static const String _rememberMeKey = 'remember_me';
   static const String _rememberedEmailKey = 'remembered_email';
+  static const String _themeModeKey = 'settings.theme_mode';
+  static const String _localeKey = 'settings.locale';
 
   final SharedPreferences _preferences;
 
@@ -68,5 +70,51 @@ class PreferencesService {
       return _preferences.remove(_rememberedEmailKey);
     }
     return _preferences.setString(_rememberedEmailKey, normalized);
+  }
+
+  /// Synchronously reads the saved theme preference (`'system'`, `'light'`, or
+  /// `'dark'`), falling back to `'system'` for absent or unknown values.
+  String get themeModeCode {
+    try {
+      final String? value = _preferences.getString(_themeModeKey);
+      return switch (value) {
+        'light' || 'dark' || 'system' => value!,
+        _ => 'system',
+      };
+    } catch (_) {
+      return 'system';
+    }
+  }
+
+  /// Persists the theme mode preference (`'system'`, `'light'`, or `'dark'`).
+  Future<bool> setThemeModeCode(String value) {
+    final String normalized = switch (value) {
+      'light' || 'dark' => value,
+      _ => 'system',
+    };
+    return _preferences.setString(_themeModeKey, normalized);
+  }
+
+  /// Synchronously reads the saved app language code (`'en'` or `'hi'`), or
+  /// `null` when set to follow the device locale (`Auto`).
+  String? get localeCode {
+    try {
+      final String? value = _preferences.getString(_localeKey);
+      return switch (value) {
+        'en' || 'hi' => value,
+        _ => null,
+      };
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// Persists a supported locale code (`'en'` or `'hi'`), or removes the key
+  /// when `null` / unsupported (`Auto`).
+  Future<bool> setLocaleCode(String? languageCode) {
+    if (languageCode != 'en' && languageCode != 'hi') {
+      return _preferences.remove(_localeKey);
+    }
+    return _preferences.setString(_localeKey, languageCode!);
   }
 }

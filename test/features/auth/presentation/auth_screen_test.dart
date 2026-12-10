@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:wanderstay/core/di/injection.dart';
+import 'package:wanderstay/core/enums/auth_enums.dart';
 import 'package:wanderstay/core/localization/app_localization.dart';
 import 'package:wanderstay/core/router/app_navigator.dart';
 import 'package:wanderstay/core/router/app_router.dart';
@@ -13,10 +14,13 @@ import 'package:wanderstay/core/router/go_router_app_navigator.dart';
 import 'package:wanderstay/core/storage/preferences_service.dart';
 import 'package:wanderstay/core/theme/app_theme.dart';
 import 'package:wanderstay/features/auth/domain/entities/auth_user.dart';
+import 'package:wanderstay/features/auth/domain/entities/social_auth_types.dart';
+import 'package:wanderstay/features/auth/domain/failures/auth_exception.dart';
 import 'package:wanderstay/features/auth/domain/repositories/auth_repository.dart';
 import 'package:wanderstay/features/auth/presentation/viewmodels/session_cubit.dart';
 import 'package:wanderstay/features/auth/presentation/viewmodels/sign_in_cubit.dart';
 import 'package:wanderstay/features/auth/presentation/viewmodels/sign_up_cubit.dart';
+import 'package:wanderstay/features/auth/presentation/viewmodels/social_auth_cubit.dart';
 
 class _MockAuthRepository extends Mock implements AuthRepository {}
 
@@ -39,6 +43,9 @@ void main() {
 
     when(() => mockAuth.userChanges).thenAnswer((_) => userController.stream);
     when(() => mockAuth.currentUser).thenReturn(null);
+    when(() => mockAuth.pendingLink).thenReturn(null);
+    when(() => mockAuth.cancelPendingLink()).thenReturn(null);
+    when(() => mockAuth.consumeLastLinkWarning()).thenReturn(null);
     when(() => mockPrefs.isOnboardingCompleted).thenReturn(true);
 
     sessionCubit = SessionCubit(mockAuth, mockPrefs);
@@ -57,6 +64,9 @@ void main() {
     );
     Injection.getIt.registerFactory<SignUpCubit>(
       () => SignUpCubit(mockAuth, sessionCubit),
+    );
+    Injection.getIt.registerFactory<SocialAuthCubit>(
+      () => SocialAuthCubit(mockAuth, sessionCubit),
     );
     Injection.getIt.registerSingleton<GlobalKey<ScaffoldMessengerState>>(
       messengerKey,
@@ -108,7 +118,6 @@ void main() {
         expect(find.text('Find your next stay'), findsOneWidget);
         expect(find.text('Get started'), findsOneWidget);
         expect(find.text('Continue with Google'), findsOneWidget);
-        expect(find.text('Continue with Apple'), findsOneWidget);
         expect(find.text('Continue with email'), findsOneWidget);
         expect(find.text('Create account'), findsOneWidget);
         expect(find.text('Continue as guest'), findsOneWidget);
@@ -131,7 +140,7 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(find.text('Get started'), findsOneWidget);
-        expect(find.text('Continue with Apple'), findsOneWidget);
+        expect(find.text('Continue with Google'), findsOneWidget);
         expect(tester.takeException(), isNull);
       },
     );
@@ -205,22 +214,26 @@ void main() {
     );
 
     testWidgets(
-      'routes to Sign In, Sign Up, shows social coming soon feedback, and exits as guest',
+      'routes to Sign In, Sign Up, handles cancelled Google picker, and exits as guest',
       (WidgetTester tester) async {
         tester.view.physicalSize = const Size(390, 844);
         tester.view.devicePixelRatio = 1.0;
         addTearDown(tester.view.reset);
 
         await initRouter();
+        when(() => mockAuth.signInWithGoogle())
+            .thenThrow(const CancelledAuthException());
         await tester.pumpWidget(buildApp(size: const Size(390, 844)));
         await tester.pumpAndSettle();
 
-        // Social stub feedback via StatusMessage overlay.
+        // Cancelled Google picker stays quietly on AuthScreen with no banner.
         await tester.tap(find.text('Continue with Google'));
-        await tester.pump();
-        await tester.pump(const Duration(milliseconds: 300));
-        expect(find.text('Google sign-in is coming soon.'), findsOneWidget);
-        await tester.pumpAndSettle(const Duration(seconds: 5));
+        await tester.pumpAndSettle();
+        expect(find.text('Get started'), findsOneWidget);
+        expect(
+          find.text('Network error. Check your connection and try again.'),
+          findsNothing,
+        );
 
         // Email login -> Sign In screen.
         await tester.ensureVisible(find.text('Continue with email'));
@@ -274,6 +287,87 @@ void main() {
         await tester.pumpAndSettle();
         expect(find.text('Get started'), findsNothing);
         expect(find.text('Explore'), findsWidgets);
+      },
+    );
+
+    testWidgets(
+      'routes verified Google user to Explore (retried after network error) and routes accountExists to Sign In',
+      (WidgetTester tester) async {
+        tester.view.physicalSize = const Size(390, 844);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.reset);
+
+        await initRouter();
+        int googleAttempts = 0;
+        const AuthUser googleUser = AuthUser(
+          uid: 'g1',
+          email: 'alex@gmail.com',
+          displayName: 'Alex',
+          emailVerified: true,
+        );
+        when(() => mockAuth.signInWithGoogle()).thenAnswer((_) async {
+          googleAttempts++;
+          if (googleAttempts == 1) {
+            throw const NetworkAuthException();
+          }
+          userController.add(googleUser);
+          return const SocialSignInResult(user: googleUser, isNewUser: true);
+        });
+
+        await tester.pumpWidget(buildApp(size: const Size(390, 844)));
+        await tester.pumpAndSettle();
+
+        await tester.tap(find.text('Continue with Google'));
+        await tester.pumpAndSettle();
+        expect(find.text('Retry'), findsOneWidget);
+
+        await tester.tap(find.text('Retry'));
+        await tester.pumpAndSettle();
+        expect(
+          router.routeInformationProvider.value.uri.path,
+          AppRoutes.explore,
+        );
+      },
+    );
+
+    testWidgets(
+      'routes accountExistsWithDifferentCredential from AuthScreen to SignInScreen with pending link banner',
+      (WidgetTester tester) async {
+        tester.view.physicalSize = const Size(390, 844);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.reset);
+
+        await initRouter();
+        when(() => mockAuth.pendingLink).thenReturn(
+          const PendingLink(
+            email: 'alex@example.com',
+            provider: AuthProviderType.google,
+          ),
+        );
+        when(() => mockAuth.signInWithGoogle()).thenThrow(
+          const AccountExistsWithDifferentCredentialAuthException(),
+        );
+
+        await tester.pumpWidget(buildApp(size: const Size(390, 844)));
+        await tester.pumpAndSettle();
+
+        await tester.tap(find.text('Continue with Google'));
+        await tester.pumpAndSettle();
+
+        expect(
+          router.routerDelegate.currentConfiguration.last.matchedLocation,
+          AppRoutes.signIn,
+        );
+        expect(
+          find.text('Welcome back. Sign in to view saved stays and bookings.'),
+          findsOneWidget,
+        );
+        expect(
+          find.text(
+            'Log in with your password to link Google to alex@example.com.',
+          ),
+          findsOneWidget,
+        );
       },
     );
 

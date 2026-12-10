@@ -82,7 +82,7 @@ extension AppButtonExtensions on BuildContext {
         Text(label!,
             style: labelStyle ??
                 textTheme.bodyMedium?.copyWith(
-                  color: colorScheme.onPrimary,
+                  color: colorScheme.primary,
                   fontWeight: FontWeight.w600,
                 ));
     final ButtonStyle? effectiveStyle = _mergeStyle(

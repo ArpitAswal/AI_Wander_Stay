@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:wanderstay/core/enums/auth_enums.dart';
 import 'package:wanderstay/core/enums/navigation_enums.dart';
 import 'package:wanderstay/core/extensions/app_extensions.dart';
+import 'package:wanderstay/core/localization/app_localization.dart';
 import 'package:wanderstay/core/router/app_navigation_observer.dart';
 import 'package:wanderstay/core/router/app_route_guard.dart';
 import 'package:wanderstay/core/router/app_routes.dart';
@@ -67,10 +68,38 @@ abstract final class AppRouter {
         final Uri effectiveUri =
             topMatch is ImperativeRouteMatch ? topMatch.matches.uri : state.uri;
 
-        return guard.evaluate(
+        final String? target = guard.evaluate(
           matchedLocation: effectiveLocation,
           fullUri: effectiveUri,
         );
+
+        // When refreshing an imperative auth/verify route pushed over the exact
+        // same destination URI (e.g. /profile -> push(/auth?from=/profile) ->
+        // redirect '/profile'), GoRouter ignores `topLocation == prevLocation`
+        // and leaves the imperative route on top. Pop those imperative entries
+        // cleanly once on the next microtask.
+        if (topMatch is ImperativeRouteMatch &&
+            target != null &&
+            target == state.uri.toString()) {
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            while (router.canPop()) {
+              final RouteMatchList latest =
+                  router.routerDelegate.currentConfiguration;
+              if (latest.matches.isEmpty) break;
+              final RouteMatchBase top = latest.matches.last;
+              if (top is! ImperativeRouteMatch) break;
+              final String? nextTarget = guard.evaluate(
+                matchedLocation: top.matchedLocation,
+                fullUri: top.matches.uri,
+              );
+              if (nextTarget != latest.uri.toString()) break;
+              router.pop();
+            }
+          });
+          return null;
+        }
+
+        return target;
       },
       observers: <NavigatorObserver>[AppNavigationObserver(scope: 'root')],
       errorBuilder: (BuildContext context, GoRouterState state) =>
@@ -276,6 +305,8 @@ class _RouteNotFoundRedirectState extends State<_RouteNotFoundRedirect> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
+      final String message =
+          AppLocalization.of(context).routeNotFoundRedirected;
       context.appNavigator.go(
         AppRouteNames.explore,
         transition: const AppFadeTransition(),
@@ -283,8 +314,8 @@ class _RouteNotFoundRedirectState extends State<_RouteNotFoundRedirect> {
       widget.scaffoldMessengerKey?.currentState
         ?..hideCurrentSnackBar()
         ..showSnackBar(
-          const SnackBar(
-            content: Text('Page not found. Redirected to Explore.'),
+          SnackBar(
+            content: Text(message),
           ),
         );
     });

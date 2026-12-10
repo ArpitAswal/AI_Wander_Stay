@@ -9,7 +9,7 @@ class AppLocalizationsHi extends AppLocalizations {
   AppLocalizationsHi([String locale = 'hi']) : super(locale);
 
   @override
-  String get appTitle => 'वंडरस्टे';
+  String get appTitle => 'WanderStay';
 
   @override
   String get exploreStays => 'ठहरने के स्थान देखें';
@@ -62,7 +62,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get creatingAccount => 'खाता बनाया जा रहा है...';
 
   @override
-  String get signUpSubtitle => 'एक मिनट में वंडरस्टे से जुड़ें।';
+  String get signUpSubtitle => 'एक मिनट में WanderStay से जुड़ें।';
 
   @override
   String get signUpHeroTagline =>
@@ -214,7 +214,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get continueAsGuest => 'अतिथि के रूप में जारी रखें';
 
   @override
-  String get newToWanderStay => 'वंडरस्टे पर नए हैं?';
+  String get newToWanderStay => 'WanderStay पर नए हैं?';
 
   @override
   String get authHighlightCurated => 'चुनिंदा ठहरने के स्थान';
@@ -374,4 +374,179 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get signOutSuccessToast => 'सफलतापूर्वक साइन आउट हो गया।';
+
+  @override
+  String get authErrorInvalidCredentials => 'अमान्य ईमेल या पासवर्ड।';
+
+  @override
+  String get authErrorEmailAlreadyInUse =>
+      'इस ईमेल के साथ पहले से ही एक खाता मौजूद है। ईमेल या Google से लॉग इन करें।';
+
+  @override
+  String get authErrorWeakPassword => 'कृपया अधिक मज़बूत पासवर्ड चुनें।';
+
+  @override
+  String get authErrorInvalidEmail => 'मान्य ईमेल पता दर्ज करें।';
+
+  @override
+  String get authErrorUserDisabled => 'यह खाता अक्षम कर दिया गया है।';
+
+  @override
+  String get authErrorTooManyRequests =>
+      'बहुत अधिक प्रयास। कृपया कुछ क्षण प्रतीक्षा करें और पुनः प्रयास करें।';
+
+  @override
+  String get authErrorOperationNotAllowed =>
+      'यह साइन-इन विधि अभी उपलब्ध नहीं है।';
+
+  @override
+  String get authErrorAccountExistsWithDifferentCredential =>
+      'इस ईमेल के साथ किसी अन्य साइन-इन विधि से पहले से खाता मौजूद है।';
+
+  @override
+  String get authErrorCredentialAlreadyInUse =>
+      'यह Google खाता पहले से ही किसी दूसरे खाते से जुड़ा हुआ है।';
+
+  @override
+  String get authErrorCancelled => '';
+
+  @override
+  String get authErrorProviderUnavailable =>
+      'इस डिवाइस पर Google साइन-इन उपलब्ध नहीं है।';
+
+  @override
+  String get authErrorRequiresRecentLogin =>
+      'जारी रखने के लिए कृपया फिर से साइन इन करें।';
+
+  @override
+  String get authErrorNetwork =>
+      'नेटवर्क त्रुटि। अपना कनेक्शन जांचें और पुनः प्रयास करें।';
+
+  @override
+  String get authErrorEmailSendFailed =>
+      'अभी ईमेल नहीं भेजा जा सका। कृपया पुनः प्रयास करें।';
+
+  @override
+  String get authErrorUserNotFound => 'यह खाता नहीं मिल सका।';
+
+  @override
+  String get authErrorUnknown => 'प्रमाणीकरण विफल रहा। कृपया पुनः प्रयास करें।';
+
+  @override
+  String get navExplore => 'खोजें';
+
+  @override
+  String get navSaved => 'सहेजे गए';
+
+  @override
+  String get navProfile => 'प्रोफ़ाइल';
+
+  @override
+  String get legalLoadError => 'दस्तावेज़ लोड नहीं हो सका।';
+
+  @override
+  String get routeNotFoundRedirected => 'पृष्ठ नहीं मिला। खोजें पर भेजा गया।';
+
+  @override
+  String get profileGuestTitle => 'अपनी प्रोफ़ाइल देखने के लिए लॉग इन करें';
+
+  @override
+  String get profileGuestSubtitle =>
+      'बुकिंग और सहेजे गए ठहरने के स्थान सभी डिवाइस पर सिंक होते हैं।';
+
+  @override
+  String get profileGuestCta => 'लॉग इन या साइन अप करें';
+
+  @override
+  String get profileEmailVerifiedChip => 'ईमेल सत्यापित';
+
+  @override
+  String get profileEmailUnverifiedChip => 'ईमेल असत्यापित';
+
+  @override
+  String get profileVerifyBannerBody =>
+      'बुकिंग अनुरोध करने के लिए अपना ईमेल सत्यापित करें।';
+
+  @override
+  String get profileVerifyAction => 'सत्यापित करें';
+
+  @override
+  String get profileSectionPreferences => 'प्राथमिकताएं';
+
+  @override
+  String get profileThemeLabel => 'थीम';
+
+  @override
+  String get themeOptionAuto => 'ऑटो';
+
+  @override
+  String get themeOptionLight => 'लाइट';
+
+  @override
+  String get themeOptionDark => 'डार्क';
+
+  @override
+  String get profileLanguageLabel => 'भाषा';
+
+  @override
+  String get languageAutoTitle => 'ऑटो';
+
+  @override
+  String languageAutoSubtitle(String language) {
+    return 'डिवाइस की भाषा का उपयोग करें ($language)';
+  }
+
+  @override
+  String get languageSheetTitle => 'भाषा';
+
+  @override
+  String get profileSectionLegal => 'कानूनी जानकारी';
+
+  @override
+  String appVersionLabel(String version) {
+    return 'WanderStay v$version';
+  }
+
+  @override
+  String pendingLinkBannerMessage(String email) {
+    return 'Google को $email से लिंक करने के लिए अपने पासवर्ड से लॉग इन करें।';
+  }
+
+  @override
+  String get googleSignInLoading => 'Google से साइन इन हो रहा है...';
+
+  @override
+  String get googleSignInSuccessToast => 'Google से साइन इन हो गया।';
+
+  @override
+  String get googleLinkedSuccessToast => 'Google खाता लिंक हो गया!';
+
+  @override
+  String get googleLinkFailedWarningToast =>
+      'साइन इन हो गया, लेकिन यह Google खाता लिंक नहीं हो सका।';
+
+  @override
+  String get profileProviderEmail => 'ईमेल';
+
+  @override
+  String get profileProviderGoogle => 'Google';
+
+  @override
+  String profileSyncPermissionDenied(String email) {
+    return 'सर्वर अनुमतियों के कारण क्लाउड सिंक अवरुद्ध हो गया। सहायता के लिए $email से संपर्क करें।';
+  }
+
+  @override
+  String get profileSyncOffline =>
+      'आप ऑफ़लाइन प्रतीत होते हैं। सहेजा गया प्रोफ़ाइल डेटा दिखाया जा रहा है।';
+
+  @override
+  String profileSyncLocalFailed(String email) {
+    return 'इस डिवाइस पर प्रोफ़ाइल सहेजा नहीं जा सका। ऐप पुनः आरंभ करें या $email से संपर्क करें।';
+  }
+
+  @override
+  String profileSyncFailed(String email) {
+    return 'अभी आपकी प्रोफ़ाइल सिंक नहीं हो सकी। पुनः प्रयास करें या $email से संपर्क करें।';
+  }
 }

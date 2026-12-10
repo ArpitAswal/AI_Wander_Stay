@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:wanderstay/core/constants/app_constants.dart';
+import 'package:wanderstay/core/enums/auth_enums.dart';
+import 'package:wanderstay/core/enums/profile_enums.dart';
 import 'package:wanderstay/core/localization/generated/app_localizations.dart';
 
 export 'package:wanderstay/core/localization/generated/app_localizations.dart';
@@ -57,6 +60,47 @@ abstract final class AppLocalization {
     return switch (locale.languageCode) {
       'hi' => 'हिन्दी',
       _ => 'English',
+    };
+  }
+
+  /// Resolves a locale-independent [AuthErrorKey] using active [l10n] strings.
+  static String resolveAuthError(AppLocalizations l10n, AuthErrorKey key) {
+    return switch (key) {
+      AuthErrorKey.invalidCredentials => l10n.authErrorInvalidCredentials,
+      AuthErrorKey.emailAlreadyInUse => l10n.authErrorEmailAlreadyInUse,
+      AuthErrorKey.weakPassword => l10n.authErrorWeakPassword,
+      AuthErrorKey.invalidEmail => l10n.authErrorInvalidEmail,
+      AuthErrorKey.userDisabled => l10n.authErrorUserDisabled,
+      AuthErrorKey.tooManyRequests => l10n.authErrorTooManyRequests,
+      AuthErrorKey.operationNotAllowed => l10n.authErrorOperationNotAllowed,
+      AuthErrorKey.accountExistsWithDifferentCredential =>
+        l10n.authErrorAccountExistsWithDifferentCredential,
+      AuthErrorKey.credentialAlreadyInUse =>
+        l10n.authErrorCredentialAlreadyInUse,
+      AuthErrorKey.cancelled => l10n.authErrorCancelled,
+      AuthErrorKey.providerUnavailable => l10n.authErrorProviderUnavailable,
+      AuthErrorKey.requiresRecentLogin => l10n.authErrorRequiresRecentLogin,
+      AuthErrorKey.network => l10n.authErrorNetwork,
+      AuthErrorKey.emailSendFailed => l10n.authErrorEmailSendFailed,
+      AuthErrorKey.userNotFound => l10n.authErrorUserNotFound,
+      AuthErrorKey.unknown => l10n.authErrorUnknown,
+    };
+  }
+
+  /// Resolves a locale-independent [ProfileSyncErrorKey] using active [l10n]
+  /// strings and [AppConstants.supportEmail].
+  static String resolveProfileSyncError(
+    AppLocalizations l10n,
+    ProfileSyncErrorKey key,
+  ) {
+    return switch (key) {
+      ProfileSyncErrorKey.permissionDenied =>
+        l10n.profileSyncPermissionDenied(AppConstants.supportEmail),
+      ProfileSyncErrorKey.offlineFallback => l10n.profileSyncOffline,
+      ProfileSyncErrorKey.localStorageFailed =>
+        l10n.profileSyncLocalFailed(AppConstants.supportEmail),
+      ProfileSyncErrorKey.syncFailed =>
+        l10n.profileSyncFailed(AppConstants.supportEmail),
     };
   }
 }

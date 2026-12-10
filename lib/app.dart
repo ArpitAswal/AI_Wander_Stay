@@ -2,23 +2,33 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:wanderstay/core/di/injection.dart';
+import 'package:wanderstay/core/enums/profile_enums.dart';
 import 'package:wanderstay/core/localization/app_localization.dart';
+import 'package:wanderstay/core/settings/app_settings_cubit.dart';
+import 'package:wanderstay/core/settings/app_settings_state.dart';
 import 'package:wanderstay/core/theme/app_theme.dart';
 import 'package:wanderstay/core/utils/orientation_policy.dart';
+import 'package:wanderstay/core/utils/status_message.dart';
 import 'package:wanderstay/features/auth/presentation/viewmodels/session_cubit.dart';
+import 'package:wanderstay/features/profile/presentation/viewmodels/user_profile_cubit.dart';
+import 'package:wanderstay/features/profile/presentation/viewmodels/user_profile_state.dart';
 
 /// Root WanderStay application widget providing app-wide [SessionCubit],
-/// Material 3 themes, English/Hindi localization delegates, declarative
-/// [GoRouter], and live [OrientationPolicy] updates on display metric changes.
+/// [AppSettingsCubit], Material 3 themes, English/Hindi localization delegates,
+/// declarative [GoRouter], and live [OrientationPolicy] updates on display
+/// metric changes.
 class WanderStayApp extends StatefulWidget {
   /// Creates the root [WanderStayApp] widget.
   ///
-  /// Optional [router], [scaffoldMessengerKey], and [sessionCubit] parameters
-  /// allow widget tests to inject isolated instances without relying on `get_it`.
+  /// Optional [router], [scaffoldMessengerKey], [sessionCubit], and
+  /// [appSettingsCubit] parameters allow widget tests to inject isolated
+  /// instances without relying on `get_it`.
   const WanderStayApp({
     this.router,
     this.scaffoldMessengerKey,
     this.sessionCubit,
+    this.appSettingsCubit,
+    this.userProfileCubit,
     super.key,
   });
 
@@ -30,6 +40,13 @@ class WanderStayApp extends StatefulWidget {
 
   /// Optional session cubit override for testing; defaults to `Injection.getIt`.
   final SessionCubit? sessionCubit;
+
+  /// Optional settings cubit override for testing; defaults to `Injection.getIt`.
+  final AppSettingsCubit? appSettingsCubit;
+
+  /// Optional synced profile cubit override for testing; defaults to `Injection.getIt`
+  /// when registered.
+  final UserProfileCubit? userProfileCubit;
 
   @override
   State<WanderStayApp> createState() => _WanderStayAppState();
@@ -59,20 +76,79 @@ class _WanderStayAppState extends State<WanderStayApp>
   Widget build(BuildContext context) {
     final SessionCubit sessionCubit =
         widget.sessionCubit ?? Injection.getIt<SessionCubit>();
+    final AppSettingsCubit appSettingsCubit =
+        widget.appSettingsCubit ?? Injection.getIt<AppSettingsCubit>();
+    final UserProfileCubit? userProfileCubit = widget.userProfileCubit ??
+        (Injection.getIt.isRegistered<UserProfileCubit>()
+            ? Injection.getIt<UserProfileCubit>()
+            : null);
 
-    return BlocProvider<SessionCubit>.value(
-      value: sessionCubit,
-      child: MaterialApp.router(
-        debugShowCheckedModeBanner: false,
-        title: 'WanderStay',
-        theme: AppTheme.light,
-        darkTheme: AppTheme.dark,
-        themeMode: ThemeMode.system,
-        localizationsDelegates: AppLocalization.localizationsDelegates,
-        supportedLocales: AppLocalization.supportedLocales,
-        scaffoldMessengerKey: widget.scaffoldMessengerKey ??
-            Injection.getIt<GlobalKey<ScaffoldMessengerState>>(),
-        routerConfig: widget.router ?? Injection.getIt<GoRouter>(),
+    return MultiBlocProvider(
+      providers: <BlocProvider<dynamic>>[
+        BlocProvider<SessionCubit>.value(value: sessionCubit),
+        BlocProvider<AppSettingsCubit>.value(value: appSettingsCubit),
+        if (userProfileCubit != null)
+          BlocProvider<UserProfileCubit>.value(value: userProfileCubit),
+      ],
+      child: BlocSelector<AppSettingsCubit, AppSettingsState,
+          ({ThemeMode themeMode, Locale? locale})>(
+        selector: (AppSettingsState state) => (
+          themeMode: state.themeMode,
+          locale: state.locale,
+        ),
+        builder: (
+          BuildContext context,
+          ({ThemeMode themeMode, Locale? locale}) settings,
+        ) {
+          return MaterialApp.router(
+            debugShowCheckedModeBanner: false,
+            title: 'WanderStay',
+            theme: AppTheme.light,
+            darkTheme: AppTheme.dark,
+            themeMode: settings.themeMode,
+            locale: settings.locale,
+            localizationsDelegates: AppLocalization.localizationsDelegates,
+            supportedLocales: AppLocalization.supportedLocales,
+            scaffoldMessengerKey: widget.scaffoldMessengerKey ??
+                Injection.getIt<GlobalKey<ScaffoldMessengerState>>(),
+            routerConfig: widget.router ?? Injection.getIt<GoRouter>(),
+            builder: userProfileCubit == null
+                ? null
+                : (BuildContext context, Widget? child) {
+                    return BlocListener<UserProfileCubit, UserProfileState>(
+                      listenWhen: (
+                        UserProfileState previous,
+                        UserProfileState current,
+                      ) =>
+                          previous.syncErrorSequence !=
+                              current.syncErrorSequence &&
+                          current.syncErrorKey != null,
+                      listener: (
+                        BuildContext listenerContext,
+                        UserProfileState state,
+                      ) {
+                        final ProfileSyncErrorKey key = state.syncErrorKey!;
+                        final AppLocalizations l10n =
+                            AppLocalization.of(listenerContext);
+                        final String message =
+                            AppLocalization.resolveProfileSyncError(l10n, key);
+                        if (key == ProfileSyncErrorKey.offlineFallback) {
+                          MessageUtils.showWarningToast(
+                            listenerContext,
+                            message,
+                          );
+                        } else {
+                          MessageUtils.showErrorToast(
+                            listenerContext,
+                            message,
+                          );
+                        }
+                      },
+                      child: child ?? const SizedBox.shrink(),
+                    );
+                  },
+          );
+        },
       ),
     );
   }

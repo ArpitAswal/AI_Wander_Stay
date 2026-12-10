@@ -149,8 +149,8 @@ class _EmailVerificationViewState extends State<_EmailVerificationView>
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalization.of(context);
-    final bool hasFrom =
-        widget.redirectFrom != null && widget.redirectFrom!.isNotEmpty;
+    final bool showBookingChip =
+        AppRoutes.isBookingDestination(widget.redirectFrom);
     final bool isCompact = context.isCompact;
     final bool isShort = context.isShortViewport;
 
@@ -218,7 +218,7 @@ class _EmailVerificationViewState extends State<_EmailVerificationView>
                             child: EmailVerificationCard(
                               state: state,
                               l10n: l10n,
-                              showBookingContextChip: hasFrom,
+                              showBookingContextChip: showBookingChip,
                               isTablet: !isCompact,
                               isCompactShort: isShort,
                               onCheckVerified: _handleCheckVerified,

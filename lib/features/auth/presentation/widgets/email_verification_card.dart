@@ -210,18 +210,22 @@ class EmailVerificationCard extends StatelessWidget {
                 : l10n.verifyEmailSpamHint,
           ),
           SizedBox(height: sectionGap),
-          Center(
-            child: context.themedTextButton(
-              onPressed: state.isBusy ? null : onContinueBrowsing,
-              label: l10n.continueBrowsing,
-            ),
-          ),
-          Center(
-            child: context.themedTextButton(
-              onPressed: state.isBusy ? null : onUseDifferentEmail,
-              label: l10n.useDifferentEmail,
-              foregroundColor: scheme.onSurfaceVariant,
-            ),
+          Wrap(
+            alignment: WrapAlignment.center,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: AppConstants.itemSpacing,
+            runSpacing: AppConstants.itemSpacing / 2,
+            children: <Widget>[
+              context.themedTextButton(
+                onPressed: state.isBusy ? null : onContinueBrowsing,
+                label: l10n.continueBrowsing,
+              ),
+              context.themedTextButton(
+                onPressed: state.isBusy ? null : onUseDifferentEmail,
+                label: l10n.useDifferentEmail,
+                foregroundColor: scheme.onSurfaceVariant,
+              ),
+            ],
           ),
         ],
       ),

@@ -24,3 +24,10 @@
 - **Typed Error Mapping**: Catch `FirebaseException` / `FirebaseAuthException` at the datasource/repository boundary and map `e.code` (`permission-denied`, `unavailable`, `invalid-credential`, `network-request-failed`) into typed domain failures — never surface raw Firebase error strings to the UI.
 - **Least-Privilege Security Rules**: Scope user writes/reads strictly with `request.auth != null && request.auth.uid == uid` and reject open `allow read, write: if true;` rules.
 - **Untracked Configs**: Keep `lib/firebase_options.dart`, `android/app/google-services.json`, `ios/Runner/GoogleService-Info.plist`, and `firebase.json` untracked per `.gitignore`.
+
+## 4. Cloud Firestore ↔ Local SQLite Sync & Account Deletion
+- **Schema Separation**: Keep Cloud Firestore collection paths in `FirestorePaths` and local SQLite table/column names strictly in `LocalDbConstants` (`sqflite`).
+- **Non-Destructive Merge**: When syncing `users/{uid}` after login, email verification, or credential linking, treat Firebase Auth as authoritative for `email`, `emailVerified`, and merged `providers` (`password`, `google`), while preserving non-empty Firestore `displayName` / `photoUrl` values unless updated explicitly by user profile edits.
+- **Sign-Out vs. Account Deletion**:
+  - **Sign-out**: Clear only the device-local SQLite user cache (`clearLocalProfile`) while leaving Cloud Firestore `users/{uid}` and device-level `PreferencesService` settings intact.
+  - **Account deletion / unverified discard**: Delete both the Cloud Firestore document (`users/{uid}`) and the Local SQLite record (`deleteProfileData`) **before** calling `User.delete()` while `request.auth` is still authenticated; ignore `not-found` and continue cleanly if offline/denied is non-fatal for unverified cleanup.

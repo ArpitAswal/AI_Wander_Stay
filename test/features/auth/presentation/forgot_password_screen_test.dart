@@ -22,6 +22,7 @@ import 'package:wanderstay/features/auth/presentation/viewmodels/forgot_password
 import 'package:wanderstay/features/auth/presentation/viewmodels/session_cubit.dart';
 import 'package:wanderstay/features/auth/presentation/viewmodels/sign_in_cubit.dart';
 import 'package:wanderstay/features/auth/presentation/viewmodels/sign_up_cubit.dart';
+import 'package:wanderstay/features/auth/presentation/viewmodels/social_auth_cubit.dart';
 
 class _MockAuthRepository extends Mock implements AuthRepository {}
 
@@ -55,6 +56,9 @@ void main() {
     when(() => mockAuth.lastVerificationSentAt).thenReturn(null);
     when(() => mockAuth.lastPasswordResetSentAt)
         .thenAnswer((_) => repoResetSentAt);
+    when(() => mockAuth.pendingLink).thenReturn(null);
+    when(() => mockAuth.cancelPendingLink()).thenReturn(null);
+    when(() => mockAuth.consumeLastLinkWarning()).thenReturn(null);
     when(() => mockAuth.setLanguageCode(any())).thenAnswer((_) async {});
     when(() => mockPrefs.isOnboardingCompleted).thenReturn(true);
     when(() => mockPrefs.rememberMe).thenReturn(false);
@@ -88,6 +92,9 @@ void main() {
     );
     Injection.getIt.registerFactory<SignUpCubit>(
       () => SignUpCubit(mockAuth, sessionCubit),
+    );
+    Injection.getIt.registerFactory<SocialAuthCubit>(
+      () => SocialAuthCubit(mockAuth, sessionCubit),
     );
     Injection.getIt.registerFactory<EmailVerificationCubit>(
       () => EmailVerificationCubit(mockAuth, sessionCubit),

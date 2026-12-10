@@ -15,9 +15,10 @@ import 'package:wanderstay/core/theme/app_text_styles.dart';
 /// Consumed by `WanderStayApp` (`lib/app.dart`) in `MaterialApp.theme` and
 /// `MaterialApp.darkTheme`.
 abstract final class AppTheme {
-  // Global font family registered in pubspec.yaml (`assets/app_fonts/plus_jakarta_sans/`).
-  // Applied automatically across AppTextStyles via ThemeData.fontFamily.
+  // Global font family registered in pubspec.yaml (`assets/app_fonts/plus_jakarta_sans/`)
+  // with NotoSansDevanagari fallback (`assets/app_fonts/noto_sans_devanagari/`) for Hindi.
   static const String _fontFamily = 'Jakarta';
+  static const String _devanagariFontFamily = 'NotoSansDevanagari';
 
   /// Light [ThemeData] used when `ThemeMode.light` (or light system mode) is active.
   static ThemeData get light => _buildTheme(
@@ -44,6 +45,7 @@ abstract final class AppTheme {
       brightness: colorScheme.brightness,
       visualDensity: VisualDensity.adaptivePlatformDensity,
       fontFamily: _fontFamily,
+      fontFamilyFallback: const <String>[_devanagariFontFamily],
       colorScheme: colorScheme,
       textTheme: AppTextStyles.textTheme,
       scaffoldBackgroundColor: colorScheme.surface,
