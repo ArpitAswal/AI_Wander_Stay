@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:wanderstay/core/constants/app_constants.dart';
 import 'package:wanderstay/core/enums/auth_enums.dart';
+import 'package:wanderstay/core/enums/explore_enums.dart';
 import 'package:wanderstay/core/enums/profile_enums.dart';
 import 'package:wanderstay/core/localization/generated/app_localizations.dart';
 
@@ -101,6 +102,37 @@ abstract final class AppLocalization {
         l10n.profileSyncLocalFailed(AppConstants.supportEmail),
       ProfileSyncErrorKey.syncFailed =>
         l10n.profileSyncFailed(AppConstants.supportEmail),
+    };
+  }
+
+  /// Resolves a locale-independent [ExploreErrorKey] into localized UI text.
+  static String resolveExploreError(
+    AppLocalizations l10n,
+    ExploreErrorKey key,
+  ) {
+    return switch (key) {
+      ExploreErrorKey.noConnection => l10n.exploreErrorNoConnection,
+      ExploreErrorKey.timeout => l10n.exploreErrorTimeout,
+      ExploreErrorKey.rateLimited => l10n.exploreErrorRateLimited,
+      ExploreErrorKey.missingApiKey => l10n.exploreErrorMissingApiKey,
+      ExploreErrorKey.unauthorized => l10n.exploreErrorUnauthorized,
+      ExploreErrorKey.serverError => l10n.exploreErrorServer,
+      ExploreErrorKey.unknown => l10n.exploreErrorUnknown,
+    };
+  }
+
+  /// Resolves a [StayCategory] enum into its localized filter chip label.
+  static String resolveStayCategory(
+    AppLocalizations l10n,
+    StayCategory category,
+  ) {
+    return switch (category) {
+      StayCategory.all => l10n.exploreCategoryAll,
+      StayCategory.hotels => l10n.exploreCategoryHotels,
+      StayCategory.villas => l10n.exploreCategoryVillas,
+      StayCategory.apartments => l10n.exploreCategoryApartments,
+      StayCategory.resorts => l10n.exploreCategoryResorts,
+      StayCategory.holidayHomes => l10n.exploreCategoryHolidayHomes,
     };
   }
 }

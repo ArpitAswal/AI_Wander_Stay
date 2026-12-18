@@ -20,7 +20,10 @@ import 'package:wanderstay/features/auth/presentation/screens/forgot_password_sc
 import 'package:wanderstay/features/auth/presentation/screens/sign_in_screen.dart';
 import 'package:wanderstay/features/auth/presentation/screens/sign_up_screen.dart';
 import 'package:wanderstay/features/auth/presentation/viewmodels/session_cubit.dart';
+import 'package:wanderstay/features/explore/domain/entities/explore_feed_result.dart';
 import 'package:wanderstay/features/explore/presentation/screens/explore_screen.dart';
+import 'package:wanderstay/features/explore/presentation/screens/explore_search_screen.dart';
+import 'package:wanderstay/features/explore/presentation/screens/listing_detail_screen.dart';
 import 'package:wanderstay/features/legal/presentation/screens/legal_document_screen.dart';
 import 'package:wanderstay/features/onboarding/presentation/screens/onboarding_screen.dart';
 import 'package:wanderstay/features/profile/presentation/screens/profile_screen.dart';
@@ -222,6 +225,38 @@ abstract final class AppRouter {
             ),
             defaultTransition: const AppFadeTransition(),
           ),
+        ),
+        GoRoute(
+          name: AppRouteNames.exploreSearch,
+          path: AppRoutes.exploreSearch,
+          parentNavigatorKey: rootNavigatorKey,
+          pageBuilder: (BuildContext context, GoRouterState state) =>
+              AppTransitionPageBuilder.build<void>(
+            state: state,
+            child: ExploreSearchScreen(
+              args: AppNavigationOptions.payloadOf<ExploreSearchArgs>(state),
+            ),
+            defaultTransition:
+                const AppSlideTransition(AppSlideDirection.fromRight),
+          ),
+        ),
+        GoRoute(
+          name: AppRouteNames.listingDetail,
+          path: AppRoutes.listingDetail,
+          parentNavigatorKey: rootNavigatorKey,
+          pageBuilder: (BuildContext context, GoRouterState state) {
+            final ListingDetailArgs? args =
+                AppNavigationOptions.payloadOf<ListingDetailArgs>(state);
+            return AppTransitionPageBuilder.build<void>(
+              state: state,
+              child: ListingDetailScreen(
+                stayId: state.pathParameters['id'] ?? args?.stayId ?? '',
+                listing: args?.listing,
+              ),
+              defaultTransition:
+                  const AppSlideTransition(AppSlideDirection.fromRight),
+            );
+          },
         ),
         StatefulShellRoute.indexedStack(
           pageBuilder: (

@@ -549,4 +549,215 @@ class AppLocalizationsHi extends AppLocalizations {
   String profileSyncFailed(String email) {
     return 'अभी आपकी प्रोफ़ाइल सिंक नहीं हो सकी। पुनः प्रयास करें या $email से संपर्क करें।';
   }
+
+  @override
+  String exploreGreetingNamed(String name) {
+    return 'नमस्ते, $name';
+  }
+
+  @override
+  String get exploreGreetingGuest => 'अपना स्टे खोजें';
+
+  @override
+  String get exploreSubtitle => 'आपकी अगली यात्रा के लिए चुनिंदा आवास';
+
+  @override
+  String exploreSearchPlaceholder(String dates) {
+    return 'कहाँ जाना है? · $dates';
+  }
+
+  @override
+  String get exploreSelectDatesSemantic => 'चेक-इन और चेक-आउट तिथियां चुनें';
+
+  @override
+  String exploreNightsLabel(int count) {
+    return '$count रातें';
+  }
+
+  @override
+  String exploreLocationUsingDevice(String city) {
+    return 'वर्तमान शहर: $city';
+  }
+
+  @override
+  String exploreLocationFallback(String city) {
+    return 'वर्तमान शहर: $city';
+  }
+
+  @override
+  String get exploreLocationEnableAction => 'मेरी लोकेशन चुनें';
+
+  @override
+  String exploreLocationDisabledBanner(String city) {
+    return 'लोकेशन अनुमति उपलब्ध नहीं है। $city के आवास दिखाए जा रहे हैं।';
+  }
+
+  @override
+  String get exploreCategoryAll => 'सभी';
+
+  @override
+  String get exploreCategoryHotels => 'होटल';
+
+  @override
+  String get exploreCategoryVillas => 'विला';
+
+  @override
+  String get exploreCategoryApartments => 'अपार्टमेंट';
+
+  @override
+  String get exploreCategoryResorts => 'रिसॉर्ट';
+
+  @override
+  String get exploreCategoryHolidayHomes => 'हॉलिडे होम';
+
+  @override
+  String get exploreSectionDestinations => 'लोकप्रिय गंतव्य';
+
+  @override
+  String exploreSectionFeatured(String city) {
+    return '$city में विशेष आवास';
+  }
+
+  @override
+  String get exploreSectionTopRated => 'शीर्ष रेटेड';
+
+  @override
+  String exploreSectionCategory(String category, String city) {
+    return '$city में $category';
+  }
+
+  @override
+  String get exploreSeeAll => 'सभी देखें';
+
+  @override
+  String get exploreRetry => 'पुनः प्रयास करें';
+
+  @override
+  String get exploreShowingSavedCache =>
+      'सहेजे गए परिणाम · लाइव दरों के लिए खींचें';
+
+  @override
+  String exploreDestinationsCount(int count) {
+    return '$count आवास';
+  }
+
+  @override
+  String explorePricePerNight(String price) {
+    return '$price / रात से';
+  }
+
+  @override
+  String exploreReviewsCount(int count) {
+    return '($count)';
+  }
+
+  @override
+  String get exploreRatingNew => 'नया';
+
+  @override
+  String get exploreEmptySection =>
+      'इन तिथियों या श्रेणी के लिए कोई आवास नहीं मिला।';
+
+  @override
+  String get exploreSaveToggleAdded => 'सहेजे गए आवास में जोड़ा गया';
+
+  @override
+  String get exploreSaveToggleRemoved => 'सहेजे गए आवास से हटाया गया';
+
+  @override
+  String exploreSaveSemanticAdd(String name) {
+    return '$name सहेजें';
+  }
+
+  @override
+  String exploreSaveSemanticRemove(String name) {
+    return '$name को सहेजे गए से हटाएं';
+  }
+
+  @override
+  String get exploreGuestCardTitle => 'सहेजने और सिंक करने के लिए लॉग इन करें';
+
+  @override
+  String get exploreGuestCardBody =>
+      'अपने पसंदीदा आवास और यात्रा योजनाएं सभी डिवाइस पर सिंक रखें।';
+
+  @override
+  String get exploreGuestCardAction => 'लॉग इन या साइन अप करें';
+
+  @override
+  String get exploreErrorNoConnection =>
+      'इंटरनेट कनेक्शन नहीं है। अपना नेटवर्क जांचें और पुनः प्रयास करें।';
+
+  @override
+  String get exploreErrorTimeout =>
+      'अनुरोध में अधिक समय लगा। पुनः प्रयास करने के लिए टैप करें।';
+
+  @override
+  String get exploreErrorRateLimited =>
+      'API अनुरोध सीमा पूरी हो गई है। कुछ क्षण प्रतीक्षा करें और पुनः प्रयास करें।';
+
+  @override
+  String get exploreErrorMissingApiKey =>
+      'इस बिल्ड के लिए RapidAPI कुंजी कॉन्फ़िगर नहीं है।';
+
+  @override
+  String get exploreErrorUnauthorized => 'आवास सेवा से प्रमाणीकरण नहीं हो सका।';
+
+  @override
+  String get exploreErrorServer => 'आवास सेवा अस्थायी रूप से अनुपलब्ध है।';
+
+  @override
+  String get exploreErrorUnknown => 'अभी यह अनुभाग लोड नहीं हो सका।';
+
+  @override
+  String get exploreSearchStubTitle => 'आवास खोजें';
+
+  @override
+  String get exploreSearchStubComingSoon =>
+      'पूर्ण फ़िल्टर, मानचित्र पिन और त्वरित खोज चरण 5 में आएंगे।';
+
+  @override
+  String get listingDetailStubTitle => 'आवास विवरण';
+
+  @override
+  String get listingDetailStubComingSoon =>
+      'पूर्ण गैलरी, सुविधाएं, उपलब्धता और बुकिंग प्रक्रिया चरण 6 में आएंगे।';
+
+  @override
+  String get exploreFetchingStays => 'नए आवास लोड हो रहे हैं...';
+
+  @override
+  String get exploreLocationTurnOnPrompt =>
+      'आपके डिवाइस की लोकेशन बंद है। अपने आस-पास के आवास देखने के लिए कृपया डिवाइस की लोकेशन चालू करें।';
+
+  @override
+  String get exploreLocationPermissionPrompt =>
+      'लोकेशन अनुमति बंद है। अपना वर्तमान शहर उपयोग करने के लिए कृपया सेटिंग्स में लोकेशन अनुमति दें।';
+
+  @override
+  String exploreLocationPermissionDeniedNotice(String city) {
+    return 'लोकेशन अनुमति नहीं मिली। $city के आवास दिखाए जा रहे हैं।';
+  }
+
+  @override
+  String get exploreSearchWhereTo => 'कहाँ जाना है? · आवास खोजें';
+
+  @override
+  String exploreSectionAllStays(String city) {
+    return '$city में सभी आवास';
+  }
+
+  @override
+  String get exploreEmptyDestinations =>
+      'अभी कोई लोकप्रिय गंतव्य उपलब्ध नहीं है।';
+
+  @override
+  String get exploreEmptyFeatured => 'अभी कोई विशेष आवास उपलब्ध नहीं है।';
+
+  @override
+  String get exploreEmptyTopRated => 'अभी कोई शीर्ष रेटेड आवास उपलब्ध नहीं है।';
+
+  @override
+  String get exploreEmptyCategoryStays =>
+      'इस श्रेणी में अभी कोई आवास उपलब्ध नहीं है।';
 }

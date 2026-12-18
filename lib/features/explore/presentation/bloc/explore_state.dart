@@ -1,0 +1,223 @@
+import 'package:equatable/equatable.dart';
+import 'package:wanderstay/core/enums/explore_enums.dart';
+import 'package:wanderstay/core/services/location_service.dart';
+import 'package:wanderstay/features/explore/domain/entities/destination_item.dart';
+import 'package:wanderstay/features/explore/domain/entities/explore_feed_result.dart';
+import 'package:wanderstay/features/explore/domain/entities/stay_listing.dart';
+
+/// Per-section immutable state slice tracking loading, items, cache provenance,
+/// and typed error keys independently.
+final class ExploreSectionData<T> extends Equatable {
+  /// Creates an [ExploreSectionData].
+  const ExploreSectionData({
+    this.status = ExploreSectionStatus.initial,
+    this.items = const <Never>[],
+    this.isFromCache = false,
+    this.cachedAt,
+    this.errorKey,
+  });
+
+  /// Section lifecycle phase (`initial`, `loading`, `loaded`, `failure`).
+  final ExploreSectionStatus status;
+
+  /// Loaded items for this section.
+  final List<T> items;
+
+  /// `true` when items came from local JSON cache (`useCache == true`).
+  final bool isFromCache;
+
+  /// Timestamp when cached response was recorded locally.
+  final DateTime? cachedAt;
+
+  /// Typed failure key when [status] is [ExploreSectionStatus.failure].
+  final ExploreErrorKey? errorKey;
+
+  /// Returns an updated immutable copy keeping optional error clearing explicit.
+  ExploreSectionData<T> copyWith({
+    ExploreSectionStatus? status,
+    List<T>? items,
+    bool? isFromCache,
+    DateTime? cachedAt,
+    ExploreErrorKey? errorKey,
+    bool clearError = false,
+  }) {
+    return ExploreSectionData<T>(
+      status: status ?? this.status,
+      items: items ?? this.items,
+      isFromCache: isFromCache ?? this.isFromCache,
+      cachedAt: cachedAt ?? this.cachedAt,
+      errorKey: clearError ? null : (errorKey ?? this.errorKey),
+    );
+  }
+
+  @override
+  List<Object?> get props => <Object?>[
+        status,
+        items,
+        isFromCache,
+        cachedAt,
+        errorKey,
+      ];
+}
+
+/// Complete immutable UI state managed by `ExploreBloc`.
+final class ExploreState extends Equatable {
+  /// Creates an [ExploreState].
+  const ExploreState({
+    required this.arrivalDate,
+    required this.departureDate,
+    this.resolvedLocation,
+    this.activeDestination,
+    this.selectedCategory = StayCategory.all,
+    this.categories = defaultCategories,
+    this.destinations = const ExploreSectionData<DestinationItem>(),
+    this.featured = const ExploreSectionData<StayListing>(),
+    this.topRated = const ExploreSectionData<StayListing>(),
+    this.categoryStays = const ExploreSectionData<StayListing>(),
+    this.isRefreshing = false,
+    this.isResolvingLocation = false,
+    this.isFetchingOverlay = false,
+    this.locationPromptOutcome,
+    this.locationPromptSequence = 0,
+  });
+
+  /// Default categories shown before `getFilter` completes.
+  static const List<ExploreFilterCategory> defaultCategories =
+      <ExploreFilterCategory>[
+    ExploreFilterCategory(category: StayCategory.all, apiCount: 0),
+    ExploreFilterCategory(category: StayCategory.hotels, apiCount: 0),
+    ExploreFilterCategory(category: StayCategory.villas, apiCount: 0),
+    ExploreFilterCategory(category: StayCategory.apartments, apiCount: 0),
+    ExploreFilterCategory(category: StayCategory.resorts, apiCount: 0),
+    ExploreFilterCategory(category: StayCategory.holidayHomes, apiCount: 0),
+  ];
+
+  /// Selected check-in date passed to Booking.com `searchHotels` (`arrival_date`).
+  final DateTime arrivalDate;
+
+  /// Selected check-out date passed to Booking.com `searchHotels` (`departure_date`).
+  final DateTime departureDate;
+
+  /// Native OS location result or `India` / `Mumbai` default fallback.
+  final ResolvedLocation? resolvedLocation;
+
+  /// Currently active Booking.com destination powering Explore stay sections.
+  final DestinationItem? activeDestination;
+
+  /// Active property-type chip filter.
+  final StayCategory selectedCategory;
+
+  /// Dynamic `ht_id` property categories loaded from `getFilter`.
+  final List<ExploreFilterCategory> categories;
+
+  /// Popular destinations section slice (`searchDestination`).
+  final ExploreSectionData<DestinationItem> destinations;
+
+  /// Featured stays section slice (`sort_by=popularity`).
+  final ExploreSectionData<StayListing> featured;
+
+  /// Top rated stays section slice (`sort_by=bayesian_review_score`).
+  final ExploreSectionData<StayListing> topRated;
+
+  /// Dedicated property-type showcase section (`All` by default, or selected chip).
+  final ExploreSectionData<StayListing> categoryStays;
+
+  /// `true` while an explicit pull-to-refresh is in flight.
+  final bool isRefreshing;
+
+  /// `true` while resolving OS location permission & primary city.
+  final bool isResolvingLocation;
+
+  /// `true` while updating Explore sections with `LoadingOverlay` while
+  /// keeping already-loaded Explore content visible underneath.
+  final bool isFetchingOverlay;
+
+  /// One-shot permission/settings guidance outcome surfaced to the UI when
+  /// OS Settings failed to open or Location/Permission remains off on return.
+  final LocationPermissionOutcome? locationPromptOutcome;
+
+  /// Monotonic counter ensuring repeated taps surface toast guidance reliably.
+  final int locationPromptSequence;
+
+  /// Number of nights between [arrivalDate] and [departureDate].
+  int get nights => departureDate.difference(arrivalDate).inDays.clamp(1, 365);
+
+  /// `true` when at least one Explore stay/destination section already rendered
+  /// loaded items, allowing updates via overlay instead of clearing UI.
+  bool get hasLoadedContent =>
+      destinations.status == ExploreSectionStatus.loaded ||
+      featured.status == ExploreSectionStatus.loaded ||
+      topRated.status == ExploreSectionStatus.loaded ||
+      categoryStays.status == ExploreSectionStatus.loaded;
+
+  /// `true` when any loaded section is currently served from local JSON cache.
+  bool get isAnyFromCache =>
+      (destinations.status == ExploreSectionStatus.loaded &&
+          destinations.isFromCache) ||
+      (featured.status == ExploreSectionStatus.loaded &&
+          featured.isFromCache) ||
+      (topRated.status == ExploreSectionStatus.loaded &&
+          topRated.isFromCache) ||
+      (categoryStays.status == ExploreSectionStatus.loaded &&
+          categoryStays.isFromCache);
+
+  /// Returns an updated immutable copy of [ExploreState].
+  ExploreState copyWith({
+    DateTime? arrivalDate,
+    DateTime? departureDate,
+    ResolvedLocation? resolvedLocation,
+    DestinationItem? activeDestination,
+    StayCategory? selectedCategory,
+    List<ExploreFilterCategory>? categories,
+    ExploreSectionData<DestinationItem>? destinations,
+    ExploreSectionData<StayListing>? featured,
+    ExploreSectionData<StayListing>? topRated,
+    ExploreSectionData<StayListing>? categoryStays,
+    bool? isRefreshing,
+    bool? isResolvingLocation,
+    bool? isFetchingOverlay,
+    LocationPermissionOutcome? locationPromptOutcome,
+    int? locationPromptSequence,
+    bool clearLocationPrompt = false,
+  }) {
+    return ExploreState(
+      arrivalDate: arrivalDate ?? this.arrivalDate,
+      departureDate: departureDate ?? this.departureDate,
+      resolvedLocation: resolvedLocation ?? this.resolvedLocation,
+      activeDestination: activeDestination ?? this.activeDestination,
+      selectedCategory: selectedCategory ?? this.selectedCategory,
+      categories: categories ?? this.categories,
+      destinations: destinations ?? this.destinations,
+      featured: featured ?? this.featured,
+      topRated: topRated ?? this.topRated,
+      categoryStays: categoryStays ?? this.categoryStays,
+      isRefreshing: isRefreshing ?? this.isRefreshing,
+      isResolvingLocation: isResolvingLocation ?? this.isResolvingLocation,
+      isFetchingOverlay: isFetchingOverlay ?? this.isFetchingOverlay,
+      locationPromptOutcome: clearLocationPrompt
+          ? null
+          : (locationPromptOutcome ?? this.locationPromptOutcome),
+      locationPromptSequence:
+          locationPromptSequence ?? this.locationPromptSequence,
+    );
+  }
+
+  @override
+  List<Object?> get props => <Object?>[
+        arrivalDate,
+        departureDate,
+        resolvedLocation,
+        activeDestination,
+        selectedCategory,
+        categories,
+        destinations,
+        featured,
+        topRated,
+        categoryStays,
+        isRefreshing,
+        isResolvingLocation,
+        isFetchingOverlay,
+        locationPromptOutcome,
+        locationPromptSequence,
+      ];
+}

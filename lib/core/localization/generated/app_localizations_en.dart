@@ -546,4 +546,217 @@ class AppLocalizationsEn extends AppLocalizations {
   String profileSyncFailed(String email) {
     return 'Could not sync your profile right now. Try again or contact $email.';
   }
+
+  @override
+  String exploreGreetingNamed(String name) {
+    return 'Hi, $name';
+  }
+
+  @override
+  String get exploreGreetingGuest => 'Find your stay';
+
+  @override
+  String get exploreSubtitle => 'Curated stays ready for your next trip';
+
+  @override
+  String exploreSearchPlaceholder(String dates) {
+    return 'Where to? · $dates';
+  }
+
+  @override
+  String get exploreSelectDatesSemantic =>
+      'Select check-in and check-out dates';
+
+  @override
+  String exploreNightsLabel(int count) {
+    return '$count nights';
+  }
+
+  @override
+  String exploreLocationUsingDevice(String city) {
+    return 'Current city: $city';
+  }
+
+  @override
+  String exploreLocationFallback(String city) {
+    return 'Current city: $city';
+  }
+
+  @override
+  String get exploreLocationEnableAction => 'Use my location';
+
+  @override
+  String exploreLocationDisabledBanner(String city) {
+    return 'Location unavailable. Showing stays in $city.';
+  }
+
+  @override
+  String get exploreCategoryAll => 'All';
+
+  @override
+  String get exploreCategoryHotels => 'Hotels';
+
+  @override
+  String get exploreCategoryVillas => 'Villas';
+
+  @override
+  String get exploreCategoryApartments => 'Apartments';
+
+  @override
+  String get exploreCategoryResorts => 'Resorts';
+
+  @override
+  String get exploreCategoryHolidayHomes => 'Holiday homes';
+
+  @override
+  String get exploreSectionDestinations => 'Popular destinations';
+
+  @override
+  String exploreSectionFeatured(String city) {
+    return 'Featured stays in $city';
+  }
+
+  @override
+  String get exploreSectionTopRated => 'Top rated';
+
+  @override
+  String exploreSectionCategory(String category, String city) {
+    return '$category in $city';
+  }
+
+  @override
+  String get exploreSeeAll => 'See all';
+
+  @override
+  String get exploreRetry => 'Retry';
+
+  @override
+  String get exploreShowingSavedCache =>
+      'Showing saved results · Pull to refresh live prices';
+
+  @override
+  String exploreDestinationsCount(int count) {
+    return '$count properties';
+  }
+
+  @override
+  String explorePricePerNight(String price) {
+    return 'From $price / night';
+  }
+
+  @override
+  String exploreReviewsCount(int count) {
+    return '($count)';
+  }
+
+  @override
+  String get exploreRatingNew => 'New';
+
+  @override
+  String get exploreEmptySection =>
+      'No stays matched for these dates or category.';
+
+  @override
+  String get exploreSaveToggleAdded => 'Saved to your stays';
+
+  @override
+  String get exploreSaveToggleRemoved => 'Removed from saved stays';
+
+  @override
+  String exploreSaveSemanticAdd(String name) {
+    return 'Save $name';
+  }
+
+  @override
+  String exploreSaveSemanticRemove(String name) {
+    return 'Remove $name from saved';
+  }
+
+  @override
+  String get exploreGuestCardTitle => 'Log in to save and sync';
+
+  @override
+  String get exploreGuestCardBody =>
+      'Keep your favorite stays and trip plans synced across devices.';
+
+  @override
+  String get exploreGuestCardAction => 'Log in or sign up';
+
+  @override
+  String get exploreErrorNoConnection =>
+      'No internet connection. Check your network and retry.';
+
+  @override
+  String get exploreErrorTimeout =>
+      'The request took too long. Tap retry to try again.';
+
+  @override
+  String get exploreErrorRateLimited =>
+      'API request quota reached. Wait a moment and retry.';
+
+  @override
+  String get exploreErrorMissingApiKey =>
+      'RapidAPI key is not configured for this build.';
+
+  @override
+  String get exploreErrorUnauthorized =>
+      'Unable to authenticate with the stays service.';
+
+  @override
+  String get exploreErrorServer => 'Stays service is temporarily unavailable.';
+
+  @override
+  String get exploreErrorUnknown => 'Couldn\'t load this section right now.';
+
+  @override
+  String get exploreSearchStubTitle => 'Search stays';
+
+  @override
+  String get exploreSearchStubComingSoon =>
+      'Full filters, map pins, and instant search arrive in Phase 5.';
+
+  @override
+  String get listingDetailStubTitle => 'Stay details';
+
+  @override
+  String get listingDetailStubComingSoon =>
+      'Full gallery, amenities, availability, and booking flow arrive in Phase 6.';
+
+  @override
+  String get exploreFetchingStays => 'Fetching new stays...';
+
+  @override
+  String get exploreLocationTurnOnPrompt =>
+      'Location is turned off on your device. Please turn on your device\'s Location setting to find stays near you.';
+
+  @override
+  String get exploreLocationPermissionPrompt =>
+      'Location access is blocked. Please allow Location permission in Settings to use your current city.';
+
+  @override
+  String exploreLocationPermissionDeniedNotice(String city) {
+    return 'Location permission was not allowed. Showing stays in $city.';
+  }
+
+  @override
+  String get exploreSearchWhereTo => 'Where to? · Search stays';
+
+  @override
+  String exploreSectionAllStays(String city) {
+    return 'All stays in $city';
+  }
+
+  @override
+  String get exploreEmptyDestinations =>
+      'No popular destinations available right now.';
+
+  @override
+  String get exploreEmptyFeatured => 'No featured stays available right now.';
+
+  @override
+  String get exploreEmptyTopRated => 'No top rated stays available right now.';
+
+  @override
+  String get exploreEmptyCategoryStays =>
+      'No stays available in this category right now.';
 }

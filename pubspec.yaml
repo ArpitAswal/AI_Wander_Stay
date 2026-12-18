@@ -66,6 +66,15 @@ dependencies:
   # Cross-platform file path resolution for locating the SQLite database file cleanly.
   path: ^1.9.1
 
+  # Native OS location permissions and city-level coordinate lookup (Phase 4 Explore).
+  geolocator: ^14.2.0
+
+  # Reverse geocoding converting device coordinates to Country/City names cleanly.
+  geocoding: ^5.1.0
+
+  # Resolves app-private sandboxed cache/document paths for storing RapidAPI JSON caches.
+  path_provider: ^2.1.6
+
 dev_dependencies:
   flutter_test:
     sdk: flutter
@@ -91,6 +100,7 @@ flutter:
   assets:
     - assets/app_images/
     - assets/legal/
+    - rapidAPIJson/
 
   # Roboto is the initial typeface (CLAUDE.md §9). Files must be placed in assets/fonts/roboto/.
   fonts:

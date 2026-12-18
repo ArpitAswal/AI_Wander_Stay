@@ -1,19 +1,785 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:wanderstay/core/constants/app_constants.dart';
+import 'package:wanderstay/core/di/injection.dart';
+import 'package:wanderstay/core/enums/auth_enums.dart';
+import 'package:wanderstay/core/enums/explore_enums.dart';
 import 'package:wanderstay/core/extensions/app_extensions.dart';
 import 'package:wanderstay/core/localization/app_localization.dart';
+import 'package:wanderstay/core/router/app_routes.dart';
+import 'package:wanderstay/core/services/location_service.dart';
+import 'package:wanderstay/core/utils/loading_overlay.dart';
+import 'package:wanderstay/core/utils/status_message.dart';
+import 'package:wanderstay/features/auth/presentation/viewmodels/session_cubit.dart';
+import 'package:wanderstay/features/auth/presentation/viewmodels/session_state.dart';
+import 'package:wanderstay/features/explore/domain/entities/destination_item.dart';
+import 'package:wanderstay/features/explore/domain/entities/explore_feed_result.dart';
+import 'package:wanderstay/features/explore/domain/entities/stay_listing.dart';
+import 'package:wanderstay/features/explore/presentation/bloc/explore_bloc.dart';
+import 'package:wanderstay/features/explore/presentation/bloc/explore_event.dart';
+import 'package:wanderstay/features/explore/presentation/bloc/explore_state.dart';
+import 'package:wanderstay/features/explore/presentation/widgets/explore_category_chips.dart';
+import 'package:wanderstay/features/explore/presentation/widgets/explore_destinations_carousel.dart';
+import 'package:wanderstay/features/explore/presentation/widgets/explore_guest_card.dart';
+import 'package:wanderstay/features/explore/presentation/widgets/explore_header.dart';
+import 'package:wanderstay/features/explore/presentation/widgets/explore_section_widgets.dart';
+import 'package:wanderstay/features/saved/presentation/viewmodels/saved_stays_cubit.dart';
+import 'package:wanderstay/features/saved/presentation/viewmodels/saved_stays_state.dart';
 
-/// Minimal skeleton placeholder for the Explore tab inside `AppShell`.
-class ExploreScreen extends StatelessWidget {
-  /// Creates the placeholder [ExploreScreen].
-  const ExploreScreen({super.key});
+/// Adaptive Booking.com-backed Explore discovery tab hosted inside `AppShell`.
+///
+/// Orchestrates OS location permission fallback (`India` / `Mumbai`), M3
+/// date-range picking, RapidAPI JSON cache provenance (`"Showing saved results"`),
+/// independent section retries, horizontal carousels on phones, responsive
+/// 2/3-column Featured grids on tablets, app-wide heart bookmarks, and guest
+/// sign-in encouragement without blocking guest browsing.
+class ExploreScreen extends StatefulWidget {
+  /// Creates the [ExploreScreen].
+  ///
+  /// Optional [exploreBloc], [savedStaysCubit], and [sessionCubit] overrides allow
+  /// isolated widget testing without relying on global `get_it` registrations.
+  const ExploreScreen({
+    this.exploreBloc,
+    this.savedStaysCubit,
+    this.sessionCubit,
+    super.key,
+  });
+
+  /// Optional BLoC override; defaults to `Injection.getIt<ExploreBloc>()`.
+  final ExploreBloc? exploreBloc;
+
+  /// Optional app-wide saved-stays cubit override.
+  final SavedStaysCubit? savedStaysCubit;
+
+  /// Optional session cubit override.
+  final SessionCubit? sessionCubit;
+
+  @override
+  State<ExploreScreen> createState() => _ExploreScreenState();
+}
+
+class _ExploreScreenState extends State<ExploreScreen>
+    with WidgetsBindingObserver {
+  static const double _maxContentWidth = 1120.0;
+
+  late final ExploreBloc? _exploreBloc;
+  late final bool _ownsBloc;
+  bool _wasFetchingOverlay = false;
+  int _lastLocationPromptSeq = 0;
+  bool _wasRateLimited = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    final ExploreBloc? providedBloc = widget.exploreBloc;
+    if (providedBloc != null) {
+      _exploreBloc = providedBloc;
+      _ownsBloc = false;
+    } else if (Injection.getIt.isRegistered<ExploreBloc>()) {
+      _exploreBloc = Injection.getIt<ExploreBloc>()
+        ..add(const ExploreStarted());
+      _ownsBloc = true;
+    } else {
+      // Isolated auth/profile router tests only register auth/profile DI;
+      // render a quiet placeholder when GoRouter briefly rests on /explore.
+      _exploreBloc = null;
+      _ownsBloc = false;
+    }
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      _exploreBloc?.add(const ExploreLocationResumeRechecked());
+    }
+  }
+
+  @override
+  void dispose() {
+    LoadingOverlay.hide();
+    WidgetsBinding.instance.removeObserver(this);
+    if (_ownsBloc) {
+      _exploreBloc?.close();
+    }
+    super.dispose();
+  }
+
+  T? _tryReadBloc<T extends StateStreamableSource<Object?>>() {
+    try {
+      return BlocProvider.of<T>(context);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<void> _pickDateRange(BuildContext context, ExploreState state) async {
+    final DateTime now = DateTime.now();
+    final DateTime firstDate = DateTime(now.year, now.month, now.day);
+    final DateTime lastDate = firstDate.add(const Duration(days: 365));
+
+    final DateTimeRange? picked = await showDateRangePicker(
+      context: context,
+      firstDate: firstDate,
+      lastDate: lastDate,
+      initialDateRange: DateTimeRange(
+        start: state.arrivalDate.isBefore(firstDate)
+            ? firstDate
+            : state.arrivalDate,
+        end: state.departureDate.isAfter(lastDate)
+            ? lastDate
+            : state.departureDate,
+      ),
+    );
+    if (picked == null || !mounted) return;
+    _exploreBloc?.add(
+      ExploreDatesChanged(
+        arrivalDate: picked.start,
+        departureDate: picked.end,
+      ),
+    );
+  }
+
+  void _openSearch(
+    BuildContext context,
+    ExploreState state, {
+    DestinationItem? destination,
+    StayCategory? category,
+    String? sectionTitle,
+  }) {
+    context.appNavigator.push<void>(
+      AppRouteNames.exploreSearch,
+      payload: ExploreSearchArgs(
+        destination: destination ?? state.activeDestination,
+        category: category ?? state.selectedCategory,
+        arrivalDate: state.arrivalDate,
+        departureDate: state.departureDate,
+        sectionTitle: sectionTitle,
+      ),
+    );
+  }
+
+  void _openListingDetail(BuildContext context, StayListing listing) {
+    context.appNavigator.push<void>(
+      AppRouteNames.listingDetail,
+      pathParameters: <String, String>{'id': listing.id},
+      payload: ListingDetailArgs(stayId: listing.id, listing: listing),
+    );
+  }
+
+  Future<void> _toggleSaved(
+    BuildContext context,
+    SavedStaysCubit? cubit,
+    StayListing listing,
+  ) async {
+    if (cubit == null) return;
+    final AppLocalizations l10n = AppLocalization.of(context);
+    final bool saved = await cubit.toggleSaved(listing);
+    if (!context.mounted) return;
+    MessageUtils.showSuccessToast(
+      context,
+      saved ? l10n.exploreSaveToggleAdded : l10n.exploreSaveToggleRemoved,
+    );
+  }
+
+  void _openGuestLogin(BuildContext context) {
+    context.appNavigator.push<void>(
+      AppRouteNames.auth,
+      queryParameters: const <String, dynamic>{
+        AppRoutes.fromQueryParam: AppRoutes.explore,
+      },
+    );
+  }
+
+  String? _firstNameFromSession(SessionState? session) {
+    if (session == null || session.tier == AuthTier.guest) return null;
+    final String raw = session.user?.displayName.trim() ?? '';
+    if (raw.isEmpty) {
+      final String email = session.user?.email.trim() ?? '';
+      if (!email.contains('@')) return null;
+      return email.split('@').first;
+    }
+    return raw.split(RegExp(r'\s+')).first;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final ExploreBloc? bloc = _exploreBloc;
+    if (bloc == null) {
+      return const SizedBox.shrink();
+    }
+
+    final SavedStaysCubit? savedCubit =
+        widget.savedStaysCubit ?? _tryReadBloc<SavedStaysCubit>();
+    final SessionCubit? sessionCubit =
+        widget.sessionCubit ?? _tryReadBloc<SessionCubit>();
+
+    return BlocProvider<ExploreBloc>.value(
+      value: bloc,
+      child: BlocListener<ExploreBloc, ExploreState>(
+        bloc: bloc,
+        listenWhen: (ExploreState prev, ExploreState curr) =>
+            prev.isFetchingOverlay != curr.isFetchingOverlay ||
+            prev.locationPromptSequence != curr.locationPromptSequence ||
+            _isAnyRateLimited(prev) != _isAnyRateLimited(curr),
+        listener: (BuildContext listenerContext, ExploreState state) =>
+            _handleExploreSideEffects(listenerContext, bloc, state),
+        child: _ExploreBody(
+          exploreBloc: bloc,
+          savedCubit: savedCubit,
+          sessionCubit: sessionCubit,
+          firstNameFromSession: _firstNameFromSession,
+          onCalendarTap: _pickDateRange,
+          onSearchTap: _openSearch,
+          onListingTap: _openListingDetail,
+          onToggleSave: _toggleSaved,
+          onGuestLoginTap: _openGuestLogin,
+          maxContentWidth: _maxContentWidth,
+        ),
+      ),
+    );
+  }
+
+  static bool _isAnyRateLimited(ExploreState s) =>
+      (s.destinations.status == ExploreSectionStatus.failure &&
+          s.destinations.errorKey == ExploreErrorKey.rateLimited) ||
+      (s.featured.status == ExploreSectionStatus.failure &&
+          s.featured.errorKey == ExploreErrorKey.rateLimited) ||
+      (s.topRated.status == ExploreSectionStatus.failure &&
+          s.topRated.errorKey == ExploreErrorKey.rateLimited) ||
+      (s.categoryStays.status == ExploreSectionStatus.failure &&
+          s.categoryStays.errorKey == ExploreErrorKey.rateLimited);
+
+  void _handleExploreSideEffects(
+    BuildContext listenerContext,
+    ExploreBloc bloc,
+    ExploreState state,
+  ) {
+    final AppLocalizations l10n = AppLocalization.of(listenerContext);
+
+    if (state.isFetchingOverlay != _wasFetchingOverlay) {
+      _wasFetchingOverlay = state.isFetchingOverlay;
+      if (state.isFetchingOverlay) {
+        listenerContext.showLoading(message: l10n.exploreFetchingStays);
+      } else {
+        listenerContext.hideLoading();
+      }
+    }
+
+    if (state.locationPromptSequence != _lastLocationPromptSeq &&
+        state.locationPromptOutcome != null) {
+      _lastLocationPromptSeq = state.locationPromptSequence;
+      final LocationPermissionOutcome? outcome = state.locationPromptOutcome;
+      if (outcome != null) {
+        final String city = state.activeDestination?.name ??
+            state.resolvedLocation?.city ??
+            'Mumbai';
+        final String message = switch (outcome) {
+          LocationPermissionOutcome.serviceDisabled =>
+            l10n.exploreLocationTurnOnPrompt,
+          LocationPermissionOutcome.deniedForever =>
+            l10n.exploreLocationPermissionPrompt,
+          LocationPermissionOutcome.denied ||
+          LocationPermissionOutcome.unavailable =>
+            l10n.exploreLocationPermissionDeniedNotice(city),
+          LocationPermissionOutcome.granted => '',
+        };
+        if (message.isNotEmpty) {
+          MessageUtils.showWarningToast(listenerContext, message);
+        }
+      }
+    }
+
+    final bool rateLimitedNow = _isAnyRateLimited(state);
+    if (rateLimitedNow && !_wasRateLimited) {
+      listenerContext.showWarning(
+        l10n.exploreErrorRateLimited,
+        actionLabel: l10n.exploreRetry,
+        onAction: () => bloc.add(const ExploreRefreshRequested()),
+      );
+    }
+    _wasRateLimited = rateLimitedNow;
+  }
+}
+
+class _ExploreBody extends StatelessWidget {
+  const _ExploreBody({
+    required this.exploreBloc,
+    required this.savedCubit,
+    required this.sessionCubit,
+    required this.firstNameFromSession,
+    required this.onCalendarTap,
+    required this.onSearchTap,
+    required this.onListingTap,
+    required this.onToggleSave,
+    required this.onGuestLoginTap,
+    required this.maxContentWidth,
+  });
+
+  final ExploreBloc exploreBloc;
+  final SavedStaysCubit? savedCubit;
+  final SessionCubit? sessionCubit;
+  final String? Function(SessionState? session) firstNameFromSession;
+  final Future<void> Function(BuildContext, ExploreState) onCalendarTap;
+  final void Function(
+    BuildContext,
+    ExploreState, {
+    DestinationItem? destination,
+    StayCategory? category,
+    String? sectionTitle,
+  }) onSearchTap;
+  final void Function(BuildContext, StayListing) onListingTap;
+  final Future<void> Function(BuildContext, SavedStaysCubit?, StayListing)
+      onToggleSave;
+  final void Function(BuildContext) onGuestLoginTap;
+  final double maxContentWidth;
 
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalization.of(context);
-    return Scaffold(
-      body: Center(
-        child: Text(l10n.navExplore, style: context.textTheme.headlineMedium),
+    final double scale = MediaQuery.textScalerOf(context).scale(1.0);
+    final bool useGridFeatured = !context.isCompactLayout;
+    final int featuredColumns = context.isMedium ? 2 : 3;
+
+    String resolveActiveCity(ExploreState s) =>
+        s.activeDestination?.name ?? s.resolvedLocation?.city ?? 'Mumbai';
+
+    return SafeArea(
+      bottom: false,
+      child: RefreshIndicator(
+        onRefresh: () async {
+          final Future<ExploreState> done = exploreBloc.stream.firstWhere(
+            (ExploreState s) => !s.isRefreshing,
+          );
+          exploreBloc.add(const ExploreRefreshRequested());
+          await done;
+        },
+        child: Center(
+          child: ConstrainedBox(
+            constraints: BoxConstraints(maxWidth: maxContentWidth),
+            child: CustomScrollView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              slivers: <Widget>[
+                SliverToBoxAdapter(
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(
+                      AppConstants.sectionSpacing,
+                      AppConstants.sectionSpacing,
+                      AppConstants.sectionSpacing,
+                      AppConstants.itemSpacing,
+                    ),
+                    child: BlocSelector<ExploreBloc, ExploreState,
+                        (String, ResolvedLocation?, bool)>(
+                      bloc: exploreBloc,
+                      selector: (ExploreState s) => (
+                        resolveActiveCity(s),
+                        s.resolvedLocation,
+                        s.isResolvingLocation,
+                      ),
+                      builder: (
+                        BuildContext context,
+                        (String, ResolvedLocation?, bool) data,
+                      ) =>
+                          _buildGreeting(
+                        context,
+                        l10n,
+                        exploreBloc.state,
+                        data.$1,
+                      ),
+                    ),
+                  ),
+                ),
+                SliverPersistentHeader(
+                  pinned: true,
+                  delegate: ExplorePinnedSearchHeaderDelegate(
+                    textScaleFactor: scale,
+                    onSearchTap: () => onSearchTap(context, exploreBloc.state),
+                    chips: BlocSelector<ExploreBloc, ExploreState,
+                        (List<ExploreFilterCategory>, StayCategory)>(
+                      bloc: exploreBloc,
+                      selector: (ExploreState s) =>
+                          (s.categories, s.selectedCategory),
+                      builder: (
+                        BuildContext context,
+                        (List<ExploreFilterCategory>, StayCategory) data,
+                      ) =>
+                          ExploreCategoryChips(
+                        categories: data.$1,
+                        selectedCategory: data.$2,
+                        onCategorySelected: (StayCategory category) {
+                          exploreBloc.add(ExploreCategorySelected(category));
+                        },
+                      ),
+                    ),
+                  ),
+                ),
+                const SliverToBoxAdapter(
+                  child: SizedBox(height: AppConstants.itemSpacing),
+                ),
+                // ── Popular Destinations ──────────────────────────────
+                SliverToBoxAdapter(
+                  child: ExploreSectionHeader(
+                    title: l10n.exploreSectionDestinations,
+                  ),
+                ),
+                const SliverToBoxAdapter(
+                  child: SizedBox(height: AppConstants.itemSpacing),
+                ),
+                SliverToBoxAdapter(
+                  child: BlocSelector<ExploreBloc, ExploreState,
+                      ExploreSectionData<DestinationItem>>(
+                    bloc: exploreBloc,
+                    selector: (ExploreState s) => s.destinations,
+                    builder: (
+                      BuildContext context,
+                      ExploreSectionData<DestinationItem> _,
+                    ) =>
+                        _buildDestinationsSection(
+                      context,
+                      l10n,
+                      exploreBloc.state,
+                    ),
+                  ),
+                ),
+                const SliverToBoxAdapter(
+                  child: SizedBox(height: AppConstants.pagePadding),
+                ),
+                // ── Featured Stays (Grid on Tablets, Row on Phone) ───
+                SliverToBoxAdapter(
+                  child: BlocSelector<ExploreBloc, ExploreState, String>(
+                    bloc: exploreBloc,
+                    selector: resolveActiveCity,
+                    builder: (BuildContext context, String activeCity) =>
+                        ExploreSectionHeader(
+                      title: l10n.exploreSectionFeatured(activeCity),
+                      onSeeAllTap: () => onSearchTap(
+                        context,
+                        exploreBloc.state,
+                        sectionTitle: l10n.exploreSectionFeatured(activeCity),
+                      ),
+                    ),
+                  ),
+                ),
+                const SliverToBoxAdapter(
+                  child: SizedBox(height: AppConstants.itemSpacing),
+                ),
+                SliverToBoxAdapter(
+                  child: BlocSelector<ExploreBloc, ExploreState,
+                      ExploreSectionData<StayListing>>(
+                    bloc: exploreBloc,
+                    selector: (ExploreState s) => s.featured,
+                    builder: (
+                      BuildContext context,
+                      ExploreSectionData<StayListing> featured,
+                    ) =>
+                        _buildStaySection(
+                      context,
+                      l10n,
+                      featured,
+                      ExploreSectionKind.featured,
+                      useGrid: useGridFeatured,
+                      gridColumns: featuredColumns,
+                    ),
+                  ),
+                ),
+                const SliverToBoxAdapter(
+                  child: SizedBox(height: AppConstants.pagePadding),
+                ),
+                // ── Top Rated Stays ──────────────────────────────────
+                SliverToBoxAdapter(
+                  child: ExploreSectionHeader(
+                    title: l10n.exploreSectionTopRated,
+                    onSeeAllTap: () => onSearchTap(
+                      context,
+                      exploreBloc.state,
+                      sectionTitle: l10n.exploreSectionTopRated,
+                    ),
+                  ),
+                ),
+                const SliverToBoxAdapter(
+                  child: SizedBox(height: AppConstants.itemSpacing),
+                ),
+                SliverToBoxAdapter(
+                  child: BlocSelector<ExploreBloc, ExploreState,
+                      ExploreSectionData<StayListing>>(
+                    bloc: exploreBloc,
+                    selector: (ExploreState s) => s.topRated,
+                    builder: (
+                      BuildContext context,
+                      ExploreSectionData<StayListing> topRated,
+                    ) =>
+                        _buildStaySection(
+                      context,
+                      l10n,
+                      topRated,
+                      ExploreSectionKind.topRated,
+                    ),
+                  ),
+                ),
+                const SliverToBoxAdapter(
+                  child: SizedBox(height: AppConstants.pagePadding),
+                ),
+                // ── Chip-Filtered Stays (without sort_by) ───────────
+                SliverToBoxAdapter(
+                  child: BlocSelector<ExploreBloc, ExploreState,
+                      (StayCategory, String)>(
+                    bloc: exploreBloc,
+                    selector: (ExploreState s) =>
+                        (s.selectedCategory, resolveActiveCity(s)),
+                    builder: (
+                      BuildContext context,
+                      (StayCategory, String) data,
+                    ) {
+                      final String categoryLabel =
+                          AppLocalization.resolveStayCategory(l10n, data.$1);
+                      final String thirdSectionTitle =
+                          data.$1 == StayCategory.all
+                              ? l10n.exploreSectionAllStays(data.$2)
+                              : l10n.exploreSectionCategory(
+                                  categoryLabel,
+                                  data.$2,
+                                );
+                      return ExploreSectionHeader(
+                        title: thirdSectionTitle,
+                        onSeeAllTap: () => onSearchTap(
+                          context,
+                          exploreBloc.state,
+                          category: data.$1,
+                          sectionTitle: thirdSectionTitle,
+                        ),
+                      );
+                    },
+                  ),
+                ),
+                const SliverToBoxAdapter(
+                  child: SizedBox(height: AppConstants.itemSpacing),
+                ),
+                SliverToBoxAdapter(
+                  child: BlocSelector<ExploreBloc, ExploreState,
+                      ExploreSectionData<StayListing>>(
+                    bloc: exploreBloc,
+                    selector: (ExploreState s) => s.categoryStays,
+                    builder: (
+                      BuildContext context,
+                      ExploreSectionData<StayListing> categoryStays,
+                    ) =>
+                        _buildStaySection(
+                      context,
+                      l10n,
+                      categoryStays,
+                      ExploreSectionKind.categoryStays,
+                    ),
+                  ),
+                ),
+                // ── Guest Login Card (Guests Only) ───────────────────
+                SliverToBoxAdapter(
+                  child: _buildGuestSection(context),
+                ),
+                const SliverToBoxAdapter(
+                  child: SizedBox(height: AppConstants.pagePadding),
+                ),
+              ],
+            ),
+          ),
+        ),
       ),
+    );
+  }
+
+  Widget _buildGreeting(
+    BuildContext context,
+    AppLocalizations l10n,
+    ExploreState state,
+    String activeCity,
+  ) {
+    if (sessionCubit == null) {
+      return ExploreGreetingBanner(
+        firstName: null,
+        resolvedLocation: state.resolvedLocation,
+        activeCityName: activeCity,
+        nights: state.nights,
+        isResolvingLocation: state.isResolvingLocation,
+        onRequestLocation: () =>
+            exploreBloc.add(const ExploreLocationPermissionRequested()),
+        onCalendarTap: () => onCalendarTap(context, state),
+        onDefaultCityTap: () =>
+            exploreBloc.add(const ExploreDefaultCityTapped()),
+      );
+    }
+
+    return BlocBuilder<SessionCubit, SessionState>(
+      bloc: sessionCubit,
+      builder: (BuildContext context, SessionState session) {
+        return ExploreGreetingBanner(
+          firstName: firstNameFromSession(session),
+          resolvedLocation: state.resolvedLocation,
+          activeCityName: activeCity,
+          nights: state.nights,
+          isResolvingLocation: state.isResolvingLocation,
+          onRequestLocation: () =>
+              exploreBloc.add(const ExploreLocationPermissionRequested()),
+          onCalendarTap: () => onCalendarTap(context, state),
+          onDefaultCityTap: () =>
+              exploreBloc.add(const ExploreDefaultCityTapped()),
+        );
+      },
+    );
+  }
+
+  Widget _buildDestinationsSection(
+    BuildContext context,
+    AppLocalizations l10n,
+    ExploreState state,
+  ) {
+    final ExploreSectionData<DestinationItem> section = state.destinations;
+    return switch (section.status) {
+      ExploreSectionStatus.initial ||
+      ExploreSectionStatus.loading =>
+        const ExploreSectionSkeleton(isDestination: true),
+      ExploreSectionStatus.failure =>
+        section.errorKey == ExploreErrorKey.rateLimited
+            ? ExploreSectionEmptyTile(
+                message: l10n.exploreEmptyDestinations,
+                icon: Icons.travel_explore_rounded,
+              )
+            : ExploreSectionRetryTile(
+                message: AppLocalization.resolveExploreError(
+                  l10n,
+                  section.errorKey ?? ExploreErrorKey.unknown,
+                ),
+                onRetry: () => exploreBloc.add(
+                  const ExploreSectionRetried(ExploreSectionKind.destinations),
+                ),
+              ),
+      ExploreSectionStatus.loaded => section.items.isEmpty
+          ? ExploreSectionEmptyTile(
+              message: l10n.exploreEmptyDestinations,
+              icon: Icons.travel_explore_rounded,
+            )
+          : ExploreDestinationsCarousel(
+              destinations: section.items,
+              activeDestination: state.activeDestination,
+              onDestinationTap: (DestinationItem destination) {
+                onSearchTap(
+                  context,
+                  state,
+                  destination: destination,
+                  sectionTitle: destination.subtitleLabel,
+                );
+              },
+              onLocationTap: (_) {
+                // Map view for destination coordinates arrives in a future phase.
+              },
+            ),
+    };
+  }
+
+  Widget _buildStaySection(
+    BuildContext context,
+    AppLocalizations l10n,
+    ExploreSectionData<StayListing> section,
+    ExploreSectionKind kind, {
+    bool useGrid = false,
+    int gridColumns = 2,
+  }) {
+    return switch (section.status) {
+      ExploreSectionStatus.initial ||
+      ExploreSectionStatus.loading =>
+        ExploreSectionSkeleton(
+          isGrid: useGrid,
+          gridColumns: gridColumns,
+        ),
+      ExploreSectionStatus.failure =>
+        section.errorKey == ExploreErrorKey.rateLimited
+            ? ExploreSectionEmptyTile(
+                message: switch (kind) {
+                  ExploreSectionKind.destinations =>
+                    l10n.exploreEmptyDestinations,
+                  ExploreSectionKind.featured => l10n.exploreEmptyFeatured,
+                  ExploreSectionKind.topRated => l10n.exploreEmptyTopRated,
+                  ExploreSectionKind.categoryStays =>
+                    l10n.exploreEmptyCategoryStays,
+                },
+              )
+            : ExploreSectionRetryTile(
+                message: AppLocalization.resolveExploreError(
+                  l10n,
+                  section.errorKey ?? ExploreErrorKey.unknown,
+                ),
+                onRetry: () => exploreBloc.add(ExploreSectionRetried(kind)),
+              ),
+      ExploreSectionStatus.loaded => section.items.isEmpty
+          ? ExploreSectionEmptyTile(message: l10n.exploreEmptySection)
+          : _wrapSavedState(
+              (SavedStaysState? savedState) {
+                bool checkSaved(String id) => savedState?.isSaved(id) ?? false;
+                if (useGrid) {
+                  return ExploreFeaturedGrid(
+                    stays: section.items,
+                    columns: gridColumns,
+                    isSaved: checkSaved,
+                    onStayTap: (StayListing s) => onListingTap(context, s),
+                    onToggleSave: (StayListing s) =>
+                        onToggleSave(context, savedCubit, s),
+                  );
+                }
+                return ExploreStayCarousel(
+                  stays: section.items,
+                  isSaved: checkSaved,
+                  onStayTap: (StayListing s) => onListingTap(context, s),
+                  onToggleSave: (StayListing s) =>
+                      onToggleSave(context, savedCubit, s),
+                );
+              },
+            ),
+    };
+  }
+
+  Widget _wrapSavedState(
+    Widget Function(SavedStaysState? savedState) builder,
+  ) {
+    if (savedCubit == null) {
+      return builder(null);
+    }
+    return BlocBuilder<SavedStaysCubit, SavedStaysState>(
+      bloc: savedCubit,
+      builder: (_, SavedStaysState savedState) => builder(savedState),
+    );
+  }
+
+  Widget _buildGuestSection(BuildContext context) {
+    if (sessionCubit == null) {
+      return Padding(
+        padding: const EdgeInsets.fromLTRB(
+          AppConstants.sectionSpacing,
+          AppConstants.pagePadding,
+          AppConstants.sectionSpacing,
+          0,
+        ),
+        child: ExploreGuestCard(
+          onLoginTap: () => onGuestLoginTap(context),
+        ),
+      );
+    }
+
+    return BlocBuilder<SessionCubit, SessionState>(
+      bloc: sessionCubit,
+      builder: (BuildContext context, SessionState session) {
+        if (session.tier != AuthTier.guest) {
+          return const SizedBox.shrink();
+        }
+        return Padding(
+          padding: const EdgeInsets.fromLTRB(
+            AppConstants.sectionSpacing,
+            AppConstants.pagePadding,
+            AppConstants.sectionSpacing,
+            0,
+          ),
+          child: ExploreGuestCard(
+            onLoginTap: () => onGuestLoginTap(context),
+          ),
+        );
+      },
     );
   }
 }

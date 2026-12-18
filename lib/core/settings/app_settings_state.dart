@@ -10,6 +10,7 @@ class AppSettingsState extends Equatable {
   const AppSettingsState({
     this.themeMode = ThemeMode.system,
     this.locale,
+    this.currencyCode,
   });
 
   /// Active Material 3 theme mode (`system`, `light`, or `dark`).
@@ -19,18 +20,26 @@ class AppSettingsState extends Equatable {
   /// follow the device locale (`Auto`).
   final Locale? locale;
 
+  /// Explicit ISO currency override (`'INR'`, `'USD'`, `'AED'`), or `null` to
+  /// follow the active locale/region (`Auto`).
+  final String? currencyCode;
+
   /// Returns an updated immutable copy of these settings.
   AppSettingsState copyWith({
     ThemeMode? themeMode,
     Locale? locale,
     bool clearLocale = false,
+    String? currencyCode,
+    bool clearCurrencyCode = false,
   }) {
     return AppSettingsState(
       themeMode: themeMode ?? this.themeMode,
       locale: clearLocale ? null : (locale ?? this.locale),
+      currencyCode:
+          clearCurrencyCode ? null : (currencyCode ?? this.currencyCode),
     );
   }
 
   @override
-  List<Object?> get props => <Object?>[themeMode, locale];
+  List<Object?> get props => <Object?>[themeMode, locale, currencyCode];
 }

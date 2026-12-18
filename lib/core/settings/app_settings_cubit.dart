@@ -26,6 +26,7 @@ class AppSettingsCubit extends Cubit<AppSettingsState> {
     return AppSettingsState(
       themeMode: themeMode,
       locale: savedLocale == null ? null : Locale(savedLocale),
+      currencyCode: prefs.currencyCode,
     );
   }
 
@@ -77,6 +78,34 @@ class AppSettingsCubit extends Cubit<AppSettingsState> {
       }
     } catch (error) {
       _logPersistFailure('locale', error);
+    }
+  }
+
+  /// Applies [currencyCode] (`null` = auto from locale/region) immediately and
+  /// persists it asynchronously.
+  Future<void> setCurrencyCode(String? currencyCode) async {
+    final String? normalized = switch (currencyCode?.trim().toUpperCase()) {
+      'INR' => 'INR',
+      'USD' => 'USD',
+      'AED' => 'AED',
+      _ => null,
+    };
+    if (normalized == state.currencyCode) return;
+
+    emit(
+      state.copyWith(
+        currencyCode: normalized,
+        clearCurrencyCode: normalized == null,
+      ),
+    );
+
+    try {
+      final bool saved = await _preferencesService.setCurrencyCode(normalized);
+      if (!saved) {
+        _logPersistFailure('currency');
+      }
+    } catch (error) {
+      _logPersistFailure('currency', error);
     }
   }
 

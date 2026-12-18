@@ -12,6 +12,7 @@ import 'package:wanderstay/core/utils/status_message.dart';
 import 'package:wanderstay/features/auth/presentation/viewmodels/session_cubit.dart';
 import 'package:wanderstay/features/profile/presentation/viewmodels/user_profile_cubit.dart';
 import 'package:wanderstay/features/profile/presentation/viewmodels/user_profile_state.dart';
+import 'package:wanderstay/features/saved/presentation/viewmodels/saved_stays_cubit.dart';
 
 /// Root WanderStay application widget providing app-wide [SessionCubit],
 /// [AppSettingsCubit], Material 3 themes, English/Hindi localization delegates,
@@ -29,6 +30,7 @@ class WanderStayApp extends StatefulWidget {
     this.sessionCubit,
     this.appSettingsCubit,
     this.userProfileCubit,
+    this.savedStaysCubit,
     super.key,
   });
 
@@ -47,6 +49,10 @@ class WanderStayApp extends StatefulWidget {
   /// Optional synced profile cubit override for testing; defaults to `Injection.getIt`
   /// when registered.
   final UserProfileCubit? userProfileCubit;
+
+  /// Optional app-wide saved-stays cubit override for testing; defaults to
+  /// `Injection.getIt` when registered.
+  final SavedStaysCubit? savedStaysCubit;
 
   @override
   State<WanderStayApp> createState() => _WanderStayAppState();
@@ -82,6 +88,10 @@ class _WanderStayAppState extends State<WanderStayApp>
         (Injection.getIt.isRegistered<UserProfileCubit>()
             ? Injection.getIt<UserProfileCubit>()
             : null);
+    final SavedStaysCubit? savedStaysCubit = widget.savedStaysCubit ??
+        (Injection.getIt.isRegistered<SavedStaysCubit>()
+            ? Injection.getIt<SavedStaysCubit>()
+            : null);
 
     return MultiBlocProvider(
       providers: <BlocProvider<dynamic>>[
@@ -89,6 +99,8 @@ class _WanderStayAppState extends State<WanderStayApp>
         BlocProvider<AppSettingsCubit>.value(value: appSettingsCubit),
         if (userProfileCubit != null)
           BlocProvider<UserProfileCubit>.value(value: userProfileCubit),
+        if (savedStaysCubit != null)
+          BlocProvider<SavedStaysCubit>.value(value: savedStaysCubit),
       ],
       child: BlocSelector<AppSettingsCubit, AppSettingsState,
           ({ThemeMode themeMode, Locale? locale})>(

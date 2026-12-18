@@ -54,3 +54,19 @@
 - [x] iOS Google Sign-In native setup (`GoogleService-Info.plist` + `REVERSED_CLIENT_ID` URL scheme in `ios/Runner/Info.plist`)
 - [ ] Android Google Console SHA-1/SHA-256 fingerprint registration + refreshed `google-services.json` (`client_type: 1`), Firestore Console `users/{uid}` rules update, and live device verification
 - [-] Sign in with Apple (intentionally deferred until an Apple Developer account is available; mandatory on iOS App Store if Google is offered)
+
+## Phase 4: Explore Home (Booking.com RapidAPI + Local JSON Cache)
+### 4.1 Listings data, networking & location
+- [x] `DioClient` with RapidAPI key injector (`--dart-define=RAPIDAPI_KEY`), header-masking logging, GET retry, and `ApiException` mapping
+- [x] `JsonCacheService` (`path_provider` private cache dir) & `ExploreCacheDataSource` with `useCache` toggle per request
+- [x] `GeolocatorLocationService` handling OS location permissions cleanly with `ApiConfig.defaultCountry` (`India`) & `ApiConfig.defaultCity` (`Mumbai`) fallback
+- [x] Entities & DTOs (`DestinationItem`, `StayListing`, `ExploreFilterCategory`, `DestinationDto`, `HotelListingDto`, `FilterCategoryMapper`) with `0–10` -> `0–5 ★` review mapping and `grossPrice / nights` calculation
+- [x] `BookingRemoteDataSource` + factory-registered `ExploreRepository` (`searchDestination`, `getFilter`, `searchHotels`)
+### 4.2 Saved hearts
+- [x] SQLite `saved_stays` table (`LocalDbConstants` v2), `LocalSavedStaysDao`, factory-registered `SavedStaysRepository`, and app-wide singleton `SavedStaysCubit`
+### 4.3 Explore home UI & tests
+- [x] Event-driven `ExploreBloc` + localized greeting, pinned `Where to?` search pill (capped `640dp`), M3 calendar `showDateRangePicker`, OS location chip, and API `ht_id` filter chips
+- [x] Destination carousel, stay carousels, adaptive 2-column (`Medium`) / 3-column (`Expanded+`) Featured grid
+- [x] Skeletons, per-section retry tiles, `"Showing saved results"` JSON cache provenance indicator, and guest login CTA card
+- [x] Stub routes pushed above shell (`/explore/search`, `/explore/listing/:id`)
+- [x] English & Hindi localizations + 1.3x font-scale widget tests (`ExploreBloc`, `SavedStaysCubit`, `ExploreScreen`, `ExploreRepository`, `SavedStaysRepository`, `DioClient`, `LocationService`, `JsonCacheService`)

@@ -31,6 +31,12 @@ abstract final class AppRoutes {
   /// Explore tab branch root inside `AppShell` (public).
   static const String explore = '/explore';
 
+  /// Phase 5 Explore search & filter route pushed above `AppShell` (public).
+  static const String exploreSearch = '/explore/search';
+
+  /// Phase 6 stay listing detail route pushed above `AppShell` (public).
+  static const String listingDetail = '/explore/listing/:id';
+
   /// Saved stays tab branch root inside `AppShell` (public).
   static const String saved = '/saved';
 
@@ -123,6 +129,12 @@ abstract final class AppRouteNames {
 
   /// Route name for [AppRoutes.explore] (`ExploreScreen`).
   static const String explore = 'explore';
+
+  /// Route name for [AppRoutes.exploreSearch] (`ExploreSearchScreen`).
+  static const String exploreSearch = 'exploreSearch';
+
+  /// Route name for [AppRoutes.listingDetail] (`ListingDetailScreen`).
+  static const String listingDetail = 'listingDetail';
 
   /// Route name for [AppRoutes.saved] (`SavedScreen`).
   static const String saved = 'saved';

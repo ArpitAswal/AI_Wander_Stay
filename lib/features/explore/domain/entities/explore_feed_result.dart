@@ -1,0 +1,105 @@
+import 'package:equatable/equatable.dart';
+import 'package:wanderstay/core/enums/explore_enums.dart';
+import 'package:wanderstay/features/explore/domain/entities/destination_item.dart';
+import 'package:wanderstay/features/explore/domain/entities/stay_listing.dart';
+
+/// Wraps a section response alongside cache provenance metadata so UI can show
+/// `"Showing saved results"` whenever [isFromCache] is `true`.
+final class ExploreFeedResult<T> extends Equatable {
+  /// Creates an [ExploreFeedResult].
+  const ExploreFeedResult({
+    required this.items,
+    required this.isFromCache,
+    this.cachedAt,
+  });
+
+  /// Loaded items for the section.
+  final List<T> items;
+
+  /// `true` when served from local JSON cache (`useCache == true`), `false`
+  /// when freshly fetched from Booking.com RapidAPI.
+  final bool isFromCache;
+
+  /// Timestamp when the cached response was stored locally.
+  final DateTime? cachedAt;
+
+  @override
+  List<Object?> get props => <Object?>[items, isFromCache, cachedAt];
+}
+
+/// Property-type filter chip metadata derived dynamically from `getFilter` (`ht_id`)
+/// or mapped locally to Booking.com `property_type::` IDs.
+final class ExploreFilterCategory extends Equatable {
+  /// Creates an [ExploreFilterCategory].
+  const ExploreFilterCategory({
+    required this.category,
+    required this.apiCount,
+    this.apiTitle,
+  });
+
+  /// Mapped WanderStay category enum.
+  final StayCategory category;
+
+  /// Available property count reported by `getFilter`.
+  final int apiCount;
+
+  /// Raw API title returned by `getFilter` (optional diagnostic reference).
+  final String? apiTitle;
+
+  @override
+  List<Object?> get props => <Object?>[category, apiCount, apiTitle];
+}
+
+/// Route payload passed via `AppNavigationOptions` when opening `/explore/search`.
+final class ExploreSearchArgs extends Equatable {
+  /// Creates an [ExploreSearchArgs].
+  const ExploreSearchArgs({
+    this.destination,
+    this.category = StayCategory.all,
+    this.arrivalDate,
+    this.departureDate,
+    this.sectionTitle,
+  });
+
+  /// Optional preselected destination.
+  final DestinationItem? destination;
+
+  /// Selected property-type chip filter.
+  final StayCategory category;
+
+  /// Selected check-in date.
+  final DateTime? arrivalDate;
+
+  /// Selected check-out date.
+  final DateTime? departureDate;
+
+  /// Optional heading context (`Featured stays`, `Top rated`, etc.).
+  final String? sectionTitle;
+
+  @override
+  List<Object?> get props => <Object?>[
+        destination,
+        category,
+        arrivalDate,
+        departureDate,
+        sectionTitle,
+      ];
+}
+
+/// Route payload passed via `AppNavigationOptions` when opening `/explore/listing/:id`.
+final class ListingDetailArgs extends Equatable {
+  /// Creates a [ListingDetailArgs].
+  const ListingDetailArgs({
+    required this.stayId,
+    this.listing,
+  });
+
+  /// Stay/hotel identifier matching `:id` path parameter.
+  final String stayId;
+
+  /// Optional already-loaded [StayListing] preview carried from Explore/Saved.
+  final StayListing? listing;
+
+  @override
+  List<Object?> get props => <Object?>[stayId, listing];
+}

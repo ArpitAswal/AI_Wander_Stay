@@ -9,10 +9,13 @@ abstract final class LocalDbConstants {
   /// Current SQLite schema version passed to `openDatabase`.
   ///
   /// Bump monotonically whenever adding tables or columns in `onUpgrade`.
-  static const int databaseVersion = 1;
+  static const int databaseVersion = 2;
 
   /// Table caching authenticated user profile records keyed by `uid`.
   static const String tableUsers = 'users';
+
+  /// Table storing bookmarked stays locally for guests and signed-in users.
+  static const String tableSavedStays = 'saved_stays';
 
   // ── `users` Table Columns ──────────────────────────────────────────────────
 
@@ -45,4 +48,45 @@ abstract final class LocalDbConstants {
 
   /// Timestamp recording when the row was last synced with Firestore/Auth (UTC epoch ms).
   static const String colLastSyncedAtMs = 'last_synced_at_ms';
+
+  // ── `saved_stays` Table Columns ────────────────────────────────────────────
+
+  /// Primary key matching Booking.com `hotel_id`.
+  static const String colStayId = 'stay_id';
+
+  /// Property title from `searchHotels` (`property.name`).
+  static const String colStayName = 'stay_name';
+
+  /// City / destination display name.
+  static const String colStayCity = 'city';
+
+  /// Country label associated with the stay.
+  static const String colStayCountry = 'country';
+
+  /// Cover photo URL (`property.photoUrls.first`).
+  static const String colCoverPhotoUrl = 'cover_photo_url';
+
+  /// Normalized 0–5 star rating converted from Booking.com 0–10 review score.
+  static const String colRatingOutOfFive = 'rating_out_of_five';
+
+  /// Booking.com qualitative score label (`Excellent`, `Very Good`, etc.).
+  static const String colReviewScoreWord = 'review_score_word';
+
+  /// Total guest review count (`property.reviewCount`).
+  static const String colReviewCount = 'review_count';
+
+  /// Calculated per-night gross price (`grossPrice.value / nights`).
+  static const String colNightlyPrice = 'nightly_price';
+
+  /// ISO currency code returned in `grossPrice.currency` (`USD`, `AED`, `INR`).
+  static const String colCurrencyCode = 'currency_code';
+
+  /// Property type ID tag tracked locally (`property_type::204`, etc.).
+  static const String colCategoryId = 'category_id';
+
+  /// Raw serialized `StayListing` JSON payload for restoring full card details.
+  static const String colPayloadJson = 'payload_json';
+
+  /// UTC epoch milliseconds when the user tapped heart to save the stay.
+  static const String colSavedAtMs = 'saved_at_ms';
 }

@@ -15,6 +15,7 @@ class PreferencesService {
   static const String _rememberedEmailKey = 'remembered_email';
   static const String _themeModeKey = 'settings.theme_mode';
   static const String _localeKey = 'settings.locale';
+  static const String _currencyCodeKey = 'settings.currency';
 
   final SharedPreferences _preferences;
 
@@ -116,5 +117,28 @@ class PreferencesService {
       return _preferences.remove(_localeKey);
     }
     return _preferences.setString(_localeKey, languageCode!);
+  }
+
+  /// Synchronously reads the saved ISO currency code (`'INR'`, `'USD'`, `'AED'`),
+  /// or `null` when set to Auto (derived from device/app locale).
+  String? get currencyCode {
+    try {
+      final String? value = _preferences.getString(_currencyCodeKey);
+      return switch (value) {
+        'INR' || 'USD' || 'AED' => value,
+        _ => null,
+      };
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// Persists a supported currency code (`'INR'`, `'USD'`, `'AED'`), or removes
+  /// the key when `null` / unsupported (`Auto`).
+  Future<bool> setCurrencyCode(String? code) {
+    if (code != 'INR' && code != 'USD' && code != 'AED') {
+      return _preferences.remove(_currencyCodeKey);
+    }
+    return _preferences.setString(_currencyCodeKey, code!);
   }
 }

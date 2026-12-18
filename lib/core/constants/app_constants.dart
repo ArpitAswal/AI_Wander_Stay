@@ -187,6 +187,18 @@ abstract final class AppConstants {
   /// Compact spacing (`8.0`) between closely related elements.
   static const double itemSpacing = 8.0;
 
+  /// Tight card vertical gap (`4.0`) between title and location.
+  static const double cardGapSmall = 4.0;
+
+  /// Medium card vertical gap (`8.0`) between location, rating, and price.
+  static const double cardGapMedium = 8.0;
+
+  /// Standard card inner padding (`12.0`).
+  static const double cardPadding = 12.0;
+
+  /// Fixed cover photo height (`140.0`) for stay listing cards.
+  static const double stayCardPhotoHeight = 140.0;
+
   /// Minimum accessible tap target (`48.0`) enforced on interactive controls.
   static const double minTapTargetSize = 48.0;
 
@@ -194,8 +206,12 @@ abstract final class AppConstants {
   static const double defaultIconSize = 24.0;
 
   // ---------------------------------------------------------------------------
-  // Support & Contact
+  // Support & Contact & Feature Toggles
   // ---------------------------------------------------------------------------
+
+  /// When `true`, Explore reads from on-device cache (and seeds it from
+  /// `rapidAPIJson/` when empty) instead of calling live RapidAPI endpoints.
+  static const bool useExploreCache = true;
 
   /// Placeholder support email shown when users need assistance with disabled accounts.
   static const String supportEmail = 'support@wanderstay.app';

@@ -1063,6 +1063,342 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not sync your profile right now. Try again or contact {email}.'**
   String profileSyncFailed(String email);
+
+  /// Signed-in Explore header greeting with user first name
+  ///
+  /// In en, this message translates to:
+  /// **'Hi, {name}'**
+  String exploreGreetingNamed(String name);
+
+  /// Guest Explore header greeting
+  ///
+  /// In en, this message translates to:
+  /// **'Find your stay'**
+  String get exploreGreetingGuest;
+
+  /// Supporting tagline below Explore greeting
+  ///
+  /// In en, this message translates to:
+  /// **'Curated stays ready for your next trip'**
+  String get exploreSubtitle;
+
+  /// Pinned search pill text displaying destination question and selected date window
+  ///
+  /// In en, this message translates to:
+  /// **'Where to? · {dates}'**
+  String exploreSearchPlaceholder(String dates);
+
+  /// Accessibility label for the calendar date range button on Explore
+  ///
+  /// In en, this message translates to:
+  /// **'Select check-in and check-out dates'**
+  String get exploreSelectDatesSemantic;
+
+  /// Short night count summary inside the date range badge
+  ///
+  /// In en, this message translates to:
+  /// **'{count} nights'**
+  String exploreNightsLabel(int count);
+
+  /// Status chip label when OS location resolved user's city
+  ///
+  /// In en, this message translates to:
+  /// **'Current city: {city}'**
+  String exploreLocationUsingDevice(String city);
+
+  /// Status chip label when fallback city is active
+  ///
+  /// In en, this message translates to:
+  /// **'Current city: {city}'**
+  String exploreLocationFallback(String city);
+
+  /// Action allowing the user to grant device location permission
+  ///
+  /// In en, this message translates to:
+  /// **'Use my location'**
+  String get exploreLocationEnableAction;
+
+  /// Subtle info note shown when device location permission is denied or disabled
+  ///
+  /// In en, this message translates to:
+  /// **'Location unavailable. Showing stays in {city}.'**
+  String exploreLocationDisabledBanner(String city);
+
+  /// Explore property-type chip for all stays
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get exploreCategoryAll;
+
+  /// Explore property-type chip for hotels
+  ///
+  /// In en, this message translates to:
+  /// **'Hotels'**
+  String get exploreCategoryHotels;
+
+  /// Explore property-type chip for villas
+  ///
+  /// In en, this message translates to:
+  /// **'Villas'**
+  String get exploreCategoryVillas;
+
+  /// Explore property-type chip for apartments
+  ///
+  /// In en, this message translates to:
+  /// **'Apartments'**
+  String get exploreCategoryApartments;
+
+  /// Explore property-type chip for resorts
+  ///
+  /// In en, this message translates to:
+  /// **'Resorts'**
+  String get exploreCategoryResorts;
+
+  /// Explore property-type chip for holiday homes
+  ///
+  /// In en, this message translates to:
+  /// **'Holiday homes'**
+  String get exploreCategoryHolidayHomes;
+
+  /// Section heading for popular destinations carousel
+  ///
+  /// In en, this message translates to:
+  /// **'Popular destinations'**
+  String get exploreSectionDestinations;
+
+  /// Section heading for popularity-sorted featured stays
+  ///
+  /// In en, this message translates to:
+  /// **'Featured stays in {city}'**
+  String exploreSectionFeatured(String city);
+
+  /// Section heading for highest guest review score stays
+  ///
+  /// In en, this message translates to:
+  /// **'Top rated'**
+  String get exploreSectionTopRated;
+
+  /// Section heading for category-specific stays showcase
+  ///
+  /// In en, this message translates to:
+  /// **'{category} in {city}'**
+  String exploreSectionCategory(String category, String city);
+
+  /// Action button opening Search stub filtered to the section
+  ///
+  /// In en, this message translates to:
+  /// **'See all'**
+  String get exploreSeeAll;
+
+  /// Button label inside per-section failure retry card
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get exploreRetry;
+
+  /// Provenance note shown when Explore sections come from local JSON cache
+  ///
+  /// In en, this message translates to:
+  /// **'Showing saved results · Pull to refresh live prices'**
+  String get exploreShowingSavedCache;
+
+  /// Property count caption inside popular destination cards
+  ///
+  /// In en, this message translates to:
+  /// **'{count} properties'**
+  String exploreDestinationsCount(int count);
+
+  /// Formatted nightly starting price on stay listing cards
+  ///
+  /// In en, this message translates to:
+  /// **'From {price} / night'**
+  String explorePricePerNight(String price);
+
+  /// Compact review volume displayed next to 5-star score
+  ///
+  /// In en, this message translates to:
+  /// **'({count})'**
+  String exploreReviewsCount(int count);
+
+  /// Badge text when a listing has zero reviews yet
+  ///
+  /// In en, this message translates to:
+  /// **'New'**
+  String get exploreRatingNew;
+
+  /// Empty-state message inside an Explore section
+  ///
+  /// In en, this message translates to:
+  /// **'No stays matched for these dates or category.'**
+  String get exploreEmptySection;
+
+  /// Toast feedback after bookmarking a stay
+  ///
+  /// In en, this message translates to:
+  /// **'Saved to your stays'**
+  String get exploreSaveToggleAdded;
+
+  /// Toast feedback after removing a bookmarked stay
+  ///
+  /// In en, this message translates to:
+  /// **'Removed from saved stays'**
+  String get exploreSaveToggleRemoved;
+
+  /// Semantic label on unsaved heart button
+  ///
+  /// In en, this message translates to:
+  /// **'Save {name}'**
+  String exploreSaveSemanticAdd(String name);
+
+  /// Semantic label on saved heart button
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {name} from saved'**
+  String exploreSaveSemanticRemove(String name);
+
+  /// Title on guest prompt card at the bottom of Explore
+  ///
+  /// In en, this message translates to:
+  /// **'Log in to save and sync'**
+  String get exploreGuestCardTitle;
+
+  /// Body text on guest prompt card at the bottom of Explore
+  ///
+  /// In en, this message translates to:
+  /// **'Keep your favorite stays and trip plans synced across devices.'**
+  String get exploreGuestCardBody;
+
+  /// Button text on guest prompt card opening AuthScreen
+  ///
+  /// In en, this message translates to:
+  /// **'Log in or sign up'**
+  String get exploreGuestCardAction;
+
+  /// Explore section error message when offline
+  ///
+  /// In en, this message translates to:
+  /// **'No internet connection. Check your network and retry.'**
+  String get exploreErrorNoConnection;
+
+  /// Explore section error message on timeout
+  ///
+  /// In en, this message translates to:
+  /// **'The request took too long. Tap retry to try again.'**
+  String get exploreErrorTimeout;
+
+  /// Explore section error message on HTTP 429 rate limit
+  ///
+  /// In en, this message translates to:
+  /// **'API request quota reached. Wait a moment and retry.'**
+  String get exploreErrorRateLimited;
+
+  /// Explore section error message when RAPIDAPI_KEY is missing
+  ///
+  /// In en, this message translates to:
+  /// **'RapidAPI key is not configured for this build.'**
+  String get exploreErrorMissingApiKey;
+
+  /// Explore section error message when API key is rejected
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to authenticate with the stays service.'**
+  String get exploreErrorUnauthorized;
+
+  /// Explore section error message on HTTP 5xx
+  ///
+  /// In en, this message translates to:
+  /// **'Stays service is temporarily unavailable.'**
+  String get exploreErrorServer;
+
+  /// Fallback Explore section error message
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load this section right now.'**
+  String get exploreErrorUnknown;
+
+  /// AppBar title for Phase 5 Search stub route
+  ///
+  /// In en, this message translates to:
+  /// **'Search stays'**
+  String get exploreSearchStubTitle;
+
+  /// Placeholder summary on Search stub screen
+  ///
+  /// In en, this message translates to:
+  /// **'Full filters, map pins, and instant search arrive in Phase 5.'**
+  String get exploreSearchStubComingSoon;
+
+  /// AppBar title for Phase 6 Listing Detail stub route
+  ///
+  /// In en, this message translates to:
+  /// **'Stay details'**
+  String get listingDetailStubTitle;
+
+  /// Placeholder summary on Listing Detail stub screen
+  ///
+  /// In en, this message translates to:
+  /// **'Full gallery, amenities, availability, and booking flow arrive in Phase 6.'**
+  String get listingDetailStubComingSoon;
+
+  /// Blocking overlay message shown while refreshing Explore stays from API
+  ///
+  /// In en, this message translates to:
+  /// **'Fetching new stays...'**
+  String get exploreFetchingStays;
+
+  /// Friendly prompt when Location permission is granted but device GPS/Location toggle is OFF
+  ///
+  /// In en, this message translates to:
+  /// **'Location is turned off on your device. Please turn on your device\'s Location setting to find stays near you.'**
+  String get exploreLocationTurnOnPrompt;
+
+  /// Friendly prompt when Location permission is permanently denied
+  ///
+  /// In en, this message translates to:
+  /// **'Location access is blocked. Please allow Location permission in Settings to use your current city.'**
+  String get exploreLocationPermissionPrompt;
+
+  /// Notice shown when user declines the location permission prompt
+  ///
+  /// In en, this message translates to:
+  /// **'Location permission was not allowed. Showing stays in {city}.'**
+  String exploreLocationPermissionDeniedNotice(String city);
+
+  /// Pinned search pill text on Explore without date clutter
+  ///
+  /// In en, this message translates to:
+  /// **'Where to? · Search stays'**
+  String get exploreSearchWhereTo;
+
+  /// 3rd Explore section heading when the All category chip is selected
+  ///
+  /// In en, this message translates to:
+  /// **'All stays in {city}'**
+  String exploreSectionAllStays(String city);
+
+  /// Empty-state text for Popular destinations when unavailable or rate-limited
+  ///
+  /// In en, this message translates to:
+  /// **'No popular destinations available right now.'**
+  String get exploreEmptyDestinations;
+
+  /// Empty-state text for Featured stays when unavailable or rate-limited
+  ///
+  /// In en, this message translates to:
+  /// **'No featured stays available right now.'**
+  String get exploreEmptyFeatured;
+
+  /// Empty-state text for Top rated stays when unavailable or rate-limited
+  ///
+  /// In en, this message translates to:
+  /// **'No top rated stays available right now.'**
+  String get exploreEmptyTopRated;
+
+  /// Empty-state text for the chip-filtered stays section when unavailable or rate-limited
+  ///
+  /// In en, this message translates to:
+  /// **'No stays available in this category right now.'**
+  String get exploreEmptyCategoryStays;
 }
 
 class _AppLocalizationsDelegate

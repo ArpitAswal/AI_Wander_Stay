@@ -100,11 +100,36 @@ class LocalDatabaseService {
       CREATE INDEX IF NOT EXISTS idx_${LocalDbConstants.tableUsers}_email_lower
       ON ${LocalDbConstants.tableUsers} (${LocalDbConstants.colEmailLowercase})
     ''');
+
+    await _createSavedStaysTable(db);
   }
 
   Future<void> _onUpgrade(Database db, int oldVersion, int newVersion) async {
-    // Future schema migrations (e.g., saved_stays, bookings, search_history) go here
-    // guarded by `if (oldVersion < X)`.
+    if (oldVersion < 2) {
+      await _createSavedStaysTable(db);
+    }
+  }
+
+  Future<void> _createSavedStaysTable(Database db) async {
+    // Store saved stays locally so both guests and signed-in users keep hearts
+    // across restarts; cloud subcollection sync arrives in Phase 6.
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS ${LocalDbConstants.tableSavedStays} (
+        ${LocalDbConstants.colStayId} TEXT PRIMARY KEY,
+        ${LocalDbConstants.colStayName} TEXT NOT NULL DEFAULT '',
+        ${LocalDbConstants.colStayCity} TEXT NOT NULL DEFAULT '',
+        ${LocalDbConstants.colStayCountry} TEXT NOT NULL DEFAULT '',
+        ${LocalDbConstants.colCoverPhotoUrl} TEXT NOT NULL DEFAULT '',
+        ${LocalDbConstants.colRatingOutOfFive} REAL NOT NULL DEFAULT 0.0,
+        ${LocalDbConstants.colReviewScoreWord} TEXT NOT NULL DEFAULT '',
+        ${LocalDbConstants.colReviewCount} INTEGER NOT NULL DEFAULT 0,
+        ${LocalDbConstants.colNightlyPrice} REAL NOT NULL DEFAULT 0.0,
+        ${LocalDbConstants.colCurrencyCode} TEXT NOT NULL DEFAULT 'USD',
+        ${LocalDbConstants.colCategoryId} TEXT NOT NULL DEFAULT 'all',
+        ${LocalDbConstants.colPayloadJson} TEXT NOT NULL DEFAULT '{}',
+        ${LocalDbConstants.colSavedAtMs} INTEGER NOT NULL DEFAULT 0
+      )
+    ''');
   }
 
   /// Clears all user-scoped local database tables (invoked on sign-out).

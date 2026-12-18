@@ -314,5 +314,323 @@
         "example": "support@wanderstay.app"
       }
     }
+  },
+  "exploreGreetingNamed": "Hi, {name}",
+  "@exploreGreetingNamed": {
+    "description": "Signed-in Explore header greeting with user first name",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Alex"
+      }
+    }
+  },
+  "exploreGreetingGuest": "Find your stay",
+  "@exploreGreetingGuest": {
+    "description": "Guest Explore header greeting"
+  },
+  "exploreSubtitle": "Curated stays ready for your next trip",
+  "@exploreSubtitle": {
+    "description": "Supporting tagline below Explore greeting"
+  },
+  "exploreSearchPlaceholder": "Where to? · {dates}",
+  "@exploreSearchPlaceholder": {
+    "description": "Pinned search pill text displaying destination question and selected date window",
+    "placeholders": {
+      "dates": {
+        "type": "String",
+        "example": "Jun 11 - Jun 14"
+      }
+    }
+  },
+  "exploreSelectDatesSemantic": "Select check-in and check-out dates",
+  "@exploreSelectDatesSemantic": {
+    "description": "Accessibility label for the calendar date range button on Explore"
+  },
+  "exploreNightsLabel": "{count} nights",
+  "@exploreNightsLabel": {
+    "description": "Short night count summary inside the date range badge",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "exploreLocationUsingDevice": "Current city: {city}",
+  "@exploreLocationUsingDevice": {
+    "description": "Status chip label when OS location resolved user's city",
+    "placeholders": {
+      "city": {
+        "type": "String",
+        "example": "Mumbai"
+      }
+    }
+  },
+  "exploreLocationFallback": "Current city: {city}",
+  "@exploreLocationFallback": {
+    "description": "Status chip label when fallback city is active",
+    "placeholders": {
+      "city": {
+        "type": "String",
+        "example": "Mumbai"
+      }
+    }
+  },
+  "exploreLocationEnableAction": "Use my location",
+  "@exploreLocationEnableAction": {
+    "description": "Action allowing the user to grant device location permission"
+  },
+  "exploreLocationDisabledBanner": "Location unavailable. Showing stays in {city}.",
+  "@exploreLocationDisabledBanner": {
+    "description": "Subtle info note shown when device location permission is denied or disabled",
+    "placeholders": {
+      "city": {
+        "type": "String",
+        "example": "Mumbai"
+      }
+    }
+  },
+  "exploreCategoryAll": "All",
+  "@exploreCategoryAll": {
+    "description": "Explore property-type chip for all stays"
+  },
+  "exploreCategoryHotels": "Hotels",
+  "@exploreCategoryHotels": {
+    "description": "Explore property-type chip for hotels"
+  },
+  "exploreCategoryVillas": "Villas",
+  "@exploreCategoryVillas": {
+    "description": "Explore property-type chip for villas"
+  },
+  "exploreCategoryApartments": "Apartments",
+  "@exploreCategoryApartments": {
+    "description": "Explore property-type chip for apartments"
+  },
+  "exploreCategoryResorts": "Resorts",
+  "@exploreCategoryResorts": {
+    "description": "Explore property-type chip for resorts"
+  },
+  "exploreCategoryHolidayHomes": "Holiday homes",
+  "@exploreCategoryHolidayHomes": {
+    "description": "Explore property-type chip for holiday homes"
+  },
+  "exploreSectionDestinations": "Popular destinations",
+  "@exploreSectionDestinations": {
+    "description": "Section heading for popular destinations carousel"
+  },
+  "exploreSectionFeatured": "Featured stays in {city}",
+  "@exploreSectionFeatured": {
+    "description": "Section heading for popularity-sorted featured stays",
+    "placeholders": {
+      "city": {
+        "type": "String",
+        "example": "Mumbai"
+      }
+    }
+  },
+  "exploreSectionTopRated": "Top rated",
+  "@exploreSectionTopRated": {
+    "description": "Section heading for highest guest review score stays"
+  },
+  "exploreSectionCategory": "{category} in {city}",
+  "@exploreSectionCategory": {
+    "description": "Section heading for category-specific stays showcase",
+    "placeholders": {
+      "category": {
+        "type": "String",
+        "example": "Villas"
+      },
+      "city": {
+        "type": "String",
+        "example": "Mumbai"
+      }
+    }
+  },
+  "exploreSeeAll": "See all",
+  "@exploreSeeAll": {
+    "description": "Action button opening Search stub filtered to the section"
+  },
+  "exploreRetry": "Retry",
+  "@exploreRetry": {
+    "description": "Button label inside per-section failure retry card"
+  },
+  "exploreShowingSavedCache": "Showing saved results · Pull to refresh live prices",
+  "@exploreShowingSavedCache": {
+    "description": "Provenance note shown when Explore sections come from local JSON cache"
+  },
+  "exploreDestinationsCount": "{count} properties",
+  "@exploreDestinationsCount": {
+    "description": "Property count caption inside popular destination cards",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "1240"
+      }
+    }
+  },
+  "explorePricePerNight": "From {price} / night",
+  "@explorePricePerNight": {
+    "description": "Formatted nightly starting price on stay listing cards",
+    "placeholders": {
+      "price": {
+        "type": "String",
+        "example": "$120"
+      }
+    }
+  },
+  "exploreReviewsCount": "({count})",
+  "@exploreReviewsCount": {
+    "description": "Compact review volume displayed next to 5-star score",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "240"
+      }
+    }
+  },
+  "exploreRatingNew": "New",
+  "@exploreRatingNew": {
+    "description": "Badge text when a listing has zero reviews yet"
+  },
+  "exploreEmptySection": "No stays matched for these dates or category.",
+  "@exploreEmptySection": {
+    "description": "Empty-state message inside an Explore section"
+  },
+  "exploreSaveToggleAdded": "Saved to your stays",
+  "@exploreSaveToggleAdded": {
+    "description": "Toast feedback after bookmarking a stay"
+  },
+  "exploreSaveToggleRemoved": "Removed from saved stays",
+  "@exploreSaveToggleRemoved": {
+    "description": "Toast feedback after removing a bookmarked stay"
+  },
+  "exploreSaveSemanticAdd": "Save {name}",
+  "@exploreSaveSemanticAdd": {
+    "description": "Semantic label on unsaved heart button",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Seaside Retreat"
+      }
+    }
+  },
+  "exploreSaveSemanticRemove": "Remove {name} from saved",
+  "@exploreSaveSemanticRemove": {
+    "description": "Semantic label on saved heart button",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Seaside Retreat"
+      }
+    }
+  },
+  "exploreGuestCardTitle": "Log in to save and sync",
+  "@exploreGuestCardTitle": {
+    "description": "Title on guest prompt card at the bottom of Explore"
+  },
+  "exploreGuestCardBody": "Keep your favorite stays and trip plans synced across devices.",
+  "@exploreGuestCardBody": {
+    "description": "Body text on guest prompt card at the bottom of Explore"
+  },
+  "exploreGuestCardAction": "Log in or sign up",
+  "@exploreGuestCardAction": {
+    "description": "Button text on guest prompt card opening AuthScreen"
+  },
+  "exploreErrorNoConnection": "No internet connection. Check your network and retry.",
+  "@exploreErrorNoConnection": {
+    "description": "Explore section error message when offline"
+  },
+  "exploreErrorTimeout": "The request took too long. Tap retry to try again.",
+  "@exploreErrorTimeout": {
+    "description": "Explore section error message on timeout"
+  },
+  "exploreErrorRateLimited": "API request quota reached. Wait a moment and retry.",
+  "@exploreErrorRateLimited": {
+    "description": "Explore section error message on HTTP 429 rate limit"
+  },
+  "exploreErrorMissingApiKey": "RapidAPI key is not configured for this build.",
+  "@exploreErrorMissingApiKey": {
+    "description": "Explore section error message when RAPIDAPI_KEY is missing"
+  },
+  "exploreErrorUnauthorized": "Unable to authenticate with the stays service.",
+  "@exploreErrorUnauthorized": {
+    "description": "Explore section error message when API key is rejected"
+  },
+  "exploreErrorServer": "Stays service is temporarily unavailable.",
+  "@exploreErrorServer": {
+    "description": "Explore section error message on HTTP 5xx"
+  },
+  "exploreErrorUnknown": "Couldn't load this section right now.",
+  "@exploreErrorUnknown": {
+    "description": "Fallback Explore section error message"
+  },
+  "exploreSearchStubTitle": "Search stays",
+  "@exploreSearchStubTitle": {
+    "description": "AppBar title for Phase 5 Search stub route"
+  },
+  "exploreSearchStubComingSoon": "Full filters, map pins, and instant search arrive in Phase 5.",
+  "@exploreSearchStubComingSoon": {
+    "description": "Placeholder summary on Search stub screen"
+  },
+  "listingDetailStubTitle": "Stay details",
+  "@listingDetailStubTitle": {
+    "description": "AppBar title for Phase 6 Listing Detail stub route"
+  },
+  "listingDetailStubComingSoon": "Full gallery, amenities, availability, and booking flow arrive in Phase 6.",
+  "@listingDetailStubComingSoon": {
+    "description": "Placeholder summary on Listing Detail stub screen"
+  },
+  "exploreFetchingStays": "Fetching new stays...",
+  "@exploreFetchingStays": {
+    "description": "Blocking overlay message shown while refreshing Explore stays from API"
+  },
+  "exploreLocationTurnOnPrompt": "Location is turned off on your device. Please turn on your device's Location setting to find stays near you.",
+  "@exploreLocationTurnOnPrompt": {
+    "description": "Friendly prompt when Location permission is granted but device GPS/Location toggle is OFF"
+  },
+  "exploreLocationPermissionPrompt": "Location access is blocked. Please allow Location permission in Settings to use your current city.",
+  "@exploreLocationPermissionPrompt": {
+    "description": "Friendly prompt when Location permission is permanently denied"
+  },
+  "exploreLocationPermissionDeniedNotice": "Location permission was not allowed. Showing stays in {city}.",
+  "@exploreLocationPermissionDeniedNotice": {
+    "description": "Notice shown when user declines the location permission prompt",
+    "placeholders": {
+      "city": {
+        "type": "String",
+        "example": "Mumbai"
+      }
+    }
+  },
+  "exploreSearchWhereTo": "Where to? · Search stays",
+  "@exploreSearchWhereTo": {
+    "description": "Pinned search pill text on Explore without date clutter"
+  },
+  "exploreSectionAllStays": "All stays in {city}",
+  "@exploreSectionAllStays": {
+    "description": "3rd Explore section heading when the All category chip is selected",
+    "placeholders": {
+      "city": {
+        "type": "String",
+        "example": "Mumbai"
+      }
+    }
+  },
+  "exploreEmptyDestinations": "No popular destinations available right now.",
+  "@exploreEmptyDestinations": {
+    "description": "Empty-state text for Popular destinations when unavailable or rate-limited"
+  },
+  "exploreEmptyFeatured": "No featured stays available right now.",
+  "@exploreEmptyFeatured": {
+    "description": "Empty-state text for Featured stays when unavailable or rate-limited"
+  },
+  "exploreEmptyTopRated": "No top rated stays available right now.",
+  "@exploreEmptyTopRated": {
+    "description": "Empty-state text for Top rated stays when unavailable or rate-limited"
+  },
+  "exploreEmptyCategoryStays": "No stays available in this category right now.",
+  "@exploreEmptyCategoryStays": {
+    "description": "Empty-state text for the chip-filtered stays section when unavailable or rate-limited"
   }
 }

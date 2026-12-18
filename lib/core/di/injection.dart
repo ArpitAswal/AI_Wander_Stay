@@ -3,10 +3,13 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
+import 'package:wanderstay/core/network/dio_client.dart';
 import 'package:wanderstay/core/router/app_navigator.dart';
 import 'package:wanderstay/core/router/app_router.dart';
 import 'package:wanderstay/core/router/go_router_app_navigator.dart';
+import 'package:wanderstay/core/services/location_service.dart';
 import 'package:wanderstay/core/settings/app_settings_cubit.dart';
+import 'package:wanderstay/core/storage/json_cache_service.dart';
 import 'package:wanderstay/core/storage/local_database_service.dart';
 import 'package:wanderstay/core/storage/preferences_service.dart';
 import 'package:wanderstay/core/storage/secure_storage_service.dart';
@@ -20,6 +23,11 @@ import 'package:wanderstay/features/auth/presentation/viewmodels/session_cubit.d
 import 'package:wanderstay/features/auth/presentation/viewmodels/sign_in_cubit.dart';
 import 'package:wanderstay/features/auth/presentation/viewmodels/sign_up_cubit.dart';
 import 'package:wanderstay/features/auth/presentation/viewmodels/social_auth_cubit.dart';
+import 'package:wanderstay/features/explore/data/datasources/booking_remote_datasource.dart';
+import 'package:wanderstay/features/explore/data/datasources/explore_cache_datasource.dart';
+import 'package:wanderstay/features/explore/data/repositories/explore_repository_impl.dart';
+import 'package:wanderstay/features/explore/domain/repositories/explore_repository.dart';
+import 'package:wanderstay/features/explore/presentation/bloc/explore_bloc.dart';
 import 'package:wanderstay/features/onboarding/data/repositories/onboarding_repository_impl.dart';
 import 'package:wanderstay/features/onboarding/domain/repositories/onboarding_repository.dart';
 import 'package:wanderstay/features/onboarding/presentation/viewmodels/onboarding_cubit.dart';
@@ -27,6 +35,10 @@ import 'package:wanderstay/features/profile/data/datasources/local_user_dao.dart
 import 'package:wanderstay/features/profile/data/repositories/user_profile_repository_impl.dart';
 import 'package:wanderstay/features/profile/domain/repositories/user_profile_repository.dart';
 import 'package:wanderstay/features/profile/presentation/viewmodels/user_profile_cubit.dart';
+import 'package:wanderstay/features/saved/data/datasources/local_saved_stays_dao.dart';
+import 'package:wanderstay/features/saved/data/repositories/saved_stays_repository_impl.dart';
+import 'package:wanderstay/features/saved/domain/repositories/saved_stays_repository.dart';
+import 'package:wanderstay/features/saved/presentation/viewmodels/saved_stays_cubit.dart';
 
 /// Central service locator setup backed by [GetIt].
 ///
@@ -43,6 +55,9 @@ abstract final class Injection {
   static Future<void> init({
     AuthRepository? authRepository,
     UserProfileRepository? userProfileRepository,
+    ExploreRepository? exploreRepository,
+    SavedStaysRepository? savedStaysRepository,
+    LocationService? locationService,
   }) async {
     if (!getIt.isRegistered<PreferencesService>()) {
       final PreferencesService preferencesService =
@@ -75,6 +90,13 @@ abstract final class Injection {
     if (authRepository == null || userProfileRepository != null) {
       _registerProfile();
     }
+
+    _registerExploreAndSaved(
+      authRepository: authRepository,
+      exploreRepository: exploreRepository,
+      savedStaysRepository: savedStaysRepository,
+      locationService: locationService,
+    );
 
     if (!getIt.isRegistered<GlobalKey<NavigatorState>>()) {
       getIt.registerSingleton<GlobalKey<NavigatorState>>(
@@ -238,6 +260,85 @@ abstract final class Injection {
     if (!getIt.isRegistered<OnboardingCubit>()) {
       getIt.registerFactory<OnboardingCubit>(
         () => OnboardingCubit(getIt<OnboardingRepository>()),
+      );
+    }
+  }
+
+  /// Registers Explore & Saved-stays dependencies following project constraints:
+  /// - Network (`DioClient`), JSON file cache (`JsonCacheService`), OS location
+  ///   (`LocationService`), DAOs, and app-wide `SavedStaysCubit` live at app scope.
+  /// - Repositories (`ExploreRepository`, `SavedStaysRepository`) and `ExploreBloc`
+  ///   are non-singleton factories (`registerFactory`).
+  static void _registerExploreAndSaved({
+    AuthRepository? authRepository,
+    ExploreRepository? exploreRepository,
+    SavedStaysRepository? savedStaysRepository,
+    LocationService? locationService,
+  }) {
+    if (!getIt.isRegistered<DioClient>()) {
+      getIt.registerLazySingleton<DioClient>(DioClient.new);
+    }
+
+    if (!getIt.isRegistered<JsonCacheService>()) {
+      getIt.registerLazySingleton<JsonCacheService>(JsonCacheService.new);
+    }
+
+    if (!getIt.isRegistered<LocationService>()) {
+      getIt.registerLazySingleton<LocationService>(
+        () => locationService ?? GeolocatorLocationService(),
+      );
+    }
+
+    if (!getIt.isRegistered<BookingRemoteDataSource>()) {
+      getIt.registerLazySingleton<BookingRemoteDataSource>(
+        () => BookingRemoteDataSource(getIt<DioClient>()),
+      );
+    }
+
+    if (!getIt.isRegistered<ExploreCacheDataSource>()) {
+      getIt.registerLazySingleton<ExploreCacheDataSource>(
+        () => ExploreCacheDataSource(getIt<JsonCacheService>()),
+      );
+    }
+
+    if (!getIt.isRegistered<ExploreRepository>()) {
+      getIt.registerFactory<ExploreRepository>(
+        () =>
+            exploreRepository ??
+            ExploreRepositoryImpl(
+              remoteDataSource: getIt<BookingRemoteDataSource>(),
+              cacheDataSource: getIt<ExploreCacheDataSource>(),
+            ),
+      );
+    }
+
+    if (!getIt.isRegistered<ExploreBloc>()) {
+      getIt.registerFactory<ExploreBloc>(
+        () => ExploreBloc(
+          exploreRepository: getIt<ExploreRepository>(),
+          locationService: getIt<LocationService>(),
+        ),
+      );
+    }
+
+    if (!getIt.isRegistered<LocalSavedStaysDao>()) {
+      getIt.registerLazySingleton<LocalSavedStaysDao>(
+        () => LocalSavedStaysDao(getIt<LocalDatabaseService>()),
+      );
+    }
+
+    if (!getIt.isRegistered<SavedStaysRepository>()) {
+      getIt.registerFactory<SavedStaysRepository>(
+        () =>
+            savedStaysRepository ??
+            SavedStaysRepositoryImpl(getIt<LocalSavedStaysDao>()),
+      );
+    }
+
+    if ((authRepository == null || savedStaysRepository != null) &&
+        !getIt.isRegistered<SavedStaysCubit>()) {
+      getIt.registerSingleton<SavedStaysCubit>(
+        SavedStaysCubit(getIt<SavedStaysRepository>()),
       );
     }
   }
