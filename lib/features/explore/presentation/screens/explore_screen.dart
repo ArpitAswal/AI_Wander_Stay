@@ -292,8 +292,12 @@ class _ExploreScreenState extends State<ExploreScreen>
 
     final bool rateLimitedNow = _isAnyRateLimited(state);
     if (rateLimitedNow && !_wasRateLimited) {
+      final int? retrySeconds = state.rateLimitRetryAfterSeconds;
+      final String message = (retrySeconds != null && retrySeconds > 0)
+          ? l10n.exploreErrorRateLimitedWithRetry(retrySeconds)
+          : l10n.exploreErrorRateLimited;
       listenerContext.showWarning(
-        l10n.exploreErrorRateLimited,
+        message,
         actionLabel: l10n.exploreRetry,
         onAction: () => bloc.add(const ExploreRefreshRequested()),
       );
@@ -660,12 +664,7 @@ class _ExploreBody extends StatelessWidget {
               destinations: section.items,
               activeDestination: state.activeDestination,
               onDestinationTap: (DestinationItem destination) {
-                onSearchTap(
-                  context,
-                  state,
-                  destination: destination,
-                  sectionTitle: destination.subtitleLabel,
-                );
+                exploreBloc.add(ExploreDestinationChanged(destination));
               },
               onLocationTap: (_) {
                 // Map view for destination coordinates arrives in a future phase.

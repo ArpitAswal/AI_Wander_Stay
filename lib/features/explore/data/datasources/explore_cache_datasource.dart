@@ -37,15 +37,32 @@ class ExploreCacheDataSource {
   }) =>
       '${_namespacePrefix}filter_${destId}_${arrivalDate}_$departureDate';
 
-  /// Cache key for a `searchHotels` section query.
+  /// Cache key for `getSortBy` options for a destination & dates.
+  String sortByKey({
+    required String destId,
+    required String arrivalDate,
+    required String departureDate,
+  }) =>
+      '${_namespacePrefix}sortby_${destId}_${arrivalDate}_$departureDate';
+
+  /// Cache key for a `searchHotels` section or paginated search query.
   String hotelsKey({
     required String destId,
     required String sortBy,
     required String categoryKey,
     required String arrivalDate,
     required String departureDate,
-  }) =>
-      '${_namespacePrefix}hotels_${destId}_${sortBy}_${categoryKey}_${arrivalDate}_$departureDate';
+    int pageNumber = 1,
+    int roomQty = 1,
+    int adults = 1,
+    String filtersKey = 'none',
+  }) {
+    final String suffix =
+        (pageNumber == 1 && roomQty == 1 && adults == 1 && filtersKey == 'none')
+            ? ''
+            : '_p${pageNumber}_r${roomQty}_a${adults}_$filtersKey';
+    return '${_namespacePrefix}hotels_${destId}_${sortBy}_${categoryKey}_${arrivalDate}_$departureDate$suffix';
+  }
 
   /// Reads a cached JSON envelope if present.
   Future<JsonCacheEntry?> read(String key) => _jsonCacheService.read(key);

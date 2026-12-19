@@ -237,7 +237,7 @@ abstract final class AppRouter {
               args: AppNavigationOptions.payloadOf<ExploreSearchArgs>(state),
             ),
             defaultTransition:
-                const AppSlideTransition(AppSlideDirection.fromRight),
+                const AppSlideTransition(AppSlideDirection.fromBottom),
           ),
         ),
         GoRoute(

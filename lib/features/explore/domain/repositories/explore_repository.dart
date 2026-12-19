@@ -1,6 +1,7 @@
 import 'package:wanderstay/core/enums/explore_enums.dart';
 import 'package:wanderstay/features/explore/domain/entities/destination_item.dart';
 import 'package:wanderstay/features/explore/domain/entities/explore_feed_result.dart';
+import 'package:wanderstay/features/explore/domain/entities/explore_search_models.dart';
 import 'package:wanderstay/features/explore/domain/entities/stay_listing.dart';
 
 /// Domain contract fetching Booking.com destinations, filters, and stays.
@@ -57,6 +58,40 @@ abstract interface class ExploreRepository {
     required DateTime arrivalDate,
     required DateTime departureDate,
     required StayCategory category,
+    bool useCache = true,
+  });
+
+  /// Autocomplete search for places (`searchDestination`) matching [query].
+  Future<ExploreFeedResult<DestinationItem>> searchDestinations({
+    required String query,
+    bool useCache = true,
+  });
+
+  /// Fetches available sort options via `/api/v1/hotels/getSortBy`.
+  Future<List<ExploreSortOption>> getSortOptions({
+    required DestinationItem destination,
+    required DateTime arrivalDate,
+    required DateTime departureDate,
+    bool useCache = true,
+  });
+
+  /// Fetches Search filter budget bounds (`price`) via `/api/v1/hotels/getFilter`.
+  Future<ExploreSearchFiltersMeta> getSearchFilters({
+    required DestinationItem destination,
+    required DateTime arrivalDate,
+    required DateTime departureDate,
+    bool useCache = true,
+  });
+
+  /// Searches stays for [ExploreSearchScreen] with sorting, filters, and pagination.
+  Future<ExploreSearchResultPage> searchStays({
+    required DestinationItem destination,
+    required DateTime arrivalDate,
+    required DateTime departureDate,
+    StayCategory category = StayCategory.all,
+    String? sortById,
+    ExploreSearchFilters filters = const ExploreSearchFilters(),
+    int pageNumber = 1,
     bool useCache = true,
   });
 

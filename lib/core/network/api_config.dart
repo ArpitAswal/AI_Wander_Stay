@@ -112,4 +112,7 @@ abstract final class ApiConfig {
   /// Bundled `searchHotels` fixture path.
   static const String bundledSearchHotelsAsset =
       'rapidAPIJson/searchHotels.json';
+
+  /// Bundled `getSortBy` fixture path.
+  static const String bundledGetSortByAsset = 'rapidAPIJson/getSortBy.json';
 }

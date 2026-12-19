@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:dio/dio.dart';
 
 /// Single sealed exception hierarchy for all RapidAPI / HTTP network errors
@@ -34,7 +36,10 @@ sealed class ApiException implements Exception {
         final int? code = error.response?.statusCode;
         return switch (code) {
           401 || 403 => UnauthorizedApiException(statusCode: code),
-          429 => const RateLimitApiException(),
+          429 => RateLimitApiException(
+              'Too many API requests right now. Please try again shortly.',
+              _parseRetryAfter(error.response?.headers.value('retry-after')),
+            ),
           final int c when c >= 500 => ServerApiException(statusCode: c),
           _ => BadResponseApiException(
               'Request failed with status ${code ?? 'unknown'}.',
@@ -91,7 +96,34 @@ final class RateLimitApiException extends ApiException {
   const RateLimitApiException([
     super.message =
         'Too many API requests right now. Please try again shortly.',
+    this.retryAfter,
   ]) : super(statusCode: 429);
+
+  /// Optional server-provided cooldown from the `Retry-After` HTTP header.
+  final Duration? retryAfter;
+
+  @override
+  String toString() =>
+      '$runtimeType(statusCode: $statusCode, retryAfter: $retryAfter, $message)';
+}
+
+Duration? _parseRetryAfter(String? rawHeader) {
+  if (rawHeader == null) return null;
+  final String trimmed = rawHeader.trim();
+  if (trimmed.isEmpty) return null;
+
+  final int? seconds = int.tryParse(trimmed);
+  if (seconds != null) {
+    return Duration(seconds: seconds < 0 ? 0 : seconds);
+  }
+
+  try {
+    final DateTime retryAt = HttpDate.parse(trimmed).toUtc();
+    final Duration diff = retryAt.difference(DateTime.now().toUtc());
+    return diff.isNegative ? Duration.zero : diff;
+  } catch (_) {
+    return null;
+  }
 }
 
 /// Upstream server returned an internal error (`5xx`).

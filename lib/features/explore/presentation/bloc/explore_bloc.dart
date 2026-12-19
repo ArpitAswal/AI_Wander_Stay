@@ -108,6 +108,8 @@ class ExploreBloc extends Bloc<ExploreEvent, ExploreState> {
         emit(
           state.copyWith(
             isResolvingLocation: false,
+            rateLimitRetryAfterSeconds:
+                err is RateLimitApiException ? err.retryAfter?.inSeconds : null,
             featured: ExploreSectionData<StayListing>(
               status: ExploreSectionStatus.failure,
               errorKey: errorKey,
@@ -657,6 +659,9 @@ class ExploreBloc extends Bloc<ExploreEvent, ExploreState> {
             status: ExploreSectionStatus.failure,
             errorKey: _mapErrorKey(err),
           ),
+        ).copyWith(
+          rateLimitRetryAfterSeconds:
+              err is RateLimitApiException ? err.retryAfter?.inSeconds : null,
         ),
       );
     }
@@ -742,21 +747,19 @@ class ExploreBloc extends Bloc<ExploreEvent, ExploreState> {
       );
       if (emit.isDone) return;
 
-      final List<StayListing> featuredItems =
-          List<StayListing>.of(result.items)
-            ..sort((StayListing a, StayListing b) {
-              final int byReviews = b.reviewCount.compareTo(a.reviewCount);
-              if (byReviews != 0) return byReviews;
-              return b.rawReviewScore.compareTo(a.rawReviewScore);
-            });
+      final List<StayListing> featuredItems = List<StayListing>.of(result.items)
+        ..sort((StayListing a, StayListing b) {
+          final int byReviews = b.reviewCount.compareTo(a.reviewCount);
+          if (byReviews != 0) return byReviews;
+          return b.rawReviewScore.compareTo(a.rawReviewScore);
+        });
 
-      final List<StayListing> topRatedItems =
-          List<StayListing>.of(result.items)
-            ..sort((StayListing a, StayListing b) {
-              final int byScore = b.rawReviewScore.compareTo(a.rawReviewScore);
-              if (byScore != 0) return byScore;
-              return b.reviewCount.compareTo(a.reviewCount);
-            });
+      final List<StayListing> topRatedItems = List<StayListing>.of(result.items)
+        ..sort((StayListing a, StayListing b) {
+          final int byScore = b.rawReviewScore.compareTo(a.rawReviewScore);
+          if (byScore != 0) return byScore;
+          return b.reviewCount.compareTo(a.reviewCount);
+        });
 
       emit(
         state.copyWith(
@@ -785,6 +788,8 @@ class ExploreBloc extends Bloc<ExploreEvent, ExploreState> {
       final ExploreErrorKey errorKey = _mapErrorKey(err);
       emit(
         state.copyWith(
+          rateLimitRetryAfterSeconds:
+              err is RateLimitApiException ? err.retryAfter?.inSeconds : null,
           featured: state.featured.copyWith(
             status: ExploreSectionStatus.failure,
             errorKey: errorKey,

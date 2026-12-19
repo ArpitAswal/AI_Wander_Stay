@@ -37,8 +37,6 @@ class BookingRemoteDataSource {
     required String searchType,
     required DateTime arrivalDate,
     required DateTime departureDate,
-    int adults = 2,
-    int roomQty = 1,
     String languageCode = ApiConfig.defaultLanguageCode,
   }) {
     return _dioClient.get(
@@ -48,8 +46,26 @@ class BookingRemoteDataSource {
         'search_type': searchType,
         'arrival_date': formatApiDate(arrivalDate),
         'departure_date': formatApiDate(departureDate),
-        'adults': adults,
-        'room_qty': roomQty,
+        'languagecode': languageCode,
+      },
+    );
+  }
+
+  /// Calls `GET /api/v1/hotels/getSortBy`.
+  Future<Map<String, dynamic>> getSortBy({
+    required String destId,
+    required String searchType,
+    required DateTime arrivalDate,
+    required DateTime departureDate,
+    String languageCode = ApiConfig.defaultLanguageCode,
+  }) {
+    return _dioClient.get(
+      ApiConfig.getSortByPath,
+      queryParameters: <String, dynamic>{
+        'dest_id': destId,
+        'search_type': searchType,
+        'arrival_date': formatApiDate(arrivalDate),
+        'departure_date': formatApiDate(departureDate),
         'languagecode': languageCode,
       },
     );
@@ -63,8 +79,10 @@ class BookingRemoteDataSource {
     required DateTime departureDate,
     String? sortBy,
     String? categoriesFilter,
+    double? priceMin,
+    double? priceMax,
     int pageNumber = 1,
-    int adults = 2,
+    int adults = 1,
     int roomQty = 1,
     String currencyCode = ApiConfig.defaultCurrencyCode,
     String languageCode = ApiConfig.defaultLanguageCode,
@@ -84,6 +102,8 @@ class BookingRemoteDataSource {
         if (sortBy != null && sortBy.isNotEmpty) 'sort_by': sortBy,
         if (categoriesFilter != null && categoriesFilter.isNotEmpty)
           'categories_filter': categoriesFilter,
+        if (priceMin != null) 'price_min': priceMin.round(),
+        if (priceMax != null) 'price_max': priceMax.round(),
       },
     );
   }

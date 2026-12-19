@@ -88,10 +88,8 @@ class _DestinationCard extends StatelessWidget {
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppConstants.cardRadius),
           side: BorderSide(
-            color: isSelected ? scheme.primary : scheme.outlineVariant,
-            width: isSelected
-                ? AppConstants.focusedBorderWidth
-                : AppConstants.defaultBorderWidth,
+            color: scheme.outlineVariant,
+            width: AppConstants.defaultBorderWidth,
           ),
         ),
         clipBehavior: Clip.antiAlias,

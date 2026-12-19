@@ -1,3 +1,6 @@
+import 'dart:math' as math;
+
+import 'package:wanderstay/core/constants/app_constants.dart';
 import 'package:wanderstay/core/enums/explore_enums.dart';
 import 'package:wanderstay/core/network/api_config.dart';
 import 'package:wanderstay/core/network/api_exception.dart';
@@ -9,6 +12,7 @@ import 'package:wanderstay/features/explore/data/models/filter_category_mapper.d
 import 'package:wanderstay/features/explore/data/models/hotel_listing_dto.dart';
 import 'package:wanderstay/features/explore/domain/entities/destination_item.dart';
 import 'package:wanderstay/features/explore/domain/entities/explore_feed_result.dart';
+import 'package:wanderstay/features/explore/domain/entities/explore_search_models.dart';
 import 'package:wanderstay/features/explore/domain/entities/stay_listing.dart';
 import 'package:wanderstay/features/explore/domain/repositories/explore_repository.dart';
 
@@ -489,6 +493,382 @@ final class ExploreRepositoryImpl implements ExploreRepository {
       isFromCache: false,
       cachedAt: savedAt,
     );
+  }
+
+  @override
+  Future<ExploreFeedResult<DestinationItem>> searchDestinations({
+    required String query,
+    bool useCache = true,
+  }) async {
+    final String cleanQuery = query.trim();
+    if (cleanQuery.isEmpty) {
+      return const ExploreFeedResult<DestinationItem>(
+        items: <DestinationItem>[],
+        isFromCache: true,
+      );
+    }
+
+    final String cacheKey =
+        _cacheDataSource.destinationKey('autocomplete_$cleanQuery');
+    if (useCache) {
+      final JsonCacheEntry? cached = await _cacheDataSource.read(cacheKey);
+      if (cached?.payload is List<dynamic>) {
+        final List<DestinationItem> items = (cached!.payload as List<dynamic>)
+            .whereType<Map<String, dynamic>>()
+            .map((Map<String, dynamic> e) =>
+                DestinationDto.fromJson(e).toDomainOrNull())
+            .whereType<DestinationItem>()
+            .toList(growable: false);
+        return ExploreFeedResult<DestinationItem>(
+          items: items,
+          isFromCache: true,
+          cachedAt: cached.savedAt,
+        );
+      }
+
+      if (_enableBundledCacheFallback) {
+        final Map<String, dynamic>? bundled = await _cacheDataSource
+            .readBundledFixture(ApiConfig.bundledSearchDestinationAsset);
+        if (bundled != null) {
+          final List<DestinationItem> matched = _extractDestinationDtos(bundled)
+              .map((DestinationDto d) => d.toDomainOrNull())
+              .whereType<DestinationItem>()
+              .where(
+                (DestinationItem d) => d.searchType.toLowerCase() != 'airport',
+              )
+              .toList(growable: false);
+          final DateTime savedAt = await _cacheDataSource.write(
+            cacheKey,
+            matched.map(_destinationToJson).toList(growable: false),
+          );
+          return ExploreFeedResult<DestinationItem>(
+            items: matched,
+            isFromCache: true,
+            cachedAt: savedAt,
+          );
+        }
+      }
+    }
+
+    final Map<String, dynamic> body =
+        await _remoteDataSource.searchDestination(query: cleanQuery);
+    final List<DestinationItem> items = _extractDestinationDtos(body)
+        .map((DestinationDto d) => d.toDomainOrNull())
+        .whereType<DestinationItem>()
+        .where((DestinationItem d) => d.searchType.toLowerCase() != 'airport')
+        .toList(growable: false);
+    final DateTime savedAt = await _cacheDataSource.write(
+      cacheKey,
+      items.map(_destinationToJson).toList(growable: false),
+    );
+    return ExploreFeedResult<DestinationItem>(
+      items: items,
+      isFromCache: false,
+      cachedAt: savedAt,
+    );
+  }
+
+  @override
+  Future<List<ExploreSortOption>> getSortOptions({
+    required DestinationItem destination,
+    required DateTime arrivalDate,
+    required DateTime departureDate,
+    bool useCache = true,
+  }) async {
+    final String arrivalStr =
+        BookingRemoteDataSource.formatApiDate(arrivalDate);
+    final String departureStr =
+        BookingRemoteDataSource.formatApiDate(departureDate);
+    final String cacheKey = _cacheDataSource.sortByKey(
+      destId: destination.destId,
+      arrivalDate: arrivalStr,
+      departureDate: departureStr,
+    );
+
+    if (useCache) {
+      final JsonCacheEntry? cached = await _cacheDataSource.read(cacheKey);
+      if (cached?.payload is Map<String, dynamic>) {
+        return FilterCategoryMapper.parseSortOptions(
+          cached!.payload as Map<String, dynamic>,
+        );
+      }
+
+      if (_enableBundledCacheFallback) {
+        final Map<String, dynamic>? bundled = await _cacheDataSource
+            .readBundledFixture(ApiConfig.bundledGetSortByAsset);
+        if (bundled != null) {
+          await _cacheDataSource.write(cacheKey, bundled);
+          return FilterCategoryMapper.parseSortOptions(bundled);
+        }
+      }
+    }
+
+    final Map<String, dynamic> body = await _remoteDataSource.getSortBy(
+      destId: destination.destId,
+      searchType: destination.searchType,
+      arrivalDate: arrivalDate,
+      departureDate: departureDate,
+    );
+    await _cacheDataSource.write(cacheKey, body);
+    return FilterCategoryMapper.parseSortOptions(body);
+  }
+
+  @override
+  Future<ExploreSearchFiltersMeta> getSearchFilters({
+    required DestinationItem destination,
+    required DateTime arrivalDate,
+    required DateTime departureDate,
+    bool useCache = true,
+  }) async {
+    final String arrivalStr =
+        BookingRemoteDataSource.formatApiDate(arrivalDate);
+    final String departureStr =
+        BookingRemoteDataSource.formatApiDate(departureDate);
+    final String cacheKey = _cacheDataSource.filterKey(
+      destId: destination.destId,
+      arrivalDate: arrivalStr,
+      departureDate: departureStr,
+    );
+
+    Map<String, dynamic>? rawBody;
+    if (useCache) {
+      final JsonCacheEntry? cached = await _cacheDataSource.read(cacheKey);
+      if (cached?.payload is Map<String, dynamic>) {
+        rawBody = cached!.payload as Map<String, dynamic>;
+      } else if (_enableBundledCacheFallback) {
+        final Map<String, dynamic>? bundled = await _cacheDataSource
+            .readBundledFixture(ApiConfig.bundledGetFilterAsset);
+        if (bundled != null) {
+          await _cacheDataSource.write(cacheKey, bundled);
+          rawBody = bundled;
+        }
+      }
+    }
+
+    rawBody ??= await _remoteDataSource.getFilter(
+      destId: destination.destId,
+      searchType: destination.searchType,
+      arrivalDate: arrivalDate,
+      departureDate: departureDate,
+    );
+    await _cacheDataSource.write(cacheKey, rawBody);
+
+    return FilterCategoryMapper.parseSearchFilters(rawBody);
+  }
+
+  @override
+  Future<ExploreSearchResultPage> searchStays({
+    required DestinationItem destination,
+    required DateTime arrivalDate,
+    required DateTime departureDate,
+    StayCategory category = StayCategory.all,
+    String? sortById,
+    ExploreSearchFilters filters = const ExploreSearchFilters(),
+    int pageNumber = 1,
+    bool useCache = true,
+  }) async {
+    final int safePage = pageNumber < 1 ? 1 : pageNumber;
+    if (useCache) {
+      // Cache / offline mode: load the destination stay pool once, apply
+      // filters & sorting locally, and slice 10 items per page.
+      final ExploreFeedResult<StayListing> baseResult =
+          await _fetchHotelsSection(
+        destination: destination,
+        arrivalDate: arrivalDate,
+        departureDate: departureDate,
+        sortBy: null,
+        category: StayCategory.all,
+        useCache: true,
+      );
+
+      final List<StayListing> filtered = _applyLocalSearchFilters(
+        baseResult.items,
+        category: category,
+        filters: filters,
+      );
+      final List<StayListing> sorted = applyLocalSort(filtered, sortById);
+
+      final int start = (safePage - 1) * AppConstants.searchPageSize;
+      if (start >= sorted.length) {
+        return ExploreSearchResultPage(
+          items: const <StayListing>[],
+          totalCount: sorted.length,
+          pageNumber: safePage,
+          hasMore: false,
+          isFromCache: baseResult.isFromCache,
+          cachedAt: baseResult.cachedAt,
+        );
+      }
+      final int end = math.min(
+        start + AppConstants.searchPageSize,
+        sorted.length,
+      );
+      return ExploreSearchResultPage(
+        items: List<StayListing>.unmodifiable(sorted.sublist(start, end)),
+        totalCount: sorted.length,
+        pageNumber: safePage,
+        hasMore: end < sorted.length,
+        isFromCache: baseResult.isFromCache,
+        cachedAt: baseResult.cachedAt,
+      );
+    }
+
+    final String? categoriesFilter = category.genericId;
+    final String arrivalStr =
+        BookingRemoteDataSource.formatApiDate(arrivalDate);
+    final String departureStr =
+        BookingRemoteDataSource.formatApiDate(departureDate);
+    final int requestedNights =
+        departureDate.difference(arrivalDate).inDays.clamp(1, 365);
+    final String filtersKey = (filters.minPrice == null &&
+            filters.maxPrice == null)
+        ? 'none'
+        : '${filters.minPrice?.round() ?? ''}_${filters.maxPrice?.round() ?? ''}';
+    final String cacheKey = _cacheDataSource.hotelsKey(
+      destId: destination.destId,
+      sortBy: (sortById == null || sortById.isEmpty) ? 'default' : sortById,
+      categoryKey: category.genericId ?? 'all',
+      arrivalDate: arrivalStr,
+      departureDate: departureStr,
+      pageNumber: safePage,
+      roomQty: filters.roomQty,
+      adults: filters.adults,
+      filtersKey: filtersKey,
+    );
+
+    // Return cached page for this exact sort/filter/page if already fetched,
+    // so switching back to a previously used sort or scrolling cached pages
+    // costs zero API calls.
+    final JsonCacheEntry? existingSortCache =
+        await _cacheDataSource.read(cacheKey);
+    if (existingSortCache?.payload is Map<String, dynamic>) {
+      final List<StayListing> rawCached = _parseHotelsResponse(
+        existingSortCache!.payload as Map<String, dynamic>,
+        destination: destination,
+        requestedNights: requestedNights,
+        category: category,
+      );
+      final List<StayListing> cachedItems = sortById == 'price_desc'
+          ? applyLocalSort(rawCached, 'price_desc')
+          : rawCached;
+      final int reportedTotal = _extractTotalResultsCount(
+            existingSortCache.payload as Map<String, dynamic>,
+          ) ??
+          cachedItems.length;
+      final bool hasMore = cachedItems.isNotEmpty &&
+          (reportedTotal > safePage * cachedItems.length ||
+              cachedItems.length >= 20);
+      return ExploreSearchResultPage(
+        items: cachedItems,
+        totalCount: reportedTotal,
+        pageNumber: safePage,
+        hasMore: hasMore,
+        isFromCache: true,
+        cachedAt: existingSortCache.savedAt,
+      );
+    }
+
+    final String? apiSortBy = sortById == 'price_desc' ? null : sortById;
+    final Map<String, dynamic> body = await _remoteDataSource.searchHotels(
+      destId: destination.destId,
+      searchType: destination.searchType,
+      arrivalDate: arrivalDate,
+      departureDate: departureDate,
+      sortBy: apiSortBy,
+      categoriesFilter: categoriesFilter,
+      priceMin: filters.minPrice,
+      priceMax: filters.maxPrice,
+      pageNumber: safePage,
+      adults: filters.adults,
+      roomQty: filters.roomQty,
+    );
+
+    final DateTime savedAt = await _cacheDataSource.write(cacheKey, body);
+    final List<StayListing> rawItems = _parseHotelsResponse(
+      body,
+      destination: destination,
+      requestedNights: requestedNights,
+      category: category,
+    );
+    final List<StayListing> items = sortById == 'price_desc'
+        ? applyLocalSort(rawItems, 'price_desc')
+        : rawItems;
+    final int reportedTotal = _extractTotalResultsCount(body) ?? items.length;
+    final bool hasMore = items.isNotEmpty &&
+        (reportedTotal > safePage * items.length || items.length >= 20);
+
+    return ExploreSearchResultPage(
+      items: items,
+      totalCount: reportedTotal,
+      pageNumber: safePage,
+      hasMore: hasMore,
+      isFromCache: false,
+      cachedAt: savedAt,
+    );
+  }
+
+  static List<StayListing> _applyLocalSearchFilters(
+    List<StayListing> items, {
+    required StayCategory category,
+    required ExploreSearchFilters filters,
+  }) {
+    return items.where((StayListing stay) {
+      if (category != StayCategory.all &&
+          !_matchesCategoryLocally(stay, category)) {
+        return false;
+      }
+      if (filters.minPrice != null && stay.totalPrice < filters.minPrice!) {
+        return false;
+      }
+      if (filters.maxPrice != null && stay.totalPrice > filters.maxPrice!) {
+        return false;
+      }
+      return true;
+    }).toList(growable: false);
+  }
+
+  static bool _matchesCategoryLocally(StayListing stay, StayCategory category) {
+    if (stay.category == category) return true;
+    final String text =
+        '${stay.name} ${stay.accessibilityLabel ?? ''}'.toLowerCase();
+    return switch (category) {
+      StayCategory.all => true,
+      StayCategory.hotels => text.contains('hotel') || stay.propertyClass >= 3,
+      StayCategory.villas => text.contains('villa'),
+      StayCategory.apartments =>
+        text.contains('apartment') || text.contains('suite'),
+      StayCategory.resorts => text.contains('resort'),
+      StayCategory.holidayHomes => text.contains('home') ||
+          text.contains('house') ||
+          text.contains('cottage'),
+    };
+  }
+
+  /// Sorts [items] locally for Explore sections and single-page search results.
+  static List<StayListing> applyLocalSort(
+    List<StayListing> items,
+    String? sortById,
+  ) =>
+      sortStaysLocally(items, sortById);
+
+  static int? _extractTotalResultsCount(Map<String, dynamic> body) {
+    final Object? data = body['data'];
+    if (data is! Map<String, dynamic>) return null;
+    final Object? meta = data['meta'];
+    if (meta is List<dynamic>) {
+      for (final Object? entry in meta) {
+        if (entry is Map<String, dynamic>) {
+          final Object? title = entry['title'];
+          if (title is String) {
+            final RegExpMatch? match = RegExp(r'(\d+)').firstMatch(title);
+            if (match != null) {
+              return int.tryParse(match.group(1)!);
+            }
+          }
+        }
+      }
+    }
+    return null;
   }
 
   @override

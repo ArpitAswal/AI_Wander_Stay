@@ -28,6 +28,7 @@ import 'package:wanderstay/features/explore/data/datasources/explore_cache_datas
 import 'package:wanderstay/features/explore/data/repositories/explore_repository_impl.dart';
 import 'package:wanderstay/features/explore/domain/repositories/explore_repository.dart';
 import 'package:wanderstay/features/explore/presentation/bloc/explore_bloc.dart';
+import 'package:wanderstay/features/explore/presentation/bloc/explore_search_bloc.dart';
 import 'package:wanderstay/features/onboarding/data/repositories/onboarding_repository_impl.dart';
 import 'package:wanderstay/features/onboarding/domain/repositories/onboarding_repository.dart';
 import 'package:wanderstay/features/onboarding/presentation/viewmodels/onboarding_cubit.dart';
@@ -317,6 +318,16 @@ abstract final class Injection {
         () => ExploreBloc(
           exploreRepository: getIt<ExploreRepository>(),
           locationService: getIt<LocationService>(),
+        ),
+      );
+    }
+
+    if (!getIt.isRegistered<ExploreSearchBloc>()) {
+      getIt.registerFactory<ExploreSearchBloc>(
+        () => ExploreSearchBloc(
+          exploreRepository: getIt<ExploreRepository>(),
+          locationService: getIt<LocationService>(),
+          preferencesService: getIt<PreferencesService>(),
         ),
       );
     }

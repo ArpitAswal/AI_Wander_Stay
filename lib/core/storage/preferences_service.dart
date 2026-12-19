@@ -16,6 +16,7 @@ class PreferencesService {
   static const String _themeModeKey = 'settings.theme_mode';
   static const String _localeKey = 'settings.locale';
   static const String _currencyCodeKey = 'settings.currency';
+  static const String _recentSearchesKey = 'explore.recent_searches';
 
   final SharedPreferences _preferences;
 
@@ -140,5 +141,19 @@ class PreferencesService {
       return _preferences.remove(_currencyCodeKey);
     }
     return _preferences.setString(_currencyCodeKey, code!);
+  }
+
+  /// Synchronously reads serialized recent destination JSON strings.
+  List<String> get recentSearches {
+    try {
+      return _preferences.getStringList(_recentSearchesKey) ?? const <String>[];
+    } catch (_) {
+      return const <String>[];
+    }
+  }
+
+  /// Persists serialized recent destination JSON strings locally.
+  Future<bool> setRecentSearches(List<String> entries) {
+    return _preferences.setStringList(_recentSearchesKey, entries);
   }
 }

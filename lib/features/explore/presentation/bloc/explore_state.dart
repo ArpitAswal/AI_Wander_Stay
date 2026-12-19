@@ -79,6 +79,7 @@ final class ExploreState extends Equatable {
     this.isFetchingOverlay = false,
     this.locationPromptOutcome,
     this.locationPromptSequence = 0,
+    this.rateLimitRetryAfterSeconds,
   });
 
   /// Default categories shown before `getFilter` completes.
@@ -139,6 +140,9 @@ final class ExploreState extends Equatable {
   /// Monotonic counter ensuring repeated taps surface toast guidance reliably.
   final int locationPromptSequence;
 
+  /// Seconds from `Retry-After` header when a 429 rate-limit error occurs.
+  final int? rateLimitRetryAfterSeconds;
+
   /// Number of nights between [arrivalDate] and [departureDate].
   int get nights => departureDate.difference(arrivalDate).inDays.clamp(1, 365);
 
@@ -179,6 +183,8 @@ final class ExploreState extends Equatable {
     LocationPermissionOutcome? locationPromptOutcome,
     int? locationPromptSequence,
     bool clearLocationPrompt = false,
+    int? rateLimitRetryAfterSeconds,
+    bool clearRateLimitRetryAfter = false,
   }) {
     return ExploreState(
       arrivalDate: arrivalDate ?? this.arrivalDate,
@@ -199,6 +205,9 @@ final class ExploreState extends Equatable {
           : (locationPromptOutcome ?? this.locationPromptOutcome),
       locationPromptSequence:
           locationPromptSequence ?? this.locationPromptSequence,
+      rateLimitRetryAfterSeconds: clearRateLimitRetryAfter
+          ? null
+          : (rateLimitRetryAfterSeconds ?? this.rateLimitRetryAfterSeconds),
     );
   }
 
@@ -219,5 +228,6 @@ final class ExploreState extends Equatable {
         isFetchingOverlay,
         locationPromptOutcome,
         locationPromptSequence,
+        rateLimitRetryAfterSeconds,
       ];
 }

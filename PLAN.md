@@ -55,18 +55,23 @@
 - [ ] Android Google Console SHA-1/SHA-256 fingerprint registration + refreshed `google-services.json` (`client_type: 1`), Firestore Console `users/{uid}` rules update, and live device verification
 - [-] Sign in with Apple (intentionally deferred until an Apple Developer account is available; mandatory on iOS App Store if Google is offered)
 
-## Phase 4: Explore Home (Booking.com RapidAPI + Local JSON Cache)
+## Phase 4: Explore Home (Booking.com RapidAPI + Local JSON Cache) ✅
 ### 4.1 Listings data, networking & location
 - [x] `DioClient` with RapidAPI key injector (`--dart-define=RAPIDAPI_KEY`), header-masking logging, GET retry, and `ApiException` mapping
-- [x] `JsonCacheService` (`path_provider` private cache dir) & `ExploreCacheDataSource` with `useCache` toggle per request
+- [x] `JsonCacheService` (`path_provider` private cache dir) & `ExploreCacheDataSource` with `AppConstants.useExploreCache` toggle and `rapidAPIJson/` seed fallback
 - [x] `GeolocatorLocationService` handling OS location permissions cleanly with `ApiConfig.defaultCountry` (`India`) & `ApiConfig.defaultCity` (`Mumbai`) fallback
-- [x] Entities & DTOs (`DestinationItem`, `StayListing`, `ExploreFilterCategory`, `DestinationDto`, `HotelListingDto`, `FilterCategoryMapper`) with `0–10` -> `0–5 ★` review mapping and `grossPrice / nights` calculation
-- [x] `BookingRemoteDataSource` + factory-registered `ExploreRepository` (`searchDestination`, `getFilter`, `searchHotels`)
+- [x] Entities & DTOs (`DestinationItem`, `StayListing`, `ExploreFilterCategory`, `DestinationDto`, `HotelListingDto`, `FilterCategoryMapper`) with `0–10` -> `0–5 ★` review mapping, review counts, and `grossPrice / nights` calculation
+- [x] `BookingRemoteDataSource` + factory-registered `ExploreRepository` (`searchDestination` with strict country filtering, `getFilter`, `getSortBy`, `searchHotels` with single-fetch local sorting for Explore sections)
 ### 4.2 Saved hearts
 - [x] SQLite `saved_stays` table (`LocalDbConstants` v2), `LocalSavedStaysDao`, factory-registered `SavedStaysRepository`, and app-wide singleton `SavedStaysCubit`
 ### 4.3 Explore home UI & tests
-- [x] Event-driven `ExploreBloc` + localized greeting, pinned `Where to?` search pill (capped `640dp`), M3 calendar `showDateRangePicker`, OS location chip, and API `ht_id` filter chips
-- [x] Destination carousel, stay carousels, adaptive 2-column (`Medium`) / 3-column (`Expanded+`) Featured grid
+- [x] Event-driven `ExploreBloc` + localized greeting, pinned `Where to?` search pill (capped `640dp`) + pinned `ht_id` filter chips, M3 calendar `showDateRangePicker`, OS location chip, and `RefreshIndicator` cache bypass
+- [x] Destination carousel, stay carousels, adaptive 2-column (`Medium`) / 3-column (`Expanded+`) Featured grid, locale/settings-aware currency formatting, image loading/error placeholders, and 48dp accessible heart & map-pin targets
 - [x] Skeletons, per-section retry tiles, `"Showing saved results"` JSON cache provenance indicator, and guest login CTA card
-- [x] Stub routes pushed above shell (`/explore/search`, `/explore/listing/:id`)
+- [x] Stub route pushed above shell for `/explore/listing/:id` (and full `/explore/search` route)
 - [x] English & Hindi localizations + 1.3x font-scale widget tests (`ExploreBloc`, `SavedStaysCubit`, `ExploreScreen`, `ExploreRepository`, `SavedStaysRepository`, `DioClient`, `LocationService`, `JsonCacheService`)
+### 4.4 Search Screen (`/explore/search`) & Filter Sheet (Added)
+- [x] `ExploreSearchBloc`, `ExploreSearchScreen` (shared-element/slide-up transition, adaptive 1/2/3-column results, pagination footer, cause-specific empty states, 5-item shimmer)
+- [x] `getSortBy` & `getFilter` integration (`Recommended`, `Popularity`, `Rating High/Low`, `Price Low/High`) + `ExploreSearchFilterSheet` (Dates picker, Rooms `1–8`, Adults `1–16`, Budget `RangeSlider`)
+- [x] `ExploreSearchSuggestionsOverlay` (last 5 distinct recent searches shown on typing, dismissed on clear/submit)
+- [x] `ExploreSearchBloc` & `ExploreSearchScreen` unit/widget tests (`explore_search_bloc_test.dart`, `explore_search_screen_test.dart`)

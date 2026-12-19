@@ -479,7 +479,7 @@
       }
     }
   },
-  "exploreReviewsCount": "({count})",
+  "exploreReviewsCount": "{count, plural, =1{(1 review)} other{({count} reviews)}}",
   "@exploreReviewsCount": {
     "description": "Compact review volume displayed next to 5-star score",
     "placeholders": {
@@ -548,6 +548,15 @@
   "exploreErrorRateLimited": "API request quota reached. Wait a moment and retry.",
   "@exploreErrorRateLimited": {
     "description": "Explore section error message on HTTP 429 rate limit"
+  },
+  "exploreErrorRateLimitedWithRetry": "API request quota reached. Try again in {seconds} seconds.",
+  "@exploreErrorRateLimitedWithRetry": {
+    "description": "Explore section error message on HTTP 429 rate limit with Retry-After seconds",
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
   },
   "exploreErrorMissingApiKey": "RapidAPI key is not configured for this build.",
   "@exploreErrorMissingApiKey": {
@@ -632,5 +641,185 @@
   "exploreEmptyCategoryStays": "No stays available in this category right now.",
   "@exploreEmptyCategoryStays": {
     "description": "Empty-state text for the chip-filtered stays section when unavailable or rate-limited"
+  },
+  "searchDestinationHint": "Where to? City, area, or stay",
+  "@searchDestinationHint": {
+    "description": "Placeholder text inside the Search destination input"
+  },
+  "searchClearTooltip": "Clear destination",
+  "@searchClearTooltip": {
+    "description": "Tooltip for clearing the search destination field"
+  },
+  "searchRecentTitle": "Recent searches",
+  "@searchRecentTitle": {
+    "description": "Heading for recent search suggestions overlay"
+  },
+  "searchSuggestionsTitle": "Matching places",
+  "@searchSuggestionsTitle": {
+    "description": "Heading for live destination autocomplete overlay"
+  },
+  "searchAvailableCount": "{count} stays available",
+  "@searchAvailableCount": {
+    "description": "Result count shown in the Search toolbar",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "20"
+      }
+    }
+  },
+  "searchFilterTooltip": "Filters",
+  "@searchFilterTooltip": {
+    "description": "Tooltip for the Filter icon button"
+  },
+  "searchSortDefault": "Recommended",
+  "@searchSortDefault": {
+    "description": "Default sort dropdown label"
+  },
+  "searchFilterSheetTitle": "Filter stays",
+  "@searchFilterSheetTitle": {
+    "description": "Heading for the Search filter bottom sheet"
+  },
+  "searchFilterRoomsLabel": "Rooms",
+  "@searchFilterRoomsLabel": {
+    "description": "Room quantity stepper label inside filter sheet"
+  },
+  "searchFilterRoomsCount": "{count, plural, =1{1 room} other{{count} rooms}}",
+  "@searchFilterRoomsCount": {
+    "description": "Room count label",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "1"
+      }
+    }
+  },
+  "searchFilterAdultsLabel": "Adults",
+  "@searchFilterAdultsLabel": {
+    "description": "Adults quantity stepper label inside filter sheet"
+  },
+  "searchFilterAdultsCount": "{count, plural, =1{1 adult} other{{count} adults}}",
+  "@searchFilterAdultsCount": {
+    "description": "Adult count label",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "1"
+      }
+    }
+  },
+  "searchFilterDatesLabel": "Dates",
+  "@searchFilterDatesLabel": {
+    "description": "Arrival and departure date picker label inside filter sheet"
+  },
+  "searchFilterPriceLabel": "Budget range",
+  "@searchFilterPriceLabel": {
+    "description": "Price range slider label inside filter sheet"
+  },
+  "searchFilterRatingLabel": "Guest review score",
+  "@searchFilterRatingLabel": {
+    "description": "Guest review rating filter label"
+  },
+  "searchFilterPopularLabel": "Popular filters",
+  "@searchFilterPopularLabel": {
+    "description": "Popular filters section label"
+  },
+  "searchFilterReset": "Reset",
+  "@searchFilterReset": {
+    "description": "Button to reset active search filters"
+  },
+  "searchFilterApply": "Apply filters",
+  "@searchFilterApply": {
+    "description": "Button to apply active search filters"
+  },
+  "searchEndOfResults": "You have reached the end of the results",
+  "@searchEndOfResults": {
+    "description": "Footer shown after all search result pages are loaded"
+  },
+  "searchEmptyFiltered": "No stays match your selected filters. Try adjusting price, category, or dates.",
+  "@searchEmptyFiltered": {
+    "description": "Empty-state message when filters exclude all stays"
+  },
+  "searchEmptyDefault": "No stays found for this destination and dates.",
+  "@searchEmptyDefault": {
+    "description": "Empty-state message when destination search returns zero stays"
+  },
+  "searchResetFiltersAction": "Reset filters",
+  "@searchResetFiltersAction": {
+    "description": "CTA button in empty filtered state"
+  },
+  "searchShowOnMap": "Show on map",
+  "@searchShowOnMap": {
+    "description": "Semantic label and tooltip for map pin button"
+  },
+  "searchEmptyCategory": "No {category} in {city}",
+  "@searchEmptyCategory": {
+    "description": "Empty state when selected category has no stays in the destination",
+    "placeholders": {
+      "category": {
+        "type": "String",
+        "example": "Villas"
+      },
+      "city": {
+        "type": "String",
+        "example": "Indianapolis"
+      }
+    }
+  },
+  "searchShowAllCategories": "Show all categories",
+  "@searchShowAllCategories": {
+    "description": "Primary action resetting category filter to All"
+  },
+  "searchEmptyRatingAndPrice": "No stays with {rating} under {price}",
+  "@searchEmptyRatingAndPrice": {
+    "description": "Empty state when both rating and max price filters exclude all stays",
+    "placeholders": {
+      "rating": {
+        "type": "String",
+        "example": "8+"
+      },
+      "price": {
+        "type": "String",
+        "example": "₹4,000"
+      }
+    }
+  },
+  "searchEmptyRatingOnly": "No stays with {rating}",
+  "@searchEmptyRatingOnly": {
+    "description": "Empty state when rating filter excludes all stays",
+    "placeholders": {
+      "rating": {
+        "type": "String",
+        "example": "8+"
+      }
+    }
+  },
+  "searchEmptyPriceOnly": "No stays under {price}",
+  "@searchEmptyPriceOnly": {
+    "description": "Empty state when max price filter excludes all stays",
+    "placeholders": {
+      "price": {
+        "type": "String",
+        "example": "₹4,000"
+      }
+    }
+  },
+  "searchClearRatingAndPrice": "Clear rating and price",
+  "@searchClearRatingAndPrice": {
+    "description": "Primary action clearing rating and price filters"
+  },
+  "searchEmptyDestination": "No stays in {city} yet",
+  "@searchEmptyDestination": {
+    "description": "Empty state when destination has zero stays",
+    "placeholders": {
+      "city": {
+        "type": "String",
+        "example": "Indianapolis"
+      }
+    }
+  },
+  "searchChooseAnotherDestination": "Choose another destination",
+  "@searchChooseAnotherDestination": {
+    "description": "Primary action focusing destination input when destination has no stays"
   }
 }

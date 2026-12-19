@@ -89,7 +89,7 @@ class StayListingCard extends StatelessWidget {
     'AED': 3.67,
   };
 
-  String? _readSettingsCurrency(BuildContext context) {
+  static String? _readSettingsCurrency(BuildContext context) {
     try {
       return context.select<AppSettingsCubit, String?>(
         (AppSettingsCubit c) => c.state.currencyCode,
@@ -99,7 +99,10 @@ class StayListingCard extends StatelessWidget {
     }
   }
 
-  String _resolveCurrencyCode(BuildContext context) {
+  static String _resolveCurrencyCode(
+    BuildContext context,
+    StayListing listing,
+  ) {
     final String? override = _readSettingsCurrency(context);
     if (override != null && override.isNotEmpty) {
       return override;
@@ -112,11 +115,10 @@ class StayListingCard extends StatelessWidget {
     if (isIndianLocale) {
       return 'INR';
     }
-    final String raw = listing.currencyCode.trim().toUpperCase();
-    return raw.isEmpty ? 'USD' : raw;
+    return 'USD';
   }
 
-  double _convertPrice(double amount, String fromCode, String toCode) {
+  static double _convertPrice(double amount, String fromCode, String toCode) {
     if (fromCode == toCode) return amount;
     final double? fromRate = _usdRates[fromCode];
     final double? toRate = _usdRates[toCode];
@@ -124,12 +126,14 @@ class StayListingCard extends StatelessWidget {
     return (amount / fromRate) * toRate;
   }
 
-  String _formatNightlyPrice(BuildContext context) {
+  /// Formats [listing.nightlyPrice] using the active `AppSettingsCubit`
+  /// currency override (or Indian `INR` fallback) and locale grouping.
+  static String formatNightlyPrice(BuildContext context, StayListing listing) {
     final Locale appLocale = Localizations.localeOf(context);
     final String sourceCode = listing.currencyCode.trim().isEmpty
         ? 'USD'
         : listing.currencyCode.trim().toUpperCase();
-    final String targetCode = _resolveCurrencyCode(context);
+    final String targetCode = _resolveCurrencyCode(context, listing);
     final double displayAmount =
         _convertPrice(listing.nightlyPrice, sourceCode, targetCode);
     final String formatLocale = targetCode == 'INR'
@@ -220,7 +224,8 @@ class StayListingCard extends StatelessWidget {
                                 isSaved
                                     ? Icons.favorite_rounded
                                     : Icons.favorite_border_rounded,
-                                color: isSaved ? scheme.error : scheme.onSurface,
+                                color:
+                                    isSaved ? scheme.error : scheme.onSurface,
                                 size: 19,
                               ),
                             ),
@@ -248,28 +253,69 @@ class StayListingCard extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(height: AppConstants.cardGapSmall),
+                      Text(
+                        listing.locationLabel,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: textTheme.bodySmall?.copyWith(
+                          color: scheme.onSurfaceVariant,
+                          height: _lineHeightForLocale(context),
+                        ),
+                      ),
+                      const SizedBox(height: AppConstants.cardGapMedium),
                       Stack(
                         clipBehavior: Clip.none,
                         alignment: AlignmentDirectional.centerStart,
                         children: <Widget>[
-                          SizedBox(
-                            width: double.infinity,
-                            child: Padding(
-                              padding: EdgeInsetsDirectional.only(
-                                end: (listing.latitude != null &&
-                                        listing.longitude != null)
-                                    ? 36
-                                    : 0,
-                              ),
-                              child: Text(
-                                listing.locationLabel,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: textTheme.bodySmall?.copyWith(
-                                  color: scheme.onSurfaceVariant,
-                                  height: _lineHeightForLocale(context),
+                          Padding(
+                            padding: EdgeInsetsDirectional.only(
+                              end: (listing.latitude != null &&
+                                      listing.longitude != null)
+                                  ? 36
+                                  : 0,
+                            ),
+                            child: Row(
+                              children: <Widget>[
+                                Icon(
+                                  Icons.star_rounded,
+                                  size: 16,
+                                  color: scheme.tertiary,
                                 ),
-                              ),
+                                const SizedBox(width: 4),
+                                if (listing.hasRating) ...<Widget>[
+                                  Text(
+                                    listing.ratingOutOfFive.toStringAsFixed(1),
+                                    style: textTheme.labelLarge?.copyWith(
+                                      fontWeight: FontWeight.w700,
+                                      height: _lineHeightForLocale(context),
+                                    ),
+                                  ),
+                                  if (listing.reviewCount > 0) ...<Widget>[
+                                    const SizedBox(width: 4),
+                                    Flexible(
+                                      child: Text(
+                                        l10n.exploreReviewsCount(
+                                          listing.reviewCount,
+                                        ),
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: textTheme.bodySmall?.copyWith(
+                                          color: scheme.onSurfaceVariant,
+                                          height: _lineHeightForLocale(context),
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ] else
+                                  Text(
+                                    l10n.exploreRatingNew,
+                                    style: textTheme.labelMedium?.copyWith(
+                                      color: scheme.tertiary,
+                                      fontWeight: FontWeight.w700,
+                                      height: _lineHeightForLocale(context),
+                                    ),
+                                  ),
+                              ],
                             ),
                           ),
                           if (listing.latitude != null &&
@@ -278,9 +324,9 @@ class StayListingCard extends StatelessWidget {
                               end: -12,
                               child: Semantics(
                                 button: true,
-                                label: 'Show on map',
+                                label: l10n.searchShowOnMap,
                                 child: Tooltip(
-                                  message: 'Show on map',
+                                  message: l10n.searchShowOnMap,
                                   child: InkResponse(
                                     onTap: onLocationTap ?? () {},
                                     radius: 24,
@@ -302,53 +348,9 @@ class StayListingCard extends StatelessWidget {
                         ],
                       ),
                       const SizedBox(height: AppConstants.cardGapMedium),
-                      Row(
-                        children: <Widget>[
-                          Icon(
-                            Icons.star_rounded,
-                            size: 16,
-                            color: scheme.tertiary,
-                          ),
-                          const SizedBox(width: 4),
-                          if (listing.hasRating) ...<Widget>[
-                            Text(
-                              listing.ratingOutOfFive.toStringAsFixed(1),
-                              style: textTheme.labelLarge?.copyWith(
-                                fontWeight: FontWeight.w700,
-                                height: _lineHeightForLocale(context),
-                              ),
-                            ),
-                            if (listing.reviewCount > 0) ...<Widget>[
-                              const SizedBox(width: 4),
-                              Flexible(
-                                child: Text(
-                                  l10n.exploreReviewsCount(
-                                    listing.reviewCount,
-                                  ),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: textTheme.bodySmall?.copyWith(
-                                    color: scheme.onSurfaceVariant,
-                                    height: _lineHeightForLocale(context),
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ] else
-                            Text(
-                              l10n.exploreRatingNew,
-                              style: textTheme.labelMedium?.copyWith(
-                                color: scheme.tertiary,
-                                fontWeight: FontWeight.w700,
-                                height: _lineHeightForLocale(context),
-                              ),
-                            ),
-                        ],
-                      ),
-                      const SizedBox(height: AppConstants.cardGapMedium),
                       Text(
                         l10n.explorePricePerNight(
-                          _formatNightlyPrice(context),
+                          formatNightlyPrice(context, listing),
                         ),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,

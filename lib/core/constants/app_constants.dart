@@ -199,6 +199,27 @@ abstract final class AppConstants {
   /// Fixed cover photo height (`140.0`) for stay listing cards.
   static const double stayCardPhotoHeight = 140.0;
 
+  /// Shared Hero tag animating Explore's search pill into `ExploreSearchScreen`.
+  static const String exploreSearchHeroTag = 'explore_search_pill_hero';
+
+  /// Autocomplete debounce duration in milliseconds (`400`) for destination search.
+  static const int searchDebounceMs = 400;
+
+  /// Number of stays revealed per local pagination slice (`10`).
+  static const int searchPageSize = 10;
+
+  /// Maximum persisted recent search destinations (`5`).
+  static const int maxRecentSearches = 5;
+
+  /// Maximum width (`560.0`) for centered modal filter bottom sheets on tablets.
+  static const double filterSheetMaxWidth = 560.0;
+
+  /// Maximum content width (`1080.0`) for multi-column search results on larger screens.
+  static const double searchMaxContentWidth = 1080.0;
+
+  /// Left thumbnail width (`120.0`) for horizontal single-column search cards.
+  static const double searchResultImageWidth = 120.0;
+
   /// Minimum accessible tap target (`48.0`) enforced on interactive controls.
   static const double minTapTargetSize = 48.0;
 

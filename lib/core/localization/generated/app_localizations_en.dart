@@ -646,7 +646,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String exploreReviewsCount(int count) {
-    return '($count)';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '($count reviews)',
+      one: '(1 review)',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -693,6 +699,11 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get exploreErrorRateLimited =>
       'API request quota reached. Wait a moment and retry.';
+
+  @override
+  String exploreErrorRateLimitedWithRetry(int seconds) {
+    return 'API request quota reached. Try again in $seconds seconds.';
+  }
 
   @override
   String get exploreErrorMissingApiKey =>
@@ -759,4 +770,127 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get exploreEmptyCategoryStays =>
       'No stays available in this category right now.';
+
+  @override
+  String get searchDestinationHint => 'Where to? City, area, or stay';
+
+  @override
+  String get searchClearTooltip => 'Clear destination';
+
+  @override
+  String get searchRecentTitle => 'Recent searches';
+
+  @override
+  String get searchSuggestionsTitle => 'Matching places';
+
+  @override
+  String searchAvailableCount(int count) {
+    return '$count stays available';
+  }
+
+  @override
+  String get searchFilterTooltip => 'Filters';
+
+  @override
+  String get searchSortDefault => 'Recommended';
+
+  @override
+  String get searchFilterSheetTitle => 'Filter stays';
+
+  @override
+  String get searchFilterRoomsLabel => 'Rooms';
+
+  @override
+  String searchFilterRoomsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count rooms',
+      one: '1 room',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get searchFilterAdultsLabel => 'Adults';
+
+  @override
+  String searchFilterAdultsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count adults',
+      one: '1 adult',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get searchFilterDatesLabel => 'Dates';
+
+  @override
+  String get searchFilterPriceLabel => 'Budget range';
+
+  @override
+  String get searchFilterRatingLabel => 'Guest review score';
+
+  @override
+  String get searchFilterPopularLabel => 'Popular filters';
+
+  @override
+  String get searchFilterReset => 'Reset';
+
+  @override
+  String get searchFilterApply => 'Apply filters';
+
+  @override
+  String get searchEndOfResults => 'You have reached the end of the results';
+
+  @override
+  String get searchEmptyFiltered =>
+      'No stays match your selected filters. Try adjusting price, category, or dates.';
+
+  @override
+  String get searchEmptyDefault =>
+      'No stays found for this destination and dates.';
+
+  @override
+  String get searchResetFiltersAction => 'Reset filters';
+
+  @override
+  String get searchShowOnMap => 'Show on map';
+
+  @override
+  String searchEmptyCategory(String category, String city) {
+    return 'No $category in $city';
+  }
+
+  @override
+  String get searchShowAllCategories => 'Show all categories';
+
+  @override
+  String searchEmptyRatingAndPrice(String rating, String price) {
+    return 'No stays with $rating under $price';
+  }
+
+  @override
+  String searchEmptyRatingOnly(String rating) {
+    return 'No stays with $rating';
+  }
+
+  @override
+  String searchEmptyPriceOnly(String price) {
+    return 'No stays under $price';
+  }
+
+  @override
+  String get searchClearRatingAndPrice => 'Clear rating and price';
+
+  @override
+  String searchEmptyDestination(String city) {
+    return 'No stays in $city yet';
+  }
+
+  @override
+  String get searchChooseAnotherDestination => 'Choose another destination';
 }

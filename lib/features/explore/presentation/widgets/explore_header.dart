@@ -235,46 +235,60 @@ class ExplorePinnedSearchHeaderDelegate extends SliverPersistentHeaderDelegate {
             ),
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: _maxSearchPillWidth),
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(28),
-                child: BackdropFilter(
-                  filter: ImageFilter.blur(
-                    sigmaX: glass.blurSigma / 2,
-                    sigmaY: glass.blurSigma / 2,
-                  ),
-                  child: Material(
-                    color: scheme.surfaceContainerLowest,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(28),
-                      side: BorderSide(color: scheme.outlineVariant),
+              child: Hero(
+                tag: AppConstants.exploreSearchHeroTag,
+                flightShuttleBuilder: (
+                  BuildContext _,
+                  Animation<double> __,
+                  HeroFlightDirection ___,
+                  BuildContext ____,
+                  BuildContext toHeroContext,
+                ) =>
+                    Material(
+                  type: MaterialType.transparency,
+                  child: toHeroContext.widget,
+                ),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(28),
+                  child: BackdropFilter(
+                    filter: ImageFilter.blur(
+                      sigmaX: glass.blurSigma / 2,
+                      sigmaY: glass.blurSigma / 2,
                     ),
-                    child: InkWell(
-                      onTap: onSearchTap,
-                      borderRadius: BorderRadius.circular(28),
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 18,
-                          vertical: 14,
-                        ),
-                        child: Row(
-                          children: <Widget>[
-                            Icon(
-                              Icons.search_rounded,
-                              color: scheme.primary,
-                              size: 22,
-                            ),
-                            const SizedBox(width: 12),
-                            Expanded(
-                              child: Text(
-                                l10n.exploreSearchWhereTo,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: context.textTheme.bodyMedium?.copyWith(
-                                  fontWeight: FontWeight.w600,
+                    child: Material(
+                      color: scheme.surfaceContainerLowest,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(28),
+                        side: BorderSide(color: scheme.outlineVariant),
+                      ),
+                      child: InkWell(
+                        onTap: onSearchTap,
+                        borderRadius: BorderRadius.circular(28),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 18,
+                            vertical: 14,
+                          ),
+                          child: Row(
+                            children: <Widget>[
+                              Icon(
+                                Icons.search_rounded,
+                                color: scheme.primary,
+                                size: 22,
+                              ),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: Text(
+                                  l10n.exploreSearchWhereTo,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: context.textTheme.bodyMedium?.copyWith(
+                                    fontWeight: FontWeight.w600,
+                                  ),
                                 ),
                               ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
                       ),
                     ),

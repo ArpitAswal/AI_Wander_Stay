@@ -1217,7 +1217,7 @@ abstract class AppLocalizations {
   /// Compact review volume displayed next to 5-star score
   ///
   /// In en, this message translates to:
-  /// **'({count})'**
+  /// **'{count, plural, =1{(1 review)} other{({count} reviews)}}'**
   String exploreReviewsCount(int count);
 
   /// Badge text when a listing has zero reviews yet
@@ -1291,6 +1291,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'API request quota reached. Wait a moment and retry.'**
   String get exploreErrorRateLimited;
+
+  /// Explore section error message on HTTP 429 rate limit with Retry-After seconds
+  ///
+  /// In en, this message translates to:
+  /// **'API request quota reached. Try again in {seconds} seconds.'**
+  String exploreErrorRateLimitedWithRetry(int seconds);
 
   /// Explore section error message when RAPIDAPI_KEY is missing
   ///
@@ -1399,6 +1405,192 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No stays available in this category right now.'**
   String get exploreEmptyCategoryStays;
+
+  /// Placeholder text inside the Search destination input
+  ///
+  /// In en, this message translates to:
+  /// **'Where to? City, area, or stay'**
+  String get searchDestinationHint;
+
+  /// Tooltip for clearing the search destination field
+  ///
+  /// In en, this message translates to:
+  /// **'Clear destination'**
+  String get searchClearTooltip;
+
+  /// Heading for recent search suggestions overlay
+  ///
+  /// In en, this message translates to:
+  /// **'Recent searches'**
+  String get searchRecentTitle;
+
+  /// Heading for live destination autocomplete overlay
+  ///
+  /// In en, this message translates to:
+  /// **'Matching places'**
+  String get searchSuggestionsTitle;
+
+  /// Result count shown in the Search toolbar
+  ///
+  /// In en, this message translates to:
+  /// **'{count} stays available'**
+  String searchAvailableCount(int count);
+
+  /// Tooltip for the Filter icon button
+  ///
+  /// In en, this message translates to:
+  /// **'Filters'**
+  String get searchFilterTooltip;
+
+  /// Default sort dropdown label
+  ///
+  /// In en, this message translates to:
+  /// **'Recommended'**
+  String get searchSortDefault;
+
+  /// Heading for the Search filter bottom sheet
+  ///
+  /// In en, this message translates to:
+  /// **'Filter stays'**
+  String get searchFilterSheetTitle;
+
+  /// Room quantity stepper label inside filter sheet
+  ///
+  /// In en, this message translates to:
+  /// **'Rooms'**
+  String get searchFilterRoomsLabel;
+
+  /// Room count label
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 room} other{{count} rooms}}'**
+  String searchFilterRoomsCount(int count);
+
+  /// Adults quantity stepper label inside filter sheet
+  ///
+  /// In en, this message translates to:
+  /// **'Adults'**
+  String get searchFilterAdultsLabel;
+
+  /// Adult count label
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 adult} other{{count} adults}}'**
+  String searchFilterAdultsCount(int count);
+
+  /// Arrival and departure date picker label inside filter sheet
+  ///
+  /// In en, this message translates to:
+  /// **'Dates'**
+  String get searchFilterDatesLabel;
+
+  /// Price range slider label inside filter sheet
+  ///
+  /// In en, this message translates to:
+  /// **'Budget range'**
+  String get searchFilterPriceLabel;
+
+  /// Guest review rating filter label
+  ///
+  /// In en, this message translates to:
+  /// **'Guest review score'**
+  String get searchFilterRatingLabel;
+
+  /// Popular filters section label
+  ///
+  /// In en, this message translates to:
+  /// **'Popular filters'**
+  String get searchFilterPopularLabel;
+
+  /// Button to reset active search filters
+  ///
+  /// In en, this message translates to:
+  /// **'Reset'**
+  String get searchFilterReset;
+
+  /// Button to apply active search filters
+  ///
+  /// In en, this message translates to:
+  /// **'Apply filters'**
+  String get searchFilterApply;
+
+  /// Footer shown after all search result pages are loaded
+  ///
+  /// In en, this message translates to:
+  /// **'You have reached the end of the results'**
+  String get searchEndOfResults;
+
+  /// Empty-state message when filters exclude all stays
+  ///
+  /// In en, this message translates to:
+  /// **'No stays match your selected filters. Try adjusting price, category, or dates.'**
+  String get searchEmptyFiltered;
+
+  /// Empty-state message when destination search returns zero stays
+  ///
+  /// In en, this message translates to:
+  /// **'No stays found for this destination and dates.'**
+  String get searchEmptyDefault;
+
+  /// CTA button in empty filtered state
+  ///
+  /// In en, this message translates to:
+  /// **'Reset filters'**
+  String get searchResetFiltersAction;
+
+  /// Semantic label and tooltip for map pin button
+  ///
+  /// In en, this message translates to:
+  /// **'Show on map'**
+  String get searchShowOnMap;
+
+  /// Empty state when selected category has no stays in the destination
+  ///
+  /// In en, this message translates to:
+  /// **'No {category} in {city}'**
+  String searchEmptyCategory(String category, String city);
+
+  /// Primary action resetting category filter to All
+  ///
+  /// In en, this message translates to:
+  /// **'Show all categories'**
+  String get searchShowAllCategories;
+
+  /// Empty state when both rating and max price filters exclude all stays
+  ///
+  /// In en, this message translates to:
+  /// **'No stays with {rating} under {price}'**
+  String searchEmptyRatingAndPrice(String rating, String price);
+
+  /// Empty state when rating filter excludes all stays
+  ///
+  /// In en, this message translates to:
+  /// **'No stays with {rating}'**
+  String searchEmptyRatingOnly(String rating);
+
+  /// Empty state when max price filter excludes all stays
+  ///
+  /// In en, this message translates to:
+  /// **'No stays under {price}'**
+  String searchEmptyPriceOnly(String price);
+
+  /// Primary action clearing rating and price filters
+  ///
+  /// In en, this message translates to:
+  /// **'Clear rating and price'**
+  String get searchClearRatingAndPrice;
+
+  /// Empty state when destination has zero stays
+  ///
+  /// In en, this message translates to:
+  /// **'No stays in {city} yet'**
+  String searchEmptyDestination(String city);
+
+  /// Primary action focusing destination input when destination has no stays
+  ///
+  /// In en, this message translates to:
+  /// **'Choose another destination'**
+  String get searchChooseAnotherDestination;
 }
 
 class _AppLocalizationsDelegate

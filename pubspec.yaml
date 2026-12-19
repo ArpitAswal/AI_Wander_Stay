@@ -100,7 +100,6 @@ flutter:
   assets:
     - assets/app_images/
     - assets/legal/
-    - rapidAPIJson/
 
   # Roboto is the initial typeface (CLAUDE.md §9). Files must be placed in assets/fonts/roboto/.
   fonts:

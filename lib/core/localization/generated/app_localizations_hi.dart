@@ -648,7 +648,13 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String exploreReviewsCount(int count) {
-    return '($count)';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '($count समीक्षाएं)',
+      one: '(1 समीक्षा)',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -695,6 +701,11 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get exploreErrorRateLimited =>
       'API अनुरोध सीमा पूरी हो गई है। कुछ क्षण प्रतीक्षा करें और पुनः प्रयास करें।';
+
+  @override
+  String exploreErrorRateLimitedWithRetry(int seconds) {
+    return 'API अनुरोध सीमा पूरी हो गई है। $seconds सेकंड में पुनः प्रयास करें।';
+  }
 
   @override
   String get exploreErrorMissingApiKey =>
@@ -760,4 +771,127 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get exploreEmptyCategoryStays =>
       'इस श्रेणी में अभी कोई आवास उपलब्ध नहीं है।';
+
+  @override
+  String get searchDestinationHint => 'कहाँ जाना है? शहर, क्षेत्र या आवास';
+
+  @override
+  String get searchClearTooltip => 'गंतव्य साफ़ करें';
+
+  @override
+  String get searchRecentTitle => 'हाल की खोजें';
+
+  @override
+  String get searchSuggestionsTitle => 'मिलते-जुलते स्थान';
+
+  @override
+  String searchAvailableCount(int count) {
+    return '$count आवास उपलब्ध';
+  }
+
+  @override
+  String get searchFilterTooltip => 'फ़िल्टर';
+
+  @override
+  String get searchSortDefault => 'अनुशंसित';
+
+  @override
+  String get searchFilterSheetTitle => 'आवास फ़िल्टर करें';
+
+  @override
+  String get searchFilterRoomsLabel => 'कमरे';
+
+  @override
+  String searchFilterRoomsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count कमरे',
+      one: '1 कमरा',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get searchFilterAdultsLabel => 'वयस्क';
+
+  @override
+  String searchFilterAdultsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count वयस्क',
+      one: '1 वयस्क',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get searchFilterDatesLabel => 'तारीखें';
+
+  @override
+  String get searchFilterPriceLabel => 'बजट सीमा';
+
+  @override
+  String get searchFilterRatingLabel => 'अतिथि समीक्षा स्कोर';
+
+  @override
+  String get searchFilterPopularLabel => 'लोकप्रिय फ़िल्टर';
+
+  @override
+  String get searchFilterReset => 'रीसेट करें';
+
+  @override
+  String get searchFilterApply => 'फ़िल्टर लागू करें';
+
+  @override
+  String get searchEndOfResults => 'आप परिणामों के अंत तक पहुँच गए हैं';
+
+  @override
+  String get searchEmptyFiltered =>
+      'आपके चुने गए फ़िल्टर से कोई आवास मेल नहीं खाता। कृपया कीमत, श्रेणी या तारीखें बदलें।';
+
+  @override
+  String get searchEmptyDefault =>
+      'इस गंतव्य और तारीखों के लिए कोई आवास नहीं मिला।';
+
+  @override
+  String get searchResetFiltersAction => 'फ़िल्टर रीसेट करें';
+
+  @override
+  String get searchShowOnMap => 'मानचित्र पर दिखाएं';
+
+  @override
+  String searchEmptyCategory(String category, String city) {
+    return '$city में कोई $category नहीं मिला';
+  }
+
+  @override
+  String get searchShowAllCategories => 'सभी श्रेणियां दिखाएं';
+
+  @override
+  String searchEmptyRatingAndPrice(String rating, String price) {
+    return '$price से कम में $rating वाले कोई आवास नहीं';
+  }
+
+  @override
+  String searchEmptyRatingOnly(String rating) {
+    return '$rating वाले कोई आवास नहीं';
+  }
+
+  @override
+  String searchEmptyPriceOnly(String price) {
+    return '$price से कम में कोई आवास नहीं';
+  }
+
+  @override
+  String get searchClearRatingAndPrice => 'रेटिंग और कीमत साफ़ करें';
+
+  @override
+  String searchEmptyDestination(String city) {
+    return '$city में अभी कोई आवास नहीं है';
+  }
+
+  @override
+  String get searchChooseAnotherDestination => 'दूसरा गंतव्य चुनें';
 }
