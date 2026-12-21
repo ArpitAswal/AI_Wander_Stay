@@ -109,3 +109,42 @@ final class ExploreDefaultCityTapped extends ExploreEvent {
   /// Creates an [ExploreDefaultCityTapped] event.
   const ExploreDefaultCityTapped();
 }
+
+/// Ensures [section] has loaded data when a section screen or destination grid
+/// opens directly on a cold start or deep link without dispatching redundant
+/// calls when already loaded.
+final class ExploreSectionEnsureLoaded extends ExploreEvent {
+  /// Creates an [ExploreSectionEnsureLoaded] event.
+  const ExploreSectionEnsureLoaded(this.section);
+
+  /// Target Explore section to verify and load once if unpopulated.
+  final ExploreSectionKind section;
+
+  @override
+  List<Object?> get props => <Object?>[section];
+}
+
+/// Requests the next page for a stay [section] when `hasMore` is `true` inside
+/// `/explore/section/:key`.
+final class ExploreSectionLoadMoreRequested extends ExploreEvent {
+  /// Creates an [ExploreSectionLoadMoreRequested] event.
+  const ExploreSectionLoadMoreRequested(this.section);
+
+  /// Target stay section (`featured`, `topRated`, or `categoryStays`).
+  final ExploreSectionKind section;
+
+  @override
+  List<Object?> get props => <Object?>[section];
+}
+
+/// Retries a failed load-more page request for [section] (e.g. after HTTP 429).
+final class ExploreSectionLoadMoreRetried extends ExploreEvent {
+  /// Creates an [ExploreSectionLoadMoreRetried] event.
+  const ExploreSectionLoadMoreRetried(this.section);
+
+  /// Target stay section (`featured`, `topRated`, or `categoryStays`).
+  final ExploreSectionKind section;
+
+  @override
+  List<Object?> get props => <Object?>[section];
+}

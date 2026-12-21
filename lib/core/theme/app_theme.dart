@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:wanderstay/core/constants/app_constants.dart';
 import 'package:wanderstay/core/extensions/app_glass_theme.dart';
 import 'package:wanderstay/core/theme/app_colors.dart';
@@ -32,6 +33,24 @@ abstract final class AppTheme {
         glassTheme: AppGlassTheme.dark,
       );
 
+  /// Returns a high-contrast [SystemUiOverlayStyle] aligned with [brightness]
+  /// so status-bar and navigation-bar icons remain legible across both `AppBar`
+  /// and `AppBar`-free screens on Android and iOS.
+  static SystemUiOverlayStyle systemOverlayStyle(Brightness brightness) {
+    final bool isDark = brightness == Brightness.dark;
+    return SystemUiOverlayStyle(
+      statusBarColor: Colors.transparent,
+      statusBarIconBrightness: isDark ? Brightness.light : Brightness.dark,
+      statusBarBrightness: isDark ? Brightness.dark : Brightness.light,
+      systemNavigationBarColor: isDark
+          ? AppColors.darkColorScheme.surface
+          : AppColors.lightColorScheme.surface,
+      systemNavigationBarIconBrightness:
+          isDark ? Brightness.light : Brightness.dark,
+      systemNavigationBarContrastEnforced: false,
+    );
+  }
+
   /// Builds a unified Material 3 [ThemeData] from the supplied [colorScheme]
   /// and [glassTheme] extension so Light and Dark component styling stay in sync.
   static ThemeData _buildTheme({
@@ -56,6 +75,7 @@ abstract final class AppTheme {
       appBarTheme: AppBarTheme(
         backgroundColor: Colors.transparent,
         foregroundColor: colorScheme.onSurface,
+        systemOverlayStyle: systemOverlayStyle(colorScheme.brightness),
         elevation: AppConstants.zeroElevation,
         scrolledUnderElevation: AppConstants.zeroElevation,
         surfaceTintColor: Colors.transparent,

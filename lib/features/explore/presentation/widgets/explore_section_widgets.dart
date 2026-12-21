@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:wanderstay/core/constants/app_constants.dart';
+import 'package:wanderstay/core/enums/explore_enums.dart';
 import 'package:wanderstay/core/extensions/app_button_extensions.dart';
 import 'package:wanderstay/core/extensions/app_extensions.dart';
 import 'package:wanderstay/core/localization/app_localization.dart';
@@ -189,7 +190,7 @@ class ExploreSectionSkeleton extends StatelessWidget {
         child: GridView.builder(
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
-          itemCount: gridColumns,
+          itemCount: AppConstants.exploreSectionPreviewLimit,
           gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
             crossAxisCount: gridColumns,
             crossAxisSpacing: 16,
@@ -208,11 +209,10 @@ class ExploreSectionSkeleton extends StatelessWidget {
       height: height,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
-        physics: const NeverScrollableScrollPhysics(),
         padding: const EdgeInsets.symmetric(
           horizontal: AppConstants.sectionSpacing,
         ),
-        itemCount: 3,
+        itemCount: AppConstants.exploreSectionPreviewLimit,
         separatorBuilder: (_, __) => const SizedBox(width: 12),
         itemBuilder: (_, __) => SizedBox(
           width: width,
@@ -388,6 +388,142 @@ class ExploreSectionEmptyTile extends StatelessWidget {
               ),
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Material 3 centered full-screen error state used by Search, Section stays,
+/// and Destinations screens with a soft tonal icon anchor, concise copy, and
+/// clear primary/secondary recovery actions.
+class ExploreFullScreenErrorView extends StatelessWidget {
+  /// Creates an [ExploreFullScreenErrorView].
+  const ExploreFullScreenErrorView({
+    required this.errorKey,
+    required this.onRetry,
+    this.retryAfterSeconds,
+    this.secondaryLabel,
+    this.onSecondaryTap,
+    super.key,
+  });
+
+  /// Typed error classification determining the icon, headline, and message.
+  final ExploreErrorKey errorKey;
+
+  /// Primary recovery action (`Retry`).
+  final VoidCallback onRetry;
+
+  /// Optional `Retry-After` seconds for rate-limited responses.
+  final int? retryAfterSeconds;
+
+  /// Optional secondary escape action label (e.g., `"Choose another destination"`).
+  final String? secondaryLabel;
+
+  /// Optional callback paired with [secondaryLabel].
+  final VoidCallback? onSecondaryTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppLocalizations l10n = AppLocalization.of(context);
+    final ColorScheme scheme = context.colorScheme;
+    final TextTheme textTheme = context.textTheme;
+    final bool compact = context.isShortViewport;
+
+    final ({IconData icon, String title, String body}) copy =
+        switch (errorKey) {
+      ExploreErrorKey.noConnection => (
+          icon: Icons.wifi_off_rounded,
+          title: l10n.exploreErrorTitleOffline,
+          body: l10n.exploreErrorBodyOffline,
+        ),
+      ExploreErrorKey.timeout => (
+          icon: Icons.schedule_rounded,
+          title: l10n.exploreErrorTitleTimeout,
+          body: l10n.exploreErrorBodyTimeout,
+        ),
+      ExploreErrorKey.rateLimited => (
+          icon: Icons.hourglass_top_rounded,
+          title: l10n.exploreErrorTitleRateLimited,
+          body: (retryAfterSeconds != null && retryAfterSeconds! > 0)
+              ? l10n.exploreErrorBodyRateLimitedWithRetry(retryAfterSeconds!)
+              : l10n.exploreErrorBodyRateLimited,
+        ),
+      ExploreErrorKey.missingApiKey ||
+      ExploreErrorKey.unauthorized ||
+      ExploreErrorKey.serverError ||
+      ExploreErrorKey.unknown =>
+        (
+          icon: Icons.cloud_off_rounded,
+          title: l10n.exploreErrorTitleGeneric,
+          body: l10n.exploreErrorBodyGeneric,
+        ),
+    };
+
+    return Center(
+      child: SingleChildScrollView(
+        padding: EdgeInsets.symmetric(
+          horizontal: AppConstants.pagePadding,
+          vertical:
+              compact ? AppConstants.sectionSpacing : AppConstants.pagePadding,
+        ),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 380),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              Container(
+                width: compact ? 56 : 72,
+                height: compact ? 56 : 72,
+                decoration: BoxDecoration(
+                  color: scheme.surfaceContainerHigh,
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(
+                  copy.icon,
+                  size: compact ? 28 : 34,
+                  color: scheme.primary,
+                ),
+              ),
+              SizedBox(
+                height: compact
+                    ? AppConstants.itemSpacing * 1.5
+                    : AppConstants.sectionSpacing,
+              ),
+              Text(
+                copy.title,
+                textAlign: TextAlign.center,
+                style: textTheme.titleLarge?.copyWith(
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              const SizedBox(height: AppConstants.itemSpacing),
+              Text(
+                copy.body,
+                textAlign: TextAlign.center,
+                style: textTheme.bodyMedium?.copyWith(
+                  color: scheme.onSurfaceVariant,
+                ),
+              ),
+              SizedBox(
+                height: compact
+                    ? AppConstants.sectionSpacing
+                    : AppConstants.pagePadding,
+              ),
+              context.themedElevatedButton(
+                label: l10n.exploreRetry,
+                icon: const Icon(Icons.refresh_rounded),
+                onPressed: onRetry,
+              ),
+              if (secondaryLabel != null && onSecondaryTap != null) ...<Widget>[
+                const SizedBox(height: AppConstants.itemSpacing),
+                context.themedTextButton(
+                  label: secondaryLabel!,
+                  onPressed: onSecondaryTap,
+                ),
+              ],
+            ],
+          ),
         ),
       ),
     );

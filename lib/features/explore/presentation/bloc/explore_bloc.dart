@@ -6,6 +6,7 @@ import 'package:wanderstay/core/network/api_exception.dart';
 import 'package:wanderstay/core/services/location_service.dart';
 import 'package:wanderstay/features/explore/domain/entities/destination_item.dart';
 import 'package:wanderstay/features/explore/domain/entities/explore_feed_result.dart';
+import 'package:wanderstay/features/explore/domain/entities/explore_search_models.dart';
 import 'package:wanderstay/features/explore/domain/entities/stay_listing.dart';
 import 'package:wanderstay/features/explore/domain/repositories/explore_repository.dart';
 import 'package:wanderstay/features/explore/presentation/bloc/explore_event.dart';
@@ -32,6 +33,9 @@ class ExploreBloc extends Bloc<ExploreEvent, ExploreState> {
     on<ExploreLocationPermissionRequested>(_onLocationPermissionRequested);
     on<ExploreLocationResumeRechecked>(_onLocationResumeRechecked);
     on<ExploreDefaultCityTapped>(_onDefaultCityTapped);
+    on<ExploreSectionEnsureLoaded>(_onSectionEnsureLoaded);
+    on<ExploreSectionLoadMoreRequested>(_onSectionLoadMoreRequested);
+    on<ExploreSectionLoadMoreRetried>(_onSectionLoadMoreRetried);
   }
 
   final ExploreRepository _exploreRepository;
@@ -79,20 +83,8 @@ class ExploreBloc extends Bloc<ExploreEvent, ExploreState> {
     final ResolvedLocation location =
         await _locationService.resolveCityAndCountry();
     if (emit.isDone) return;
-    if (location.outcome == LocationPermissionOutcome.serviceDisabled) {
-      final bool opened = await _locationService.openLocationSettings();
-      if (emit.isDone) return;
-      _awaitingSettingsReturn = opened;
-      if (opened) {
-        emit(
-          state.copyWith(
-            isResolvingLocation: false,
-            resolvedLocation: location,
-          ),
-        );
-        return;
-      }
-    }
+    // Never redirect out to OS Settings on app startup; always continue loading
+    // Explore with the resolved city or India/Mumbai default fallback.
     emit(state.copyWith(resolvedLocation: location));
 
     DestinationItem? primaryDestination;
@@ -220,6 +212,30 @@ class ExploreBloc extends Bloc<ExploreEvent, ExploreState> {
   ) async {
     if (event.category == state.selectedCategory) return;
 
+    if (state.baseStayPool.isNotEmpty) {
+      // Filter the already-fetched stay pool locally across all 3 sections
+      // with zero extra RapidAPI calls.
+      emit(
+        _applyCuratedSections(
+          state.copyWith(selectedCategory: event.category),
+          basePool: state.baseStayPool,
+          category: event.category,
+          isFromCache: state.baseIsFromCache,
+          cachedAt: state.baseCachedAt,
+          baseTotalCount: state.baseTotalCount,
+          basePageNumber: 1,
+          baseHasMore: state.baseHasMore,
+        ),
+      );
+      return;
+    }
+
+    final DestinationItem? dest = state.activeDestination;
+    if (dest == null) {
+      emit(state.copyWith(selectedCategory: event.category));
+      return;
+    }
+
     final bool preserveContent = state.hasLoadedContent;
     final bool showOverlay = _shouldShowFetchingOverlay;
     emit(
@@ -228,14 +244,6 @@ class ExploreBloc extends Bloc<ExploreEvent, ExploreState> {
         isFetchingOverlay: showOverlay,
       ),
     );
-
-    final DestinationItem? dest = state.activeDestination;
-    if (dest == null) {
-      if (showOverlay && !emit.isDone) {
-        emit(state.copyWith(isFetchingOverlay: false));
-      }
-      return;
-    }
 
     await _loadStaySections(
       emit,
@@ -379,10 +387,32 @@ class ExploreBloc extends Bloc<ExploreEvent, ExploreState> {
     Emitter<ExploreState> emit,
   ) async {
     emit(state.copyWith(isResolvingLocation: true));
-    final ResolvedLocation location =
-        await _locationService.resolveCityAndCountry(
+
+    final LocationPermissionOutcome access =
+        await _locationService.ensureLocationAccess(
       requestPermissionIfNeeded: true,
     );
+    if (emit.isDone) return;
+
+    if (access != LocationPermissionOutcome.granted) {
+      await _handleLocationOutcome(
+        emit,
+        ResolvedLocation.defaultFallback(access),
+        allowOpeningSettings: true,
+        notifyOnFailure: true,
+      );
+      return;
+    }
+
+    // Show LoadingOverlay ONLY once permission is allowed AND device GPS is on
+    // while fetching coordinates & reverse-geocoding the city.
+    emit(
+      state.copyWith(
+        isLocationOverlay: state.hasLoadedContent,
+      ),
+    );
+    final ResolvedLocation location =
+        await _locationService.fetchDeviceCityAndCountry();
     if (emit.isDone) return;
 
     await _handleLocationOutcome(
@@ -402,10 +432,27 @@ class ExploreBloc extends Bloc<ExploreEvent, ExploreState> {
     if (!awaitedSettings && !wasUsingDevice) return;
     _awaitingSettingsReturn = false;
 
-    final ResolvedLocation location =
-        await _locationService.resolveCityAndCountry(
+    final LocationPermissionOutcome access =
+        await _locationService.ensureLocationAccess(
       requestPermissionIfNeeded: false,
     );
+    if (emit.isDone) return;
+
+    if (access != LocationPermissionOutcome.granted) {
+      await _handleLocationOutcome(
+        emit,
+        ResolvedLocation.defaultFallback(access),
+        allowOpeningSettings: false,
+        notifyOnFailure: awaitedSettings,
+      );
+      return;
+    }
+
+    if (awaitedSettings && state.hasLoadedContent) {
+      emit(state.copyWith(isLocationOverlay: true));
+    }
+    final ResolvedLocation location =
+        await _locationService.fetchDeviceCityAndCountry();
     if (emit.isDone) return;
 
     await _handleLocationOutcome(
@@ -486,6 +533,7 @@ class ExploreBloc extends Bloc<ExploreEvent, ExploreState> {
           emit(
             state.copyWith(
               isResolvingLocation: false,
+              isLocationOverlay: false,
               resolvedLocation: location,
               clearLocationPrompt: true,
             ),
@@ -498,6 +546,7 @@ class ExploreBloc extends Bloc<ExploreEvent, ExploreState> {
         emit(
           state.copyWith(
             isResolvingLocation: false,
+            isLocationOverlay: false,
             resolvedLocation: location,
             isFetchingOverlay: showOverlay,
             clearLocationPrompt: true,
@@ -550,6 +599,7 @@ class ExploreBloc extends Bloc<ExploreEvent, ExploreState> {
         emit(
           state.copyWith(
             isResolvingLocation: false,
+            isLocationOverlay: false,
             resolvedLocation: location,
             locationPromptOutcome:
                 shouldNotify ? LocationPermissionOutcome.serviceDisabled : null,
@@ -571,6 +621,7 @@ class ExploreBloc extends Bloc<ExploreEvent, ExploreState> {
         emit(
           state.copyWith(
             isResolvingLocation: false,
+            isLocationOverlay: false,
             resolvedLocation: location,
             locationPromptOutcome:
                 shouldNotify ? LocationPermissionOutcome.deniedForever : null,
@@ -586,6 +637,7 @@ class ExploreBloc extends Bloc<ExploreEvent, ExploreState> {
         emit(
           state.copyWith(
             isResolvingLocation: false,
+            isLocationOverlay: false,
             resolvedLocation: location,
             locationPromptOutcome: notifyOnFailure ? location.outcome : null,
             locationPromptSequence: notifyOnFailure
@@ -602,6 +654,7 @@ class ExploreBloc extends Bloc<ExploreEvent, ExploreState> {
         emit(
           state.copyWith(
             isResolvingLocation: false,
+            isLocationOverlay: false,
             resolvedLocation: keepExisting ? state.resolvedLocation : location,
             locationPromptOutcome: notifyOnFailure ? location.outcome : null,
             locationPromptSequence: notifyOnFailure
@@ -647,6 +700,9 @@ class ExploreBloc extends Bloc<ExploreEvent, ExploreState> {
             items: result.items,
             isFromCache: result.isFromCache,
             cachedAt: result.cachedAt,
+            totalCount: result.totalCount ?? result.items.length,
+            pageNumber: result.pageNumber,
+            hasMore: result.hasMore,
           ),
         ),
       );
@@ -710,8 +766,9 @@ class ExploreBloc extends Bloc<ExploreEvent, ExploreState> {
     }
   }
 
-  /// Fetches stays once via `getCategoryStays` (`sortBy: null`) and locally
-  /// derives `featured`, `topRated`, and `categoryStays` to conserve API quota.
+  /// Fetches stays once via `getCategoryStays` (`StayCategory.all`, `sortBy: null`)
+  /// and locally curates `featured`, `topRated`, and `categoryStays` to conserve
+  /// RapidAPI quota while preventing duplicate section lists.
   Future<void> _loadStaySections(
     Emitter<ExploreState> emit,
     DestinationItem destination, {
@@ -742,45 +799,31 @@ class ExploreBloc extends Bloc<ExploreEvent, ExploreState> {
         destination: destination,
         arrivalDate: state.arrivalDate,
         departureDate: state.departureDate,
-        category: state.selectedCategory,
+        category: StayCategory.all,
         useCache: useCache,
       );
       if (emit.isDone) return;
 
-      final List<StayListing> featuredItems = List<StayListing>.of(result.items)
-        ..sort((StayListing a, StayListing b) {
-          final int byReviews = b.reviewCount.compareTo(a.reviewCount);
-          if (byReviews != 0) return byReviews;
-          return b.rawReviewScore.compareTo(a.rawReviewScore);
-        });
-
-      final List<StayListing> topRatedItems = List<StayListing>.of(result.items)
-        ..sort((StayListing a, StayListing b) {
-          final int byScore = b.rawReviewScore.compareTo(a.rawReviewScore);
-          if (byScore != 0) return byScore;
-          return b.reviewCount.compareTo(a.reviewCount);
-        });
+      final List<StayListing> basePool =
+          List<StayListing>.unmodifiable(result.items);
+      final int sectionTotal = result.totalCount ?? basePool.length;
 
       emit(
-        state.copyWith(
-          featured: ExploreSectionData<StayListing>(
-            status: ExploreSectionStatus.loaded,
-            items: featuredItems,
-            isFromCache: result.isFromCache,
-            cachedAt: result.cachedAt,
+        _applyCuratedSections(
+          state.copyWith(
+            baseStayPool: basePool,
+            baseTotalCount: sectionTotal,
+            baseHasMore: result.hasMore,
+            baseIsFromCache: result.isFromCache,
+            baseCachedAt: result.cachedAt,
           ),
-          topRated: ExploreSectionData<StayListing>(
-            status: ExploreSectionStatus.loaded,
-            items: topRatedItems,
-            isFromCache: result.isFromCache,
-            cachedAt: result.cachedAt,
-          ),
-          categoryStays: ExploreSectionData<StayListing>(
-            status: ExploreSectionStatus.loaded,
-            items: result.items,
-            isFromCache: result.isFromCache,
-            cachedAt: result.cachedAt,
-          ),
+          basePool: basePool,
+          category: state.selectedCategory,
+          isFromCache: result.isFromCache,
+          cachedAt: result.cachedAt,
+          baseTotalCount: sectionTotal,
+          basePageNumber: result.pageNumber,
+          baseHasMore: result.hasMore,
         ),
       );
     } catch (err) {
@@ -805,6 +848,257 @@ class ExploreBloc extends Bloc<ExploreEvent, ExploreState> {
         ),
       );
     }
+  }
+
+  Future<void> _onSectionEnsureLoaded(
+    ExploreSectionEnsureLoaded event,
+    Emitter<ExploreState> emit,
+  ) async {
+    if (event.section == ExploreSectionKind.destinations) {
+      if (state.destinations.status == ExploreSectionStatus.loaded ||
+          state.destinations.status == ExploreSectionStatus.loading) {
+        return;
+      }
+      await _loadDestinations(emit, useCache: AppConstants.useExploreCache);
+      return;
+    }
+
+    final ExploreSectionData<StayListing> current =
+        state.staySectionFor(event.section);
+    if (current.status == ExploreSectionStatus.loaded ||
+        current.status == ExploreSectionStatus.loading) {
+      return;
+    }
+
+    DestinationItem? dest = state.activeDestination;
+    if (dest == null) {
+      final ResolvedLocation loc = state.resolvedLocation ??
+          await _locationService.resolveCityAndCountry();
+      if (emit.isDone) return;
+      emit(state.copyWith(resolvedLocation: loc));
+      try {
+        dest = await _exploreRepository.resolvePrimaryDestination(
+          city: loc.city,
+          country: loc.country,
+          useCache: AppConstants.useExploreCache,
+        );
+      } on ApiException catch (err) {
+        if (emit.isDone) return;
+        final ExploreErrorKey errorKey = _mapErrorKey(err);
+        emit(
+          _writeStaySection(
+            state,
+            event.section,
+            current.copyWith(
+              status: ExploreSectionStatus.failure,
+              errorKey: errorKey,
+            ),
+          ).copyWith(
+            rateLimitRetryAfterSeconds:
+                err is RateLimitApiException ? err.retryAfter?.inSeconds : null,
+          ),
+        );
+        return;
+      } catch (_) {
+        dest = _fallbackDestination(loc);
+      }
+      if (emit.isDone) return;
+      emit(state.copyWith(activeDestination: dest));
+    }
+
+    await _loadStaySections(
+      emit,
+      dest,
+      useCache: AppConstants.useExploreCache,
+    );
+  }
+
+  Future<void> _onSectionLoadMoreRequested(
+    ExploreSectionLoadMoreRequested event,
+    Emitter<ExploreState> emit,
+  ) async {
+    if (event.section == ExploreSectionKind.destinations) return;
+
+    final ExploreSectionData<StayListing> section =
+        state.staySectionFor(event.section);
+    if (section.status != ExploreSectionStatus.loaded ||
+        !section.hasMore ||
+        section.isLoadingMore ||
+        section.errorKey != null ||
+        section.loadMoreErrorKey != null) {
+      return;
+    }
+
+    final DestinationItem? dest = state.activeDestination;
+    if (dest == null) return;
+
+    emit(
+      _writeStaySection(
+        state,
+        event.section,
+        section.copyWith(
+          isLoadingMore: true,
+          clearLoadMoreError: true,
+        ),
+      ).copyWith(clearRateLimitRetryAfter: true),
+    );
+
+    final int nextPage = section.pageNumber + 1;
+    try {
+      final ExploreFeedResult<StayListing> page = switch (event.section) {
+        ExploreSectionKind.featured =>
+          await _exploreRepository.getFeaturedStays(
+            destination: dest,
+            arrivalDate: state.arrivalDate,
+            departureDate: state.departureDate,
+            category: state.selectedCategory,
+            pageNumber: nextPage,
+            useCache: AppConstants.useExploreCache,
+          ),
+        ExploreSectionKind.topRated =>
+          await _exploreRepository.getTopRatedStays(
+            destination: dest,
+            arrivalDate: state.arrivalDate,
+            departureDate: state.departureDate,
+            category: state.selectedCategory,
+            pageNumber: nextPage,
+            useCache: AppConstants.useExploreCache,
+          ),
+        ExploreSectionKind.categoryStays ||
+        ExploreSectionKind.destinations =>
+          await _exploreRepository.getCategoryStays(
+            destination: dest,
+            arrivalDate: state.arrivalDate,
+            departureDate: state.departureDate,
+            category: state.selectedCategory,
+            pageNumber: nextPage,
+            useCache: AppConstants.useExploreCache,
+          ),
+      };
+      if (emit.isDone) return;
+
+      final Set<String> seenIds =
+          section.items.map((StayListing item) => item.id).toSet();
+      final List<StayListing> newlyAdded = page.items
+          .where((StayListing item) => !seenIds.contains(item.id))
+          .toList(growable: false);
+      final List<StayListing> merged = List<StayListing>.unmodifiable(
+        <StayListing>[...section.items, ...newlyAdded],
+      );
+      final int reportedTotal = page.totalCount ?? section.totalCount;
+      final int effectiveTotal =
+          reportedTotal > merged.length ? reportedTotal : merged.length;
+
+      emit(
+        _writeStaySection(
+          state,
+          event.section,
+          section.copyWith(
+            items: merged,
+            totalCount: effectiveTotal,
+            pageNumber: nextPage,
+            hasMore: page.hasMore && newlyAdded.isNotEmpty,
+            isLoadingMore: false,
+            clearLoadMoreError: true,
+          ),
+        ),
+      );
+    } catch (err) {
+      if (emit.isDone) return;
+      emit(
+        _writeStaySection(
+          state,
+          event.section,
+          section.copyWith(
+            isLoadingMore: false,
+            loadMoreErrorKey: _mapErrorKey(err),
+          ),
+        ).copyWith(
+          rateLimitRetryAfterSeconds:
+              err is RateLimitApiException ? err.retryAfter?.inSeconds : null,
+        ),
+      );
+    }
+  }
+
+  Future<void> _onSectionLoadMoreRetried(
+    ExploreSectionLoadMoreRetried event,
+    Emitter<ExploreState> emit,
+  ) async {
+    if (event.section == ExploreSectionKind.destinations) return;
+    final ExploreSectionData<StayListing> section =
+        state.staySectionFor(event.section);
+    if (section.isLoadingMore || !section.hasMore) return;
+
+    emit(
+      _writeStaySection(
+        state,
+        event.section,
+        section.copyWith(clearLoadMoreError: true),
+      ).copyWith(clearRateLimitRetryAfter: true),
+    );
+    await _onSectionLoadMoreRequested(
+      ExploreSectionLoadMoreRequested(event.section),
+      emit,
+    );
+  }
+
+  static ExploreState _applyCuratedSections(
+    ExploreState state, {
+    required List<StayListing> basePool,
+    required StayCategory category,
+    required bool isFromCache,
+    required DateTime? cachedAt,
+    required int baseTotalCount,
+    required int basePageNumber,
+    required bool baseHasMore,
+  }) {
+    final ({
+      List<StayListing> featured,
+      List<StayListing> topRated,
+      List<StayListing> categoryStays,
+    }) curated = curateExploreStaySections(
+      basePool,
+      category: category,
+      featuredMinScore: AppConstants.featuredMinReviewScore,
+      topRatedMinScore: AppConstants.topRatedMinReviewScore,
+    );
+
+    ExploreSectionData<StayListing> buildSlice(List<StayListing> items) {
+      final bool isTrimmedLocally =
+          category != StayCategory.all || items.length < basePool.length;
+      final bool hasMore = !isFromCache && !isTrimmedLocally && baseHasMore;
+      final int total = hasMore ? baseTotalCount : items.length;
+      return ExploreSectionData<StayListing>(
+        status: ExploreSectionStatus.loaded,
+        items: items,
+        isFromCache: isFromCache,
+        cachedAt: cachedAt,
+        totalCount: total,
+        pageNumber: basePageNumber,
+        hasMore: hasMore,
+      );
+    }
+
+    return state.copyWith(
+      featured: buildSlice(curated.featured),
+      topRated: buildSlice(curated.topRated),
+      categoryStays: buildSlice(curated.categoryStays),
+    );
+  }
+
+  static ExploreState _writeStaySection(
+    ExploreState state,
+    ExploreSectionKind kind,
+    ExploreSectionData<StayListing> next,
+  ) {
+    return switch (kind) {
+      ExploreSectionKind.featured => state.copyWith(featured: next),
+      ExploreSectionKind.topRated => state.copyWith(topRated: next),
+      ExploreSectionKind.categoryStays ||
+      ExploreSectionKind.destinations =>
+        state.copyWith(categoryStays: next),
+    };
   }
 
   static bool _isSameCityAndCountry(

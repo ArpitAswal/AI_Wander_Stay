@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:wanderstay/core/constants/app_constants.dart';
+import 'package:wanderstay/core/enums/explore_enums.dart';
 import 'package:wanderstay/core/extensions/app_extensions.dart';
 import 'package:wanderstay/core/localization/app_localization.dart';
 import 'package:wanderstay/features/explore/domain/entities/explore_search_models.dart';
@@ -15,6 +16,7 @@ class ExploreSearchToolbar extends StatelessWidget {
     required this.selectedSort,
     required this.onFilterTap,
     required this.onSortChanged,
+    this.status = ExploreSectionStatus.loaded,
     super.key,
   });
 
@@ -24,12 +26,32 @@ class ExploreSearchToolbar extends StatelessWidget {
   final ExploreSortOption? selectedSort;
   final VoidCallback onFilterTap;
   final ValueChanged<ExploreSortOption?> onSortChanged;
+  final ExploreSectionStatus status;
 
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalization.of(context);
     final ColorScheme scheme = context.colorScheme;
     final TextTheme textTheme = context.textTheme;
+
+    final (String label, Color? color, FontWeight weight) statusCopy =
+        switch (status) {
+      ExploreSectionStatus.loaded => (
+          l10n.searchAvailableCount(totalCount),
+          null,
+          FontWeight.w700,
+        ),
+      ExploreSectionStatus.initial || ExploreSectionStatus.loading => (
+          l10n.searchToolbarLoading,
+          scheme.onSurfaceVariant,
+          FontWeight.w500,
+        ),
+      ExploreSectionStatus.failure => (
+          l10n.searchToolbarUnavailable,
+          scheme.onSurfaceVariant,
+          FontWeight.w500,
+        ),
+    };
 
     return Padding(
       padding: const EdgeInsets.symmetric(
@@ -40,11 +62,12 @@ class ExploreSearchToolbar extends StatelessWidget {
         children: <Widget>[
           Expanded(
             child: Text(
-              l10n.searchAvailableCount(totalCount),
+              statusCopy.$1,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: textTheme.titleSmall?.copyWith(
-                fontWeight: FontWeight.w700,
+                color: statusCopy.$2,
+                fontWeight: statusCopy.$3,
               ),
             ),
           ),

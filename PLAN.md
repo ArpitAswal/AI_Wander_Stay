@@ -61,17 +61,22 @@
 - [x] `JsonCacheService` (`path_provider` private cache dir) & `ExploreCacheDataSource` with `AppConstants.useExploreCache` toggle and `rapidAPIJson/` seed fallback
 - [x] `GeolocatorLocationService` handling OS location permissions cleanly with `ApiConfig.defaultCountry` (`India`) & `ApiConfig.defaultCity` (`Mumbai`) fallback
 - [x] Entities & DTOs (`DestinationItem`, `StayListing`, `ExploreFilterCategory`, `DestinationDto`, `HotelListingDto`, `FilterCategoryMapper`) with `0–10` -> `0–5 ★` review mapping, review counts, and `grossPrice / nights` calculation
-- [x] `BookingRemoteDataSource` + factory-registered `ExploreRepository` (`searchDestination` with strict country filtering, `getFilter`, `getSortBy`, `searchHotels` with single-fetch local sorting for Explore sections)
-### 4.2 Saved hearts
-- [x] SQLite `saved_stays` table (`LocalDbConstants` v2), `LocalSavedStaysDao`, factory-registered `SavedStaysRepository`, and app-wide singleton `SavedStaysCubit`
-### 4.3 Explore home UI & tests
+- [x] `BookingRemoteDataSource` + factory-registered `ExploreRepository` (`searchDestination` with strict country filtering, `getFilter`, `getSortBy`, `searchHotels` with single-fetch local curation & category filtering)
+### 4.2 Explore home UI & tests
 - [x] Event-driven `ExploreBloc` + localized greeting, pinned `Where to?` search pill (capped `640dp`) + pinned `ht_id` filter chips, M3 calendar `showDateRangePicker`, OS location chip, and `RefreshIndicator` cache bypass
 - [x] Destination carousel, stay carousels, adaptive 2-column (`Medium`) / 3-column (`Expanded+`) Featured grid, locale/settings-aware currency formatting, image loading/error placeholders, and 48dp accessible heart & map-pin targets
 - [x] Skeletons, per-section retry tiles, `"Showing saved results"` JSON cache provenance indicator, and guest login CTA card
-- [x] Stub route pushed above shell for `/explore/listing/:id` (and full `/explore/search` route)
-- [x] English & Hindi localizations + 1.3x font-scale widget tests (`ExploreBloc`, `SavedStaysCubit`, `ExploreScreen`, `ExploreRepository`, `SavedStaysRepository`, `DioClient`, `LocationService`, `JsonCacheService`)
-### 4.4 Search Screen (`/explore/search`) & Filter Sheet (Added)
-- [x] `ExploreSearchBloc`, `ExploreSearchScreen` (shared-element/slide-up transition, adaptive 1/2/3-column results, pagination footer, cause-specific empty states, 5-item shimmer)
+- [x] Stub route pushed above shell for `/explore/listing/:id` (and full `/explore/search`, `/explore/section/:key`, `/explore/destinations` routes)
+- [x] English & Hindi localizations + 1.3x font-scale widget tests (`ExploreBloc`, `ExploreScreen`, `ExploreSectionScreen`, `ExploreDestinationsScreen`, `ExploreRepository`, `DioClient`, `LocationService`, `JsonCacheService`)
+### 4.3 Search Screen (`/explore/search`), "See all" & Filter Sheet
+- [x] `ExploreSearchBloc`, `ExploreSearchScreen` (shared-element/slide-up transition, adaptive 1/2/3-column results, pagination footer, cause-specific empty states, 5-item shimmer immediately on submit)
+- [x] `"See all"` destination grid (`/explore/destinations`) and single-column stay section screens (`/explore/section/:key`) with 5-card Explore home previews & skeletons
+- [x] Search clear behaviour (`✕` clears text only; Search starts fresh with active/device default destination)
+- [x] `429` handling without auto-retry; quota-aware pagination and single-page local sort
 - [x] `getSortBy` & `getFilter` integration (`Recommended`, `Popularity`, `Rating High/Low`, `Price Low/High`) + `ExploreSearchFilterSheet` (Dates picker, Rooms `1–8`, Adults `1–16`, Budget `RangeSlider`)
 - [x] `ExploreSearchSuggestionsOverlay` (last 5 distinct recent searches shown on typing, dismissed on clear/submit)
 - [x] `ExploreSearchBloc` & `ExploreSearchScreen` unit/widget tests (`explore_search_bloc_test.dart`, `explore_search_screen_test.dart`)
+
+## Wishlist / Saved Stays (Tracked Separately)
+- [x] SQLite `saved_stays` foundation (`LocalSavedStaysDao`, `SavedStaysRepository`, app-wide `SavedStaysCubit` driving distinct wishlist heart states across cards)
+- [ ] Saved / Wishlist UI screen (`/saved`) and wishlist management flows (pending)

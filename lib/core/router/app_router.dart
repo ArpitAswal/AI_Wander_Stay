@@ -21,8 +21,10 @@ import 'package:wanderstay/features/auth/presentation/screens/sign_in_screen.dar
 import 'package:wanderstay/features/auth/presentation/screens/sign_up_screen.dart';
 import 'package:wanderstay/features/auth/presentation/viewmodels/session_cubit.dart';
 import 'package:wanderstay/features/explore/domain/entities/explore_feed_result.dart';
+import 'package:wanderstay/features/explore/presentation/screens/explore_destinations_screen.dart';
 import 'package:wanderstay/features/explore/presentation/screens/explore_screen.dart';
 import 'package:wanderstay/features/explore/presentation/screens/explore_search_screen.dart';
+import 'package:wanderstay/features/explore/presentation/screens/explore_section_screen.dart';
 import 'package:wanderstay/features/explore/presentation/screens/listing_detail_screen.dart';
 import 'package:wanderstay/features/legal/presentation/screens/legal_document_screen.dart';
 import 'package:wanderstay/features/onboarding/presentation/screens/onboarding_screen.dart';
@@ -238,6 +240,35 @@ abstract final class AppRouter {
             ),
             defaultTransition:
                 const AppSlideTransition(AppSlideDirection.fromBottom),
+          ),
+        ),
+        GoRoute(
+          name: AppRouteNames.exploreSection,
+          path: AppRoutes.exploreSection,
+          parentNavigatorKey: rootNavigatorKey,
+          pageBuilder: (BuildContext context, GoRouterState state) =>
+              AppTransitionPageBuilder.build<void>(
+            state: state,
+            child: ExploreSectionScreen(
+              sectionKey: state.pathParameters['key'] ?? '',
+              args: AppNavigationOptions.payloadOf<ExploreRouteBlocArgs>(state),
+            ),
+            defaultTransition:
+                const AppSlideTransition(AppSlideDirection.fromRight),
+          ),
+        ),
+        GoRoute(
+          name: AppRouteNames.exploreDestinations,
+          path: AppRoutes.exploreDestinations,
+          parentNavigatorKey: rootNavigatorKey,
+          pageBuilder: (BuildContext context, GoRouterState state) =>
+              AppTransitionPageBuilder.build<void>(
+            state: state,
+            child: ExploreDestinationsScreen(
+              args: AppNavigationOptions.payloadOf<ExploreRouteBlocArgs>(state),
+            ),
+            defaultTransition:
+                const AppSlideTransition(AppSlideDirection.fromRight),
           ),
         ),
         GoRoute(

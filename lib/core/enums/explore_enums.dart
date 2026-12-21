@@ -51,7 +51,30 @@ enum ExploreSectionKind {
   topRated,
 
   /// Filtered category stays (`categories_filter=property_type::...`, e.g. Villas/Apartments).
-  categoryStays,
+  categoryStays;
+
+  /// Canonical URL segment key used by `/explore/section/:key`.
+  String get routeKey => switch (this) {
+        ExploreSectionKind.destinations => 'destinations',
+        ExploreSectionKind.featured => 'featured',
+        ExploreSectionKind.topRated => 'topRated',
+        ExploreSectionKind.categoryStays => 'categoryStays',
+      };
+
+  /// Parses a `/explore/section/:key` route parameter into a stay
+  /// [ExploreSectionKind], defaulting safely to [featured] for unknown keys.
+  static ExploreSectionKind fromStayRouteKey(String? rawKey) {
+    final String normalized = (rawKey ?? '').trim().toLowerCase();
+    return switch (normalized) {
+      'toprated' || 'top_rated' || 'top-rated' => ExploreSectionKind.topRated,
+      'categorystays' ||
+      'category_stays' ||
+      'category-stays' ||
+      'category' =>
+        ExploreSectionKind.categoryStays,
+      _ => ExploreSectionKind.featured,
+    };
+  }
 }
 
 /// Per-section async load status inside `ExploreState`.

@@ -594,6 +594,10 @@
   "@exploreFetchingStays": {
     "description": "Blocking overlay message shown while refreshing Explore stays from API"
   },
+  "exploreCheckingLocation": "Checking your location...",
+  "@exploreCheckingLocation": {
+    "description": "Blocking overlay message shown while resolving OS GPS location after tapping Use my location"
+  },
   "exploreLocationTurnOnPrompt": "Location is turned off on your device. Please turn on your device's Location setting to find stays near you.",
   "@exploreLocationTurnOnPrompt": {
     "description": "Friendly prompt when Location permission is granted but device GPS/Location toggle is OFF"
@@ -821,5 +825,75 @@
   "searchChooseAnotherDestination": "Choose another destination",
   "@searchChooseAnotherDestination": {
     "description": "Primary action focusing destination input when destination has no stays"
+  },
+  "exploreSectionStaysCount": "{count, plural, =1{1 stay} other{{count} stays}}",
+  "@exploreSectionStaysCount": {
+    "description": "Total stay count label shown in the Stays Section header",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "24"
+      }
+    }
+  },
+  "exploreDestinationsSummaryCount": "{count, plural, =1{1 destination} other{{count} destinations}}",
+  "@exploreDestinationsSummaryCount": {
+    "description": "Total destination count label shown in the Destinations Grid header",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "5"
+      }
+    }
+  },
+  "exploreErrorTitleOffline": "You're offline",
+  "@exploreErrorTitleOffline": {
+    "description": "Full-screen error headline when there is no internet connection"
+  },
+  "exploreErrorBodyOffline": "Check your internet connection and try again.",
+  "@exploreErrorBodyOffline": {
+    "description": "Full-screen error body when there is no internet connection"
+  },
+  "exploreErrorTitleTimeout": "Request timed out",
+  "@exploreErrorTitleTimeout": {
+    "description": "Full-screen error headline when a network request times out"
+  },
+  "exploreErrorBodyTimeout": "This took longer than expected. Please try again.",
+  "@exploreErrorBodyTimeout": {
+    "description": "Full-screen error body when a network request times out"
+  },
+  "exploreErrorTitleRateLimited": "Too many requests",
+  "@exploreErrorTitleRateLimited": {
+    "description": "Full-screen error headline when rate-limited (HTTP 429)"
+  },
+  "exploreErrorBodyRateLimited": "Please wait a moment before searching again.",
+  "@exploreErrorBodyRateLimited": {
+    "description": "Full-screen error body when rate-limited without Retry-After"
+  },
+  "exploreErrorBodyRateLimitedWithRetry": "Please wait {seconds} seconds before trying again.",
+  "@exploreErrorBodyRateLimitedWithRetry": {
+    "description": "Full-screen error body when rate-limited with Retry-After seconds",
+    "placeholders": {
+      "seconds": {
+        "type": "int",
+        "example": "15"
+      }
+    }
+  },
+  "exploreErrorTitleGeneric": "Something went wrong",
+  "@exploreErrorTitleGeneric": {
+    "description": "Full-screen error headline for server or unexpected errors"
+  },
+  "exploreErrorBodyGeneric": "We couldn't load stays right now. Please try again.",
+  "@exploreErrorBodyGeneric": {
+    "description": "Full-screen error body for server or unexpected errors"
+  },
+  "searchToolbarLoading": "Searching stays...",
+  "@searchToolbarLoading": {
+    "description": "Status text shown in the Search toolbar while results are loading"
+  },
+  "searchToolbarUnavailable": "Results unavailable",
+  "@searchToolbarUnavailable": {
+    "description": "Status text shown in the Search toolbar when an error occurs"
   }
 }

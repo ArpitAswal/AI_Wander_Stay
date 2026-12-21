@@ -738,6 +738,9 @@ class AppLocalizationsHi extends AppLocalizations {
   String get exploreFetchingStays => 'नए आवास लोड हो रहे हैं...';
 
   @override
+  String get exploreCheckingLocation => 'आपकी लोकेशन जांची जा रही है...';
+
+  @override
   String get exploreLocationTurnOnPrompt =>
       'आपके डिवाइस की लोकेशन बंद है। अपने आस-पास के आवास देखने के लिए कृपया डिवाइस की लोकेशन चालू करें।';
 
@@ -894,4 +897,65 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get searchChooseAnotherDestination => 'दूसरा गंतव्य चुनें';
+
+  @override
+  String exploreSectionStaysCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count स्टे',
+      one: '1 स्टे',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String exploreDestinationsSummaryCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count गंतव्य',
+      one: '1 गंतव्य',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get exploreErrorTitleOffline => 'आप ऑफ़लाइन हैं';
+
+  @override
+  String get exploreErrorBodyOffline =>
+      'अपना इंटरनेट कनेक्शन जांचें और पुनः प्रयास करें।';
+
+  @override
+  String get exploreErrorTitleTimeout => 'अनुरोध का समय समाप्त';
+
+  @override
+  String get exploreErrorBodyTimeout =>
+      'अपेक्षा से अधिक समय लगा। कृपया पुनः प्रयास करें।';
+
+  @override
+  String get exploreErrorTitleRateLimited => 'बहुत अधिक अनुरोध';
+
+  @override
+  String get exploreErrorBodyRateLimited =>
+      'कृपया पुनः खोजने से पहले कुछ क्षण प्रतीक्षा करें।';
+
+  @override
+  String exploreErrorBodyRateLimitedWithRetry(int seconds) {
+    return 'कृपया पुनः प्रयास करने से पहले $seconds सेकंड प्रतीक्षा करें।';
+  }
+
+  @override
+  String get exploreErrorTitleGeneric => 'कुछ गलत हो गया';
+
+  @override
+  String get exploreErrorBodyGeneric =>
+      'अभी आवास लोड नहीं हो सके। कृपया पुनः प्रयास करें।';
+
+  @override
+  String get searchToolbarLoading => 'आवास खोजे जा रहे हैं...';
+
+  @override
+  String get searchToolbarUnavailable => 'परिणाम उपलब्ध नहीं हैं';
 }

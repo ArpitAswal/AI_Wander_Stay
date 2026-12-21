@@ -39,7 +39,8 @@
 | 2026-12 | Scalar-only `AppConstants` | Keeps UI math separate from asset paths, Firestore collection paths, and API endpoints |
 | 2026-12 | Single-class UI primitives (`AppTextField`, `AppValidators`, `AppButtonExtensions`, `LoadingOverlay`, `MessageUtils`) | Centralizes theme overrides, localization-aware validation, blocking action loaders, and priority-preempted feedback |
 | 2026-12 | Secrets via `.env` & `.gitignore` | Runtime keys stay out of VCS using `--dart-define-from-file=.env` and gitignored Firebase config files |
+| 2026-12 | `sqflite` (`LocalDatabaseService`) + `JsonCacheService` | Relational SQLite handles user profiles & distinct saved stays (`BaseDao`), while sandboxed JSON files cache RapidAPI payloads (`useCache`) |
+| 2026-12 | Single-fetch Explore curation & local chip filtering | Explore loads `StayCategory.all` once per city/dates and curates Featured/Top Rated/Budget rails locally to protect RapidAPI quota |
 
 ## Current Focus
-- Phase 0/1 foundation complete (`AppTheme`, `AppColors`, `AppGlassTheme`, `AppConstants`); core network/storage/router stubs ready for feature design and implementation.
-- Networking JSON parsing strategy and local offline DB engine (`Hive`/`Isar`/`sqflite`) remain intentionally open pending feature design decisions.
+- Phase 4 (Explore discovery, Search & Filters, `"See all"` destination/stay screens, and quota-aware 429/cache handling) is complete and verified; ready for the user's next prioritized phase.

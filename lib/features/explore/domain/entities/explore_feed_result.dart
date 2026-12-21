@@ -11,6 +11,9 @@ final class ExploreFeedResult<T> extends Equatable {
     required this.items,
     required this.isFromCache,
     this.cachedAt,
+    this.totalCount,
+    this.pageNumber = 1,
+    this.hasMore = false,
   });
 
   /// Loaded items for the section.
@@ -23,8 +26,24 @@ final class ExploreFeedResult<T> extends Equatable {
   /// Timestamp when the cached response was stored locally.
   final DateTime? cachedAt;
 
+  /// Optional total matching item count reported by the API (`meta`).
+  final int? totalCount;
+
+  /// 1-based page number of this slice.
+  final int pageNumber;
+
+  /// `true` when additional pages exist beyond [pageNumber].
+  final bool hasMore;
+
   @override
-  List<Object?> get props => <Object?>[items, isFromCache, cachedAt];
+  List<Object?> get props => <Object?>[
+        items,
+        isFromCache,
+        cachedAt,
+        totalCount,
+        pageNumber,
+        hasMore,
+      ];
 }
 
 /// Property-type filter chip metadata derived dynamically from `getFilter` (`ht_id`)
@@ -102,4 +121,18 @@ final class ListingDetailArgs extends Equatable {
 
   @override
   List<Object?> get props => <Object?>[stayId, listing];
+}
+
+/// Optional route payload passing the active `ExploreBloc` reference to
+/// `/explore/section/:key` or `/explore/destinations` without copying item lists.
+///
+/// Remains `null` on cold starts or deep links, allowing those screens to resolve
+/// a fresh `ExploreBloc` from `Injection` and load the target section once.
+final class ExploreRouteBlocArgs {
+  /// Creates an [ExploreRouteBlocArgs].
+  const ExploreRouteBlocArgs({this.exploreBloc});
+
+  /// Shared `ExploreBloc` instance from `ExploreScreen` (typed as `Object?`
+  /// to keep domain entities free of `flutter_bloc` imports).
+  final Object? exploreBloc;
 }

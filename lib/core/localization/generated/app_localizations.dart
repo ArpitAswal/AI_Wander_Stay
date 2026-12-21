@@ -1352,6 +1352,12 @@ abstract class AppLocalizations {
   /// **'Fetching new stays...'**
   String get exploreFetchingStays;
 
+  /// Blocking overlay message shown while resolving OS GPS location after tapping Use my location
+  ///
+  /// In en, this message translates to:
+  /// **'Checking your location...'**
+  String get exploreCheckingLocation;
+
   /// Friendly prompt when Location permission is granted but device GPS/Location toggle is OFF
   ///
   /// In en, this message translates to:
@@ -1591,6 +1597,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Choose another destination'**
   String get searchChooseAnotherDestination;
+
+  /// Total stay count label shown in the Stays Section header
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 stay} other{{count} stays}}'**
+  String exploreSectionStaysCount(int count);
+
+  /// Total destination count label shown in the Destinations Grid header
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 destination} other{{count} destinations}}'**
+  String exploreDestinationsSummaryCount(int count);
+
+  /// Full-screen error headline when there is no internet connection
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re offline'**
+  String get exploreErrorTitleOffline;
+
+  /// Full-screen error body when there is no internet connection
+  ///
+  /// In en, this message translates to:
+  /// **'Check your internet connection and try again.'**
+  String get exploreErrorBodyOffline;
+
+  /// Full-screen error headline when a network request times out
+  ///
+  /// In en, this message translates to:
+  /// **'Request timed out'**
+  String get exploreErrorTitleTimeout;
+
+  /// Full-screen error body when a network request times out
+  ///
+  /// In en, this message translates to:
+  /// **'This took longer than expected. Please try again.'**
+  String get exploreErrorBodyTimeout;
+
+  /// Full-screen error headline when rate-limited (HTTP 429)
+  ///
+  /// In en, this message translates to:
+  /// **'Too many requests'**
+  String get exploreErrorTitleRateLimited;
+
+  /// Full-screen error body when rate-limited without Retry-After
+  ///
+  /// In en, this message translates to:
+  /// **'Please wait a moment before searching again.'**
+  String get exploreErrorBodyRateLimited;
+
+  /// Full-screen error body when rate-limited with Retry-After seconds
+  ///
+  /// In en, this message translates to:
+  /// **'Please wait {seconds} seconds before trying again.'**
+  String exploreErrorBodyRateLimitedWithRetry(int seconds);
+
+  /// Full-screen error headline for server or unexpected errors
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong'**
+  String get exploreErrorTitleGeneric;
+
+  /// Full-screen error body for server or unexpected errors
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn\'t load stays right now. Please try again.'**
+  String get exploreErrorBodyGeneric;
+
+  /// Status text shown in the Search toolbar while results are loading
+  ///
+  /// In en, this message translates to:
+  /// **'Searching stays...'**
+  String get searchToolbarLoading;
+
+  /// Status text shown in the Search toolbar when an error occurs
+  ///
+  /// In en, this message translates to:
+  /// **'Results unavailable'**
+  String get searchToolbarUnavailable;
 }
 
 class _AppLocalizationsDelegate

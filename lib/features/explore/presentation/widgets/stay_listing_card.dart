@@ -24,6 +24,7 @@ class StayListingCard extends StatelessWidget {
     required this.onToggleSave,
     this.onLocationTap,
     this.width,
+    this.photoHeight = AppConstants.stayCardPhotoHeight,
     super.key,
   });
 
@@ -45,16 +46,41 @@ class StayListingCard extends StatelessWidget {
   /// Optional explicit card width for horizontal carousels (`null` inside grids).
   final double? width;
 
+  /// Cover photo height (`AppConstants.stayCardPhotoHeight` by default).
+  final double photoHeight;
+
+  /// Computes a responsive cover photo height for full-width section cards
+  /// from [availableWidth] and viewport height while protecting short
+  /// landscape viewports (`context.isShortViewport`).
+  static double adaptiveSectionPhotoHeight(
+    BuildContext context, {
+    required double availableWidth,
+  }) {
+    final double screenHeight = context.screenHeight;
+    final double aspectHeight = availableWidth * 0.56;
+    if (context.isShortViewport) {
+      return aspectHeight.clamp(AppConstants.stayCardPhotoHeight, 160.0);
+    }
+    final double heightCap = (screenHeight * 0.30).clamp(
+      AppConstants.stayCardPhotoHeight,
+      260.0,
+    );
+    return aspectHeight.clamp(AppConstants.stayCardPhotoHeight, heightCap);
+  }
+
   static double _lineHeightForLocale(BuildContext context) {
     final String lang = Localizations.localeOf(context).languageCode;
     return lang == 'hi' ? 1.4 : 1.3;
   }
 
-  /// Calculates the exact card height from the fixed photo height, spacing
-  /// tokens, active locale line height (`1.4` Hindi / `1.3` Latin), and text
-  /// scale so every card in a carousel/grid has identical height with zero
+  /// Calculates the exact card height from the photo height, spacing tokens,
+  /// active locale line height (`1.4` Hindi / `1.3` Latin), and text scale so
+  /// every card in a carousel/list/grid has identical height with zero
   /// leftover space or overflow.
-  static double calculateCardHeight(BuildContext context) {
+  static double calculateCardHeight(
+    BuildContext context, {
+    double photoHeight = AppConstants.stayCardPhotoHeight,
+  }) {
     final TextTheme textTheme = context.textTheme;
     final double scale = MediaQuery.textScalerOf(context).scale(1.0);
     final double lineHeight = _lineHeightForLocale(context);
@@ -70,7 +96,7 @@ class StayListingCard extends StatelessWidget {
         (ratingFontSize * lineHeight * scale).clamp(16.0, double.infinity);
     final double priceHeight = priceFontSize * lineHeight * scale;
 
-    return AppConstants.stayCardPhotoHeight +
+    return photoHeight +
         AppConstants.cardPadding +
         titleBoxHeight +
         AppConstants.cardGapSmall +
@@ -174,7 +200,7 @@ class StayListingCard extends StatelessWidget {
               Stack(
                 children: <Widget>[
                   SizedBox(
-                    height: AppConstants.stayCardPhotoHeight,
+                    height: photoHeight,
                     width: double.infinity,
                     child: listing.coverPhotoUrl.isNotEmpty
                         ? Image.network(

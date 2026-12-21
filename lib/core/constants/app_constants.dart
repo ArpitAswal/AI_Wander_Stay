@@ -208,6 +208,16 @@ abstract final class AppConstants {
   /// Number of stays revealed per local pagination slice (`10`).
   static const int searchPageSize = 10;
 
+  /// Maximum stay cards previewed per horizontal/grid section on `ExploreScreen`
+  /// (`"See all"` reveals the full fetched/paginated list).
+  static const int exploreSectionPreviewLimit = 5;
+
+  /// Minimum 0–10 Booking.com review score required for `Featured stays`.
+  static const double featuredMinReviewScore = 7.5;
+
+  /// Minimum 0–10 Booking.com review score (`4.0★+`) required for `Top rated`.
+  static const double topRatedMinReviewScore = 8.0;
+
   /// Maximum persisted recent search destinations (`5`).
   static const int maxRecentSearches = 5;
 

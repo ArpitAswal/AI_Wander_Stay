@@ -238,7 +238,10 @@ class _ExploreSearchScreenState extends State<ExploreSearchScreen> {
             );
           }
         },
+        // Keep the results viewport full-height when the keyboard dismisses on
+        // submit so Android's async IME close never exposes a blank bottom gap.
         child: Scaffold(
+          resizeToAvoidBottomInset: false,
           body: SafeArea(
             child: Center(
               child: ConstrainedBox(
@@ -313,6 +316,7 @@ class _ExploreSearchScreenState extends State<ExploreSearchScreen> {
                                       int,
                                       List<ExploreSortOption>,
                                       ExploreSortOption?,
+                                      ExploreSectionStatus,
                                     )>(
                                   bloc: bloc,
                                   selector: (ExploreSearchState s) => (
@@ -320,6 +324,7 @@ class _ExploreSearchScreenState extends State<ExploreSearchScreen> {
                                     s.filters.activeFilterCount,
                                     s.sortOptions,
                                     s.selectedSort,
+                                    s.status,
                                   ),
                                   builder: (
                                     BuildContext context,
@@ -328,6 +333,7 @@ class _ExploreSearchScreenState extends State<ExploreSearchScreen> {
                                       int,
                                       List<ExploreSortOption>,
                                       ExploreSortOption?,
+                                      ExploreSectionStatus,
                                     ) data,
                                   ) =>
                                       ExploreSearchToolbar(
@@ -335,6 +341,7 @@ class _ExploreSearchScreenState extends State<ExploreSearchScreen> {
                                     activeFilterCount: data.$2,
                                     sortOptions: data.$3,
                                     selectedSort: data.$4,
+                                    status: data.$5,
                                     onFilterTap: () =>
                                         _openFilterSheet(context, bloc.state),
                                     onSortChanged: (ExploreSortOption? opt) {
@@ -377,6 +384,17 @@ class _ExploreSearchScreenState extends State<ExploreSearchScreen> {
                               (bool, List<DestinationItem>) data,
                             ) {
                               if (!data.$1) return const SizedBox.shrink();
+                              final double keyboardInset =
+                                  MediaQuery.viewInsetsOf(context).bottom;
+                              final double availableOverlayHeight =
+                                  (context.screenHeight -
+                                          context.viewPadding.top -
+                                          keyboardInset -
+                                          150)
+                                      .clamp(
+                                120.0,
+                                context.isShortViewport ? 180.0 : 260.0,
+                              );
                               return Positioned(
                                 top: 0,
                                 left: 0,
@@ -385,8 +403,7 @@ class _ExploreSearchScreenState extends State<ExploreSearchScreen> {
                                   isTypingNewQuery: false,
                                   isLoading: false,
                                   items: data.$2,
-                                  maxHeight:
-                                      context.isShortViewport ? 180 : null,
+                                  maxHeight: availableOverlayHeight,
                                   onSelect: (DestinationItem destination) {
                                     _controller.value = TextEditingValue(
                                       text: destination.name,
@@ -539,33 +556,16 @@ class _SearchResultsBody extends StatelessWidget {
       builder: (BuildContext context, ExploreSearchState state) {
         if (state.status == ExploreSectionStatus.initial ||
             state.status == ExploreSectionStatus.loading) {
-          return ListView.separated(
-            padding: const EdgeInsets.all(AppConstants.sectionSpacing),
-            itemCount: 5,
-            separatorBuilder: (_, __) =>
-                const SizedBox(height: AppConstants.sectionSpacing),
-            itemBuilder: (_, __) => Container(
-              height: 132,
-              decoration: BoxDecoration(
-                color: scheme.surfaceContainerHighest.withValues(alpha: 0.6),
-                borderRadius: BorderRadius.circular(AppConstants.cardRadius),
-              ),
-            ),
-          );
+          return _SearchResultsShimmer(useTwoColumns: useTwoColumns);
         }
 
         if (state.status == ExploreSectionStatus.failure) {
-          return Center(
-            child: Padding(
-              padding: const EdgeInsets.all(AppConstants.sectionSpacing),
-              child: ExploreSectionRetryTile(
-                message: AppLocalization.resolveExploreError(
-                  l10n,
-                  state.errorKey ?? ExploreErrorKey.unknown,
-                ),
-                onRetry: () => bloc.add(const ExploreSearchRetried()),
-              ),
-            ),
+          return ExploreFullScreenErrorView(
+            errorKey: state.errorKey ?? ExploreErrorKey.unknown,
+            retryAfterSeconds: state.rateLimitRetryAfterSeconds,
+            onRetry: () => bloc.add(const ExploreSearchRetried()),
+            secondaryLabel: l10n.searchChooseAnotherDestination,
+            onSecondaryTap: onChooseAnotherDestination,
           );
         }
 
@@ -656,9 +656,12 @@ class _SearchResultsBody extends StatelessWidget {
               // or end message when all pages are loaded.
               SliverToBoxAdapter(
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    vertical: AppConstants.pagePadding,
-                    horizontal: AppConstants.sectionSpacing,
+                  padding: EdgeInsets.fromLTRB(
+                    AppConstants.sectionSpacing,
+                    AppConstants.pagePadding,
+                    AppConstants.sectionSpacing,
+                    AppConstants.pagePadding +
+                        MediaQuery.viewInsetsOf(context).bottom,
                   ),
                   child: Center(
                     child: state.isLoadingMore
@@ -718,6 +721,130 @@ class _SearchResultsBody extends StatelessWidget {
           bloc: activeSavedCubit,
           builder: (BuildContext context, SavedStaysState savedState) =>
               buildGridOrList(savedState),
+        );
+      },
+    );
+  }
+}
+
+/// Animated 5-item shimmer skeleton matching `ExploreSearchResultCard`
+/// geometry in both Compact list and Tablet 2-column grid layouts.
+class _SearchResultsShimmer extends StatefulWidget {
+  const _SearchResultsShimmer({required this.useTwoColumns});
+
+  final bool useTwoColumns;
+
+  @override
+  State<_SearchResultsShimmer> createState() => _SearchResultsShimmerState();
+}
+
+class _SearchResultsShimmerState extends State<_SearchResultsShimmer>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 1100),
+    )..repeat(reverse: true);
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final bool reduceMotion = MediaQuery.disableAnimationsOf(context);
+    final ColorScheme scheme = context.colorScheme;
+    final double scale =
+        MediaQuery.textScalerOf(context).scale(1.0).clamp(1.0, 1.35);
+
+    Widget buildCard(double opacity) {
+      final Color base = scheme.surfaceContainerHighest.withValues(
+        alpha: reduceMotion ? 0.55 : opacity,
+      );
+      return Container(
+        height: 132,
+        decoration: BoxDecoration(
+          color: scheme.surfaceContainerLow,
+          borderRadius: BorderRadius.circular(AppConstants.cardRadius),
+          border: Border.all(color: scheme.outlineVariant),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: Row(
+          children: <Widget>[
+            Container(
+              width: AppConstants.searchResultImageWidth,
+              color: base,
+            ),
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.all(AppConstants.cardPadding),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                  children: <Widget>[
+                    Container(
+                      height: 14,
+                      width: double.infinity,
+                      decoration: BoxDecoration(
+                        color: base,
+                        borderRadius: BorderRadius.circular(6),
+                      ),
+                    ),
+                    Container(
+                      height: 12,
+                      width: 130,
+                      decoration: BoxDecoration(
+                        color: base,
+                        borderRadius: BorderRadius.circular(6),
+                      ),
+                    ),
+                    Container(
+                      height: 14,
+                      width: 96,
+                      decoration: BoxDecoration(
+                        color: base,
+                        borderRadius: BorderRadius.circular(6),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
+    return AnimatedBuilder(
+      animation: _controller,
+      builder: (BuildContext context, Widget? _) {
+        final double opacity = 0.35 + (_controller.value * 0.40);
+        if (widget.useTwoColumns) {
+          return GridView.builder(
+            padding: const EdgeInsets.all(AppConstants.sectionSpacing),
+            itemCount: AppConstants.exploreSectionPreviewLimit,
+            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: 2,
+              crossAxisSpacing: AppConstants.sectionSpacing,
+              mainAxisSpacing: AppConstants.sectionSpacing,
+              mainAxisExtent: 152.0 * scale,
+            ),
+            itemBuilder: (_, __) => buildCard(opacity),
+          );
+        }
+        return ListView.separated(
+          padding: const EdgeInsets.all(AppConstants.sectionSpacing),
+          itemCount: AppConstants.exploreSectionPreviewLimit,
+          separatorBuilder: (_, __) =>
+              const SizedBox(height: AppConstants.sectionSpacing),
+          itemBuilder: (_, __) => buildCard(opacity),
         );
       },
     );

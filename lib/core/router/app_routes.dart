@@ -34,6 +34,12 @@ abstract final class AppRoutes {
   /// Phase 5 Explore search & filter route pushed above `AppShell` (public).
   static const String exploreSearch = '/explore/search';
 
+  /// Stays section "See all" route pushed above `AppShell` (public).
+  static const String exploreSection = '/explore/section/:key';
+
+  /// Popular destinations grid "See all" route pushed above `AppShell` (public).
+  static const String exploreDestinations = '/explore/destinations';
+
   /// Phase 6 stay listing detail route pushed above `AppShell` (public).
   static const String listingDetail = '/explore/listing/:id';
 
@@ -132,6 +138,12 @@ abstract final class AppRouteNames {
 
   /// Route name for [AppRoutes.exploreSearch] (`ExploreSearchScreen`).
   static const String exploreSearch = 'exploreSearch';
+
+  /// Route name for [AppRoutes.exploreSection] (`ExploreSectionScreen`).
+  static const String exploreSection = 'exploreSection';
+
+  /// Route name for [AppRoutes.exploreDestinations] (`ExploreDestinationsScreen`).
+  static const String exploreDestinations = 'exploreDestinations';
 
   /// Route name for [AppRoutes.listingDetail] (`ListingDetailScreen`).
   static const String listingDetail = 'listingDetail';

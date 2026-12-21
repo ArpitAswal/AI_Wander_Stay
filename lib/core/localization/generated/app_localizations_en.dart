@@ -737,6 +737,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get exploreFetchingStays => 'Fetching new stays...';
 
   @override
+  String get exploreCheckingLocation => 'Checking your location...';
+
+  @override
   String get exploreLocationTurnOnPrompt =>
       'Location is turned off on your device. Please turn on your device\'s Location setting to find stays near you.';
 
@@ -893,4 +896,65 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get searchChooseAnotherDestination => 'Choose another destination';
+
+  @override
+  String exploreSectionStaysCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count stays',
+      one: '1 stay',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String exploreDestinationsSummaryCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count destinations',
+      one: '1 destination',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get exploreErrorTitleOffline => 'You\'re offline';
+
+  @override
+  String get exploreErrorBodyOffline =>
+      'Check your internet connection and try again.';
+
+  @override
+  String get exploreErrorTitleTimeout => 'Request timed out';
+
+  @override
+  String get exploreErrorBodyTimeout =>
+      'This took longer than expected. Please try again.';
+
+  @override
+  String get exploreErrorTitleRateLimited => 'Too many requests';
+
+  @override
+  String get exploreErrorBodyRateLimited =>
+      'Please wait a moment before searching again.';
+
+  @override
+  String exploreErrorBodyRateLimitedWithRetry(int seconds) {
+    return 'Please wait $seconds seconds before trying again.';
+  }
+
+  @override
+  String get exploreErrorTitleGeneric => 'Something went wrong';
+
+  @override
+  String get exploreErrorBodyGeneric =>
+      'We couldn\'t load stays right now. Please try again.';
+
+  @override
+  String get searchToolbarLoading => 'Searching stays...';
+
+  @override
+  String get searchToolbarUnavailable => 'Results unavailable';
 }

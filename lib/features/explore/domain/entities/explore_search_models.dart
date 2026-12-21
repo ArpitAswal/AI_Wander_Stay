@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+import 'package:wanderstay/core/enums/explore_enums.dart';
 import 'package:wanderstay/features/explore/domain/entities/stay_listing.dart';
 
 /// Sort option returned by Booking.com `/api/v1/hotels/getSortBy`.
@@ -204,4 +205,90 @@ List<StayListing> sortStaysLocally(
       break;
   }
   return List<StayListing>.unmodifiable(copy);
+}
+
+/// Returns `true` when [stay] matches [category] using explicit API category
+/// metadata or property name/accessibility hints.
+bool matchesCategoryLocally(StayListing stay, StayCategory category) {
+  if (category == StayCategory.all) return true;
+  if (stay.category == category) return true;
+  final String text =
+      '${stay.name} ${stay.accessibilityLabel ?? ''}'.toLowerCase();
+  return switch (category) {
+    StayCategory.all => true,
+    StayCategory.hotels => text.contains('hotel') || stay.propertyClass >= 3,
+    StayCategory.villas => text.contains('villa'),
+    StayCategory.apartments =>
+      text.contains('apartment') || text.contains('suite'),
+    StayCategory.resorts => text.contains('resort'),
+    StayCategory.holidayHomes => text.contains('home') ||
+        text.contains('house') ||
+        text.contains('cottage'),
+  };
+}
+
+/// Derives distinct `featured`, `topRated`, and `categoryStays` lists from a
+/// single fetched [basePool] for [category] without extra RapidAPI calls.
+({
+  List<StayListing> featured,
+  List<StayListing> topRated,
+  List<StayListing> categoryStays,
+}) curateExploreStaySections(
+  List<StayListing> basePool, {
+  required StayCategory category,
+  required double featuredMinScore,
+  required double topRatedMinScore,
+}) {
+  final List<StayListing> filtered = category == StayCategory.all
+      ? basePool
+      : basePool
+          .where((StayListing stay) => matchesCategoryLocally(stay, category))
+          .toList(growable: false);
+
+  if (filtered.isEmpty) {
+    return const (
+      featured: <StayListing>[],
+      topRated: <StayListing>[],
+      categoryStays: <StayListing>[],
+    );
+  }
+
+  final List<StayListing> qualityFeatured = filtered
+      .where((StayListing s) => s.rawReviewScore >= featuredMinScore)
+      .toList(growable: false);
+  final List<StayListing> featuredBase =
+      qualityFeatured.isNotEmpty ? qualityFeatured : List.of(filtered);
+  final List<StayListing> featured = List<StayListing>.of(featuredBase)
+    ..sort((StayListing a, StayListing b) {
+      final int byReviews = b.reviewCount.compareTo(a.reviewCount);
+      if (byReviews != 0) return byReviews;
+      return b.rawReviewScore.compareTo(a.rawReviewScore);
+    });
+
+  final List<StayListing> qualityTopRated = filtered
+      .where((StayListing s) => s.rawReviewScore >= topRatedMinScore)
+      .toList(growable: false);
+  final List<StayListing> topRatedBase =
+      qualityTopRated.isNotEmpty ? qualityTopRated : List.of(filtered);
+  final List<StayListing> topRated = List<StayListing>.of(topRatedBase)
+    ..sort((StayListing a, StayListing b) {
+      final int byScore = b.rawReviewScore.compareTo(a.rawReviewScore);
+      if (byScore != 0) return byScore;
+      return b.reviewCount.compareTo(a.reviewCount);
+    });
+
+  // Sort the 3rd rail by lowest nightly price first (tie-breaking on review
+  // score) so budget stays stand apart from Featured & Top rated.
+  final List<StayListing> budgetSorted = List<StayListing>.of(filtered)
+    ..sort((StayListing a, StayListing b) {
+      final int byPrice = a.nightlyPrice.compareTo(b.nightlyPrice);
+      if (byPrice != 0) return byPrice;
+      return b.rawReviewScore.compareTo(a.rawReviewScore);
+    });
+
+  return (
+    featured: List<StayListing>.unmodifiable(featured),
+    topRated: List<StayListing>.unmodifiable(topRated),
+    categoryStays: List<StayListing>.unmodifiable(budgetSorted),
+  );
 }

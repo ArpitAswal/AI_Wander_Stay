@@ -209,6 +209,7 @@
   "listingDetailStubTitle": "आवास विवरण",
   "listingDetailStubComingSoon": "पूर्ण गैलरी, सुविधाएं, उपलब्धता और बुकिंग प्रक्रिया चरण 6 में आएंगे।",
   "exploreFetchingStays": "नए आवास लोड हो रहे हैं...",
+  "exploreCheckingLocation": "आपकी लोकेशन जांची जा रही है...",
   "exploreLocationTurnOnPrompt": "आपके डिवाइस की लोकेशन बंद है। अपने आस-पास के आवास देखने के लिए कृपया डिवाइस की लोकेशन चालू करें।",
   "exploreLocationPermissionPrompt": "लोकेशन अनुमति बंद है। अपना वर्तमान शहर उपयोग करने के लिए कृपया सेटिंग्स में लोकेशन अनुमति दें।",
   "exploreLocationPermissionDeniedNotice": "लोकेशन अनुमति नहीं मिली। {city} के आवास दिखाए जा रहे हैं।",
@@ -248,5 +249,18 @@
   "searchEmptyPriceOnly": "{price} से कम में कोई आवास नहीं",
   "searchClearRatingAndPrice": "रेटिंग और कीमत साफ़ करें",
   "searchEmptyDestination": "{city} में अभी कोई आवास नहीं है",
-  "searchChooseAnotherDestination": "दूसरा गंतव्य चुनें"
+  "searchChooseAnotherDestination": "दूसरा गंतव्य चुनें",
+  "exploreSectionStaysCount": "{count, plural, =1{1 स्टे} other{{count} स्टे}}",
+  "exploreDestinationsSummaryCount": "{count, plural, =1{1 गंतव्य} other{{count} गंतव्य}}",
+  "exploreErrorTitleOffline": "आप ऑफ़लाइन हैं",
+  "exploreErrorBodyOffline": "अपना इंटरनेट कनेक्शन जांचें और पुनः प्रयास करें।",
+  "exploreErrorTitleTimeout": "अनुरोध का समय समाप्त",
+  "exploreErrorBodyTimeout": "अपेक्षा से अधिक समय लगा। कृपया पुनः प्रयास करें।",
+  "exploreErrorTitleRateLimited": "बहुत अधिक अनुरोध",
+  "exploreErrorBodyRateLimited": "कृपया पुनः खोजने से पहले कुछ क्षण प्रतीक्षा करें।",
+  "exploreErrorBodyRateLimitedWithRetry": "कृपया पुनः प्रयास करने से पहले {seconds} सेकंड प्रतीक्षा करें।",
+  "exploreErrorTitleGeneric": "कुछ गलत हो गया",
+  "exploreErrorBodyGeneric": "अभी आवास लोड नहीं हो सके। कृपया पुनः प्रयास करें।",
+  "searchToolbarLoading": "आवास खोजे जा रहे हैं...",
+  "searchToolbarUnavailable": "परिणाम उपलब्ध नहीं हैं"
 }

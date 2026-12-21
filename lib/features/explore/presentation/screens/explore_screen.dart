@@ -64,6 +64,7 @@ class _ExploreScreenState extends State<ExploreScreen>
 
   late final ExploreBloc? _exploreBloc;
   late final bool _ownsBloc;
+  bool _wasLocationOverlay = false;
   bool _wasFetchingOverlay = false;
   int _lastLocationPromptSeq = 0;
   bool _wasRateLimited = false;
@@ -167,6 +168,24 @@ class _ExploreScreenState extends State<ExploreScreen>
     );
   }
 
+  void _openSectionSeeAll(
+    BuildContext context,
+    ExploreSectionKind section,
+  ) {
+    context.appNavigator.push<void>(
+      AppRouteNames.exploreSection,
+      pathParameters: <String, String>{'key': section.routeKey},
+      payload: ExploreRouteBlocArgs(exploreBloc: _exploreBloc),
+    );
+  }
+
+  void _openDestinationsSeeAll(BuildContext context) {
+    context.appNavigator.push<void>(
+      AppRouteNames.exploreDestinations,
+      payload: ExploreRouteBlocArgs(exploreBloc: _exploreBloc),
+    );
+  }
+
   Future<void> _toggleSaved(
     BuildContext context,
     SavedStaysCubit? cubit,
@@ -219,6 +238,7 @@ class _ExploreScreenState extends State<ExploreScreen>
       child: BlocListener<ExploreBloc, ExploreState>(
         bloc: bloc,
         listenWhen: (ExploreState prev, ExploreState curr) =>
+            prev.isLocationOverlay != curr.isLocationOverlay ||
             prev.isFetchingOverlay != curr.isFetchingOverlay ||
             prev.locationPromptSequence != curr.locationPromptSequence ||
             _isAnyRateLimited(prev) != _isAnyRateLimited(curr),
@@ -231,6 +251,8 @@ class _ExploreScreenState extends State<ExploreScreen>
           firstNameFromSession: _firstNameFromSession,
           onCalendarTap: _pickDateRange,
           onSearchTap: _openSearch,
+          onSectionSeeAllTap: _openSectionSeeAll,
+          onDestinationsSeeAllTap: _openDestinationsSeeAll,
           onListingTap: _openListingDetail,
           onToggleSave: _toggleSaved,
           onGuestLoginTap: _openGuestLogin,
@@ -257,9 +279,13 @@ class _ExploreScreenState extends State<ExploreScreen>
   ) {
     final AppLocalizations l10n = AppLocalization.of(listenerContext);
 
-    if (state.isFetchingOverlay != _wasFetchingOverlay) {
+    if (state.isLocationOverlay != _wasLocationOverlay ||
+        state.isFetchingOverlay != _wasFetchingOverlay) {
+      _wasLocationOverlay = state.isLocationOverlay;
       _wasFetchingOverlay = state.isFetchingOverlay;
-      if (state.isFetchingOverlay) {
+      if (state.isLocationOverlay) {
+        listenerContext.showLoading(message: l10n.exploreCheckingLocation);
+      } else if (state.isFetchingOverlay) {
         listenerContext.showLoading(message: l10n.exploreFetchingStays);
       } else {
         listenerContext.hideLoading();
@@ -314,6 +340,8 @@ class _ExploreBody extends StatelessWidget {
     required this.firstNameFromSession,
     required this.onCalendarTap,
     required this.onSearchTap,
+    required this.onSectionSeeAllTap,
+    required this.onDestinationsSeeAllTap,
     required this.onListingTap,
     required this.onToggleSave,
     required this.onGuestLoginTap,
@@ -332,6 +360,8 @@ class _ExploreBody extends StatelessWidget {
     StayCategory? category,
     String? sectionTitle,
   }) onSearchTap;
+  final void Function(BuildContext, ExploreSectionKind) onSectionSeeAllTap;
+  final void Function(BuildContext) onDestinationsSeeAllTap;
   final void Function(BuildContext, StayListing) onListingTap;
   final Future<void> Function(BuildContext, SavedStaysCubit?, StayListing)
       onToggleSave;
@@ -422,8 +452,18 @@ class _ExploreBody extends StatelessWidget {
                 ),
                 // ── Popular Destinations ──────────────────────────────
                 SliverToBoxAdapter(
-                  child: ExploreSectionHeader(
-                    title: l10n.exploreSectionDestinations,
+                  child: BlocSelector<ExploreBloc, ExploreState, bool>(
+                    bloc: exploreBloc,
+                    selector: (ExploreState s) =>
+                        s.destinations.status == ExploreSectionStatus.loaded &&
+                        s.destinations.items.isNotEmpty,
+                    builder: (BuildContext context, bool hasDestinations) =>
+                        ExploreSectionHeader(
+                      title: l10n.exploreSectionDestinations,
+                      onSeeAllTap: hasDestinations
+                          ? () => onDestinationsSeeAllTap(context)
+                          : null,
+                    ),
                   ),
                 ),
                 const SliverToBoxAdapter(
@@ -450,17 +490,26 @@ class _ExploreBody extends StatelessWidget {
                 ),
                 // ── Featured Stays (Grid on Tablets, Row on Phone) ───
                 SliverToBoxAdapter(
-                  child: BlocSelector<ExploreBloc, ExploreState, String>(
+                  child:
+                      BlocSelector<ExploreBloc, ExploreState, (String, bool)>(
                     bloc: exploreBloc,
-                    selector: resolveActiveCity,
-                    builder: (BuildContext context, String activeCity) =>
+                    selector: (ExploreState s) => (
+                      resolveActiveCity(s),
+                      s.featured.status == ExploreSectionStatus.loaded &&
+                          s.featured.items.isNotEmpty,
+                    ),
+                    builder: (
+                      BuildContext context,
+                      (String, bool) data,
+                    ) =>
                         ExploreSectionHeader(
-                      title: l10n.exploreSectionFeatured(activeCity),
-                      onSeeAllTap: () => onSearchTap(
-                        context,
-                        exploreBloc.state,
-                        sectionTitle: l10n.exploreSectionFeatured(activeCity),
-                      ),
+                      title: l10n.exploreSectionFeatured(data.$1),
+                      onSeeAllTap: data.$2
+                          ? () => onSectionSeeAllTap(
+                                context,
+                                ExploreSectionKind.featured,
+                              )
+                          : null,
                     ),
                   ),
                 ),
@@ -491,12 +540,20 @@ class _ExploreBody extends StatelessWidget {
                 ),
                 // ── Top Rated Stays ──────────────────────────────────
                 SliverToBoxAdapter(
-                  child: ExploreSectionHeader(
-                    title: l10n.exploreSectionTopRated,
-                    onSeeAllTap: () => onSearchTap(
-                      context,
-                      exploreBloc.state,
-                      sectionTitle: l10n.exploreSectionTopRated,
+                  child: BlocSelector<ExploreBloc, ExploreState, bool>(
+                    bloc: exploreBloc,
+                    selector: (ExploreState s) =>
+                        s.topRated.status == ExploreSectionStatus.loaded &&
+                        s.topRated.items.isNotEmpty,
+                    builder: (BuildContext context, bool hasTopRated) =>
+                        ExploreSectionHeader(
+                      title: l10n.exploreSectionTopRated,
+                      onSeeAllTap: hasTopRated
+                          ? () => onSectionSeeAllTap(
+                                context,
+                                ExploreSectionKind.topRated,
+                              )
+                          : null,
                     ),
                   ),
                 ),
@@ -526,13 +583,17 @@ class _ExploreBody extends StatelessWidget {
                 // ── Chip-Filtered Stays (without sort_by) ───────────
                 SliverToBoxAdapter(
                   child: BlocSelector<ExploreBloc, ExploreState,
-                      (StayCategory, String)>(
+                      (StayCategory, String, bool)>(
                     bloc: exploreBloc,
-                    selector: (ExploreState s) =>
-                        (s.selectedCategory, resolveActiveCity(s)),
+                    selector: (ExploreState s) => (
+                      s.selectedCategory,
+                      resolveActiveCity(s),
+                      s.categoryStays.status == ExploreSectionStatus.loaded &&
+                          s.categoryStays.items.isNotEmpty,
+                    ),
                     builder: (
                       BuildContext context,
-                      (StayCategory, String) data,
+                      (StayCategory, String, bool) data,
                     ) {
                       final String categoryLabel =
                           AppLocalization.resolveStayCategory(l10n, data.$1);
@@ -545,12 +606,12 @@ class _ExploreBody extends StatelessWidget {
                                 );
                       return ExploreSectionHeader(
                         title: thirdSectionTitle,
-                        onSeeAllTap: () => onSearchTap(
-                          context,
-                          exploreBloc.state,
-                          category: data.$1,
-                          sectionTitle: thirdSectionTitle,
-                        ),
+                        onSeeAllTap: data.$3
+                            ? () => onSectionSeeAllTap(
+                                  context,
+                                  ExploreSectionKind.categoryStays,
+                                )
+                            : null,
                       );
                     },
                   ),
@@ -712,9 +773,12 @@ class _ExploreBody extends StatelessWidget {
           : _wrapSavedState(
               (SavedStaysState? savedState) {
                 bool checkSaved(String id) => savedState?.isSaved(id) ?? false;
+                final List<StayListing> previewStays = section.items
+                    .take(AppConstants.exploreSectionPreviewLimit)
+                    .toList(growable: false);
                 if (useGrid) {
                   return ExploreFeaturedGrid(
-                    stays: section.items,
+                    stays: previewStays,
                     columns: gridColumns,
                     isSaved: checkSaved,
                     onStayTap: (StayListing s) => onListingTap(context, s),
@@ -723,7 +787,7 @@ class _ExploreBody extends StatelessWidget {
                   );
                 }
                 return ExploreStayCarousel(
-                  stays: section.items,
+                  stays: previewStays,
                   isSaved: checkSaved,
                   onStayTap: (StayListing s) => onListingTap(context, s),
                   onToggleSave: (StayListing s) =>

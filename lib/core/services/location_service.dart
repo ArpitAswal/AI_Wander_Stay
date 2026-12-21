@@ -83,6 +83,16 @@ final class ResolvedLocation extends Equatable {
 /// Contract resolving the user's current city and country via OS location
 /// permissions with graceful fallback to `ApiConfig.defaultCity` & `defaultCountry`.
 abstract interface class LocationService {
+  /// Checks (and optionally requests) app location permission and verifies the
+  /// device-wide location service toggle without fetching GPS coordinates yet.
+  Future<LocationPermissionOutcome> ensureLocationAccess({
+    bool requestPermissionIfNeeded = true,
+  });
+
+  /// Fetches GPS coordinates and reverse-geocodes city/country after
+  /// [ensureLocationAccess] returns [LocationPermissionOutcome.granted].
+  Future<ResolvedLocation> fetchDeviceCityAndCountry();
+
   /// Resolves device city & country if permission allows, or returns
   /// [ResolvedLocation.defaultFallback] cleanly without throwing.
   Future<ResolvedLocation> resolveCityAndCountry({
@@ -142,7 +152,7 @@ class GeolocatorLocationService implements LocationService {
   final Future<bool> Function() _openAppSettings;
 
   @override
-  Future<ResolvedLocation> resolveCityAndCountry({
+  Future<LocationPermissionOutcome> ensureLocationAccess({
     bool requestPermissionIfNeeded = true,
   }) async {
     try {
@@ -151,37 +161,39 @@ class GeolocatorLocationService implements LocationService {
       // device Location is currently turned off.
       LocationPermission permission = await _checkPermission();
       if (permission == LocationPermission.deniedForever) {
-        return ResolvedLocation.defaultFallback(
-          LocationPermissionOutcome.deniedForever,
-        );
+        return LocationPermissionOutcome.deniedForever;
       }
 
       if (permission == LocationPermission.denied) {
         if (!requestPermissionIfNeeded) {
-          return ResolvedLocation.defaultFallback(
-            LocationPermissionOutcome.denied,
-          );
+          return LocationPermissionOutcome.denied;
         }
         permission = await _requestPermission();
         if (permission == LocationPermission.denied) {
-          return ResolvedLocation.defaultFallback(
-            LocationPermissionOutcome.denied,
-          );
+          return LocationPermissionOutcome.denied;
         }
         if (permission == LocationPermission.deniedForever) {
-          return ResolvedLocation.defaultFallback(
-            LocationPermissionOutcome.deniedForever,
-          );
+          return LocationPermissionOutcome.deniedForever;
         }
       }
 
       final bool serviceEnabled = await _isLocationServiceEnabled();
       if (!serviceEnabled) {
-        return ResolvedLocation.defaultFallback(
-          LocationPermissionOutcome.serviceDisabled,
-        );
+        return LocationPermissionOutcome.serviceDisabled;
       }
 
+      return LocationPermissionOutcome.granted;
+    } catch (error) {
+      if (kDebugMode) {
+        debugPrint('[LocationService] Permission check fallback: $error');
+      }
+      return LocationPermissionOutcome.unavailable;
+    }
+  }
+
+  @override
+  Future<ResolvedLocation> fetchDeviceCityAndCountry() async {
+    try {
       // Both `whileInUse` (including "Only this time" / "Allow Once") and
       // `always` grant city-level coordinates for the current session.
       Position? position;
@@ -237,6 +249,19 @@ class GeolocatorLocationService implements LocationService {
         LocationPermissionOutcome.unavailable,
       );
     }
+  }
+
+  @override
+  Future<ResolvedLocation> resolveCityAndCountry({
+    bool requestPermissionIfNeeded = true,
+  }) async {
+    final LocationPermissionOutcome access = await ensureLocationAccess(
+      requestPermissionIfNeeded: requestPermissionIfNeeded,
+    );
+    if (access != LocationPermissionOutcome.granted) {
+      return ResolvedLocation.defaultFallback(access);
+    }
+    return fetchDeviceCityAndCountry();
   }
 
   @override

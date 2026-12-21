@@ -48,7 +48,8 @@ class ExploreDestinationsCarousel extends StatelessWidget {
           final DestinationItem item = destinations[index];
           final bool isSelected = activeDestination?.destId == item.destId;
           final ValueChanged<DestinationItem>? locationHandler = onLocationTap;
-          return _DestinationCard(
+          return ExploreDestinationCard(
+            width: 168,
             item: item,
             isSelected: isSelected,
             onTap: () => onDestinationTap(item),
@@ -61,18 +62,33 @@ class ExploreDestinationsCarousel extends StatelessWidget {
   }
 }
 
-class _DestinationCard extends StatelessWidget {
-  const _DestinationCard({
+/// Reusable Booking.com destination card shared by `ExploreDestinationsCarousel`
+/// and `ExploreDestinationsScreen`.
+class ExploreDestinationCard extends StatelessWidget {
+  /// Creates an [ExploreDestinationCard].
+  const ExploreDestinationCard({
     required this.item,
-    required this.isSelected,
     required this.onTap,
+    this.isSelected = false,
     this.onLocationTap,
+    this.width,
+    super.key,
   });
 
+  /// Destination metadata to display.
   final DestinationItem item;
+
+  /// Whether this destination is currently active in Explore.
   final bool isSelected;
+
+  /// Called when the user taps the card.
   final VoidCallback onTap;
+
+  /// Optional map-pin callback when coordinates are available.
   final VoidCallback? onLocationTap;
+
+  /// Optional explicit card width for horizontal carousels (`null` in grids).
+  final double? width;
 
   @override
   Widget build(BuildContext context) {
@@ -82,7 +98,7 @@ class _DestinationCard extends StatelessWidget {
     final String? photoUrl = item.imageUrl;
 
     return SizedBox(
-      width: 168,
+      width: width,
       child: Material(
         color: scheme.surfaceContainerLow,
         shape: RoundedRectangleBorder(

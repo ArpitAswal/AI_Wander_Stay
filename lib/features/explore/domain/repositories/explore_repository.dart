@@ -40,6 +40,7 @@ abstract interface class ExploreRepository {
     required DateTime arrivalDate,
     required DateTime departureDate,
     StayCategory category = StayCategory.all,
+    int pageNumber = 1,
     bool useCache = true,
   });
 
@@ -49,6 +50,7 @@ abstract interface class ExploreRepository {
     required DateTime arrivalDate,
     required DateTime departureDate,
     StayCategory category = StayCategory.all,
+    int pageNumber = 1,
     bool useCache = true,
   });
 
@@ -58,6 +60,7 @@ abstract interface class ExploreRepository {
     required DateTime arrivalDate,
     required DateTime departureDate,
     required StayCategory category,
+    int pageNumber = 1,
     bool useCache = true,
   });
 

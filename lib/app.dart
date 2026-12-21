@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:wanderstay/core/di/injection.dart';
@@ -124,10 +125,11 @@ class _WanderStayAppState extends State<WanderStayApp>
             scaffoldMessengerKey: widget.scaffoldMessengerKey ??
                 Injection.getIt<GlobalKey<ScaffoldMessengerState>>(),
             routerConfig: widget.router ?? Injection.getIt<GoRouter>(),
-            builder: userProfileCubit == null
-                ? null
-                : (BuildContext context, Widget? child) {
-                    return BlocListener<UserProfileCubit, UserProfileState>(
+            builder: (BuildContext context, Widget? child) {
+              final Widget content = child ?? const SizedBox.shrink();
+              final Widget guardedContent = userProfileCubit == null
+                  ? content
+                  : BlocListener<UserProfileCubit, UserProfileState>(
                       listenWhen: (
                         UserProfileState previous,
                         UserProfileState current,
@@ -156,9 +158,18 @@ class _WanderStayAppState extends State<WanderStayApp>
                           );
                         }
                       },
-                      child: child ?? const SizedBox.shrink(),
+                      child: content,
                     );
-                  },
+
+              // Ensure routes without an AppBar (Explore, Search, Onboarding)
+              // inherit high-contrast status-bar icon brightness matching the
+              // active Material theme instead of stale system/launch defaults.
+              return AnnotatedRegion<SystemUiOverlayStyle>(
+                value:
+                    AppTheme.systemOverlayStyle(Theme.of(context).brightness),
+                child: guardedContent,
+              );
+            },
           );
         },
       ),

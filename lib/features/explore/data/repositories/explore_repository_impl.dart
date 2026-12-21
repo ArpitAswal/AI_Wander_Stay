@@ -359,6 +359,7 @@ final class ExploreRepositoryImpl implements ExploreRepository {
     required DateTime arrivalDate,
     required DateTime departureDate,
     StayCategory category = StayCategory.all,
+    int pageNumber = 1,
     bool useCache = true,
   }) {
     return _fetchHotelsSection(
@@ -367,6 +368,7 @@ final class ExploreRepositoryImpl implements ExploreRepository {
       departureDate: departureDate,
       sortBy: ApiConfig.sortByPopularity,
       category: category,
+      pageNumber: pageNumber,
       useCache: useCache,
     );
   }
@@ -377,6 +379,7 @@ final class ExploreRepositoryImpl implements ExploreRepository {
     required DateTime arrivalDate,
     required DateTime departureDate,
     StayCategory category = StayCategory.all,
+    int pageNumber = 1,
     bool useCache = true,
   }) {
     return _fetchHotelsSection(
@@ -385,6 +388,7 @@ final class ExploreRepositoryImpl implements ExploreRepository {
       departureDate: departureDate,
       sortBy: ApiConfig.sortByBestReviewed,
       category: category,
+      pageNumber: pageNumber,
       useCache: useCache,
     );
   }
@@ -395,6 +399,7 @@ final class ExploreRepositoryImpl implements ExploreRepository {
     required DateTime arrivalDate,
     required DateTime departureDate,
     required StayCategory category,
+    int pageNumber = 1,
     bool useCache = true,
   }) {
     // Pass sortBy = null so the 3rd chip-filtered section uses Booking.com's
@@ -405,6 +410,7 @@ final class ExploreRepositoryImpl implements ExploreRepository {
       departureDate: departureDate,
       sortBy: null,
       category: category,
+      pageNumber: pageNumber,
       useCache: useCache,
     );
   }
@@ -415,8 +421,10 @@ final class ExploreRepositoryImpl implements ExploreRepository {
     required DateTime departureDate,
     required String? sortBy,
     required StayCategory category,
+    int pageNumber = 1,
     required bool useCache,
   }) async {
+    final int safePage = pageNumber < 1 ? 1 : pageNumber;
     final String arrivalStr =
         BookingRemoteDataSource.formatApiDate(arrivalDate);
     final String departureStr =
@@ -432,25 +440,38 @@ final class ExploreRepositoryImpl implements ExploreRepository {
       categoryKey: categoryKey,
       arrivalDate: arrivalStr,
       departureDate: departureStr,
+      pageNumber: safePage,
     );
 
     if (useCache) {
       final JsonCacheEntry? cached = await _cacheDataSource.read(cacheKey);
       if (cached?.payload is Map<String, dynamic>) {
+        final Map<String, dynamic> cachedMap =
+            cached!.payload as Map<String, dynamic>;
         final List<StayListing> items = _parseHotelsResponse(
-          cached!.payload as Map<String, dynamic>,
+          cachedMap,
           destination: destination,
           requestedNights: requestedNights,
           category: category,
         );
+        final int? reportedTotal = _extractTotalResultsCount(cachedMap);
+        final bool hasMore = !_enableBundledCacheFallback &&
+            items.isNotEmpty &&
+            reportedTotal != null &&
+            reportedTotal > safePage * items.length;
         return ExploreFeedResult<StayListing>(
           items: items,
           isFromCache: true,
           cachedAt: cached.savedAt,
+          totalCount: _enableBundledCacheFallback
+              ? items.length
+              : (reportedTotal ?? items.length),
+          pageNumber: safePage,
+          hasMore: hasMore,
         );
       }
 
-      if (_enableBundledCacheFallback) {
+      if (_enableBundledCacheFallback && safePage == 1) {
         final Map<String, dynamic>? bundled = await _cacheDataSource
             .readBundledFixture(ApiConfig.bundledSearchHotelsAsset);
         if (bundled != null) {
@@ -466,8 +487,20 @@ final class ExploreRepositoryImpl implements ExploreRepository {
             items: items,
             isFromCache: true,
             cachedAt: savedAt,
+            totalCount: items.length,
+            pageNumber: 1,
+            hasMore: false,
           );
         }
+      }
+
+      if (safePage > 1) {
+        return ExploreFeedResult<StayListing>(
+          items: const <StayListing>[],
+          isFromCache: true,
+          pageNumber: safePage,
+          hasMore: false,
+        );
       }
     }
 
@@ -478,6 +511,7 @@ final class ExploreRepositoryImpl implements ExploreRepository {
       departureDate: departureDate,
       sortBy: sortBy,
       categoriesFilter: category.genericId,
+      pageNumber: safePage,
     );
 
     final DateTime savedAt = await _cacheDataSource.write(cacheKey, body);
@@ -487,11 +521,17 @@ final class ExploreRepositoryImpl implements ExploreRepository {
       requestedNights: requestedNights,
       category: category,
     );
+    final int reportedTotal = _extractTotalResultsCount(body) ?? items.length;
+    final bool hasMore = items.isNotEmpty &&
+        (reportedTotal > safePage * items.length || items.length >= 20);
 
     return ExploreFeedResult<StayListing>(
       items: items,
       isFromCache: false,
       cachedAt: savedAt,
+      totalCount: reportedTotal,
+      pageNumber: safePage,
+      hasMore: hasMore,
     );
   }
 
@@ -814,7 +854,7 @@ final class ExploreRepositoryImpl implements ExploreRepository {
   }) {
     return items.where((StayListing stay) {
       if (category != StayCategory.all &&
-          !_matchesCategoryLocally(stay, category)) {
+          !matchesCategoryLocally(stay, category)) {
         return false;
       }
       if (filters.minPrice != null && stay.totalPrice < filters.minPrice!) {
@@ -825,23 +865,6 @@ final class ExploreRepositoryImpl implements ExploreRepository {
       }
       return true;
     }).toList(growable: false);
-  }
-
-  static bool _matchesCategoryLocally(StayListing stay, StayCategory category) {
-    if (stay.category == category) return true;
-    final String text =
-        '${stay.name} ${stay.accessibilityLabel ?? ''}'.toLowerCase();
-    return switch (category) {
-      StayCategory.all => true,
-      StayCategory.hotels => text.contains('hotel') || stay.propertyClass >= 3,
-      StayCategory.villas => text.contains('villa'),
-      StayCategory.apartments =>
-        text.contains('apartment') || text.contains('suite'),
-      StayCategory.resorts => text.contains('resort'),
-      StayCategory.holidayHomes => text.contains('home') ||
-          text.contains('house') ||
-          text.contains('cottage'),
-    };
   }
 
   /// Sorts [items] locally for Explore sections and single-page search results.

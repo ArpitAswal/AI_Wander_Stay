@@ -15,6 +15,11 @@ final class ExploreSectionData<T> extends Equatable {
     this.isFromCache = false,
     this.cachedAt,
     this.errorKey,
+    this.totalCount = 0,
+    this.pageNumber = 1,
+    this.hasMore = false,
+    this.isLoadingMore = false,
+    this.loadMoreErrorKey,
   });
 
   /// Section lifecycle phase (`initial`, `loading`, `loaded`, `failure`).
@@ -32,6 +37,25 @@ final class ExploreSectionData<T> extends Equatable {
   /// Typed failure key when [status] is [ExploreSectionStatus.failure].
   final ExploreErrorKey? errorKey;
 
+  /// Total items reported by the API (or `items.length` when cached locally).
+  final int totalCount;
+
+  /// 1-based page number currently loaded for this section.
+  final int pageNumber;
+
+  /// `true` when additional pages exist beyond [pageNumber].
+  final bool hasMore;
+
+  /// `true` while fetching an additional page for this section.
+  final bool isLoadingMore;
+
+  /// Typed failure key from a failed pagination request.
+  final ExploreErrorKey? loadMoreErrorKey;
+
+  /// Display count preferring API [totalCount] when greater than loaded [items].
+  int get effectiveTotalCount =>
+      totalCount > items.length ? totalCount : items.length;
+
   /// Returns an updated immutable copy keeping optional error clearing explicit.
   ExploreSectionData<T> copyWith({
     ExploreSectionStatus? status,
@@ -40,6 +64,12 @@ final class ExploreSectionData<T> extends Equatable {
     DateTime? cachedAt,
     ExploreErrorKey? errorKey,
     bool clearError = false,
+    int? totalCount,
+    int? pageNumber,
+    bool? hasMore,
+    bool? isLoadingMore,
+    ExploreErrorKey? loadMoreErrorKey,
+    bool clearLoadMoreError = false,
   }) {
     return ExploreSectionData<T>(
       status: status ?? this.status,
@@ -47,6 +77,13 @@ final class ExploreSectionData<T> extends Equatable {
       isFromCache: isFromCache ?? this.isFromCache,
       cachedAt: cachedAt ?? this.cachedAt,
       errorKey: clearError ? null : (errorKey ?? this.errorKey),
+      totalCount: totalCount ?? this.totalCount,
+      pageNumber: pageNumber ?? this.pageNumber,
+      hasMore: hasMore ?? this.hasMore,
+      isLoadingMore: isLoadingMore ?? this.isLoadingMore,
+      loadMoreErrorKey: clearLoadMoreError
+          ? null
+          : (loadMoreErrorKey ?? this.loadMoreErrorKey),
     );
   }
 
@@ -57,6 +94,11 @@ final class ExploreSectionData<T> extends Equatable {
         isFromCache,
         cachedAt,
         errorKey,
+        totalCount,
+        pageNumber,
+        hasMore,
+        isLoadingMore,
+        loadMoreErrorKey,
       ];
 }
 
@@ -74,8 +116,14 @@ final class ExploreState extends Equatable {
     this.featured = const ExploreSectionData<StayListing>(),
     this.topRated = const ExploreSectionData<StayListing>(),
     this.categoryStays = const ExploreSectionData<StayListing>(),
+    this.baseStayPool = const <StayListing>[],
+    this.baseTotalCount = 0,
+    this.baseHasMore = false,
+    this.baseIsFromCache = false,
+    this.baseCachedAt,
     this.isRefreshing = false,
     this.isResolvingLocation = false,
+    this.isLocationOverlay = false,
     this.isFetchingOverlay = false,
     this.locationPromptOutcome,
     this.locationPromptSequence = 0,
@@ -123,11 +171,31 @@ final class ExploreState extends Equatable {
   /// Dedicated property-type showcase section (`All` by default, or selected chip).
   final ExploreSectionData<StayListing> categoryStays;
 
+  /// Raw unfiltered page-1 stay pool fetched once for the active destination,
+  /// enabling zero-API-call local category chip filtering.
+  final List<StayListing> baseStayPool;
+
+  /// Total stays reported by the base fetch (`meta`).
+  final int baseTotalCount;
+
+  /// Whether the base fetch reported additional server pages.
+  final bool baseHasMore;
+
+  /// Whether [baseStayPool] came from local JSON cache.
+  final bool baseIsFromCache;
+
+  /// Timestamp when [baseStayPool] was cached locally.
+  final DateTime? baseCachedAt;
+
   /// `true` while an explicit pull-to-refresh is in flight.
   final bool isRefreshing;
 
   /// `true` while resolving OS location permission & primary city.
   final bool isResolvingLocation;
+
+  /// `true` while resolving GPS/reverse-geocoding after the user explicitly
+  /// taps `"Use my location"` on an already-loaded Explore feed.
+  final bool isLocationOverlay;
 
   /// `true` while updating Explore sections with `LoadingOverlay` while
   /// keeping already-loaded Explore content visible underneath.
@@ -145,6 +213,17 @@ final class ExploreState extends Equatable {
 
   /// Number of nights between [arrivalDate] and [departureDate].
   int get nights => departureDate.difference(arrivalDate).inDays.clamp(1, 365);
+
+  /// Resolves the stay [ExploreSectionData] slice matching [kind].
+  ExploreSectionData<StayListing> staySectionFor(ExploreSectionKind kind) {
+    return switch (kind) {
+      ExploreSectionKind.featured => featured,
+      ExploreSectionKind.topRated => topRated,
+      ExploreSectionKind.categoryStays ||
+      ExploreSectionKind.destinations =>
+        categoryStays,
+    };
+  }
 
   /// `true` when at least one Explore stay/destination section already rendered
   /// loaded items, allowing updates via overlay instead of clearing UI.
@@ -177,8 +256,14 @@ final class ExploreState extends Equatable {
     ExploreSectionData<StayListing>? featured,
     ExploreSectionData<StayListing>? topRated,
     ExploreSectionData<StayListing>? categoryStays,
+    List<StayListing>? baseStayPool,
+    int? baseTotalCount,
+    bool? baseHasMore,
+    bool? baseIsFromCache,
+    DateTime? baseCachedAt,
     bool? isRefreshing,
     bool? isResolvingLocation,
+    bool? isLocationOverlay,
     bool? isFetchingOverlay,
     LocationPermissionOutcome? locationPromptOutcome,
     int? locationPromptSequence,
@@ -197,8 +282,14 @@ final class ExploreState extends Equatable {
       featured: featured ?? this.featured,
       topRated: topRated ?? this.topRated,
       categoryStays: categoryStays ?? this.categoryStays,
+      baseStayPool: baseStayPool ?? this.baseStayPool,
+      baseTotalCount: baseTotalCount ?? this.baseTotalCount,
+      baseHasMore: baseHasMore ?? this.baseHasMore,
+      baseIsFromCache: baseIsFromCache ?? this.baseIsFromCache,
+      baseCachedAt: baseCachedAt ?? this.baseCachedAt,
       isRefreshing: isRefreshing ?? this.isRefreshing,
       isResolvingLocation: isResolvingLocation ?? this.isResolvingLocation,
+      isLocationOverlay: isLocationOverlay ?? this.isLocationOverlay,
       isFetchingOverlay: isFetchingOverlay ?? this.isFetchingOverlay,
       locationPromptOutcome: clearLocationPrompt
           ? null
@@ -223,8 +314,14 @@ final class ExploreState extends Equatable {
         featured,
         topRated,
         categoryStays,
+        baseStayPool,
+        baseTotalCount,
+        baseHasMore,
+        baseIsFromCache,
+        baseCachedAt,
         isRefreshing,
         isResolvingLocation,
+        isLocationOverlay,
         isFetchingOverlay,
         locationPromptOutcome,
         locationPromptSequence,

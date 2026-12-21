@@ -225,12 +225,19 @@ class ExploreSearchBloc extends Bloc<ExploreSearchEvent, ExploreSearchState> {
       return;
     }
 
-    final bool showOverlay = !AppConstants.useExploreCache;
+    // Immediately show the list shimmer as soon as the user submits so both
+    // cached and live RapidAPI searches reflect loading without delay.
     emit(
       state.copyWith(
+        query: clean,
+        totalCount: 0,
+        status: ExploreSectionStatus.loading,
         isSearchFocused: false,
         isOverlayVisible: false,
-        isFetchingOverlay: showOverlay,
+        isFetchingOverlay: false,
+        clearError: true,
+        clearLoadMoreError: true,
+        clearRateLimitRetryAfter: true,
       ),
     );
     try {
@@ -244,25 +251,44 @@ class ExploreSearchBloc extends Bloc<ExploreSearchEvent, ExploreSearchState> {
         if (emit.isDone) return;
         picked = matches.items.isNotEmpty ? matches.items.first : null;
       } else {
-        // In cache mode, check if the cached/bundled destinations actually
-        // match what the user typed; otherwise preserve the user's exact query
-        // so typing e.g. "Jaipur" doesn't get overwritten by "Indianapolis".
-        final ExploreFeedResult<DestinationItem> matches =
-            await _exploreRepository.searchDestinations(
-          query: clean,
-          useCache: true,
-        );
-        if (emit.isDone) return;
+        // In cache mode, reuse the committed destination if it matches the
+        // submitted text (case-insensitively) so existing device-cached stays
+        // remain accessible; otherwise inspect cached/bundled destinations.
         final String needle = clean.toLowerCase();
-        for (final DestinationItem item in matches.items) {
-          if (item.name.toLowerCase().contains(needle) ||
-              item.cityName.toLowerCase().contains(needle)) {
-            picked = item;
-            break;
+        final DestinationItem? current = state.activeDestination;
+        if (current != null &&
+            (current.name.trim().toLowerCase() == needle ||
+                current.cityName.trim().toLowerCase() == needle)) {
+          picked = current;
+        } else {
+          final ExploreFeedResult<DestinationItem> matches =
+              await _exploreRepository.searchDestinations(
+            query: clean,
+            useCache: true,
+          );
+          if (emit.isDone) return;
+          for (final DestinationItem item in matches.items) {
+            if (item.name.toLowerCase().contains(needle) ||
+                item.cityName.toLowerCase().contains(needle)) {
+              picked = item;
+              break;
+            }
           }
+          picked ??= DestinationItem(
+            destId: 'custom_${needle.replaceAll(RegExp(r'\s+'), '_')}',
+            searchType: 'city',
+            name: clean,
+            cityName: clean,
+            country: '',
+            countryCode: '',
+            label: clean,
+          );
         }
-        picked ??= DestinationItem(
-          destId: 'custom_${needle.replaceAll(RegExp(r'\s+'), '_')}',
+      }
+
+      if (picked == null) {
+        final DestinationItem unmatched = DestinationItem(
+          destId: '',
           searchType: 'city',
           name: clean,
           cityName: clean,
@@ -270,10 +296,19 @@ class ExploreSearchBloc extends Bloc<ExploreSearchEvent, ExploreSearchState> {
           countryCode: '',
           label: clean,
         );
-      }
-
-      if (picked == null) {
-        emit(state.copyWith(isFetchingOverlay: false));
+        emit(
+          state.copyWith(
+            activeDestination: unmatched,
+            query: clean,
+            results: const <StayListing>[],
+            totalCount: 0,
+            pageNumber: 1,
+            hasMore: false,
+            status: ExploreSectionStatus.loaded,
+            isLoadingMore: false,
+            isFetchingOverlay: false,
+          ),
+        );
         return;
       }
       final List<DestinationItem> updatedRecents =
@@ -291,10 +326,19 @@ class ExploreSearchBloc extends Bloc<ExploreSearchEvent, ExploreSearchState> {
         ),
       );
       await _loadMetadataAndFirstPage(emit, picked);
-    } finally {
-      if (showOverlay && !emit.isDone) {
-        emit(state.copyWith(isFetchingOverlay: false));
-      }
+    } catch (err) {
+      if (emit.isDone) return;
+      emit(
+        state.copyWith(
+          status: ExploreSectionStatus.failure,
+          totalCount: 0,
+          errorKey: _mapErrorKey(err),
+          rateLimitRetryAfterSeconds:
+              err is RateLimitApiException ? err.retryAfter?.inSeconds : null,
+          isLoadingMore: false,
+          isFetchingOverlay: false,
+        ),
+      );
     }
   }
 
