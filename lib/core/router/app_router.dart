@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:wanderstay/core/constants/app_constants.dart';
 import 'package:wanderstay/core/enums/auth_enums.dart';
 import 'package:wanderstay/core/enums/navigation_enums.dart';
 import 'package:wanderstay/core/extensions/app_extensions.dart';
@@ -25,12 +26,12 @@ import 'package:wanderstay/features/explore/presentation/screens/explore_destina
 import 'package:wanderstay/features/explore/presentation/screens/explore_screen.dart';
 import 'package:wanderstay/features/explore/presentation/screens/explore_search_screen.dart';
 import 'package:wanderstay/features/explore/presentation/screens/explore_section_screen.dart';
-import 'package:wanderstay/features/explore/presentation/screens/listing_detail_screen.dart';
 import 'package:wanderstay/features/legal/presentation/screens/legal_document_screen.dart';
 import 'package:wanderstay/features/onboarding/presentation/screens/onboarding_screen.dart';
 import 'package:wanderstay/features/profile/presentation/screens/profile_screen.dart';
 import 'package:wanderstay/features/saved/presentation/screens/saved_screen.dart';
 import 'package:wanderstay/features/splash/presentation/screens/splash_screen.dart';
+import 'package:wanderstay/features/stay_detail/presentation/screens/listing_detail_screen.dart';
 
 /// Declarative [GoRouter] factory for WanderStay.
 ///
@@ -283,9 +284,18 @@ abstract final class AppRouter {
               child: ListingDetailScreen(
                 stayId: state.pathParameters['id'] ?? args?.stayId ?? '',
                 listing: args?.listing,
+                arrivalDate: args?.arrivalDate,
+                departureDate: args?.departureDate,
+                adults: args?.adults ?? 1,
+                roomQty: args?.roomQty ?? 1,
+                heroTag: args?.heroTag,
               ),
-              defaultTransition:
-                  const AppSlideTransition(AppSlideDirection.fromRight),
+              defaultTransition: const AppFadeTransition(
+                duration: Duration(
+                  milliseconds: AppConstants.detailHeroTransitionDurationMs,
+                ),
+                curve: Curves.easeInOutCubic,
+              ),
             );
           },
         ),

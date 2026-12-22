@@ -710,6 +710,7 @@ class ExploreSearchBloc extends Bloc<ExploreSearchEvent, ExploreSearchState> {
         MissingApiKeyException() => ExploreErrorKey.missingApiKey,
         UnauthorizedApiException() => ExploreErrorKey.unauthorized,
         ServerApiException() => ExploreErrorKey.serverError,
+        StayDetailsUnavailableException() => ExploreErrorKey.detailsUnavailable,
         BadResponseApiException() ||
         CancelledApiException() ||
         UnknownApiException() =>

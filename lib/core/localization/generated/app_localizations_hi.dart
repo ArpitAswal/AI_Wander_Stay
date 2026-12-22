@@ -958,4 +958,180 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get searchToolbarUnavailable => 'परिणाम उपलब्ध नहीं हैं';
+
+  @override
+  String get detailNotAvailableTitle => 'आवास विवरण उपलब्ध नहीं है';
+
+  @override
+  String get detailNotAvailableBody =>
+      'इस आवास का विवरण अभी उपलब्ध नहीं है। कृपया कोई अन्य प्रॉपर्टी देखें या बाद में पुनः प्रयास करें।';
+
+  @override
+  String get detailGoBack => 'वापस जाएं';
+
+  @override
+  String get detailAmenitiesHighlightsTitle => 'सुविधाएं और विशेषताएं';
+
+  @override
+  String detailShowAllAmenities(int count) {
+    return 'सभी देखें ($count)';
+  }
+
+  @override
+  String get detailShowLessAmenities => 'कम दिखाएं';
+
+  @override
+  String get detailRoomOptionsTitle => 'कमरे और ठहराव विवरण';
+
+  @override
+  String get detailPoliciesTitle => 'नीतियां और महत्वपूर्ण जानकारी';
+
+  @override
+  String get detailFreeCancellation => 'मुफ़्त रद्दीकरण';
+
+  @override
+  String get detailNonRefundable => 'गैर-वापसी योग्य';
+
+  @override
+  String detailRoomsLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count कमरे उपलब्ध',
+      one: 'केवल 1 कमरा शेष',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get detailSoldOut => 'फिलहाल उपलब्ध नहीं';
+
+  @override
+  String detailMaxGuests(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count अतिथि',
+      one: '1 अतिथि',
+    );
+    return 'अधिकतम $_temp0';
+  }
+
+  @override
+  String detailRoomSize(int size) {
+    return '$size वर्ग मी.';
+  }
+
+  @override
+  String detailDistanceFromCenter(String distance) {
+    return 'शहर के केंद्र से $distance किमी';
+  }
+
+  @override
+  String get detailBookStay => 'स्टे जोड़ें';
+
+  @override
+  String detailTaxesAndCharges(String price) {
+    return '+$price कर और शुल्क';
+  }
+
+  @override
+  String get detailActionWishlist => 'विशलिस्ट';
+
+  @override
+  String get detailActionSaved => 'सेव्ड';
+
+  @override
+  String get detailActionCheckout => 'चेकआउट';
+
+  @override
+  String get detailActionShare => 'शेयर';
+
+  @override
+  String get detailShareCopied => 'शेयर करने के लिए स्टे विवरण कॉपी हो गया।';
+
+  @override
+  String get detailRoomQuantity => 'कमरे की संख्या';
+
+  @override
+  String detailRoomCountBadge(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count कमरे',
+      one: '1 कमरा',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String detailGuestReviewsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count अतिथि समीक्षाएं',
+      one: '1 अतिथि समीक्षा',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String detailTotalForStayWithRooms(String price, int rooms, int nights) {
+    String _temp0 = intl.Intl.pluralLogic(
+      rooms,
+      locale: localeName,
+      other: '$rooms कमरे',
+      one: '1 कमरा',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      nights,
+      locale: localeName,
+      other: '$nights रातें',
+      one: '1 रात',
+    );
+    return 'कुल $price से ($_temp0 · $_temp1)';
+  }
+
+  @override
+  String get detailBookingComingSoon => 'बुकिंग सारांश अगले चरण में आएगा।';
+
+  @override
+  String get detailMapComingSoon => 'इंटरैक्टिव मानचित्र आगामी चरण में आएगा।';
+
+  @override
+  String get detailGeniusDeal => 'जीनियस डील';
+
+  @override
+  String detailPhotoCounter(int current, int total) {
+    return '$current / $total';
+  }
+
+  @override
+  String get exploreSectionDetailPreview => 'विवरण सहित आवास';
+
+  @override
+  String get exploreEmptyDetailPreview =>
+      'कैश्ड विवरण वाला कोई आवास उपलब्ध नहीं है।';
+
+  @override
+  String get detailAllRoomsBooked => 'सभी कमरे बुक हैं';
+
+  @override
+  String get detailLastRoomAvailable => 'केवल 1 कमरा शेष!';
+
+  @override
+  String detailFewRoomsLeft(int count) {
+    return 'जल्दी करें, $count कमरे शेष';
+  }
+
+  @override
+  String detailMaxRoomsAvailable(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count कमरे',
+      one: '1 कमरा',
+    );
+    return 'अधिकतम $_temp0 उपलब्ध';
+  }
 }

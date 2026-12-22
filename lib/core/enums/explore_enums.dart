@@ -51,7 +51,11 @@ enum ExploreSectionKind {
   topRated,
 
   /// Filtered category stays (`categories_filter=property_type::...`, e.g. Villas/Apartments).
-  categoryStays;
+  categoryStays,
+
+  /// Cache-mode-only subsection listing stays from `data.detailPreviewHotels`
+  /// that have matching `getHotelDetails.json` entries for testing detail views.
+  detailPreview;
 
   /// Canonical URL segment key used by `/explore/section/:key`.
   String get routeKey => switch (this) {
@@ -59,6 +63,7 @@ enum ExploreSectionKind {
         ExploreSectionKind.featured => 'featured',
         ExploreSectionKind.topRated => 'topRated',
         ExploreSectionKind.categoryStays => 'categoryStays',
+        ExploreSectionKind.detailPreview => 'detailPreview',
       };
 
   /// Parses a `/explore/section/:key` route parameter into a stay
@@ -72,6 +77,10 @@ enum ExploreSectionKind {
       'category-stays' ||
       'category' =>
         ExploreSectionKind.categoryStays,
+      'detailpreview' ||
+      'detail_preview' ||
+      'detail-preview' =>
+        ExploreSectionKind.detailPreview,
       _ => ExploreSectionKind.featured,
     };
   }
@@ -112,6 +121,27 @@ enum ExploreErrorKey {
   /// Upstream server failure (`ServerApiException`).
   serverError,
 
+  /// Requested stay details are absent from cache while `useCache` is active.
+  detailsUnavailable,
+
   /// Fallback unexpected network/parse error.
   unknown,
+}
+
+/// Lifecycle phase of `StayDetailBloc` when loading `Get Hotel Details`.
+enum StayDetailStatus {
+  /// Not yet requested.
+  initial,
+
+  /// Fetching hotel details from cache or RapidAPI.
+  loading,
+
+  /// Detailed stay data is ready to display.
+  loaded,
+
+  /// Requested `hotel_id` is unavailable in cache mode (`useCache == true`).
+  unavailable,
+
+  /// Network, rate-limit (429), or server failure occurred.
+  failure,
 }

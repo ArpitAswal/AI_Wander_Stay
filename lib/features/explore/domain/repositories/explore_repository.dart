@@ -98,6 +98,18 @@ abstract interface class ExploreRepository {
     bool useCache = true,
   });
 
+  /// Returns cached-only preview stays declared under `data.detailPreviewHotels`
+  /// in `rapidAPIJson/searchHotels.json` (matching entries in `getHotelDetails.json`).
+  ///
+  /// Returns an empty result with zero API calls when [useCache] is `false` or
+  /// the subsection is absent.
+  Future<ExploreFeedResult<StayListing>> getDetailPreviewStays({
+    required DestinationItem destination,
+    required DateTime arrivalDate,
+    required DateTime departureDate,
+    bool useCache = true,
+  });
+
   /// Clears stored Explore JSON cache files (used for manual force reset/tests).
   Future<void> clearCache();
 }

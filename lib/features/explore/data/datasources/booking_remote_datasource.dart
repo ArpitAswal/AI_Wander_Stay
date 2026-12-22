@@ -107,4 +107,31 @@ class BookingRemoteDataSource {
       },
     );
   }
+
+  /// Calls `GET /api/v1/hotels/getHotelDetails` with required [hotelId],
+  /// [arrivalDate], and [departureDate], plus optional [adults] and [roomQty].
+  Future<Map<String, dynamic>> getHotelDetails({
+    required String hotelId,
+    required DateTime arrivalDate,
+    required DateTime departureDate,
+    int adults = 1,
+    int roomQty = 1,
+    String currencyCode = ApiConfig.defaultCurrencyCode,
+    String languageCode = ApiConfig.defaultLanguageCode,
+  }) {
+    return _dioClient.get(
+      ApiConfig.getHotelDetailsPath,
+      queryParameters: <String, dynamic>{
+        'hotel_id': hotelId.trim(),
+        'arrival_date': formatApiDate(arrivalDate),
+        'departure_date': formatApiDate(departureDate),
+        'adults': adults,
+        'room_qty': roomQty,
+        'units': 'metric',
+        'temperature_unit': 'c',
+        'currency_code': currencyCode,
+        'languagecode': languageCode,
+      },
+    );
+  }
 }

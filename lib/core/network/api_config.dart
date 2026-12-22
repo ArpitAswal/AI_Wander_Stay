@@ -33,6 +33,10 @@ abstract final class ApiConfig {
   /// Fetches valid `sort_by` IDs (`popularity`, `bayesian_review_score`, etc.).
   static const String getSortByPath = '/api/v1/hotels/getSortBy';
 
+  /// Fetches full property overview, facilities, policies, and room options
+  /// for a single `hotel_id` + date window (`Get Hotel Details`).
+  static const String getHotelDetailsPath = '/api/v1/hotels/getHotelDetails';
+
   // ── Default Location & Query Fallbacks ─────────────────────────────────────
 
   /// Default country used when native OS location permission is denied or unavailable.
@@ -115,4 +119,9 @@ abstract final class ApiConfig {
 
   /// Bundled `getSortBy` fixture path.
   static const String bundledGetSortByAsset = 'rapidAPIJson/getSortBy.json';
+
+  /// Bundled `getHotelDetails` fixture path used when `useCache` is `true`
+  /// and device cache does not yet hold the requested `hotel_id`.
+  static const String bundledGetHotelDetailsAsset =
+      'rapidAPIJson/getHotelDetails.json';
 }

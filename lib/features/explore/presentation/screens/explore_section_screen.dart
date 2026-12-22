@@ -132,6 +132,7 @@ class _ExploreSectionScreenState extends State<ExploreSectionScreen> {
         state.resolvedLocation?.city ??
         ApiConfig.defaultCity;
     return switch (_sectionKind) {
+      ExploreSectionKind.detailPreview => l10n.exploreSectionDetailPreview,
       ExploreSectionKind.featured => l10n.exploreSectionFeatured(activeCity),
       ExploreSectionKind.topRated => l10n.exploreSectionTopRated,
       ExploreSectionKind.categoryStays ||
@@ -148,11 +149,21 @@ class _ExploreSectionScreenState extends State<ExploreSectionScreen> {
     };
   }
 
+  String _heroTagFor(String stayId) =>
+      'stay_hero_section_${_sectionKind.routeKey}_$stayId';
+
   void _openListingDetail(BuildContext context, StayListing listing) {
+    final ExploreState? currentState = _exploreBloc?.state;
     context.appNavigator.push<void>(
       AppRouteNames.listingDetail,
       pathParameters: <String, String>{'id': listing.id},
-      payload: ListingDetailArgs(stayId: listing.id, listing: listing),
+      payload: ListingDetailArgs(
+        stayId: listing.id,
+        listing: listing,
+        arrivalDate: currentState?.arrivalDate,
+        departureDate: currentState?.departureDate,
+        heroTag: _heroTagFor(listing.id),
+      ),
     );
   }
 
@@ -385,6 +396,7 @@ class _ExploreSectionScreenState extends State<ExploreSectionScreen> {
                   child: StayListingCard(
                     listing: stay,
                     photoHeight: photoHeight,
+                    heroTag: _heroTagFor(stay.id),
                     isSaved: isSaved(stay.id),
                     onTap: () => _openListingDetail(context, stay),
                     onToggleSave: () => _toggleSaved(context, savedCubit, stay),

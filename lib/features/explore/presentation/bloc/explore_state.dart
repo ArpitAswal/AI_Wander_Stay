@@ -113,6 +113,7 @@ final class ExploreState extends Equatable {
     this.selectedCategory = StayCategory.all,
     this.categories = defaultCategories,
     this.destinations = const ExploreSectionData<DestinationItem>(),
+    this.detailPreview = const ExploreSectionData<StayListing>(),
     this.featured = const ExploreSectionData<StayListing>(),
     this.topRated = const ExploreSectionData<StayListing>(),
     this.categoryStays = const ExploreSectionData<StayListing>(),
@@ -161,6 +162,10 @@ final class ExploreState extends Equatable {
 
   /// Popular destinations section slice (`searchDestination`).
   final ExploreSectionData<DestinationItem> destinations;
+
+  /// Cache-mode-only subsection listing stays declared under
+  /// `data.detailPreviewHotels` that have matching `getHotelDetails.json` data.
+  final ExploreSectionData<StayListing> detailPreview;
 
   /// Featured stays section slice (`sort_by=popularity`).
   final ExploreSectionData<StayListing> featured;
@@ -217,6 +222,7 @@ final class ExploreState extends Equatable {
   /// Resolves the stay [ExploreSectionData] slice matching [kind].
   ExploreSectionData<StayListing> staySectionFor(ExploreSectionKind kind) {
     return switch (kind) {
+      ExploreSectionKind.detailPreview => detailPreview,
       ExploreSectionKind.featured => featured,
       ExploreSectionKind.topRated => topRated,
       ExploreSectionKind.categoryStays ||
@@ -229,6 +235,7 @@ final class ExploreState extends Equatable {
   /// loaded items, allowing updates via overlay instead of clearing UI.
   bool get hasLoadedContent =>
       destinations.status == ExploreSectionStatus.loaded ||
+      detailPreview.status == ExploreSectionStatus.loaded ||
       featured.status == ExploreSectionStatus.loaded ||
       topRated.status == ExploreSectionStatus.loaded ||
       categoryStays.status == ExploreSectionStatus.loaded;
@@ -237,6 +244,9 @@ final class ExploreState extends Equatable {
   bool get isAnyFromCache =>
       (destinations.status == ExploreSectionStatus.loaded &&
           destinations.isFromCache) ||
+      (detailPreview.status == ExploreSectionStatus.loaded &&
+          detailPreview.items.isNotEmpty &&
+          detailPreview.isFromCache) ||
       (featured.status == ExploreSectionStatus.loaded &&
           featured.isFromCache) ||
       (topRated.status == ExploreSectionStatus.loaded &&
@@ -253,6 +263,7 @@ final class ExploreState extends Equatable {
     StayCategory? selectedCategory,
     List<ExploreFilterCategory>? categories,
     ExploreSectionData<DestinationItem>? destinations,
+    ExploreSectionData<StayListing>? detailPreview,
     ExploreSectionData<StayListing>? featured,
     ExploreSectionData<StayListing>? topRated,
     ExploreSectionData<StayListing>? categoryStays,
@@ -279,6 +290,7 @@ final class ExploreState extends Equatable {
       selectedCategory: selectedCategory ?? this.selectedCategory,
       categories: categories ?? this.categories,
       destinations: destinations ?? this.destinations,
+      detailPreview: detailPreview ?? this.detailPreview,
       featured: featured ?? this.featured,
       topRated: topRated ?? this.topRated,
       categoryStays: categoryStays ?? this.categoryStays,
@@ -311,6 +323,7 @@ final class ExploreState extends Equatable {
         selectedCategory,
         categories,
         destinations,
+        detailPreview,
         featured,
         topRated,
         categoryStays,

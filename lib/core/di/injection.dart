@@ -40,6 +40,9 @@ import 'package:wanderstay/features/saved/data/datasources/local_saved_stays_dao
 import 'package:wanderstay/features/saved/data/repositories/saved_stays_repository_impl.dart';
 import 'package:wanderstay/features/saved/domain/repositories/saved_stays_repository.dart';
 import 'package:wanderstay/features/saved/presentation/viewmodels/saved_stays_cubit.dart';
+import 'package:wanderstay/features/stay_detail/data/repositories/stay_detail_repository_impl.dart';
+import 'package:wanderstay/features/stay_detail/domain/repositories/stay_detail_repository.dart';
+import 'package:wanderstay/features/stay_detail/presentation/bloc/stay_detail_bloc.dart';
 
 /// Central service locator setup backed by [GetIt].
 ///
@@ -57,6 +60,7 @@ abstract final class Injection {
     AuthRepository? authRepository,
     UserProfileRepository? userProfileRepository,
     ExploreRepository? exploreRepository,
+    StayDetailRepository? stayDetailRepository,
     SavedStaysRepository? savedStaysRepository,
     LocationService? locationService,
   }) async {
@@ -95,6 +99,7 @@ abstract final class Injection {
     _registerExploreAndSaved(
       authRepository: authRepository,
       exploreRepository: exploreRepository,
+      stayDetailRepository: stayDetailRepository,
       savedStaysRepository: savedStaysRepository,
       locationService: locationService,
     );
@@ -273,6 +278,7 @@ abstract final class Injection {
   static void _registerExploreAndSaved({
     AuthRepository? authRepository,
     ExploreRepository? exploreRepository,
+    StayDetailRepository? stayDetailRepository,
     SavedStaysRepository? savedStaysRepository,
     LocationService? locationService,
   }) {
@@ -328,6 +334,25 @@ abstract final class Injection {
           exploreRepository: getIt<ExploreRepository>(),
           locationService: getIt<LocationService>(),
           preferencesService: getIt<PreferencesService>(),
+        ),
+      );
+    }
+
+    if (!getIt.isRegistered<StayDetailRepository>()) {
+      getIt.registerFactory<StayDetailRepository>(
+        () =>
+            stayDetailRepository ??
+            StayDetailRepositoryImpl(
+              remoteDataSource: getIt<BookingRemoteDataSource>(),
+              cacheDataSource: getIt<ExploreCacheDataSource>(),
+            ),
+      );
+    }
+
+    if (!getIt.isRegistered<StayDetailBloc>()) {
+      getIt.registerFactory<StayDetailBloc>(
+        () => StayDetailBloc(
+          stayDetailRepository: getIt<StayDetailRepository>(),
         ),
       );
     }

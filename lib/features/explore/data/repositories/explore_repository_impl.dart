@@ -895,6 +895,74 @@ final class ExploreRepositoryImpl implements ExploreRepository {
   }
 
   @override
+  Future<ExploreFeedResult<StayListing>> getDetailPreviewStays({
+    required DestinationItem destination,
+    required DateTime arrivalDate,
+    required DateTime departureDate,
+    bool useCache = true,
+  }) async {
+    // Only surfaced in cache mode from `data.detailPreviewHotels` so live
+    // RapidAPI feeds never spend extra quota or display dev-only subsections.
+    if (!useCache) {
+      return const ExploreFeedResult<StayListing>(
+        items: <StayListing>[],
+        isFromCache: false,
+      );
+    }
+
+    final int requestedNights =
+        departureDate.difference(arrivalDate).inDays.clamp(1, 365);
+    final String arrivalStr =
+        BookingRemoteDataSource.formatApiDate(arrivalDate);
+    final String departureStr =
+        BookingRemoteDataSource.formatApiDate(departureDate);
+    final String cacheKey = _cacheDataSource.hotelsKey(
+      destId: destination.destId,
+      sortBy: 'none',
+      categoryKey: 'all',
+      arrivalDate: arrivalStr,
+      departureDate: departureStr,
+      pageNumber: 1,
+    );
+
+    DateTime? cachedAt;
+    List<StayListing> items = const <StayListing>[];
+
+    final JsonCacheEntry? cached = await _cacheDataSource.read(cacheKey);
+    if (cached?.payload is Map<String, dynamic>) {
+      items = _parseDetailPreviewHotels(
+        cached!.payload as Map<String, dynamic>,
+        destination: destination,
+        requestedNights: requestedNights,
+      );
+      cachedAt = cached.savedAt;
+    }
+
+    // Fall back to the bundled fixture if an older device cache predates the
+    // `detailPreviewHotels` subsection.
+    if (items.isEmpty && _enableBundledCacheFallback) {
+      final Map<String, dynamic>? bundled = await _cacheDataSource
+          .readBundledFixture(ApiConfig.bundledSearchHotelsAsset);
+      if (bundled != null) {
+        items = _parseDetailPreviewHotels(
+          bundled,
+          destination: destination,
+          requestedNights: requestedNights,
+        );
+      }
+    }
+
+    return ExploreFeedResult<StayListing>(
+      items: items,
+      isFromCache: true,
+      cachedAt: cachedAt,
+      totalCount: items.length,
+      pageNumber: 1,
+      hasMore: false,
+    );
+  }
+
+  @override
   Future<void> clearCache() => _cacheDataSource.clearAll();
 
   static Map<String, dynamic> _destinationToJson(DestinationItem d) {
@@ -922,6 +990,41 @@ final class ExploreRepositoryImpl implements ExploreRepository {
         .whereType<Map<String, dynamic>>()
         .map(DestinationDto.fromJson)
         .toList(growable: false);
+  }
+
+  static List<StayListing> _parseDetailPreviewHotels(
+    Map<String, dynamic> body, {
+    required DestinationItem destination,
+    required int requestedNights,
+  }) {
+    final Object? data = body['data'];
+    if (data is! Map<String, dynamic>) return const <StayListing>[];
+    final Object? hotels = data['detailPreviewHotels'];
+    if (hotels is! List<dynamic>) return const <StayListing>[];
+
+    final List<StayListing> listings = <StayListing>[];
+    for (final Object? entry in hotels) {
+      if (entry is! Map<String, dynamic>) continue;
+      final Object? rawProperty = entry['property'];
+      final Map<String, dynamic>? property =
+          rawProperty is Map<String, dynamic> ? rawProperty : null;
+      final String entryCountry =
+          (property?['country'] as String?)?.trim() ?? '';
+      final StayListing? parsed = HotelListingDto.fromApiJson(
+        entry,
+        fallbackCity: destination.cityName.isNotEmpty
+            ? destination.cityName
+            : destination.name,
+        fallbackCountry:
+            entryCountry.isNotEmpty ? entryCountry : destination.country,
+        requestedNights: requestedNights,
+        category: StayCategory.hotels,
+      ).toDomainOrNull();
+      if (parsed != null) {
+        listings.add(parsed);
+      }
+    }
+    return List<StayListing>.unmodifiable(listings);
   }
 
   static List<StayListing> _parseHotelsResponse(

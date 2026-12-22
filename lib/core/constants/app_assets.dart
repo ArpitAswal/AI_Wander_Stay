@@ -37,5 +37,9 @@ abstract final class AppAssets {
   /// Hero illustration for sign-up screen.
   static const String signUpHero = 'assets/app_images/signUp_hero.png';
 
+  /// Hero illustration for sign-in screen.
   static const String signInHero = 'assets/app_images/signIn_hero.png';
+
+  /// Bundled placeholder image shown while network photos load or are empty.
+  static const String placeholderImage = 'assets/app_images/placeholder.png';
 }

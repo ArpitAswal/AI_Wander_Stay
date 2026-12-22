@@ -111,6 +111,11 @@ final class ListingDetailArgs extends Equatable {
   const ListingDetailArgs({
     required this.stayId,
     this.listing,
+    this.arrivalDate,
+    this.departureDate,
+    this.adults = 1,
+    this.roomQty = 1,
+    this.heroTag,
   });
 
   /// Stay/hotel identifier matching `:id` path parameter.
@@ -119,8 +124,31 @@ final class ListingDetailArgs extends Equatable {
   /// Optional already-loaded [StayListing] preview carried from Explore/Saved.
   final StayListing? listing;
 
+  /// Check-in date selected on Explore/Search passed to `getHotelDetails`.
+  final DateTime? arrivalDate;
+
+  /// Check-out date selected on Explore/Search passed to `getHotelDetails`.
+  final DateTime? departureDate;
+
+  /// Optional adult guest count passed to `getHotelDetails` (defaults to `1`).
+  final int adults;
+
+  /// Optional room quantity passed to `getHotelDetails` (defaults to `1`).
+  final int roomQty;
+
+  /// Scoped [Hero] tag matching the tapped card's cover image.
+  final String? heroTag;
+
   @override
-  List<Object?> get props => <Object?>[stayId, listing];
+  List<Object?> get props => <Object?>[
+        stayId,
+        listing,
+        arrivalDate,
+        departureDate,
+        adults,
+        roomQty,
+        heroTag,
+      ];
 }
 
 /// Optional route payload passing the active `ExploreBloc` reference to

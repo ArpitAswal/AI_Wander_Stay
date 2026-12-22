@@ -157,12 +157,23 @@ class _ExploreSearchScreenState extends State<ExploreSearchScreen> {
     );
   }
 
+  String _heroTagFor(String stayId) => 'stay_hero_search_$stayId';
+
   void _openListingDetail(BuildContext context, StayListing listing) {
     context.unfocusKeyboard();
+    final ExploreSearchState? currentState = _searchBloc?.state;
     context.appNavigator.push<void>(
       AppRouteNames.listingDetail,
       pathParameters: <String, String>{'id': listing.id},
-      payload: ListingDetailArgs(stayId: listing.id, listing: listing),
+      payload: ListingDetailArgs(
+        stayId: listing.id,
+        listing: listing,
+        arrivalDate: currentState?.arrivalDate,
+        departureDate: currentState?.departureDate,
+        adults: currentState?.filters.adults ?? 1,
+        roomQty: currentState?.filters.roomQty ?? 1,
+        heroTag: _heroTagFor(listing.id),
+      ),
     );
   }
 
@@ -624,6 +635,7 @@ class _SearchResultsBody extends StatelessWidget {
                         final StayListing stay = state.results[index];
                         return ExploreSearchResultCard(
                           listing: stay,
+                          heroTag: 'stay_hero_search_${stay.id}',
                           isSaved: isSaved(stay.id),
                           onTap: () => onStayTap(stay),
                           onToggleSave: () => onToggleSave(stay),
@@ -645,6 +657,7 @@ class _SearchResultsBody extends StatelessWidget {
                       final StayListing stay = state.results[index];
                       return ExploreSearchResultCard(
                         listing: stay,
+                        heroTag: 'stay_hero_search_${stay.id}',
                         isSaved: isSaved(stay.id),
                         onTap: () => onStayTap(stay),
                         onToggleSave: () => onToggleSave(stay),

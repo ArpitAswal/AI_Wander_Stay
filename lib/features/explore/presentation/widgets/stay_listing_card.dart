@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:intl/intl.dart';
 import 'package:wanderstay/core/constants/app_constants.dart';
 import 'package:wanderstay/core/extensions/app_extensions.dart';
 import 'package:wanderstay/core/extensions/app_glass_theme.dart';
 import 'package:wanderstay/core/localization/app_localization.dart';
-import 'package:wanderstay/core/settings/app_settings_cubit.dart';
+import 'package:wanderstay/core/shared_widgets/app_network_image.dart';
+import 'package:wanderstay/core/shared_widgets/stay_photo_hero.dart';
+import 'package:wanderstay/core/utils/price_formatter.dart';
 import 'package:wanderstay/features/explore/domain/entities/stay_listing.dart';
 
 /// Adaptive Booking.com stay card used in both horizontal Explore carousels and
@@ -25,6 +25,7 @@ class StayListingCard extends StatelessWidget {
     this.onLocationTap,
     this.width,
     this.photoHeight = AppConstants.stayCardPhotoHeight,
+    this.heroTag,
     super.key,
   });
 
@@ -42,6 +43,9 @@ class StayListingCard extends StatelessWidget {
 
   /// Optional map-pin callback when [listing] has coordinates.
   final VoidCallback? onLocationTap;
+
+  /// Optional [Hero] tag animating the cover photo into `ListingDetailScreen`.
+  final String? heroTag;
 
   /// Optional explicit card width for horizontal carousels (`null` inside grids).
   final double? width;
@@ -109,72 +113,33 @@ class StayListingCard extends StatelessWidget {
         4.0; // 2dp border + subpixel rounding safety
   }
 
-  static const Map<String, double> _usdRates = <String, double>{
-    'USD': 1.0,
-    'INR': 84.0,
-    'AED': 3.67,
-  };
-
-  static String? _readSettingsCurrency(BuildContext context) {
-    try {
-      return context.select<AppSettingsCubit, String?>(
-        (AppSettingsCubit c) => c.state.currencyCode,
+  /// Formats any monetary [amount] from [sourceCurrency] using the active
+  /// `AppSettingsCubit` currency override (or Indian `INR` fallback).
+  static String formatPrice(
+    BuildContext context, {
+    required double amount,
+    required String sourceCurrency,
+  }) =>
+      PriceFormatter.formatPrice(
+        context,
+        amount: amount,
+        sourceCurrency: sourceCurrency,
       );
-    } catch (_) {
-      return null;
-    }
-  }
-
-  static String _resolveCurrencyCode(
-    BuildContext context,
-    StayListing listing,
-  ) {
-    final String? override = _readSettingsCurrency(context);
-    if (override != null && override.isNotEmpty) {
-      return override;
-    }
-    final Locale appLocale = Localizations.localeOf(context);
-    final Locale platformLocale = View.of(context).platformDispatcher.locale;
-    final bool isIndianLocale = appLocale.languageCode == 'hi' ||
-        appLocale.countryCode?.toUpperCase() == 'IN' ||
-        platformLocale.countryCode?.toUpperCase() == 'IN';
-    if (isIndianLocale) {
-      return 'INR';
-    }
-    return 'USD';
-  }
-
-  static double _convertPrice(double amount, String fromCode, String toCode) {
-    if (fromCode == toCode) return amount;
-    final double? fromRate = _usdRates[fromCode];
-    final double? toRate = _usdRates[toCode];
-    if (fromRate == null || toRate == null) return amount;
-    return (amount / fromRate) * toRate;
-  }
 
   /// Formats [listing.nightlyPrice] using the active `AppSettingsCubit`
   /// currency override (or Indian `INR` fallback) and locale grouping.
   static String formatNightlyPrice(BuildContext context, StayListing listing) {
-    final Locale appLocale = Localizations.localeOf(context);
-    final String sourceCode = listing.currencyCode.trim().isEmpty
-        ? 'USD'
-        : listing.currencyCode.trim().toUpperCase();
-    final String targetCode = _resolveCurrencyCode(context, listing);
-    final double displayAmount =
-        _convertPrice(listing.nightlyPrice, sourceCode, targetCode);
-    final String formatLocale = targetCode == 'INR'
-        ? '${appLocale.languageCode}_IN'
-        : appLocale.languageCode;
-    try {
-      return NumberFormat.simpleCurrency(
-        locale: formatLocale,
-        name: targetCode,
-        decimalDigits: 0,
-      ).format(displayAmount.round());
-    } catch (_) {
-      return '$targetCode ${displayAmount.round()}';
-    }
+    return formatPrice(
+      context,
+      amount: listing.nightlyPrice,
+      sourceCurrency: listing.currencyCode,
+    );
   }
+
+  Widget _wrapHero(Widget child) => StayPhotoHero(
+        heroTag: heroTag,
+        child: child,
+      );
 
   @override
   Widget build(BuildContext context) {
@@ -199,29 +164,13 @@ class StayListingCard extends StatelessWidget {
             children: <Widget>[
               Stack(
                 children: <Widget>[
-                  SizedBox(
-                    height: photoHeight,
-                    width: double.infinity,
-                    child: listing.coverPhotoUrl.isNotEmpty
-                        ? Image.network(
-                            listing.coverPhotoUrl,
-                            fit: BoxFit.cover,
-                            loadingBuilder: (
-                              BuildContext context,
-                              Widget child,
-                              ImageChunkEvent? loadingProgress,
-                            ) {
-                              if (loadingProgress == null) return child;
-                              return _CoverPlaceholder(
-                                scheme: scheme,
-                                icon: Icons.image_outlined,
-                              );
-                            },
-                            errorBuilder: (_, __, ___) => _CoverPlaceholder(
-                              scheme: scheme,
-                            ),
-                          )
-                        : _CoverPlaceholder(scheme: scheme),
+                  _wrapHero(
+                    AppNetworkImage(
+                      url: listing.coverPhotoUrl,
+                      width: double.infinity,
+                      height: photoHeight,
+                      fit: BoxFit.cover,
+                    ),
                   ),
                   PositionedDirectional(
                     top: 4,
@@ -392,30 +341,6 @@ class StayListingCard extends StatelessWidget {
               ),
             ],
           ),
-        ),
-      ),
-    );
-  }
-}
-
-class _CoverPlaceholder extends StatelessWidget {
-  const _CoverPlaceholder({
-    required this.scheme,
-    this.icon = Icons.apartment_rounded,
-  });
-
-  final ColorScheme scheme;
-  final IconData icon;
-
-  @override
-  Widget build(BuildContext context) {
-    return ColoredBox(
-      color: scheme.surfaceContainerHighest,
-      child: Center(
-        child: Icon(
-          icon,
-          size: 36,
-          color: scheme.onSurfaceVariant,
         ),
       ),
     );

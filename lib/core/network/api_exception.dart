@@ -149,6 +149,15 @@ final class CancelledApiException extends ApiException {
   const CancelledApiException([super.message = 'Request cancelled.']);
 }
 
+/// Requested property details were not found in local/bundled cache while
+/// `useCache` is active (or returned empty from the details endpoint).
+final class StayDetailsUnavailableException extends ApiException {
+  /// Creates a [StayDetailsUnavailableException].
+  const StayDetailsUnavailableException([
+    super.message = 'Stay details are not available in cache right now.',
+  ]);
+}
+
 /// Unexpected or unmapped HTTP/transport error.
 final class UnknownApiException extends ApiException {
   /// Creates an [UnknownApiException].

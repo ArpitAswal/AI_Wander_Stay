@@ -1675,6 +1675,222 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Results unavailable'**
   String get searchToolbarUnavailable;
+
+  /// Headline when tapped stay ID is not present in cached getHotelDetails data
+  ///
+  /// In en, this message translates to:
+  /// **'Stay details unavailable'**
+  String get detailNotAvailableTitle;
+
+  /// Body message when tapped stay ID is absent from cached getHotelDetails data
+  ///
+  /// In en, this message translates to:
+  /// **'This stay\'s details aren\'t available right now. Please try another property or check back later.'**
+  String get detailNotAvailableBody;
+
+  /// Button label returning to previous screen when stay details are unavailable
+  ///
+  /// In en, this message translates to:
+  /// **'Go back'**
+  String get detailGoBack;
+
+  /// Single merged section title for property highlights and popular amenities
+  ///
+  /// In en, this message translates to:
+  /// **'Amenities & highlights'**
+  String get detailAmenitiesHighlightsTitle;
+
+  /// Button expanding the full list of amenities
+  ///
+  /// In en, this message translates to:
+  /// **'Show all ({count})'**
+  String detailShowAllAmenities(int count);
+
+  /// Button collapsing the expanded amenities list
+  ///
+  /// In en, this message translates to:
+  /// **'Show less'**
+  String get detailShowLessAmenities;
+
+  /// Section title for room description and bed configuration
+  ///
+  /// In en, this message translates to:
+  /// **'Room & stay details'**
+  String get detailRoomOptionsTitle;
+
+  /// Section title for cancellation, prepayment, and check-in notes
+  ///
+  /// In en, this message translates to:
+  /// **'Policies & important info'**
+  String get detailPoliciesTitle;
+
+  /// Badge label when room block supports free cancellation
+  ///
+  /// In en, this message translates to:
+  /// **'Free cancellation'**
+  String get detailFreeCancellation;
+
+  /// Badge label when room block is non-refundable
+  ///
+  /// In en, this message translates to:
+  /// **'Non-refundable'**
+  String get detailNonRefundable;
+
+  /// Availability pill showing remaining room count
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Only 1 room left} other{{count} rooms available}}'**
+  String detailRoomsLeft(int count);
+
+  /// Badge shown when soldout == 1
+  ///
+  /// In en, this message translates to:
+  /// **'Currently sold out'**
+  String get detailSoldOut;
+
+  /// Maximum occupancy label inside room details
+  ///
+  /// In en, this message translates to:
+  /// **'Up to {count, plural, =1{1 guest} other{{count} guests}}'**
+  String detailMaxGuests(int count);
+
+  /// Room surface area label in square meters
+  ///
+  /// In en, this message translates to:
+  /// **'{size} m²'**
+  String detailRoomSize(int size);
+
+  /// Distance from city center caption below property address
+  ///
+  /// In en, this message translates to:
+  /// **'{distance} km from city center'**
+  String detailDistanceFromCenter(String distance);
+
+  /// Primary sticky bottom CTA button on Stay Detail screen
+  ///
+  /// In en, this message translates to:
+  /// **'Add stay'**
+  String get detailBookStay;
+
+  /// Localized taxes and extra charges subtitle in sticky bottom bar
+  ///
+  /// In en, this message translates to:
+  /// **'+{price} taxes and charges'**
+  String detailTaxesAndCharges(String price);
+
+  /// Label for Wishlist button in Stay Detail action bar
+  ///
+  /// In en, this message translates to:
+  /// **'Wishlist'**
+  String get detailActionWishlist;
+
+  /// Label for Wishlist button when stay is already saved
+  ///
+  /// In en, this message translates to:
+  /// **'Saved'**
+  String get detailActionSaved;
+
+  /// Label for Checkout button in Stay Detail action bar
+  ///
+  /// In en, this message translates to:
+  /// **'Checkout'**
+  String get detailActionCheckout;
+
+  /// Label for Share button in Stay Detail action bar
+  ///
+  /// In en, this message translates to:
+  /// **'Share'**
+  String get detailActionShare;
+
+  /// Confirmation snackbar after copying stay share summary
+  ///
+  /// In en, this message translates to:
+  /// **'Stay details copied to share.'**
+  String get detailShareCopied;
+
+  /// Section label next to the room quantity stepper on Stay Detail
+  ///
+  /// In en, this message translates to:
+  /// **'Room quantity'**
+  String get detailRoomQuantity;
+
+  /// Selected room count label inside the Room quantity stepper
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 room} other{{count} rooms}}'**
+  String detailRoomCountBadge(int count);
+
+  /// Review volume displayed next to a review icon when no star rating is available
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 guest review} other{{count} guest reviews}}'**
+  String detailGuestReviewsCount(int count);
+
+  /// Primary price line in sticky bottom bar when multiple rooms or nights are selected
+  ///
+  /// In en, this message translates to:
+  /// **'From {price} total ({rooms, plural, =1{1 room} other{{rooms} rooms}} · {nights, plural, =1{1 night} other{{nights} nights}})'**
+  String detailTotalForStayWithRooms(String price, int rooms, int nights);
+
+  /// Toast shown when tapping Book stay before Booking phase
+  ///
+  /// In en, this message translates to:
+  /// **'Booking summary arrives in the next phase.'**
+  String get detailBookingComingSoon;
+
+  /// Toast shown when tapping the location row before Map phase
+  ///
+  /// In en, this message translates to:
+  /// **'Interactive map view arrives in a future phase.'**
+  String get detailMapComingSoon;
+
+  /// Badge when is_genius_deal == 1
+  ///
+  /// In en, this message translates to:
+  /// **'Genius deal'**
+  String get detailGeniusDeal;
+
+  /// Photo gallery counter badge
+  ///
+  /// In en, this message translates to:
+  /// **'{current} / {total}'**
+  String detailPhotoCounter(int current, int total);
+
+  /// Explore cache-mode subsection listing stays that have matching getHotelDetails data
+  ///
+  /// In en, this message translates to:
+  /// **'Stays with details'**
+  String get exploreSectionDetailPreview;
+
+  /// Empty-state text for the stays-with-details preview subsection
+  ///
+  /// In en, this message translates to:
+  /// **'No stays with cached details available.'**
+  String get exploreEmptyDetailPreview;
+
+  /// Availability badge when sold out or 0 rooms remain
+  ///
+  /// In en, this message translates to:
+  /// **'All rooms booked'**
+  String get detailAllRoomsBooked;
+
+  /// Urgency badge when exactly 1 room remains
+  ///
+  /// In en, this message translates to:
+  /// **'Only 1 room left!'**
+  String get detailLastRoomAvailable;
+
+  /// Urgency badge when 2 to 4 rooms remain
+  ///
+  /// In en, this message translates to:
+  /// **'Hurry, {count} rooms left'**
+  String detailFewRoomsLeft(int count);
+
+  /// Subtitle under Room Quantity showing maximum bookable rooms
+  ///
+  /// In en, this message translates to:
+  /// **'Up to {count, plural, =1{1 room} other{{count} rooms}} available'**
+  String detailMaxRoomsAvailable(int count);
 }
 
 class _AppLocalizationsDelegate

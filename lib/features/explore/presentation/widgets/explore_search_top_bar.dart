@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:wanderstay/core/constants/app_constants.dart';
 import 'package:wanderstay/core/extensions/app_extensions.dart';
 import 'package:wanderstay/core/localization/app_localization.dart';
-import 'package:wanderstay/core/widgets/app_text_field.dart';
+import 'package:wanderstay/core/shared_widgets/app_text_field.dart';
 
 /// Top search header for `ExploreSearchScreen` containing:
 /// - Back button + Hero-shared destination [AppTextField]

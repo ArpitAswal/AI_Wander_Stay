@@ -117,6 +117,7 @@ abstract final class AppLocalization {
       ExploreErrorKey.missingApiKey => l10n.exploreErrorMissingApiKey,
       ExploreErrorKey.unauthorized => l10n.exploreErrorUnauthorized,
       ExploreErrorKey.serverError => l10n.exploreErrorServer,
+      ExploreErrorKey.detailsUnavailable => l10n.detailNotAvailableBody,
       ExploreErrorKey.unknown => l10n.exploreErrorUnknown,
     };
   }

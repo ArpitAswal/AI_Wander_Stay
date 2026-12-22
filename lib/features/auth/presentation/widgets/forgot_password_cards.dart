@@ -4,7 +4,7 @@ import 'package:wanderstay/core/enums/auth_enums.dart';
 import 'package:wanderstay/core/extensions/app_button_extensions.dart';
 import 'package:wanderstay/core/extensions/app_extensions.dart';
 import 'package:wanderstay/core/localization/app_localization.dart';
-import 'package:wanderstay/core/widgets/app_text_field.dart';
+import 'package:wanderstay/core/shared_widgets/app_text_field.dart';
 import 'package:wanderstay/features/auth/presentation/viewmodels/forgot_password_state.dart';
 import 'package:wanderstay/features/auth/presentation/viewmodels/resend_cooldown_timer.dart';
 import 'package:wanderstay/features/auth/presentation/widgets/auth_error_banner.dart';

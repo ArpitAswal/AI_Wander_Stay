@@ -895,5 +895,233 @@
   "searchToolbarUnavailable": "Results unavailable",
   "@searchToolbarUnavailable": {
     "description": "Status text shown in the Search toolbar when an error occurs"
+  },
+  "detailNotAvailableTitle": "Stay details unavailable",
+  "@detailNotAvailableTitle": {
+    "description": "Headline when tapped stay ID is not present in cached getHotelDetails data"
+  },
+  "detailNotAvailableBody": "This stay's details aren't available right now. Please try another property or check back later.",
+  "@detailNotAvailableBody": {
+    "description": "Body message when tapped stay ID is absent from cached getHotelDetails data"
+  },
+  "detailGoBack": "Go back",
+  "@detailGoBack": {
+    "description": "Button label returning to previous screen when stay details are unavailable"
+  },
+  "detailAmenitiesHighlightsTitle": "Amenities & highlights",
+  "@detailAmenitiesHighlightsTitle": {
+    "description": "Single merged section title for property highlights and popular amenities"
+  },
+  "detailShowAllAmenities": "Show all ({count})",
+  "@detailShowAllAmenities": {
+    "description": "Button expanding the full list of amenities",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "14"
+      }
+    }
+  },
+  "detailShowLessAmenities": "Show less",
+  "@detailShowLessAmenities": {
+    "description": "Button collapsing the expanded amenities list"
+  },
+  "detailRoomOptionsTitle": "Room & stay details",
+  "@detailRoomOptionsTitle": {
+    "description": "Section title for room description and bed configuration"
+  },
+  "detailPoliciesTitle": "Policies & important info",
+  "@detailPoliciesTitle": {
+    "description": "Section title for cancellation, prepayment, and check-in notes"
+  },
+  "detailFreeCancellation": "Free cancellation",
+  "@detailFreeCancellation": {
+    "description": "Badge label when room block supports free cancellation"
+  },
+  "detailNonRefundable": "Non-refundable",
+  "@detailNonRefundable": {
+    "description": "Badge label when room block is non-refundable"
+  },
+  "detailRoomsLeft": "{count, plural, =1{Only 1 room left} other{{count} rooms available}}",
+  "@detailRoomsLeft": {
+    "description": "Availability pill showing remaining room count",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "7"
+      }
+    }
+  },
+  "detailSoldOut": "Currently sold out",
+  "@detailSoldOut": {
+    "description": "Badge shown when soldout == 1"
+  },
+  "detailMaxGuests": "Up to {count, plural, =1{1 guest} other{{count} guests}}",
+  "@detailMaxGuests": {
+    "description": "Maximum occupancy label inside room details",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "2"
+      }
+    }
+  },
+  "detailRoomSize": "{size} m²",
+  "@detailRoomSize": {
+    "description": "Room surface area label in square meters",
+    "placeholders": {
+      "size": {
+        "type": "int",
+        "example": "29"
+      }
+    }
+  },
+  "detailDistanceFromCenter": "{distance} km from city center",
+  "@detailDistanceFromCenter": {
+    "description": "Distance from city center caption below property address",
+    "placeholders": {
+      "distance": {
+        "type": "String",
+        "example": "6.7"
+      }
+    }
+  },
+  "detailBookStay": "Add stay",
+  "@detailBookStay": {
+    "description": "Primary sticky bottom CTA button on Stay Detail screen"
+  },
+  "detailTaxesAndCharges": "+{price} taxes and charges",
+  "@detailTaxesAndCharges": {
+    "description": "Localized taxes and extra charges subtitle in sticky bottom bar",
+    "placeholders": {
+      "price": {
+        "type": "String",
+        "example": "$27"
+      }
+    }
+  },
+  "detailActionWishlist": "Wishlist",
+  "@detailActionWishlist": {
+    "description": "Label for Wishlist button in Stay Detail action bar"
+  },
+  "detailActionSaved": "Saved",
+  "@detailActionSaved": {
+    "description": "Label for Wishlist button when stay is already saved"
+  },
+  "detailActionCheckout": "Checkout",
+  "@detailActionCheckout": {
+    "description": "Label for Checkout button in Stay Detail action bar"
+  },
+  "detailActionShare": "Share",
+  "@detailActionShare": {
+    "description": "Label for Share button in Stay Detail action bar"
+  },
+  "detailShareCopied": "Stay details copied to share.",
+  "@detailShareCopied": {
+    "description": "Confirmation snackbar after copying stay share summary"
+  },
+  "detailRoomQuantity": "Room quantity",
+  "@detailRoomQuantity": {
+    "description": "Section label next to the room quantity stepper on Stay Detail"
+  },
+  "detailRoomCountBadge": "{count, plural, =1{1 room} other{{count} rooms}}",
+  "@detailRoomCountBadge": {
+    "description": "Selected room count label inside the Room quantity stepper",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "1"
+      }
+    }
+  },
+  "detailGuestReviewsCount": "{count, plural, =1{1 guest review} other{{count} guest reviews}}",
+  "@detailGuestReviewsCount": {
+    "description": "Review volume displayed next to a review icon when no star rating is available",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "2335"
+      }
+    }
+  },
+  "detailTotalForStayWithRooms": "From {price} total ({rooms, plural, =1{1 room} other{{rooms} rooms}} · {nights, plural, =1{1 night} other{{nights} nights}})",
+  "@detailTotalForStayWithRooms": {
+    "description": "Primary price line in sticky bottom bar when multiple rooms or nights are selected",
+    "placeholders": {
+      "price": {
+        "type": "String",
+        "example": "$296"
+      },
+      "rooms": {
+        "type": "int",
+        "example": "2"
+      },
+      "nights": {
+        "type": "int",
+        "example": "1"
+      }
+    }
+  },
+  "detailBookingComingSoon": "Booking summary arrives in the next phase.",
+  "@detailBookingComingSoon": {
+    "description": "Toast shown when tapping Book stay before Booking phase"
+  },
+  "detailMapComingSoon": "Interactive map view arrives in a future phase.",
+  "@detailMapComingSoon": {
+    "description": "Toast shown when tapping the location row before Map phase"
+  },
+  "detailGeniusDeal": "Genius deal",
+  "@detailGeniusDeal": {
+    "description": "Badge when is_genius_deal == 1"
+  },
+  "detailPhotoCounter": "{current} / {total}",
+  "@detailPhotoCounter": {
+    "description": "Photo gallery counter badge",
+    "placeholders": {
+      "current": {
+        "type": "int",
+        "example": "1"
+      },
+      "total": {
+        "type": "int",
+        "example": "4"
+      }
+    }
+  },
+  "exploreSectionDetailPreview": "Stays with details",
+  "@exploreSectionDetailPreview": {
+    "description": "Explore cache-mode subsection listing stays that have matching getHotelDetails data"
+  },
+  "exploreEmptyDetailPreview": "No stays with cached details available.",
+  "@exploreEmptyDetailPreview": {
+    "description": "Empty-state text for the stays-with-details preview subsection"
+  },
+  "detailAllRoomsBooked": "All rooms booked",
+  "@detailAllRoomsBooked": {
+    "description": "Availability badge when sold out or 0 rooms remain"
+  },
+  "detailLastRoomAvailable": "Only 1 room left!",
+  "@detailLastRoomAvailable": {
+    "description": "Urgency badge when exactly 1 room remains"
+  },
+  "detailFewRoomsLeft": "Hurry, {count} rooms left",
+  "@detailFewRoomsLeft": {
+    "description": "Urgency badge when 2 to 4 rooms remain",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "detailMaxRoomsAvailable": "Up to {count, plural, =1{1 room} other{{count} rooms}} available",
+  "@detailMaxRoomsAvailable": {
+    "description": "Subtitle under Room Quantity showing maximum bookable rooms",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "3"
+      }
+    }
   }
 }

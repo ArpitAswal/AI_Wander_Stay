@@ -64,16 +64,34 @@ class ExploreCacheDataSource {
     return '${_namespacePrefix}hotels_${destId}_${sortBy}_${categoryKey}_${arrivalDate}_$departureDate$suffix';
   }
 
+  /// Cache key for `/api/v1/hotels/getHotelDetails` scoped by `hotel_id`,
+  /// check-in/out dates, adults, and room count.
+  String hotelDetailsKey({
+    required String hotelId,
+    required String arrivalDate,
+    required String departureDate,
+    int adults = 1,
+    int roomQty = 1,
+  }) {
+    return '${_namespacePrefix}hotel_detail_${hotelId.trim()}_${arrivalDate}_${departureDate}_a${adults}_r$roomQty';
+  }
+
   /// Reads a cached JSON envelope if present.
   Future<JsonCacheEntry?> read(String key) => _jsonCacheService.read(key);
 
   /// Loads a bundled JSON fixture from [assetPath] (e.g., `rapidAPIJson/*.json`)
   /// when `useCache == true` and on-device cache is empty.
   Future<Map<String, dynamic>?> readBundledFixture(String assetPath) async {
+    final Object? decoded = await readBundledJson(assetPath);
+    return decoded is Map<String, dynamic> ? decoded : null;
+  }
+
+  /// Loads any JSON root (`Map` or `List`) from [assetPath] cleanly, returning
+  /// `null` if missing or malformed.
+  Future<Object?> readBundledJson(String assetPath) async {
     try {
       final String raw = await _assetBundle.loadString(assetPath);
-      final Object? decoded = jsonDecode(raw);
-      return decoded is Map<String, dynamic> ? decoded : null;
+      return jsonDecode(raw);
     } catch (_) {
       return null;
     }

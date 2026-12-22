@@ -3,6 +3,8 @@ import 'package:wanderstay/core/constants/app_constants.dart';
 import 'package:wanderstay/core/extensions/app_extensions.dart';
 import 'package:wanderstay/core/extensions/app_glass_theme.dart';
 import 'package:wanderstay/core/localization/app_localization.dart';
+import 'package:wanderstay/core/shared_widgets/app_network_image.dart';
+import 'package:wanderstay/core/shared_widgets/stay_photo_hero.dart';
 import 'package:wanderstay/features/explore/domain/entities/stay_listing.dart';
 import 'package:wanderstay/features/explore/presentation/widgets/stay_listing_card.dart';
 
@@ -18,6 +20,7 @@ class ExploreSearchResultCard extends StatelessWidget {
     required this.onTap,
     required this.onToggleSave,
     this.onLocationTap,
+    this.heroTag,
     super.key,
   });
 
@@ -26,6 +29,12 @@ class ExploreSearchResultCard extends StatelessWidget {
   final VoidCallback onTap;
   final VoidCallback onToggleSave;
   final VoidCallback? onLocationTap;
+  final String? heroTag;
+
+  Widget _wrapHero(Widget child) => StayPhotoHero(
+        heroTag: heroTag,
+        child: child,
+      );
 
   @override
   Widget build(BuildContext context) {
@@ -47,29 +56,17 @@ class ExploreSearchResultCard extends StatelessWidget {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
-              SizedBox(
-                width: AppConstants.searchResultImageWidth,
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(minHeight: 132),
-                  child: listing.coverPhotoUrl.isNotEmpty
-                      ? Image.network(
-                          listing.coverPhotoUrl,
-                          fit: BoxFit.cover,
-                          loadingBuilder: (
-                            BuildContext _,
-                            Widget child,
-                            ImageChunkEvent? progress,
-                          ) {
-                            if (progress == null) return child;
-                            return _ResultPlaceholder(
-                              scheme: scheme,
-                              icon: Icons.image_outlined,
-                            );
-                          },
-                          errorBuilder: (_, __, ___) =>
-                              _ResultPlaceholder(scheme: scheme),
-                        )
-                      : _ResultPlaceholder(scheme: scheme),
+              _wrapHero(
+                SizedBox(
+                  width: AppConstants.searchResultImageWidth,
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(minHeight: 132),
+                    child: AppNetworkImage(
+                      url: listing.coverPhotoUrl,
+                      fit: BoxFit.cover,
+                      errorIconSize: 32,
+                    ),
+                  ),
                 ),
               ),
               Expanded(
@@ -257,30 +254,6 @@ class ExploreSearchResultCard extends StatelessWidget {
               ),
             ],
           ),
-        ),
-      ),
-    );
-  }
-}
-
-class _ResultPlaceholder extends StatelessWidget {
-  const _ResultPlaceholder({
-    required this.scheme,
-    this.icon = Icons.apartment_rounded,
-  });
-
-  final ColorScheme scheme;
-  final IconData icon;
-
-  @override
-  Widget build(BuildContext context) {
-    return ColoredBox(
-      color: scheme.surfaceContainerHighest,
-      child: Center(
-        child: Icon(
-          icon,
-          size: 32,
-          color: scheme.onSurfaceVariant,
         ),
       ),
     );

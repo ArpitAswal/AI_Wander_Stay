@@ -60,6 +60,7 @@ class ExploreStayCarousel extends StatelessWidget {
     required this.isSaved,
     required this.onStayTap,
     required this.onToggleSave,
+    this.heroTagBuilder,
     super.key,
   });
 
@@ -74,6 +75,9 @@ class ExploreStayCarousel extends StatelessWidget {
 
   /// Toggles saved status in `SavedStaysCubit`.
   final ValueChanged<StayListing> onToggleSave;
+
+  /// Optional [Hero] tag builder scoped to the parent section.
+  final String Function(String stayId)? heroTagBuilder;
 
   @override
   Widget build(BuildContext context) {
@@ -91,6 +95,7 @@ class ExploreStayCarousel extends StatelessWidget {
           return StayListingCard(
             width: 258,
             listing: stay,
+            heroTag: heroTagBuilder?.call(stay.id),
             isSaved: isSaved(stay.id),
             onTap: () => onStayTap(stay),
             onToggleSave: () => onToggleSave(stay),
@@ -111,6 +116,7 @@ class ExploreFeaturedGrid extends StatelessWidget {
     required this.isSaved,
     required this.onStayTap,
     required this.onToggleSave,
+    this.heroTagBuilder,
     super.key,
   });
 
@@ -128,6 +134,9 @@ class ExploreFeaturedGrid extends StatelessWidget {
 
   /// Toggles saved status in `SavedStaysCubit`.
   final ValueChanged<StayListing> onToggleSave;
+
+  /// Optional [Hero] tag builder scoped to the parent section.
+  final String Function(String stayId)? heroTagBuilder;
 
   @override
   Widget build(BuildContext context) {
@@ -149,6 +158,7 @@ class ExploreFeaturedGrid extends StatelessWidget {
           final StayListing stay = stays[index];
           return StayListingCard(
             listing: stay,
+            heroTag: heroTagBuilder?.call(stay.id),
             isSaved: isSaved(stay.id),
             onTap: () => onStayTap(stay),
             onToggleSave: () => onToggleSave(stay),
@@ -448,6 +458,11 @@ class ExploreFullScreenErrorView extends StatelessWidget {
           body: (retryAfterSeconds != null && retryAfterSeconds! > 0)
               ? l10n.exploreErrorBodyRateLimitedWithRetry(retryAfterSeconds!)
               : l10n.exploreErrorBodyRateLimited,
+        ),
+      ExploreErrorKey.detailsUnavailable => (
+          icon: Icons.hotel_class_outlined,
+          title: l10n.detailNotAvailableTitle,
+          body: l10n.detailNotAvailableBody,
         ),
       ExploreErrorKey.missingApiKey ||
       ExploreErrorKey.unauthorized ||

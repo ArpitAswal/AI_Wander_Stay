@@ -171,6 +171,10 @@ abstract final class AppConstants {
   /// Default route transition duration in milliseconds (`300`).
   static const int defaultTransitionDurationMs = 300;
 
+  /// Stay Detail Hero transition duration in milliseconds (`500`) so card-to-hero
+  /// image flights remain clearly visible to the user.
+  static const int detailHeroTransitionDurationMs = 500;
+
   /// Default starting scale factor (`0.94`) for `AppScaleTransition`.
   static const double defaultScaleBegin = 0.94;
 
@@ -212,6 +216,10 @@ abstract final class AppConstants {
   /// (`"See all"` reveals the full fetched/paginated list).
   static const int exploreSectionPreviewLimit = 5;
 
+  /// Maximum amenities/highlights chips shown before tapping `"Show all"` on
+  /// `ListingDetailScreen`.
+  static const int detailAmenitiesPreviewLimit = 6;
+
   /// Minimum 0–10 Booking.com review score required for `Featured stays`.
   static const double featuredMinReviewScore = 7.5;
 
@@ -226,6 +234,10 @@ abstract final class AppConstants {
 
   /// Maximum content width (`1080.0`) for multi-column search results on larger screens.
   static const double searchMaxContentWidth = 1080.0;
+
+  /// Maximum content width (`1120.0`) for Explore and Stay Detail views on
+  /// large tablet/desktop viewports.
+  static const double detailMaxContentWidth = 1120.0;
 
   /// Left thumbnail width (`120.0`) for horizontal single-column search cards.
   static const double searchResultImageWidth = 120.0;

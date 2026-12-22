@@ -802,6 +802,17 @@ class ExploreBloc extends Bloc<ExploreEvent, ExploreState> {
         category: StayCategory.all,
         useCache: useCache,
       );
+      final ExploreFeedResult<StayListing> previewResult = useCache
+          ? await _exploreRepository.getDetailPreviewStays(
+              destination: destination,
+              arrivalDate: state.arrivalDate,
+              departureDate: state.departureDate,
+              useCache: true,
+            )
+          : const ExploreFeedResult<StayListing>(
+              items: <StayListing>[],
+              isFromCache: false,
+            );
       if (emit.isDone) return;
 
       final List<StayListing> basePool =
@@ -816,6 +827,15 @@ class ExploreBloc extends Bloc<ExploreEvent, ExploreState> {
             baseHasMore: result.hasMore,
             baseIsFromCache: result.isFromCache,
             baseCachedAt: result.cachedAt,
+            detailPreview: ExploreSectionData<StayListing>(
+              status: ExploreSectionStatus.loaded,
+              items: previewResult.items,
+              isFromCache: previewResult.isFromCache,
+              cachedAt: previewResult.cachedAt,
+              totalCount: previewResult.items.length,
+              pageNumber: 1,
+              hasMore: false,
+            ),
           ),
           basePool: basePool,
           category: state.selectedCategory,
@@ -917,7 +937,10 @@ class ExploreBloc extends Bloc<ExploreEvent, ExploreState> {
     ExploreSectionLoadMoreRequested event,
     Emitter<ExploreState> emit,
   ) async {
-    if (event.section == ExploreSectionKind.destinations) return;
+    if (event.section == ExploreSectionKind.destinations ||
+        event.section == ExploreSectionKind.detailPreview) {
+      return;
+    }
 
     final ExploreSectionData<StayListing> section =
         state.staySectionFor(event.section);
@@ -965,6 +988,7 @@ class ExploreBloc extends Bloc<ExploreEvent, ExploreState> {
             useCache: AppConstants.useExploreCache,
           ),
         ExploreSectionKind.categoryStays ||
+        ExploreSectionKind.detailPreview ||
         ExploreSectionKind.destinations =>
           await _exploreRepository.getCategoryStays(
             destination: dest,
@@ -1025,7 +1049,10 @@ class ExploreBloc extends Bloc<ExploreEvent, ExploreState> {
     ExploreSectionLoadMoreRetried event,
     Emitter<ExploreState> emit,
   ) async {
-    if (event.section == ExploreSectionKind.destinations) return;
+    if (event.section == ExploreSectionKind.destinations ||
+        event.section == ExploreSectionKind.detailPreview) {
+      return;
+    }
     final ExploreSectionData<StayListing> section =
         state.staySectionFor(event.section);
     if (section.isLoadingMore || !section.hasMore) return;
@@ -1093,6 +1120,7 @@ class ExploreBloc extends Bloc<ExploreEvent, ExploreState> {
     ExploreSectionData<StayListing> next,
   ) {
     return switch (kind) {
+      ExploreSectionKind.detailPreview => state.copyWith(detailPreview: next),
       ExploreSectionKind.featured => state.copyWith(featured: next),
       ExploreSectionKind.topRated => state.copyWith(topRated: next),
       ExploreSectionKind.categoryStays ||
@@ -1146,6 +1174,7 @@ class ExploreBloc extends Bloc<ExploreEvent, ExploreState> {
         MissingApiKeyException() => ExploreErrorKey.missingApiKey,
         UnauthorizedApiException() => ExploreErrorKey.unauthorized,
         ServerApiException() => ExploreErrorKey.serverError,
+        StayDetailsUnavailableException() => ExploreErrorKey.detailsUnavailable,
         BadResponseApiException() ||
         CancelledApiException() ||
         UnknownApiException() =>

@@ -957,4 +957,182 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get searchToolbarUnavailable => 'Results unavailable';
+
+  @override
+  String get detailNotAvailableTitle => 'Stay details unavailable';
+
+  @override
+  String get detailNotAvailableBody =>
+      'This stay\'s details aren\'t available right now. Please try another property or check back later.';
+
+  @override
+  String get detailGoBack => 'Go back';
+
+  @override
+  String get detailAmenitiesHighlightsTitle => 'Amenities & highlights';
+
+  @override
+  String detailShowAllAmenities(int count) {
+    return 'Show all ($count)';
+  }
+
+  @override
+  String get detailShowLessAmenities => 'Show less';
+
+  @override
+  String get detailRoomOptionsTitle => 'Room & stay details';
+
+  @override
+  String get detailPoliciesTitle => 'Policies & important info';
+
+  @override
+  String get detailFreeCancellation => 'Free cancellation';
+
+  @override
+  String get detailNonRefundable => 'Non-refundable';
+
+  @override
+  String detailRoomsLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count rooms available',
+      one: 'Only 1 room left',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get detailSoldOut => 'Currently sold out';
+
+  @override
+  String detailMaxGuests(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count guests',
+      one: '1 guest',
+    );
+    return 'Up to $_temp0';
+  }
+
+  @override
+  String detailRoomSize(int size) {
+    return '$size m²';
+  }
+
+  @override
+  String detailDistanceFromCenter(String distance) {
+    return '$distance km from city center';
+  }
+
+  @override
+  String get detailBookStay => 'Add stay';
+
+  @override
+  String detailTaxesAndCharges(String price) {
+    return '+$price taxes and charges';
+  }
+
+  @override
+  String get detailActionWishlist => 'Wishlist';
+
+  @override
+  String get detailActionSaved => 'Saved';
+
+  @override
+  String get detailActionCheckout => 'Checkout';
+
+  @override
+  String get detailActionShare => 'Share';
+
+  @override
+  String get detailShareCopied => 'Stay details copied to share.';
+
+  @override
+  String get detailRoomQuantity => 'Room quantity';
+
+  @override
+  String detailRoomCountBadge(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count rooms',
+      one: '1 room',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String detailGuestReviewsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count guest reviews',
+      one: '1 guest review',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String detailTotalForStayWithRooms(String price, int rooms, int nights) {
+    String _temp0 = intl.Intl.pluralLogic(
+      rooms,
+      locale: localeName,
+      other: '$rooms rooms',
+      one: '1 room',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      nights,
+      locale: localeName,
+      other: '$nights nights',
+      one: '1 night',
+    );
+    return 'From $price total ($_temp0 · $_temp1)';
+  }
+
+  @override
+  String get detailBookingComingSoon =>
+      'Booking summary arrives in the next phase.';
+
+  @override
+  String get detailMapComingSoon =>
+      'Interactive map view arrives in a future phase.';
+
+  @override
+  String get detailGeniusDeal => 'Genius deal';
+
+  @override
+  String detailPhotoCounter(int current, int total) {
+    return '$current / $total';
+  }
+
+  @override
+  String get exploreSectionDetailPreview => 'Stays with details';
+
+  @override
+  String get exploreEmptyDetailPreview =>
+      'No stays with cached details available.';
+
+  @override
+  String get detailAllRoomsBooked => 'All rooms booked';
+
+  @override
+  String get detailLastRoomAvailable => 'Only 1 room left!';
+
+  @override
+  String detailFewRoomsLeft(int count) {
+    return 'Hurry, $count rooms left';
+  }
+
+  @override
+  String detailMaxRoomsAvailable(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count rooms',
+      one: '1 room',
+    );
+    return 'Up to $_temp0 available';
+  }
 }

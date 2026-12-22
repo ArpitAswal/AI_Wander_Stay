@@ -41,6 +41,7 @@
 | 2026-12 | Secrets via `.env` & `.gitignore` | Runtime keys stay out of VCS using `--dart-define-from-file=.env` and gitignored Firebase config files |
 | 2026-12 | `sqflite` (`LocalDatabaseService`) + `JsonCacheService` | Relational SQLite handles user profiles & distinct saved stays (`BaseDao`), while sandboxed JSON files cache RapidAPI payloads (`useCache`) |
 | 2026-12 | Single-fetch Explore curation & local chip filtering | Explore loads `StayCategory.all` once per city/dates and curates Featured/Top Rated/Budget rails locally to protect RapidAPI quota |
+| 2026-12 | Stay Detail (`StayDetailBloc` + `ValueNotifier<int>`) | `/explore/listing/:id` forwards Explore/Search dates & guests into `getHotelDetails`, matches `hotel_id` in cache before falling back to live API (`useCache=false`), and keeps photo-counter updates isolated in `ValueNotifier` |
 
 ## Current Focus
-- Phase 4 (Explore discovery, Search & Filters, `"See all"` destination/stay screens, and quota-aware 429/cache handling) is complete and verified; ready for the user's next prioritized phase.
+- Phase 5 (`ListingDetailScreen` backed by `getHotelDetails`, cache/bundled `hotel_id` lookup + unavailable view, `StayDetailBloc`, and sticky `Book stay` bottom bar) is implemented and verified; cart & test booking flows are next when prioritized.

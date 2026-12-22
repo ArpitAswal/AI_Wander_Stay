@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:wanderstay/core/constants/app_constants.dart';
 import 'package:wanderstay/core/extensions/app_extensions.dart';
 import 'package:wanderstay/core/localization/app_localization.dart';
+import 'package:wanderstay/core/shared_widgets/app_network_image.dart';
 import 'package:wanderstay/features/explore/domain/entities/destination_item.dart';
 
 /// Horizontal carousel of Booking.com popular destination cards.
@@ -114,18 +115,12 @@ class ExploreDestinationCard extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
-              SizedBox(
+              AppNetworkImage(
+                url: photoUrl ?? '',
                 height: 108,
                 width: double.infinity,
-                child: photoUrl != null && photoUrl.isNotEmpty
-                    ? Image.network(
-                        photoUrl,
-                        fit: BoxFit.cover,
-                        errorBuilder: (_, __, ___) => _DestinationPlaceholder(
-                          scheme: scheme,
-                        ),
-                      )
-                    : _DestinationPlaceholder(scheme: scheme),
+                fit: BoxFit.cover,
+                errorIconSize: 32,
               ),
               Expanded(
                 child: Padding(
@@ -195,26 +190,6 @@ class ExploreDestinationCard extends StatelessWidget {
               ),
             ],
           ),
-        ),
-      ),
-    );
-  }
-}
-
-class _DestinationPlaceholder extends StatelessWidget {
-  const _DestinationPlaceholder({required this.scheme});
-
-  final ColorScheme scheme;
-
-  @override
-  Widget build(BuildContext context) {
-    return ColoredBox(
-      color: scheme.secondaryContainer,
-      child: Center(
-        child: Icon(
-          Icons.location_city_rounded,
-          color: scheme.onSecondaryContainer,
-          size: 32,
         ),
       ),
     );

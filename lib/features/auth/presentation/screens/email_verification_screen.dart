@@ -9,7 +9,7 @@ import 'package:wanderstay/core/router/app_routes.dart';
 import 'package:wanderstay/core/router/transitions/app_transition.dart';
 import 'package:wanderstay/core/utils/loading_overlay.dart';
 import 'package:wanderstay/core/utils/status_message.dart';
-import 'package:wanderstay/core/widgets/app_confirm_dialog.dart';
+import 'package:wanderstay/core/shared_widgets/app_confirm_dialog.dart';
 import 'package:wanderstay/features/auth/presentation/viewmodels/email_verification_cubit.dart';
 import 'package:wanderstay/features/auth/presentation/viewmodels/email_verification_state.dart';
 import 'package:wanderstay/features/auth/presentation/widgets/auth_glass_card.dart';

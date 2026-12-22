@@ -4,7 +4,7 @@ import 'package:wanderstay/core/constants/app_constants.dart';
 import 'package:wanderstay/core/extensions/app_button_extensions.dart';
 import 'package:wanderstay/core/extensions/app_extensions.dart';
 import 'package:wanderstay/core/localization/app_localization.dart';
-import 'package:wanderstay/core/widgets/app_text_field.dart';
+import 'package:wanderstay/core/shared_widgets/app_text_field.dart';
 import 'package:wanderstay/features/auth/presentation/viewmodels/sign_in_cubit.dart';
 import 'package:wanderstay/features/auth/presentation/viewmodels/sign_in_state.dart';
 import 'package:wanderstay/features/auth/presentation/viewmodels/social_auth_state.dart';

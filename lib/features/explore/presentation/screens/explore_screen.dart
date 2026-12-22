@@ -160,11 +160,22 @@ class _ExploreScreenState extends State<ExploreScreen>
     );
   }
 
-  void _openListingDetail(BuildContext context, StayListing listing) {
+  void _openListingDetail(
+    BuildContext context,
+    StayListing listing, {
+    String? heroTag,
+  }) {
+    final ExploreState? currentState = _exploreBloc?.state;
     context.appNavigator.push<void>(
       AppRouteNames.listingDetail,
       pathParameters: <String, String>{'id': listing.id},
-      payload: ListingDetailArgs(stayId: listing.id, listing: listing),
+      payload: ListingDetailArgs(
+        stayId: listing.id,
+        listing: listing,
+        arrivalDate: currentState?.arrivalDate,
+        departureDate: currentState?.departureDate,
+        heroTag: heroTag,
+      ),
     );
   }
 
@@ -362,7 +373,8 @@ class _ExploreBody extends StatelessWidget {
   }) onSearchTap;
   final void Function(BuildContext, ExploreSectionKind) onSectionSeeAllTap;
   final void Function(BuildContext) onDestinationsSeeAllTap;
-  final void Function(BuildContext, StayListing) onListingTap;
+  final void Function(BuildContext, StayListing, {String? heroTag})
+      onListingTap;
   final Future<void> Function(BuildContext, SavedStaysCubit?, StayListing)
       onToggleSave;
   final void Function(BuildContext) onGuestLoginTap;
@@ -487,6 +499,43 @@ class _ExploreBody extends StatelessWidget {
                 ),
                 const SliverToBoxAdapter(
                   child: SizedBox(height: AppConstants.pagePadding),
+                ),
+                // ── Stays with Cached Details (Cache Mode Only) ──────
+                SliverToBoxAdapter(
+                  child: BlocSelector<ExploreBloc, ExploreState,
+                      ExploreSectionData<StayListing>>(
+                    bloc: exploreBloc,
+                    selector: (ExploreState s) => s.detailPreview,
+                    builder: (
+                      BuildContext context,
+                      ExploreSectionData<StayListing> detailPreview,
+                    ) {
+                      if (detailPreview.status != ExploreSectionStatus.loaded ||
+                          detailPreview.items.isEmpty) {
+                        return const SizedBox.shrink();
+                      }
+                      return Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: <Widget>[
+                          ExploreSectionHeader(
+                            title: l10n.exploreSectionDetailPreview,
+                            onSeeAllTap: () => onSectionSeeAllTap(
+                              context,
+                              ExploreSectionKind.detailPreview,
+                            ),
+                          ),
+                          const SizedBox(height: AppConstants.itemSpacing),
+                          _buildStaySection(
+                            context,
+                            l10n,
+                            detailPreview,
+                            ExploreSectionKind.detailPreview,
+                          ),
+                          const SizedBox(height: AppConstants.pagePadding),
+                        ],
+                      );
+                    },
+                  ),
                 ),
                 // ── Featured Stays (Grid on Tablets, Row on Phone) ───
                 SliverToBoxAdapter(
@@ -755,6 +804,8 @@ class _ExploreBody extends StatelessWidget {
                 message: switch (kind) {
                   ExploreSectionKind.destinations =>
                     l10n.exploreEmptyDestinations,
+                  ExploreSectionKind.detailPreview =>
+                    l10n.exploreEmptyDetailPreview,
                   ExploreSectionKind.featured => l10n.exploreEmptyFeatured,
                   ExploreSectionKind.topRated => l10n.exploreEmptyTopRated,
                   ExploreSectionKind.categoryStays =>
@@ -776,12 +827,16 @@ class _ExploreBody extends StatelessWidget {
                 final List<StayListing> previewStays = section.items
                     .take(AppConstants.exploreSectionPreviewLimit)
                     .toList(growable: false);
+                String heroTagFor(String stayId) =>
+                    'stay_hero_${kind.routeKey}_$stayId';
                 if (useGrid) {
                   return ExploreFeaturedGrid(
                     stays: previewStays,
                     columns: gridColumns,
                     isSaved: checkSaved,
-                    onStayTap: (StayListing s) => onListingTap(context, s),
+                    heroTagBuilder: heroTagFor,
+                    onStayTap: (StayListing s) =>
+                        onListingTap(context, s, heroTag: heroTagFor(s.id)),
                     onToggleSave: (StayListing s) =>
                         onToggleSave(context, savedCubit, s),
                   );
@@ -789,7 +844,9 @@ class _ExploreBody extends StatelessWidget {
                 return ExploreStayCarousel(
                   stays: previewStays,
                   isSaved: checkSaved,
-                  onStayTap: (StayListing s) => onListingTap(context, s),
+                  heroTagBuilder: heroTagFor,
+                  onStayTap: (StayListing s) =>
+                      onListingTap(context, s, heroTag: heroTagFor(s.id)),
                   onToggleSave: (StayListing s) =>
                       onToggleSave(context, savedCubit, s),
                 );

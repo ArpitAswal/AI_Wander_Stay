@@ -80,3 +80,25 @@
 ## Wishlist / Saved Stays (Tracked Separately)
 - [x] SQLite `saved_stays` foundation (`LocalSavedStaysDao`, `SavedStaysRepository`, app-wide `SavedStaysCubit` driving distinct wishlist heart states across cards)
 - [ ] Saved / Wishlist UI screen (`/saved`) and wishlist management flows (pending)
+
+## Phase 5: Stay Detail, Cart & Test Booking
+### 5.1 Stay data & Detail Screen (`/explore/listing/:id`)
+- [x] `getHotelDetails` remote datasource + cache-first repository lookup matching tapped `hotel_id` (both device cache & bundled `rapidAPIJson/getHotelDetails.json`), passing `hotel_id`, Explore/Search `arrival_date` & `departure_date`, plus optional `adults` & `room_qty` (zero editable date picker inside detail screen)
+- [x] Friendly localized unavailable view (`StayDetailUnavailableView`) + Go back CTA when `useCache == true` and tapped `hotel_id` is absent from cache
+- [x] `StayDetails` & `StayRoomOption` domain entities + `HotelDetailsDto` (`data`, `rooms[].photos`, `block[]`, `facilities_block`, `hotel_facilities`, `property_highlight_strip`, `paymentterms`, `hotel_important_information_with_codes`)
+- [x] Event-driven `StayDetailBloc` (`StayDetailStarted`, `StayDetailRetried`) + `ValueNotifier<int>` gallery photo counter + sticky horizontal bottom bar (formatted nightly/total price left, `Book stay` primary button right) + wishlist heart sync + 429/offline error handling & unit/bloc/widget tests
+[ ] Pull to refresh replaces the cache entry for that search & client-side room recount estimation
+[ ] Multi-currency detail refresh tied to app language/currency selector
+### 5.2 Stay detail actions
+- [x] Wishlist heart, synced with cards across Explore/Section/Search (device SQLite database)
+- [x] Full details: photo gallery, highlights, amenities, room cards, cancellation & prepayment policies, important info, spoken languages
+[ ] Full-screen photo viewer, `share_plus` share sheet, and Firestore cart add/remove flows
+### 5.3 Test booking
+[ ] Booking summary: room, dates, guests, price breakdown, cancellation policy, app currency
+[ ] Price re-checked with the API before payment; if the price or availability changed, show the new total and ask the guest to confirm
+[ ] Booking blocked when the response has no room offer for the chosen dates
+[ ] Guest details prefilled from the account; Terms and Privacy links
+[ ] Book requires a verified account; guests go to sign-in, unverified users go to verification, both return to the booking
+[ ] Test payment with success and failure paths
+[ ] Booking saved to Firestore only after successful payment, with stay ID and details snapshot
+[ ] Confirmation screen
