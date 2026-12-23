@@ -34,6 +34,34 @@
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
+            <!-- Enable Flutter deep-link forwarding into GoRouter -->
+            <meta-data
+                android:name="flutter_deeplinking_enabled"
+                android:value="true" />
+            <!-- Android App Links: verified HTTPS links to WanderStay stay details -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data
+                    android:scheme="https"
+                    android:host="moderate-firebase-projects.web.app"
+                    android:pathPrefix="/explore/listing" />
+            </intent-filter>
+            <!-- Custom URL scheme fallback for local testing and browser-to-app handoff -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data
+                    android:scheme="wanderstay"
+                    android:host="open"
+                    android:pathPrefix="/explore/listing" />
+                <data
+                    android:scheme="wanderstay"
+                    android:host="explore"
+                    android:pathPrefix="/listing" />
+            </intent-filter>
         </activity>
         <!-- Don't delete the meta-data below.
              This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->

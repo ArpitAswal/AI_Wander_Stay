@@ -68,6 +68,8 @@
 			<string>UIInterfaceOrientationLandscapeLeft</string>
 			<string>UIInterfaceOrientationLandscapeRight</string>
 		</array>
+		<key>FlutterDeepLinkingEnabled</key>
+		<true/>
 		<key>CFBundleURLTypes</key>
 		<array>
 			<dict>
@@ -76,6 +78,7 @@
 				<key>CFBundleURLSchemes</key>
 				<array>
 					<string>com.googleusercontent.apps.611459542498-v11v165p8o87k6e4flcmln7brue8sc6d</string>
+					<string>wanderstay</string>
 				</array>
 			</dict>
 		</array>

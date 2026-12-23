@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.example.wander_stay",
+      "sha256_cert_fingerprints": [
+        "2C:98:1A:A2:7B:5D:E1:A3:4E:96:0C:35:68:8A:54:70:AA:8A:7C:D8:CF:72:64:8F:70:44:A1:CF:CD:D7:88:A0"
+      ]
+    }
+  }
+]

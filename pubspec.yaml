@@ -75,6 +75,9 @@ dependencies:
   # Resolves app-private sandboxed cache/document paths for storing RapidAPI JSON caches.
   path_provider: ^2.1.6
 
+  # Native OS share sheet (Android Sharesheet & iOS UIActivityViewController) for stay deep links.
+  share_plus: ^13.3.1
+
 dev_dependencies:
   flutter_test:
     sdk: flutter

@@ -1,7 +1,6 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:wanderstay/core/constants/app_constants.dart';
 import 'package:wanderstay/core/di/injection.dart';
@@ -9,6 +8,9 @@ import 'package:wanderstay/core/enums/explore_enums.dart';
 import 'package:wanderstay/core/extensions/app_extensions.dart';
 import 'package:wanderstay/core/extensions/app_glass_theme.dart';
 import 'package:wanderstay/core/localization/app_localization.dart';
+import 'package:wanderstay/core/router/app_deep_link.dart';
+import 'package:wanderstay/core/router/app_routes.dart';
+import 'package:wanderstay/core/services/share_service.dart';
 import 'package:wanderstay/core/utils/status_message.dart';
 import 'package:wanderstay/features/explore/domain/entities/stay_listing.dart';
 import 'package:wanderstay/features/explore/presentation/widgets/explore_section_widgets.dart';
@@ -42,6 +44,7 @@ class ListingDetailScreen extends StatefulWidget {
     this.heroTag,
     this.detailBloc,
     this.savedStaysCubit,
+    this.shareService,
     super.key,
   });
 
@@ -72,6 +75,9 @@ class ListingDetailScreen extends StatefulWidget {
   /// Optional saved-stays cubit override for isolated widget tests.
   final SavedStaysCubit? savedStaysCubit;
 
+  /// Optional native share service override for isolated widget tests.
+  final ShareService? shareService;
+
   @override
   State<ListingDetailScreen> createState() => _ListingDetailScreenState();
 }
@@ -81,6 +87,7 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
   late final bool _ownsBloc;
   late final PageController _galleryController;
   late final ValueNotifier<int> _galleryIndexNotifier;
+  bool _isSharing = false;
 
   @override
   void initState() {
@@ -190,7 +197,13 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
       leading: Center(
         child: IconButton(
           tooltip: l10n.detailGoBack,
-          onPressed: () => context.appNavigator.pop(),
+          onPressed: () {
+            if (context.appNavigator.canPop) {
+              context.appNavigator.pop();
+            } else {
+              context.appNavigator.go(AppRouteNames.explore);
+            }
+          },
           style: IconButton.styleFrom(
             backgroundColor: scheme.surfaceContainerLow,
             foregroundColor: scheme.onSurface,
@@ -230,14 +243,26 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
     return switch (state.status) {
       StayDetailStatus.unavailable => StayDetailUnavailableView(
           stayName: state.displayTitle,
-          onGoBack: () => context.appNavigator.pop(),
+          onGoBack: () {
+            if (context.appNavigator.canPop) {
+              context.appNavigator.pop();
+            } else {
+              context.appNavigator.go(AppRouteNames.explore);
+            }
+          },
         ),
       StayDetailStatus.failure => ExploreFullScreenErrorView(
           errorKey: state.errorKey ?? ExploreErrorKey.unknown,
           retryAfterSeconds: state.rateLimitRetryAfterSeconds,
           onRetry: () => _detailBloc.add(const StayDetailRetried()),
           secondaryLabel: l10n.detailGoBack,
-          onSecondaryTap: () => context.appNavigator.pop(),
+          onSecondaryTap: () {
+            if (context.appNavigator.canPop) {
+              context.appNavigator.pop();
+            } else {
+              context.appNavigator.go(AppRouteNames.explore);
+            }
+          },
         ),
       StayDetailStatus.initial ||
       StayDetailStatus.loading ||
@@ -282,7 +307,7 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
                   context,
                   l10n,
                   details,
-                  state.roomQty,
+                  state,
                   savedCubit,
                 )
               else
@@ -301,14 +326,59 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
     BuildContext context,
     AppLocalizations l10n,
     StayDetails details,
-    int roomQty,
+    StayDetailState detailState,
     SavedStaysCubit? savedCubit,
   ) {
     Future<void> shareStay() async {
-      final String summary = '${details.name} — ${details.fullAddress}';
-      await Clipboard.setData(ClipboardData(text: summary));
-      if (!context.mounted) return;
-      context.showSuccess(l10n.detailShareCopied);
+      if (_isSharing) return;
+      _isSharing = true;
+
+      final Uri shareUri = AppDeepLink.buildStayShareUri(
+        stayId: details.hotelId,
+        arrivalDate: detailState.arrivalDate,
+        departureDate: detailState.departureDate,
+        adults: detailState.adults,
+        roomQty: detailState.roomQty,
+        category: details.category,
+      );
+      final String location = <String>[
+        details.city.trim(),
+        details.country.trim(),
+      ].where((String part) => part.isNotEmpty).join(', ');
+      final String message = l10n.detailShareMessage(
+        details.name,
+        location.isNotEmpty ? location : details.fullAddress,
+        shareUri.toString(),
+      );
+      final String primaryPhotoUrl = details.photoUrls
+          .map((String url) => url.trim())
+          .firstWhere((String url) => url.isNotEmpty, orElse: () => '');
+
+      final RenderObject? renderObject = context.findRenderObject();
+      final Rect? shareOrigin =
+          renderObject is RenderBox && renderObject.hasSize
+              ? renderObject.localToGlobal(Offset.zero) & renderObject.size
+              : null;
+
+      final ShareService activeShareService = widget.shareService ??
+          (Injection.getIt.isRegistered<ShareService>()
+              ? Injection.getIt<ShareService>()
+              : SharePlusServiceImpl());
+
+      try {
+        await activeShareService.shareContent(
+          text: message,
+          subject: details.name,
+          title: details.name,
+          imageUrl: primaryPhotoUrl.isEmpty ? null : primaryPhotoUrl,
+          sharePositionOrigin: shareOrigin,
+        );
+      } catch (_) {
+        if (!context.mounted) return;
+        context.showErrorToast(l10n.detailShareFailed);
+      } finally {
+        _isSharing = false;
+      }
     }
 
     void handleRoomQtyChanged(int nextQty) {
@@ -318,7 +388,7 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
     if (savedCubit == null) {
       return StayDetailBodyContent(
         details: details,
-        roomQty: roomQty,
+        roomQty: detailState.roomQty,
         onRoomQtyChanged: handleRoomQtyChanged,
         onLocationTap: () => context.showSuccessToast(l10n.detailMapComingSoon),
         onCheckoutTap: () =>
@@ -334,7 +404,7 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
         final bool isSaved = savedState.isSaved(favoriteTarget.id);
         return StayDetailBodyContent(
           details: details,
-          roomQty: roomQty,
+          roomQty: detailState.roomQty,
           onRoomQtyChanged: handleRoomQtyChanged,
           isSaved: isSaved,
           onWishlistTap: () =>

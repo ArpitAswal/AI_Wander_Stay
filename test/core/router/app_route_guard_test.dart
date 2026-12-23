@@ -71,6 +71,14 @@ void main() {
         AppRoutes.validateRedirectTarget('/explore/property/1'),
         '/explore/property/1',
       );
+      expect(
+        AppRoutes.validateRedirectTarget('/explore/section/featured'),
+        '/explore/section/featured',
+      );
+      expect(
+        AppRoutes.validateRedirectTarget('/explore/destinations'),
+        '/explore/destinations',
+      );
     });
   });
 

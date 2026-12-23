@@ -1051,6 +1051,14 @@ class AppLocalizationsHi extends AppLocalizations {
   String get detailShareCopied => 'शेयर करने के लिए स्टे विवरण कॉपी हो गया।';
 
   @override
+  String detailShareMessage(String name, String location, String url) {
+    return 'WanderStay पर $name ($location) देखें:\n$url';
+  }
+
+  @override
+  String get detailShareFailed => 'अभी शेयर शीट नहीं खोली जा सकी।';
+
+  @override
   String get detailRoomQuantity => 'कमरे की संख्या';
 
   @override

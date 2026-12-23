@@ -285,6 +285,8 @@
   "detailActionCheckout": "चेकआउट",
   "detailActionShare": "शेयर",
   "detailShareCopied": "शेयर करने के लिए स्टे विवरण कॉपी हो गया।",
+  "detailShareMessage": "WanderStay पर {name} ({location}) देखें:\n{url}",
+  "detailShareFailed": "अभी शेयर शीट नहीं खोली जा सकी।",
   "detailRoomQuantity": "कमरे की संख्या",
   "detailRoomCountBadge": "{count, plural, =1{1 कमरा} other{{count} कमरे}}",
   "detailTotalForStayWithRooms": "कुल {price} से ({rooms, plural, =1{1 कमरा} other{{rooms} कमरे}} · {nights, plural, =1{1 रात} other{{nights} रातें}})",

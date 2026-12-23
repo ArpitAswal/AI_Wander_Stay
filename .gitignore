@@ -21,6 +21,8 @@ android/app/google-services.json
 ios/Runner/GoogleService-Info.plist
 lib/firebase_options.dart
 firebase.json
+.firebase/
+.firebaserc
 **/google_maps_api.xml
 **/GoogleMapsKeys.plist
 **/google_maps_keys.json

@@ -1020,6 +1020,28 @@
   "@detailShareCopied": {
     "description": "Confirmation snackbar after copying stay share summary"
   },
+  "detailShareMessage": "Check out {name} ({location}) on WanderStay:\n{url}",
+  "@detailShareMessage": {
+    "description": "Text shared via the native OS share sheet for a stay",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Novotel Mumbai Juhu Beach"
+      },
+      "location": {
+        "type": "String",
+        "example": "Mumbai, India"
+      },
+      "url": {
+        "type": "String",
+        "example": "https://moderate-firebase-projects.web.app/explore/listing/191605"
+      }
+    }
+  },
+  "detailShareFailed": "Couldn't open the share sheet right now.",
+  "@detailShareFailed": {
+    "description": "Error toast when invoking the OS share sheet fails"
+  },
   "detailRoomQuantity": "Room quantity",
   "@detailRoomQuantity": {
     "description": "Section label next to the room quantity stepper on Stay Detail"

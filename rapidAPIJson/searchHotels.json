@@ -1,0 +1,1314 @@
+{
+  "status": true,
+  "message": "Success",
+  "timestamp": 1796970245816,
+  "data": {
+    "hotels": [
+      {
+        "hotel_id": 461464,
+        "accessibilityLabel": "La Quinta Inn by Wyndham Indianapolis Airport Executive Dr.\n3 out of 5 stars.\n6.3 Pleasant 1474 reviews.\n‎9.7 km from downtown‬\n‎Family rooms‬.\nBreakfast included.\n Hotel room : 2 beds.\nPrice for 3 nights,\n1 adult, 2 children.\n837 AED.\n+142 AED taxes and charges.\nNo prepayment needed.",
+        "property": {
+          "name": "La Quinta Inn by Wyndham Indianapolis Airport Executive Dr",
+          "isFirstPage": true,
+          "recommendedUnitsConfigurationLabel": "<b>Hotel room</b>: 2 beds",
+          "longitude": -86.2581092119216,
+          "optOutFromGalleryChanges": 0,
+          "photoUrls": [
+            "https://cf.bstatic.com/xdata/images/hotel/square500/532248807.jpg?k=d5abbac492219325a7b8d947a25e4c9d29f409742d149dee9c329b91f95d140d&o=",
+            "https://cf.bstatic.com/xdata/images/hotel/square1024/532248807.jpg?k=d5abbac492219325a7b8d947a25e4c9d29f409742d149dee9c329b91f95d140d&o=",
+            "https://cf.bstatic.com/xdata/images/hotel/square2000/532248807.jpg?k=d5abbac492219325a7b8d947a25e4c9d29f409742d149dee9c329b91f95d140d&o="
+          ],
+          "checkinDate": "2026-12-12",
+          "blockIds": [
+            "46146411_246080076_2_1_0"
+          ],
+          "position": 0,
+          "reviewCount": 1474,
+          "checkout": {
+            "fromTime": "00:00",
+            "untilTime": "11:00"
+          },
+          "countryCode": "us",
+          "ufi": 20037880,
+          "checkoutDate": "2026-12-15",
+          "rankingPosition": 0,
+          "wishlistName": "Indianapolis",
+          "currency": "USD",
+          "reviewScore": 6.3,
+          "propertyClass": 3,
+          "latitude": 39.7271726483944,
+          "id": 461464,
+          "mainPhotoId": 532248807,
+          "reviewScoreWord": "Pleasant",
+          "checkin": {
+            "fromTime": "15:00",
+            "untilTime": "00:00"
+          },
+          "priceBreakdown": {
+            "taxExceptions": [],
+            "excludedPrice": {
+              "value": 142.240598743918,
+              "currency": "AED"
+            },
+            "benefitBadges": [],
+            "grossPrice": {
+              "value": 836.709404375988,
+              "currency": "AED",
+              "amountRounded": "AED 837"
+            }
+          },
+          "accuratePropertyClass": 3,
+          "qualityClass": 0
+        }
+      },
+      {
+        "hotel_id": 4569282,
+        "accessibilityLabel": "Hyatt Place Indianapolis Downtown.\n3 out of 5 stars.\nThis is a Preferred property.\n8.6 Excellent 808 reviews.\n‎In downtown‬\n‎Swimming pool‬.\nBreakfast included.\n Hotel room : 2 beds.\nPrice for 3 nights,\n1 adult, 2 children.\n1943 AED.\n+341 AED taxes and charges.\nFree cancellation.\nNo prepayment needed.",
+        "property": {
+          "checkin": {
+            "fromTime": "15:00",
+            "untilTime": "00:00"
+          },
+          "accuratePropertyClass": 3,
+          "qualityClass": 0,
+          "priceBreakdown": {
+            "taxExceptions": [],
+            "excludedPrice": {
+              "value": 341.331891785165,
+              "currency": "AED"
+            },
+            "benefitBadges": [],
+            "grossPrice": {
+              "value": 1943.01701016197,
+              "amountRounded": "AED 1,943",
+              "currency": "AED"
+            }
+          },
+          "propertyClass": 3,
+          "id": 4569282,
+          "latitude": 39.7647473488704,
+          "reviewScoreWord": "Excellent",
+          "mainPhotoId": 825366215,
+          "rankingPosition": 1,
+          "wishlistName": "Indianapolis",
+          "reviewScore": 8.6,
+          "currency": "USD",
+          "ufi": 20037880,
+          "checkoutDate": "2026-12-15",
+          "position": 1,
+          "reviewCount": 808,
+          "checkout": {
+            "fromTime": "00:00",
+            "untilTime": "12:00"
+          },
+          "countryCode": "us",
+          "isPreferred": true,
+          "blockIds": [
+            "456928207_269949765_2_33_0"
+          ],
+          "longitude": -86.1571080407333,
+          "optOutFromGalleryChanges": 0,
+          "checkinDate": "2026-12-12",
+          "photoUrls": [
+            "https://cf.bstatic.com/xdata/images/hotel/square500/825366215.jpg?k=f798706a2cda99d266a1883d5b96f37793c7227f3a2b1bdbdbeea7e6c26289cd&o=",
+            "https://cf.bstatic.com/xdata/images/hotel/square1024/825366215.jpg?k=f798706a2cda99d266a1883d5b96f37793c7227f3a2b1bdbdbeea7e6c26289cd&o=",
+            "https://cf.bstatic.com/xdata/images/hotel/square2000/825366215.jpg?k=f798706a2cda99d266a1883d5b96f37793c7227f3a2b1bdbdbeea7e6c26289cd&o="
+          ],
+          "name": "Hyatt Place Indianapolis Downtown",
+          "recommendedUnitsConfigurationLabel": "<b>Hotel room</b>: 2 beds",
+          "isFirstPage": true
+        }
+      },
+      {
+        "hotel_id": 42873,
+        "accessibilityLabel": "Embassy Suites by Hilton Indianapolis Downtown.\n3 out of 5 stars.\nThis is a Preferred property.\n8.5 Very Good 476 reviews.\n‎In downtown‬\n‎Sustainability certification‬\n‎Swimming pool‬.\nBreakfast included.\n Private suite – 34 m² : 3 beds • 1 bedroom • 1 living room.\nPrice for 3 nights,\n1 adult, 2 children.\n2123 AED.\n+372 AED taxes and charges.\nNo prepayment needed.",
+        "property": {
+          "ufi": 20037880,
+          "checkoutDate": "2026-12-15",
+          "wishlistName": "Indianapolis",
+          "rankingPosition": 2,
+          "currency": "USD",
+          "reviewScore": 8.5,
+          "propertyClass": 3,
+          "latitude": 39.7672921897397,
+          "id": 42873,
+          "mainPhotoId": 484389746,
+          "reviewScoreWord": "Very Good",
+          "checkin": {
+            "untilTime": "00:00",
+            "fromTime": "16:00"
+          },
+          "priceBreakdown": {
+            "excludedPrice": {
+              "currency": "AED",
+              "value": 371.927981945183
+            },
+            "taxExceptions": [],
+            "grossPrice": {
+              "value": 2122.99401110325,
+              "amountRounded": "AED 2,123",
+              "currency": "AED"
+            },
+            "benefitBadges": []
+          },
+          "qualityClass": 0,
+          "accuratePropertyClass": 3,
+          "name": "Embassy Suites by Hilton Indianapolis Downtown",
+          "isFirstPage": true,
+          "recommendedUnitsConfigurationLabel": "<b>Private suite – 34 m²</b>: 3 beds • 1 bedroom • 1 living room",
+          "longitude": -86.1604258418083,
+          "optOutFromGalleryChanges": 0,
+          "photoUrls": [
+            "https://cf.bstatic.com/xdata/images/hotel/square500/484389746.jpg?k=899d04d25857155c5de52c009d5a6bb01de20d2688a1bab94868a98ffcdc1ba8&o=",
+            "https://cf.bstatic.com/xdata/images/hotel/square1024/484389746.jpg?k=899d04d25857155c5de52c009d5a6bb01de20d2688a1bab94868a98ffcdc1ba8&o=",
+            "https://cf.bstatic.com/xdata/images/hotel/square2000/484389746.jpg?k=899d04d25857155c5de52c009d5a6bb01de20d2688a1bab94868a98ffcdc1ba8&o="
+          ],
+          "checkinDate": "2026-12-12",
+          "isPreferred": true,
+          "blockIds": [
+            "4287307_351508347_2_1_0"
+          ],
+          "position": 2,
+          "reviewCount": 476,
+          "checkout": {
+            "untilTime": "12:00",
+            "fromTime": "00:00"
+          },
+          "countryCode": "us"
+        }
+      },
+      {
+        "hotel_id": 4569281,
+        "accessibilityLabel": "Hyatt House Indianapolis Downtown.\n3 out of 5 stars.\nThis is a Preferred property.\n8.8 Excellent 857 reviews.\n‎In downtown‬\n‎Swimming pool‬.\n Private suite – 37 m² : 2 beds • 1 bedroom • 1 living room • 1 bathroom.\nPrice for 3 nights,\n1 adult, 2 children.\n1972 AED.\n+346 AED taxes and charges.\nFree cancellation.\nNo prepayment needed.",
+        "property": {
+          "ufi": 20037880,
+          "checkoutDate": "2026-12-15",
+          "currency": "USD",
+          "reviewScore": 8.8,
+          "wishlistName": "Indianapolis",
+          "rankingPosition": 3,
+          "propertyClass": 3,
+          "reviewScoreWord": "Excellent",
+          "mainPhotoId": 825367810,
+          "latitude": 39.764538,
+          "id": 4569281,
+          "checkin": {
+            "untilTime": "00:00",
+            "fromTime": "15:00"
+          },
+          "priceBreakdown": {
+            "grossPrice": {
+              "currency": "AED",
+              "amountRounded": "AED 1,972",
+              "value": 1972.40101031565
+            },
+            "benefitBadges": [],
+            "excludedPrice": {
+              "value": 346.32717181129,
+              "currency": "AED"
+            },
+            "taxExceptions": []
+          },
+          "accuratePropertyClass": 3,
+          "qualityClass": 0,
+          "isFirstPage": true,
+          "recommendedUnitsConfigurationLabel": "<b>Private suite – 37 m²</b>: 2 beds • 1 bedroom • 1 living room • 1 bathroom",
+          "name": "Hyatt House Indianapolis Downtown",
+          "optOutFromGalleryChanges": 0,
+          "longitude": -86.15692,
+          "photoUrls": [
+            "https://cf.bstatic.com/xdata/images/hotel/square500/825367810.jpg?k=89d9d21716123a49f9d027f86b2e69e5c3bae8c20600d8ca32909024c4d94d6a&o=",
+            "https://cf.bstatic.com/xdata/images/hotel/square1024/825367810.jpg?k=89d9d21716123a49f9d027f86b2e69e5c3bae8c20600d8ca32909024c4d94d6a&o=",
+            "https://cf.bstatic.com/xdata/images/hotel/square2000/825367810.jpg?k=89d9d21716123a49f9d027f86b2e69e5c3bae8c20600d8ca32909024c4d94d6a&o="
+          ],
+          "checkinDate": "2026-12-12",
+          "isPreferred": true,
+          "blockIds": [
+            "456928103_269949495_2_41_0"
+          ],
+          "reviewCount": 857,
+          "position": 3,
+          "countryCode": "us",
+          "checkout": {
+            "fromTime": "00:00",
+            "untilTime": "12:00"
+          }
+        }
+      },
+      {
+        "hotel_id": 25407,
+        "accessibilityLabel": "Royal Inn Hotel.\n2 out of 5 stars.\n5.8 Okay 638 reviews.\n‎11.5 km from downtown‬\n‎Free parking‬.\nMobile-only price.\n Hotel room : 2 beds.\nPrice for 3 nights,\n1 adult, 2 children.\nOriginal price 773 AED. Current price 696 AED..\n+118 AED taxes and charges.",
+        "property": {
+          "ufi": 20037880,
+          "checkoutDate": "2026-12-15",
+          "currency": "USD",
+          "reviewScore": 5.8,
+          "wishlistName": "Indianapolis",
+          "rankingPosition": 4,
+          "propertyClass": 2,
+          "reviewScoreWord": "Okay",
+          "mainPhotoId": 484922258,
+          "latitude": 39.822446,
+          "id": 25407,
+          "checkin": {
+            "fromTime": "15:00",
+            "untilTime": "00:00"
+          },
+          "priceBreakdown": {
+            "strikethroughPrice": {
+              "value": 773.497074045388,
+              "currency": "AED",
+              "amountRounded": "AED 773"
+            },
+            "benefitBadges": [
+              {
+                "text": "Mobile-only price",
+                "explanation": "Mobile-only price",
+                "variant": "constructive",
+                "identifier": "Mobile Rate"
+              }
+            ],
+            "grossPrice": {
+              "value": 696.14369364083,
+              "currency": "AED",
+              "amountRounded": "AED 696"
+            },
+            "taxExceptions": [],
+            "excludedPrice": {
+              "currency": "AED",
+              "value": 118.344427918941
+            }
+          },
+          "accuratePropertyClass": 2,
+          "qualityClass": 0,
+          "isFirstPage": true,
+          "recommendedUnitsConfigurationLabel": "<b>Hotel room</b>: 2 beds",
+          "name": "Royal Inn Hotel",
+          "optOutFromGalleryChanges": 0,
+          "longitude": -86.272307,
+          "photoUrls": [
+            "https://cf.bstatic.com/xdata/images/hotel/square500/484922258.jpg?k=a53ad2da5a9062e8f6729fb274c6eb50cb25f969ffb25cd271f1c37ed22ab4c3&o=",
+            "https://cf.bstatic.com/xdata/images/hotel/square1024/484922258.jpg?k=a53ad2da5a9062e8f6729fb274c6eb50cb25f969ffb25cd271f1c37ed22ab4c3&o=",
+            "https://cf.bstatic.com/xdata/images/hotel/square2000/484922258.jpg?k=a53ad2da5a9062e8f6729fb274c6eb50cb25f969ffb25cd271f1c37ed22ab4c3&o="
+          ],
+          "checkinDate": "2026-12-12",
+          "blockIds": [
+            "2540702_444313490_2_0_0"
+          ],
+          "reviewCount": 638,
+          "position": 4,
+          "countryCode": "us",
+          "checkout": {
+            "untilTime": "11:00",
+            "fromTime": "02:30"
+          }
+        }
+      },
+      {
+        "hotel_id": 17588296,
+        "accessibilityLabel": "SteadyStay Suites.\n2 out of 5 stars.\n5.1 Fair 9 reviews.\n‎Warren Township‬ • ‎10.7 km from downtown‬\n‎Free parking‬.\nMobile-only price.\n Hotel room : 2 beds.\nPrice for 3 nights,\n1 adult, 2 children.\nOriginal price 691 AED. Current price 621 AED..\n+106 AED taxes and charges.\nFree cancellation.\nNo prepayment needed.",
+        "property": {
+          "propertyClass": 2,
+          "mainPhotoId": 938740602,
+          "reviewScoreWord": "Fair",
+          "id": 17588296,
+          "latitude": 39.7970588,
+          "checkin": {
+            "untilTime": "00:00",
+            "fromTime": "00:00"
+          },
+          "accuratePropertyClass": 2,
+          "qualityClass": 0,
+          "priceBreakdown": {
+            "strikethroughPrice": {
+              "currency": "AED",
+              "amountRounded": "AED 691",
+              "value": 690.524003611439
+            },
+            "excludedPrice": {
+              "value": 105.65017255255,
+              "currency": "AED"
+            },
+            "taxExceptions": [],
+            "grossPrice": {
+              "amountRounded": "AED 621",
+              "currency": "AED",
+              "value": 621.471603250295
+            },
+            "benefitBadges": [
+              {
+                "variant": "constructive",
+                "identifier": "Mobile Rate",
+                "explanation": "Mobile-only price",
+                "text": "Mobile-only price"
+              }
+            ]
+          },
+          "ufi": 20037880,
+          "checkoutDate": "2026-12-15",
+          "reviewScore": 5.1,
+          "currency": "USD",
+          "rankingPosition": 5,
+          "wishlistName": "Indianapolis",
+          "blockIds": [
+            "1758829601_447337621_4_0_0"
+          ],
+          "reviewCount": 9,
+          "position": 5,
+          "countryCode": "us",
+          "checkout": {
+            "untilTime": "11:00",
+            "fromTime": "10:30"
+          },
+          "recommendedUnitsConfigurationLabel": "<b>Hotel room</b>: 2 beds",
+          "isFirstPage": true,
+          "name": "SteadyStay Suites",
+          "optOutFromGalleryChanges": 0,
+          "longitude": -86.0385572,
+          "checkinDate": "2026-12-12",
+          "photoUrls": [
+            "https://cf.bstatic.com/xdata/images/hotel/square500/938740602.jpg?k=ace627fdd1ac646ee119156864c0ba8469d10de8dfca5edad44df2f2a07ce359&o=",
+            "https://cf.bstatic.com/xdata/images/hotel/square1024/938740602.jpg?k=ace627fdd1ac646ee119156864c0ba8469d10de8dfca5edad44df2f2a07ce359&o=",
+            "https://cf.bstatic.com/xdata/images/hotel/square2000/938740602.jpg?k=ace627fdd1ac646ee119156864c0ba8469d10de8dfca5edad44df2f2a07ce359&o="
+          ]
+        }
+      },
+      {
+        "hotel_id": 267495,
+        "accessibilityLabel": "Courtyard by Marriott Indianapolis Downtown.\n3 out of 5 stars.\nThis is a Preferred property.\n8.6 Excellent 446 reviews.\n‎In downtown‬.\n Hotel room : 2 beds.\nPrice for 3 nights,\n1 adult, 2 children.\nOriginal price 1825 AED. Current price 1643 AED..\n+292 AED taxes and charges.\nNo prepayment needed.",
+        "property": {
+          "propertyClass": 3,
+          "mainPhotoId": 605553240,
+          "reviewScoreWord": "Excellent",
+          "latitude": 39.7670818983881,
+          "id": 267495,
+          "checkin": {
+            "fromTime": "16:00",
+            "untilTime": "00:00"
+          },
+          "priceBreakdown": {
+            "strikethroughPrice": {
+              "currency": "AED",
+              "amountRounded": "AED 1,825",
+              "value": 1825.48100954726
+            },
+            "excludedPrice": {
+              "value": 292.190824528157,
+              "currency": "AED"
+            },
+            "taxExceptions": [],
+            "grossPrice": {
+              "currency": "AED",
+              "amountRounded": "AED 1,643",
+              "value": 1642.93290859254
+            },
+            "benefitBadges": []
+          },
+          "qualityClass": 0,
+          "accuratePropertyClass": 3,
+          "ufi": 20037880,
+          "checkoutDate": "2026-12-15",
+          "currency": "USD",
+          "reviewScore": 8.6,
+          "rankingPosition": 6,
+          "wishlistName": "Indianapolis",
+          "isPreferred": true,
+          "blockIds": [
+            "26749502_274564547_0_34_0"
+          ],
+          "reviewCount": 446,
+          "position": 6,
+          "countryCode": "us",
+          "checkout": {
+            "untilTime": "11:00",
+            "fromTime": "00:00"
+          },
+          "isFirstPage": true,
+          "recommendedUnitsConfigurationLabel": "<b>Hotel room</b>: 2 beds",
+          "name": "Courtyard by Marriott Indianapolis Downtown",
+          "optOutFromGalleryChanges": 0,
+          "longitude": -86.1692073941231,
+          "photoUrls": [
+            "https://cf.bstatic.com/xdata/images/hotel/square500/605553240.jpg?k=9e79ecd4babc01b7484b73be8086933363c7b80a21831fb5e4322d3bc2225133&o=",
+            "https://cf.bstatic.com/xdata/images/hotel/square1024/605553240.jpg?k=9e79ecd4babc01b7484b73be8086933363c7b80a21831fb5e4322d3bc2225133&o=",
+            "https://cf.bstatic.com/xdata/images/hotel/square2000/605553240.jpg?k=9e79ecd4babc01b7484b73be8086933363c7b80a21831fb5e4322d3bc2225133&o="
+          ],
+          "checkinDate": "2026-12-12"
+        }
+      },
+      {
+        "hotel_id": 245967,
+        "accessibilityLabel": "Super 8 by Wyndham Indianapolis South.\n2 out of 5 stars.\n4.4 Disappointing 504 reviews.\n‎7.9 km from downtown‬\n‎Free parking‬.\nBreakfast included.\n Hotel room : 1 bed.\nPrice for 3 nights,\n1 adult, 2 children.\n737 AED.\n+125 AED taxes and charges.\nNo prepayment needed.",
+        "property": {
+          "reviewCount": 504,
+          "position": 7,
+          "countryCode": "us",
+          "checkout": {
+            "fromTime": "00:00",
+            "untilTime": "11:00"
+          },
+          "blockIds": [
+            "24596708_246073807_2_1_0"
+          ],
+          "optOutFromGalleryChanges": 0,
+          "longitude": -86.1499290168285,
+          "checkinDate": "2026-12-12",
+          "photoUrls": [
+            "https://cf.bstatic.com/xdata/images/hotel/square500/734603574.jpg?k=35ca747793eb5ccc7a8a836e15bf794e8bbb4084edd35e802717494b2e01dd73&o=",
+            "https://cf.bstatic.com/xdata/images/hotel/square1024/734603574.jpg?k=35ca747793eb5ccc7a8a836e15bf794e8bbb4084edd35e802717494b2e01dd73&o=",
+            "https://cf.bstatic.com/xdata/images/hotel/square2000/734603574.jpg?k=35ca747793eb5ccc7a8a836e15bf794e8bbb4084edd35e802717494b2e01dd73&o="
+          ],
+          "recommendedUnitsConfigurationLabel": "<b>Hotel room</b>: 1 bed",
+          "isFirstPage": true,
+          "name": "Super 8 by Wyndham Indianapolis South",
+          "checkin": {
+            "fromTime": "15:00",
+            "untilTime": "00:00"
+          },
+          "accuratePropertyClass": 2,
+          "qualityClass": 0,
+          "priceBreakdown": {
+            "taxExceptions": [],
+            "excludedPrice": {
+              "value": 125.319087655419,
+              "currency": "AED"
+            },
+            "benefitBadges": [],
+            "grossPrice": {
+              "amountRounded": "AED 737",
+              "currency": "AED",
+              "value": 737.171103855403
+            }
+          },
+          "propertyClass": 2,
+          "reviewScoreWord": "Disappointing",
+          "mainPhotoId": 734603574,
+          "id": 245967,
+          "latitude": 39.6973049968545,
+          "reviewScore": 4.4,
+          "currency": "USD",
+          "wishlistName": "Indianapolis",
+          "rankingPosition": 7,
+          "ufi": 20037880,
+          "checkoutDate": "2026-12-15"
+        }
+      },
+      {
+        "hotel_id": 272410,
+        "accessibilityLabel": "Motel 6 Indianapolis IN.\n2 out of 5 stars.\n5.0 Fair 246 reviews.\n‎Warren Township‬ • ‎11.3 km from downtown‬\n‎Free parking‬.\n Hotel room : 2 beds.\nPrice for 3 nights,\n1 adult, 2 children.\n743 AED.\n+126 AED taxes and charges.\nFree cancellation.",
+        "property": {
+          "position": 8,
+          "reviewCount": 246,
+          "checkout": {
+            "fromTime": "00:00",
+            "untilTime": "11:00"
+          },
+          "countryCode": "us",
+          "blockIds": [
+            "27241010_438770079_4_0_0_1197560"
+          ],
+          "longitude": -86.0453939437866,
+          "optOutFromGalleryChanges": 0,
+          "photoUrls": [
+            "https://cf.bstatic.com/xdata/images/hotel/square500/303164662.jpg?k=19a71cbce7bb0144fc3f7cd9bfcba19ddebaf1f0f95c8adec1c0853405a61a88&o=",
+            "https://cf.bstatic.com/xdata/images/hotel/square1024/303164662.jpg?k=19a71cbce7bb0144fc3f7cd9bfcba19ddebaf1f0f95c8adec1c0853405a61a88&o=",
+            "https://cf.bstatic.com/xdata/images/hotel/square2000/303164662.jpg?k=19a71cbce7bb0144fc3f7cd9bfcba19ddebaf1f0f95c8adec1c0853405a61a88&o="
+          ],
+          "checkinDate": "2026-12-12",
+          "name": "Motel 6 Indianapolis IN",
+          "isFirstPage": true,
+          "recommendedUnitsConfigurationLabel": "<b>Hotel room</b>: 2 beds",
+          "checkin": {
+            "fromTime": "15:00",
+            "untilTime": "00:00"
+          },
+          "priceBreakdown": {
+            "grossPrice": {
+              "value": 742.594288383766,
+              "currency": "AED",
+              "amountRounded": "AED 743"
+            },
+            "benefitBadges": [],
+            "excludedPrice": {
+              "currency": "AED",
+              "value": 126.24101066024
+            },
+            "taxExceptions": []
+          },
+          "qualityClass": 0,
+          "accuratePropertyClass": 2,
+          "propertyClass": 2,
+          "latitude": 39.8214579138729,
+          "id": 272410,
+          "reviewScoreWord": "Fair",
+          "mainPhotoId": 303164662,
+          "wishlistName": "Indianapolis",
+          "rankingPosition": 8,
+          "currency": "USD",
+          "reviewScore": 5,
+          "ufi": 20037880,
+          "checkoutDate": "2026-12-15"
+        }
+      },
+      {
+        "hotel_id": 76626,
+        "accessibilityLabel": "Baymont by Wyndham Indianapolis.\n2 out of 5 stars.\nThis is a Preferred property.\n7.5 Good 969 reviews.\n‎Warren Township‬ • ‎11 km from downtown‬\n‎Swimming pool‬.\nBreakfast included.\n Hotel room : 2 beds.\nPrice for 3 nights,\n1 adult, 2 children.\n1015 AED.\n+173 AED taxes and charges.\nFree cancellation.\nNo prepayment needed.",
+        "property": {
+          "reviewScore": 7.5,
+          "currency": "USD",
+          "wishlistName": "Indianapolis",
+          "rankingPosition": 9,
+          "checkoutDate": "2026-12-15",
+          "ufi": 20037880,
+          "accuratePropertyClass": 2,
+          "qualityClass": 0,
+          "priceBreakdown": {
+            "taxExceptions": [],
+            "excludedPrice": {
+              "currency": "AED",
+              "value": 172.524483902303
+            },
+            "benefitBadges": [],
+            "grossPrice": {
+              "currency": "AED",
+              "amountRounded": "AED 1,015",
+              "value": 1014.84990530766
+            }
+          },
+          "checkin": {
+            "untilTime": "00:00",
+            "fromTime": "15:00"
+          },
+          "reviewScoreWord": "Good",
+          "mainPhotoId": 134815891,
+          "id": 76626,
+          "latitude": 39.7493759498378,
+          "propertyClass": 2,
+          "checkinDate": "2026-12-12",
+          "photoUrls": [
+            "https://cf.bstatic.com/xdata/images/hotel/square500/134815891.jpg?k=6c040df46da9cdfd4e1477ce0e5ad060ae374eab49f7ebec39c18575147f025f&o=",
+            "https://cf.bstatic.com/xdata/images/hotel/square1024/134815891.jpg?k=6c040df46da9cdfd4e1477ce0e5ad060ae374eab49f7ebec39c18575147f025f&o=",
+            "https://cf.bstatic.com/xdata/images/hotel/square2000/134815891.jpg?k=6c040df46da9cdfd4e1477ce0e5ad060ae374eab49f7ebec39c18575147f025f&o="
+          ],
+          "optOutFromGalleryChanges": 0,
+          "longitude": -86.031596660614,
+          "recommendedUnitsConfigurationLabel": "<b>Hotel room</b>: 2 beds",
+          "isFirstPage": true,
+          "name": "Baymont by Wyndham Indianapolis",
+          "countryCode": "us",
+          "checkout": {
+            "fromTime": "00:00",
+            "untilTime": "11:00"
+          },
+          "reviewCount": 969,
+          "position": 9,
+          "blockIds": [
+            "7662616_357037060_2_1_0"
+          ],
+          "isPreferred": true
+        }
+      },
+      {
+        "hotel_id": 241807,
+        "accessibilityLabel": "Hyatt Regency Indianapolis.\n4 out of 5 stars.\nThis is a Preferred property.\n8.4 Very Good 653 reviews.\n‎In downtown‬\n‎Swimming pool‬.\n Hotel room : 2 beds.\nPrice for 3 nights,\n1 adult, 2 children.\n2031 AED.\n+356 AED taxes and charges.\nNo prepayment needed.",
+        "property": {
+          "currency": "USD",
+          "reviewScore": 8.4,
+          "rankingPosition": 10,
+          "wishlistName": "Indianapolis",
+          "ufi": 20037880,
+          "checkoutDate": "2026-12-15",
+          "checkin": {
+            "fromTime": "16:00",
+            "untilTime": "00:00"
+          },
+          "priceBreakdown": {
+            "grossPrice": {
+              "amountRounded": "AED 2,031",
+              "currency": "AED",
+              "value": 2031.16901062301
+            },
+            "benefitBadges": [],
+            "excludedPrice": {
+              "currency": "AED",
+              "value": 356.317731863541
+            },
+            "taxExceptions": []
+          },
+          "accuratePropertyClass": 4,
+          "qualityClass": 0,
+          "propertyClass": 4,
+          "mainPhotoId": 701031110,
+          "reviewScoreWord": "Very Good",
+          "latitude": 39.766276,
+          "id": 241807,
+          "optOutFromGalleryChanges": 0,
+          "longitude": -86.161008,
+          "photoUrls": [
+            "https://cf.bstatic.com/xdata/images/hotel/square500/701031110.jpg?k=964f9abd56a12f5385c63a1dfea60a2fa3b52096e0449e2de8fd65289e2f9422&o=",
+            "https://cf.bstatic.com/xdata/images/hotel/square1024/701031110.jpg?k=964f9abd56a12f5385c63a1dfea60a2fa3b52096e0449e2de8fd65289e2f9422&o=",
+            "https://cf.bstatic.com/xdata/images/hotel/square2000/701031110.jpg?k=964f9abd56a12f5385c63a1dfea60a2fa3b52096e0449e2de8fd65289e2f9422&o="
+          ],
+          "checkinDate": "2026-12-12",
+          "isFirstPage": true,
+          "recommendedUnitsConfigurationLabel": "<b>Hotel room</b>: 2 beds",
+          "name": "Hyatt Regency Indianapolis",
+          "reviewCount": 653,
+          "position": 10,
+          "countryCode": "us",
+          "checkout": {
+            "untilTime": "12:00",
+            "fromTime": "00:00"
+          },
+          "isPreferred": true,
+          "blockIds": [
+            "24180707_106992697_2_2_0"
+          ]
+        }
+      },
+      {
+        "hotel_id": 284282,
+        "accessibilityLabel": "JW Marriott Indianapolis.\n4 out of 5 stars.\nThis is a Preferred property.\n9.0 Wonderful 564 reviews.\n‎In downtown‬.\n Hotel room : 1 bed.\nPrice for 3 nights,\n1 adult, 2 children.\n2946 AED.\n+514 AED taxes and charges.\nNo prepayment needed.",
+        "property": {
+          "checkin": {
+            "fromTime": "16:00",
+            "untilTime": "00:00"
+          },
+          "priceBreakdown": {
+            "benefitBadges": [],
+            "grossPrice": {
+              "currency": "AED",
+              "amountRounded": "AED 2,946",
+              "value": 2945.74601540624
+            },
+            "taxExceptions": [],
+            "excludedPrice": {
+              "currency": "AED",
+              "value": 513.669052686488
+            }
+          },
+          "accuratePropertyClass": 4,
+          "qualityClass": 0,
+          "propertyClass": 4,
+          "reviewScoreWord": "Wonderful",
+          "mainPhotoId": 426579752,
+          "latitude": 39.7665314268086,
+          "id": 284282,
+          "currency": "USD",
+          "reviewScore": 9,
+          "rankingPosition": 11,
+          "wishlistName": "Indianapolis",
+          "ufi": 20037880,
+          "checkoutDate": "2026-12-15",
+          "reviewCount": 564,
+          "position": 11,
+          "countryCode": "us",
+          "checkout": {
+            "untilTime": "11:00",
+            "fromTime": "00:00"
+          },
+          "isPreferred": true,
+          "blockIds": [
+            "28428201_274564560_0_2_0"
+          ],
+          "optOutFromGalleryChanges": 0,
+          "longitude": -86.1675471067429,
+          "photoUrls": [
+            "https://cf.bstatic.com/xdata/images/hotel/square500/426579752.jpg?k=909cf06066c15187101d435795f30ab7536708c8da3efe68977709ac0dbd4fe2&o=",
+            "https://cf.bstatic.com/xdata/images/hotel/square1024/426579752.jpg?k=909cf06066c15187101d435795f30ab7536708c8da3efe68977709ac0dbd4fe2&o=",
+            "https://cf.bstatic.com/xdata/images/hotel/square2000/426579752.jpg?k=909cf06066c15187101d435795f30ab7536708c8da3efe68977709ac0dbd4fe2&o="
+          ],
+          "checkinDate": "2026-12-12",
+          "isFirstPage": true,
+          "recommendedUnitsConfigurationLabel": "<b>Hotel room</b>: 1 bed",
+          "name": "JW Marriott Indianapolis"
+        }
+      },
+      {
+        "hotel_id": 267509,
+        "accessibilityLabel": "SpringHill Suites Indianapolis Downtown.\n3 out of 5 stars.\nThis is a Preferred property.\n8.7 Excellent 450 reviews.\n‎In downtown‬\n‎Family rooms‬.\nBreakfast included.\n Entire studio – 19 m² : 3 beds • 1 bedroom • 1 bathroom.\nPrice for 3 nights,\n1 adult, 2 children.\n1825 AED.\n+323 AED taxes and charges.\nNo prepayment needed.",
+        "property": {
+          "propertyClass": 3,
+          "latitude": 39.766879853151,
+          "id": 267509,
+          "reviewScoreWord": "Excellent",
+          "mainPhotoId": 439515173,
+          "checkin": {
+            "untilTime": "00:00",
+            "fromTime": "16:00"
+          },
+          "priceBreakdown": {
+            "taxExceptions": [],
+            "excludedPrice": {
+              "value": 323.224001690461,
+              "currency": "AED"
+            },
+            "benefitBadges": [],
+            "grossPrice": {
+              "amountRounded": "AED 1,825",
+              "currency": "AED",
+              "value": 1825.48100954726
+            }
+          },
+          "qualityClass": 0,
+          "accuratePropertyClass": 3,
+          "ufi": 20037880,
+          "checkoutDate": "2026-12-15",
+          "rankingPosition": 12,
+          "wishlistName": "Indianapolis",
+          "currency": "USD",
+          "reviewScore": 8.7,
+          "isPreferred": true,
+          "blockIds": [
+            "26750902_274564570_0_1_0"
+          ],
+          "position": 12,
+          "reviewCount": 450,
+          "checkout": {
+            "fromTime": "00:00",
+            "untilTime": "11:00"
+          },
+          "countryCode": "us",
+          "name": "SpringHill Suites Indianapolis Downtown",
+          "isFirstPage": true,
+          "recommendedUnitsConfigurationLabel": "<b>Entire studio – 19 m²</b>: 3 beds • 1 bedroom • 1 bathroom",
+          "longitude": -86.1690384149552,
+          "optOutFromGalleryChanges": 0,
+          "photoUrls": [
+            "https://cf.bstatic.com/xdata/images/hotel/square500/439515173.jpg?k=8d67897635f66a30dd2966dcc3f6134a20606fbac304d88945b36d2623203f99&o=",
+            "https://cf.bstatic.com/xdata/images/hotel/square1024/439515173.jpg?k=8d67897635f66a30dd2966dcc3f6134a20606fbac304d88945b36d2623203f99&o=",
+            "https://cf.bstatic.com/xdata/images/hotel/square2000/439515173.jpg?k=8d67897635f66a30dd2966dcc3f6134a20606fbac304d88945b36d2623203f99&o="
+          ],
+          "checkinDate": "2026-12-12"
+        }
+      },
+      {
+        "hotel_id": 11873502,
+        "accessibilityLabel": "Aloft by Marriott Indianapolis Downtown.\n3 out of 5 stars.\n8.9 Excellent 65 reviews.\n‎In downtown‬.\n Hotel room : 1 bed.\nPrice for 3 nights,\n1 adult, 2 children.\n1605 AED.\n+284 AED taxes and charges.\nNo prepayment needed.",
+        "property": {
+          "accuratePropertyClass": 3,
+          "qualityClass": 0,
+          "priceBreakdown": {
+            "excludedPrice": {
+              "value": 283.886171484724,
+              "currency": "AED"
+            },
+            "taxExceptions": [],
+            "grossPrice": {
+              "amountRounded": "AED 1,605",
+              "currency": "AED",
+              "value": 1605.10100839467
+            },
+            "benefitBadges": []
+          },
+          "checkin": {
+            "untilTime": "00:00",
+            "fromTime": "16:00"
+          },
+          "id": 11873502,
+          "latitude": 39.7686,
+          "reviewScoreWord": "Excellent",
+          "mainPhotoId": 683088639,
+          "propertyClass": 3,
+          "wishlistName": "Indianapolis",
+          "rankingPosition": 13,
+          "reviewScore": 8.9,
+          "currency": "USD",
+          "checkoutDate": "2026-12-15",
+          "ufi": 20037880,
+          "checkout": {
+            "untilTime": "11:00",
+            "fromTime": "00:00"
+          },
+          "countryCode": "us",
+          "position": 13,
+          "reviewCount": 65,
+          "blockIds": [
+            "1187350217_391094941_3_2_0"
+          ],
+          "checkinDate": "2026-12-12",
+          "photoUrls": [
+            "https://cf.bstatic.com/xdata/images/hotel/square500/683088639.jpg?k=eb77c04bfb18a00d6a88011325afa96a9975bed5c8832068f7386e0797890fd9&o=",
+            "https://cf.bstatic.com/xdata/images/hotel/square1024/683088639.jpg?k=eb77c04bfb18a00d6a88011325afa96a9975bed5c8832068f7386e0797890fd9&o=",
+            "https://cf.bstatic.com/xdata/images/hotel/square2000/683088639.jpg?k=eb77c04bfb18a00d6a88011325afa96a9975bed5c8832068f7386e0797890fd9&o="
+          ],
+          "longitude": -86.15514,
+          "optOutFromGalleryChanges": 0,
+          "name": "Aloft by Marriott Indianapolis Downtown",
+          "recommendedUnitsConfigurationLabel": "<b>Hotel room</b>: 1 bed",
+          "isFirstPage": true
+        }
+      },
+      {
+        "hotel_id": 501505,
+        "accessibilityLabel": "Best Western Plus Indianapolis.\n3 out of 5 stars.\n7.9 Good 405 reviews.\n‎18 km from downtown‬\n‎Swimming pool‬.\nBreakfast included.\n2 beds.\nPrice for 3 nights,\n1 adult, 2 children.\n1058 AED.\n+180 AED taxes and charges.\nNo prepayment needed.",
+        "property": {
+          "checkinDate": "2026-12-12",
+          "photoUrls": [
+            "https://cf.bstatic.com/xdata/images/hotel/square500/886681666.jpg?k=4aefd4796f24b105aa6cd6954e275294efd98e2f624d978abc12265059ab3d03&o=",
+            "https://cf.bstatic.com/xdata/images/hotel/square1024/886681666.jpg?k=4aefd4796f24b105aa6cd6954e275294efd98e2f624d978abc12265059ab3d03&o=",
+            "https://cf.bstatic.com/xdata/images/hotel/square2000/886681666.jpg?k=4aefd4796f24b105aa6cd6954e275294efd98e2f624d978abc12265059ab3d03&o="
+          ],
+          "optOutFromGalleryChanges": 0,
+          "longitude": -86.227816,
+          "recommendedUnitsConfigurationLabel": "2 beds",
+          "isFirstPage": true,
+          "name": "Best Western Plus Indianapolis",
+          "countryCode": "us",
+          "checkout": {
+            "fromTime": "00:00",
+            "untilTime": "11:00"
+          },
+          "reviewCount": 405,
+          "position": 14,
+          "blockIds": [
+            "50150524_384927951_2_1_0"
+          ],
+          "reviewScore": 7.9,
+          "currency": "USD",
+          "rankingPosition": 14,
+          "wishlistName": "Indianapolis",
+          "checkoutDate": "2026-12-15",
+          "ufi": 20037880,
+          "qualityClass": 0,
+          "accuratePropertyClass": 3,
+          "priceBreakdown": {
+            "benefitBadges": [],
+            "grossPrice": {
+              "value": 1057.86073553261,
+              "amountRounded": "AED 1,058",
+              "currency": "AED"
+            },
+            "taxExceptions": [],
+            "excludedPrice": {
+              "value": 179.836325040544,
+              "currency": "AED"
+            }
+          },
+          "checkin": {
+            "untilTime": "00:00",
+            "fromTime": "15:00"
+          },
+          "reviewScoreWord": "Good",
+          "mainPhotoId": 886681666,
+          "id": 501505,
+          "latitude": 39.920985,
+          "propertyClass": 3
+        }
+      },
+      {
+        "hotel_id": 241253,
+        "accessibilityLabel": "Wingate by Wyndham Airport - Rockville Road.\n3 out of 5 stars.\nThis is a Preferred property.\n7.9 Good 815 reviews.\n‎8.8 km from downtown‬\n‎Swimming pool‬.\n Hotel room : 2 beds.\nPrice for 3 nights,\n1 adult, 2 children.\n1128 AED.\n+192 AED taxes and charges.\nNo prepayment needed.",
+        "property": {
+          "rankingPosition": 15,
+          "wishlistName": "Indianapolis",
+          "reviewScore": 7.9,
+          "currency": "USD",
+          "ufi": 20037880,
+          "checkoutDate": "2026-12-15",
+          "checkin": {
+            "fromTime": "15:00",
+            "untilTime": "00:00"
+          },
+          "qualityClass": 0,
+          "accuratePropertyClass": 3,
+          "priceBreakdown": {
+            "excludedPrice": {
+              "currency": "AED",
+              "value": 191.693871002559
+            },
+            "taxExceptions": [],
+            "grossPrice": {
+              "value": 1127.6110058974,
+              "currency": "AED",
+              "amountRounded": "AED 1,128"
+            },
+            "benefitBadges": []
+          },
+          "propertyClass": 3,
+          "id": 241253,
+          "latitude": 39.7636635430074,
+          "mainPhotoId": 666127646,
+          "reviewScoreWord": "Good",
+          "longitude": -86.2613251805305,
+          "optOutFromGalleryChanges": 1,
+          "checkinDate": "2026-12-12",
+          "photoUrls": [
+            "https://cf.bstatic.com/xdata/images/hotel/square500/666127646.jpg?k=5bbd588560aea0a209010eb424cd177b1336c3e88e6677f72922f7e91e319efc&o=",
+            "https://cf.bstatic.com/xdata/images/hotel/square1024/666127646.jpg?k=5bbd588560aea0a209010eb424cd177b1336c3e88e6677f72922f7e91e319efc&o=",
+            "https://cf.bstatic.com/xdata/images/hotel/square2000/666127646.jpg?k=5bbd588560aea0a209010eb424cd177b1336c3e88e6677f72922f7e91e319efc&o="
+          ],
+          "name": "Wingate by Wyndham Airport - Rockville Road",
+          "recommendedUnitsConfigurationLabel": "<b>Hotel room</b>: 2 beds",
+          "isFirstPage": true,
+          "position": 15,
+          "reviewCount": 815,
+          "checkout": {
+            "fromTime": "00:00",
+            "untilTime": "11:00"
+          },
+          "countryCode": "us",
+          "isPreferred": true,
+          "blockIds": [
+            "24125315_246033514_2_1_0"
+          ]
+        }
+      },
+      {
+        "hotel_id": 267503,
+        "accessibilityLabel": "Fairfield Inn Suites Indianapolis Downtown.\n3 out of 5 stars.\nThis is a Preferred property.\n8.5 Very Good 349 reviews.\n‎In downtown‬.\nBreakfast included.\n Hotel room : 2 beds.\nPrice for 3 nights,\n1 adult, 2 children.\n1796 AED.\n+318 AED taxes and charges.\nNo prepayment needed.",
+        "property": {
+          "checkinDate": "2026-12-12",
+          "photoUrls": [
+            "https://cf.bstatic.com/xdata/images/hotel/square500/434741188.jpg?k=3366d975362d9b34b5f1918cb82bafa3affb4a8e16361f908f7feca0330613fc&o=",
+            "https://cf.bstatic.com/xdata/images/hotel/square1024/434741188.jpg?k=3366d975362d9b34b5f1918cb82bafa3affb4a8e16361f908f7feca0330613fc&o=",
+            "https://cf.bstatic.com/xdata/images/hotel/square2000/434741188.jpg?k=3366d975362d9b34b5f1918cb82bafa3affb4a8e16361f908f7feca0330613fc&o="
+          ],
+          "optOutFromGalleryChanges": 0,
+          "longitude": -86.1680486798286,
+          "recommendedUnitsConfigurationLabel": "<b>Hotel room</b>: 2 beds",
+          "isFirstPage": true,
+          "name": "Fairfield Inn Suites Indianapolis Downtown",
+          "countryCode": "us",
+          "checkout": {
+            "fromTime": "00:00",
+            "untilTime": "11:00"
+          },
+          "reviewCount": 349,
+          "position": 16,
+          "blockIds": [
+            "26750301_274564553_0_1_0"
+          ],
+          "isPreferred": true,
+          "reviewScore": 8.5,
+          "currency": "USD",
+          "wishlistName": "Indianapolis",
+          "rankingPosition": 16,
+          "checkoutDate": "2026-12-15",
+          "ufi": 20037880,
+          "qualityClass": 0,
+          "accuratePropertyClass": 3,
+          "priceBreakdown": {
+            "benefitBadges": [],
+            "grossPrice": {
+              "currency": "AED",
+              "amountRounded": "AED 1,796",
+              "value": 1796.09700939358
+            },
+            "taxExceptions": [],
+            "excludedPrice": {
+              "currency": "AED",
+              "value": 318.228721664336
+            }
+          },
+          "checkin": {
+            "untilTime": "00:00",
+            "fromTime": "16:00"
+          },
+          "reviewScoreWord": "Very Good",
+          "mainPhotoId": 434741188,
+          "id": 267503,
+          "latitude": 39.7668468661173,
+          "propertyClass": 3
+        }
+      },
+      {
+        "hotel_id": 183044,
+        "accessibilityLabel": "Best Western Plus Indianapolis NW Hotel.\n3 out of 5 stars.\n7.6 Good 201 reviews.\n‎15.8 km from downtown‬\n‎Swimming pool‬.\nBreakfast included.\n2 beds.\nPrice for 3 nights,\n1 adult, 2 children.\n1074 AED.\n+183 AED taxes and charges.\nNo prepayment needed.",
+        "property": {
+          "checkoutDate": "2026-12-15",
+          "ufi": 20037880,
+          "wishlistName": "Indianapolis",
+          "rankingPosition": 17,
+          "reviewScore": 7.6,
+          "currency": "USD",
+          "id": 183044,
+          "latitude": 39.88329,
+          "mainPhotoId": 842601936,
+          "reviewScoreWord": "Good",
+          "propertyClass": 3,
+          "accuratePropertyClass": 3,
+          "qualityClass": 0,
+          "priceBreakdown": {
+            "excludedPrice": {
+              "currency": "AED",
+              "value": 182.621193655108
+            },
+            "taxExceptions": [],
+            "grossPrice": {
+              "amountRounded": "AED 1,074",
+              "currency": "AED",
+              "value": 1074.24231561828
+            },
+            "benefitBadges": []
+          },
+          "checkin": {
+            "untilTime": "00:00",
+            "fromTime": "16:00"
+          },
+          "name": "Best Western Plus Indianapolis NW Hotel",
+          "recommendedUnitsConfigurationLabel": "2 beds",
+          "isFirstPage": true,
+          "checkinDate": "2026-12-12",
+          "photoUrls": [
+            "https://cf.bstatic.com/xdata/images/hotel/square500/842601936.jpg?k=2fe5e58c083a920175ffa8d053036ec00f7bf16ddbd6b64b75c823fb26484c38&o=",
+            "https://cf.bstatic.com/xdata/images/hotel/square1024/842601936.jpg?k=2fe5e58c083a920175ffa8d053036ec00f7bf16ddbd6b64b75c823fb26484c38&o=",
+            "https://cf.bstatic.com/xdata/images/hotel/square2000/842601936.jpg?k=2fe5e58c083a920175ffa8d053036ec00f7bf16ddbd6b64b75c823fb26484c38&o="
+          ],
+          "longitude": -86.26685,
+          "optOutFromGalleryChanges": 0,
+          "blockIds": [
+            "18304408_392849340_2_1_0"
+          ],
+          "checkout": {
+            "fromTime": "00:00",
+            "untilTime": "11:00"
+          },
+          "countryCode": "us",
+          "position": 17,
+          "reviewCount": 201
+        }
+      },
+      {
+        "hotel_id": 456995,
+        "accessibilityLabel": "The Fontana Hotel.\n4 out of 5 stars.\n7.1 Good 222 reviews.\n‎Warren Township‬ • ‎10.7 km from downtown‬.\n Hotel room : 2 beds.\nPrice for 3 nights,\n1 adult, 2 children.\n1238 AED.\n+210 AED taxes and charges.",
+        "property": {
+          "priceBreakdown": {
+            "taxExceptions": [],
+            "excludedPrice": {
+              "currency": "AED",
+              "value": 210.426171100528
+            },
+            "benefitBadges": [],
+            "grossPrice": {
+              "amountRounded": "AED 1,238",
+              "currency": "AED",
+              "value": 1237.8010064737
+            }
+          },
+          "qualityClass": 0,
+          "accuratePropertyClass": 4,
+          "checkin": {
+            "untilTime": "00:00",
+            "fromTime": "16:00"
+          },
+          "mainPhotoId": 501111606,
+          "reviewScoreWord": "Good",
+          "latitude": 39.797894,
+          "id": 456995,
+          "propertyClass": 4,
+          "currency": "USD",
+          "reviewScore": 7.1,
+          "wishlistName": "Indianapolis",
+          "rankingPosition": 18,
+          "checkoutDate": "2026-12-15",
+          "ufi": 20037880,
+          "countryCode": "us",
+          "checkout": {
+            "untilTime": "11:00",
+            "fromTime": "00:00"
+          },
+          "reviewCount": 222,
+          "position": 18,
+          "blockIds": [
+            "45699503_426875577_2_0_0"
+          ],
+          "photoUrls": [
+            "https://cf.bstatic.com/xdata/images/hotel/square500/501111606.jpg?k=4db49fb948f79f6beb110b7d7e4fdf658f2f686284e78bdf41f2d62b589804f2&o=",
+            "https://cf.bstatic.com/xdata/images/hotel/square1024/501111606.jpg?k=4db49fb948f79f6beb110b7d7e4fdf658f2f686284e78bdf41f2d62b589804f2&o=",
+            "https://cf.bstatic.com/xdata/images/hotel/square2000/501111606.jpg?k=4db49fb948f79f6beb110b7d7e4fdf658f2f686284e78bdf41f2d62b589804f2&o="
+          ],
+          "checkinDate": "2026-12-12",
+          "optOutFromGalleryChanges": 0,
+          "longitude": -86.039486,
+          "isFirstPage": true,
+          "recommendedUnitsConfigurationLabel": "<b>Hotel room</b>: 2 beds",
+          "name": "The Fontana Hotel"
+        }
+      },
+      {
+        "hotel_id": 6726559,
+        "accessibilityLabel": "TownePlace Suites by Marriott Indianapolis Downtown.\n3 out of 5 stars.\n9.1 Wonderful 122 reviews.\n‎In downtown‬.\nBreakfast included.\n Entire studio – 28 m² : 2 beds • 1 bedroom • 1 bathroom.\nPrice for 3 nights,\n1 adult, 2 children.\n1605 AED.\n+273 AED taxes and charges.\nNo prepayment needed.",
+        "property": {
+          "checkoutDate": "2026-12-15",
+          "ufi": 20037880,
+          "currency": "USD",
+          "reviewScore": 9.1,
+          "wishlistName": "Indianapolis",
+          "rankingPosition": 19,
+          "reviewScoreWord": "Wonderful",
+          "mainPhotoId": 463639465,
+          "latitude": 39.758208,
+          "id": 6726559,
+          "propertyClass": 3,
+          "priceBreakdown": {
+            "taxExceptions": [],
+            "excludedPrice": {
+              "currency": "AED",
+              "value": 272.867171427095
+            },
+            "benefitBadges": [],
+            "grossPrice": {
+              "value": 1605.10100839467,
+              "currency": "AED",
+              "amountRounded": "AED 1,605"
+            }
+          },
+          "qualityClass": 0,
+          "accuratePropertyClass": 3,
+          "checkin": {
+            "untilTime": "00:00",
+            "fromTime": "15:00"
+          },
+          "isFirstPage": true,
+          "recommendedUnitsConfigurationLabel": "<b>Entire studio – 28 m²</b>: 2 beds • 1 bedroom • 1 bathroom",
+          "name": "TownePlace Suites by Marriott Indianapolis Downtown",
+          "photoUrls": [
+            "https://cf.bstatic.com/xdata/images/hotel/square500/463639465.jpg?k=c39a5685aff7fbf1d858546e52f6393a5787636969f6b32a373b6d13f1eefcef&o=",
+            "https://cf.bstatic.com/xdata/images/hotel/square1024/463639465.jpg?k=c39a5685aff7fbf1d858546e52f6393a5787636969f6b32a373b6d13f1eefcef&o=",
+            "https://cf.bstatic.com/xdata/images/hotel/square2000/463639465.jpg?k=c39a5685aff7fbf1d858546e52f6393a5787636969f6b32a373b6d13f1eefcef&o="
+          ],
+          "checkinDate": "2026-12-12",
+          "optOutFromGalleryChanges": 0,
+          "longitude": -86.15953,
+          "blockIds": [
+            "672655901_275241150_0_1_0"
+          ],
+          "countryCode": "us",
+          "checkout": {
+            "fromTime": "00:00",
+            "untilTime": "11:00"
+          },
+          "reviewCount": 122,
+          "position": 19
+        }
+      }
+    ],
+    "meta": [
+      {
+        "title": "149 properties"
+      }
+    ],
+    "appear": [
+      {
+        "component": {
+          "props": {
+            "content": {
+              "props": {
+                "items": [
+                  {
+                    "props": {
+                      "component": {
+                        "props": {
+                          "items": [
+                            {
+                              "props": {
+                                "text": [
+                                  {
+                                    "font": "body_2",
+                                    "text": "Read more on how payments affect the order of listed properties"
+                                  },
+                                  {
+                                    "font": "strong_2",
+                                    "text": "  ",
+                                    "color": "foreground"
+                                  },
+                                  {
+                                    "color": "action_foreground",
+                                    "linkActions": [
+                                      {
+                                        "props": {
+                                          "url": "booking://webview?url=https%3A%2F%2Fm.booking.com%2Fgeneral.en-us.html%3Faid%3D332731%3Btmpl%3Ddocs%2Fterms-and-conditions"
+                                        }
+                                      }
+                                    ],
+                                    "font": "body_2",
+                                    "text": "Learn more"
+                                  }
+                                ]
+                              }
+                            }
+                          ],
+                          "spacing": "spacing_half"
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "props": {}
+                  },
+                  {
+                    "props": {
+                      "component": {
+                        "props": {
+                          "accessibilityLabel": "Dismiss ranking information banner",
+                          "variant": "tertiary_tinted",
+                          "tertiaryTintedColor": "foreground",
+                          "icon": "close"
+                        }
+                      }
+                    }
+                  }
+                ],
+                "fitContentWidth": true
+              }
+            },
+            "fill": true
+          }
+        },
+        "id": "cma"
+      },
+      {
+        "contentUrl": "https://mobile-apps.booking.com/json/mobile.saba?route_path=saba-chat-entrypoint&arrival_date=2026-12-12&categories_filter_additional_data=&departure_date=2026-12-15&dest_ids=20037880&exposure_api_version=2.59&flex_window=0&generate_map_bounding_box=1&guest_qty=1&include_bh_quality_classification=1&include_genius_badge=1&include_rtb=1&include_ski_information=1&location_source=autocomplete&mobile_saba_variant=1&outcome=search_results&reason=new_search&room_qty=1&sb_calendar_open=1&search_type=city&selected_filter_sources=&sort_by=auto&sort_by_source=sort_options&source=startup_page&travel_purpose=&units=metric&offset=0&affiliate_id=332731&attribution_affiliate_id=332731&currency_code=AED&device_id=a1de362f5d604ec3ace97e67a3c7a1ba&distance_unit=metric&languagecode=en-us&min_saba_version=31&network_type=wifi&notification_auth_status=3&saba_version=179&screen_density=3&temperature_unit=c&user_os=26.6&user_version=69.4-iphone&children_age=0%2C17&children_qty=2&categories_filter=price%3A%3AAED-min-max&page=search-results"
+      },
+      {
+        "component": {
+          "props": {
+            "id": "signin_now",
+            "component": {
+              "props": {
+                "title": "Sign in and save money",
+                "text": "Get instant access to our Genius loyalty program and enjoy discounts at properties worldwide."
+              }
+            }
+          }
+        },
+        "label": "Sign in and save money\nGet instant access to our Genius loyalty program and enjoy discounts at properties worldwide."
+      }
+    ],
+    "detailPreviewHotels": [
+      {
+        "hotel_id": 191605,
+        "property": {
+          "id": 191605,
+          "name": "Novotel Mumbai Juhu Beach",
+          "wishlistName": "Mumbai",
+          "country": "India",
+          "countryCode": "in",
+          "ufi": -2092174,
+          "latitude": 19.1085017376187,
+          "longitude": 72.8243981301785,
+          "checkinDate": "2023-11-17",
+          "checkoutDate": "2023-11-18",
+          "currency": "INR",
+          "photoUrls": [
+            "https://cf.bstatic.com/xdata/images/hotel/1280x900/266814459.jpg?k=5d44df453be6dbcac045c0df1793e48ad4c22e4ce104033ac3d3b62277641c81&o=",
+            "https://cf.bstatic.com/xdata/images/hotel/1280x900/266814465.jpg?k=8b6e953af21895ce37f9b15e44cdf5b084b202d7fa382a821000cfd6bcd597e3&o=",
+            "https://cf.bstatic.com/xdata/images/hotel/1280x900/266814529.jpg?k=cf04a6696e641fc8cee4a1804de33e8361adaeaf060dc049dfbe4ae0daeb8072&o=",
+            "https://cf.bstatic.com/xdata/images/hotel/1280x900/266814538.jpg?k=75b3780a6f269c77d5b90fec82b9d19a397150dc27a07e363353d74b991e2323&o="
+          ],
+          "reviewScore": 0,
+          "reviewScoreWord": "",
+          "reviewCount": 2335,
+          "propertyClass": 0,
+          "priceBreakdown": {
+            "grossPrice": {
+              "value": 12000,
+              "currency": "INR"
+            }
+          }
+        }
+      }
+    ]
+  }
+}

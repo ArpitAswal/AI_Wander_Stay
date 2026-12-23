@@ -6,10 +6,12 @@ import 'package:wanderstay/core/enums/auth_enums.dart';
 import 'package:wanderstay/core/enums/navigation_enums.dart';
 import 'package:wanderstay/core/extensions/app_extensions.dart';
 import 'package:wanderstay/core/localization/app_localization.dart';
+import 'package:wanderstay/core/router/app_deep_link.dart';
 import 'package:wanderstay/core/router/app_navigation_observer.dart';
 import 'package:wanderstay/core/router/app_route_guard.dart';
 import 'package:wanderstay/core/router/app_routes.dart';
 import 'package:wanderstay/core/router/app_shell.dart';
+import 'package:wanderstay/core/router/deep_link_coordinator.dart';
 import 'package:wanderstay/core/router/session_refresh_listenable.dart';
 import 'package:wanderstay/core/router/transitions/app_navigation_options.dart';
 import 'package:wanderstay/core/router/transitions/app_transition.dart';
@@ -44,6 +46,7 @@ abstract final class AppRouter {
   static GoRouter create({
     required PreferencesService preferencesService,
     required SessionCubit sessionCubit,
+    DeepLinkCoordinator? deepLinkCoordinator,
     GlobalKey<NavigatorState>? navigatorKey,
     GlobalKey<ScaffoldMessengerState>? scaffoldMessengerKey,
     String initialLocation = AppRoutes.splash,
@@ -73,10 +76,32 @@ abstract final class AppRouter {
             topMatch?.matchedLocation ?? state.matchedLocation;
         final Uri effectiveUri =
             topMatch is ImperativeRouteMatch ? topMatch.matches.uri : state.uri;
+        final Uri normalizedUri =
+            AppDeepLink.normalizeIncomingUri(effectiveUri);
+
+        // Defer incoming cold-start or pre-splash deep links until SplashScreen
+        // finishes so the splash transition isn't skipped and the URI isn't
+        // overwritten by `/`.
+        final bool isInitialColdStart =
+            current.matches.isEmpty && initialLocation == AppRoutes.splash;
+        if (deepLinkCoordinator != null &&
+            !deepLinkCoordinator.isSplashCompleted &&
+            (isInitialColdStart || effectiveUri.hasScheme) &&
+            normalizedUri.path != AppRoutes.splash &&
+            normalizedUri.path != AppRoutes.root) {
+          deepLinkCoordinator.captureIfPending(normalizedUri);
+          return AppRoutes.splash;
+        }
+
+        // Normalize warm-start external App Link / Universal Link / custom-scheme
+        // URIs into internal GoRouter locations cleanly.
+        if (effectiveUri.hasScheme) {
+          return normalizedUri.toString();
+        }
 
         final String? target = guard.evaluate(
           matchedLocation: effectiveLocation,
-          fullUri: effectiveUri,
+          fullUri: normalizedUri,
         );
 
         // When refreshing an imperative auth/verify route pushed over the exact
@@ -279,15 +304,20 @@ abstract final class AppRouter {
           pageBuilder: (BuildContext context, GoRouterState state) {
             final ListingDetailArgs? args =
                 AppNavigationOptions.payloadOf<ListingDetailArgs>(state);
+            final StayDeepLinkParams? deepLink =
+                AppDeepLink.parseStayUri(state.uri);
             return AppTransitionPageBuilder.build<void>(
               state: state,
               child: ListingDetailScreen(
-                stayId: state.pathParameters['id'] ?? args?.stayId ?? '',
+                stayId: state.pathParameters['id'] ??
+                    args?.stayId ??
+                    deepLink?.stayId ??
+                    '',
                 listing: args?.listing,
-                arrivalDate: args?.arrivalDate,
-                departureDate: args?.departureDate,
-                adults: args?.adults ?? 1,
-                roomQty: args?.roomQty ?? 1,
+                arrivalDate: args?.arrivalDate ?? deepLink?.arrivalDate,
+                departureDate: args?.departureDate ?? deepLink?.departureDate,
+                adults: args?.adults ?? deepLink?.adults ?? 1,
+                roomQty: args?.roomQty ?? deepLink?.roomQty ?? 1,
                 heroTag: args?.heroTag,
               ),
               defaultTransition: const AppFadeTransition(

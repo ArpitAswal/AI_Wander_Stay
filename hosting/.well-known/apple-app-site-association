@@ -1,0 +1,17 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": [
+          "REPLACE_WITH_APPLE_TEAM_ID.com.example.wanderStay"
+        ],
+        "components": [
+          {
+            "/": "/explore/listing/*",
+            "comment": "Opens shared stay details directly inside WanderStay"
+          }
+        ]
+      }
+    ]
+  }
+}

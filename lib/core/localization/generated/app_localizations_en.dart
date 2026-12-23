@@ -1050,6 +1050,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get detailShareCopied => 'Stay details copied to share.';
 
   @override
+  String detailShareMessage(String name, String location, String url) {
+    return 'Check out $name ($location) on WanderStay:\n$url';
+  }
+
+  @override
+  String get detailShareFailed => 'Couldn\'t open the share sheet right now.';
+
+  @override
   String get detailRoomQuantity => 'Room quantity';
 
   @override

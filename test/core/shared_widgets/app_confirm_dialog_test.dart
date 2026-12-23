@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:wanderstay/core/extensions/app_extensions.dart';
 import 'package:wanderstay/core/theme/app_theme.dart';
-import 'package:wanderstay/core/widgets/app_confirm_dialog.dart';
+import 'package:wanderstay/core/shared_widgets/app_confirm_dialog.dart';
 
 class _RouteNameSpy extends NavigatorObserver {
   final List<String?> pushedNames = <String?>[];

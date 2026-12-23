@@ -6,8 +6,10 @@ import 'package:go_router/go_router.dart';
 import 'package:wanderstay/core/network/dio_client.dart';
 import 'package:wanderstay/core/router/app_navigator.dart';
 import 'package:wanderstay/core/router/app_router.dart';
+import 'package:wanderstay/core/router/deep_link_coordinator.dart';
 import 'package:wanderstay/core/router/go_router_app_navigator.dart';
 import 'package:wanderstay/core/services/location_service.dart';
+import 'package:wanderstay/core/services/share_service.dart';
 import 'package:wanderstay/core/settings/app_settings_cubit.dart';
 import 'package:wanderstay/core/storage/json_cache_service.dart';
 import 'package:wanderstay/core/storage/local_database_service.dart';
@@ -63,6 +65,7 @@ abstract final class Injection {
     StayDetailRepository? stayDetailRepository,
     SavedStaysRepository? savedStaysRepository,
     LocationService? locationService,
+    ShareService? shareService,
   }) async {
     if (!getIt.isRegistered<PreferencesService>()) {
       final PreferencesService preferencesService =
@@ -104,6 +107,16 @@ abstract final class Injection {
       locationService: locationService,
     );
 
+    if (!getIt.isRegistered<ShareService>()) {
+      getIt.registerLazySingleton<ShareService>(
+        () => shareService ?? SharePlusServiceImpl(),
+      );
+    }
+
+    if (!getIt.isRegistered<DeepLinkCoordinator>()) {
+      getIt.registerSingleton<DeepLinkCoordinator>(DeepLinkCoordinator());
+    }
+
     if (!getIt.isRegistered<GlobalKey<NavigatorState>>()) {
       getIt.registerSingleton<GlobalKey<NavigatorState>>(
         GlobalKey<NavigatorState>(debugLabel: 'rootNavigator'),
@@ -121,6 +134,7 @@ abstract final class Injection {
         AppRouter.create(
           preferencesService: getIt<PreferencesService>(),
           sessionCubit: getIt<SessionCubit>(),
+          deepLinkCoordinator: getIt<DeepLinkCoordinator>(),
           navigatorKey: getIt<GlobalKey<NavigatorState>>(),
           scaffoldMessengerKey: getIt<GlobalKey<ScaffoldMessengerState>>(),
         ),

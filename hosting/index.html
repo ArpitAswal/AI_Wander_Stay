@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WanderStay — Open Stay in App</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #1a1c1e;
+      --muted: #5a5f66;
+      --primary: #7d5700;
+      --on-primary: #ffffff;
+      --border: #c9ced6;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0e1217;
+        --card: #151a20;
+        --text: #e2e6ec;
+        --muted: #c2c7cf;
+        --primary: #ebc35a;
+        --on-primary: #3b2c00;
+        --border: #41474f;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Plus Jakarta Sans", "Segoe UI", sans-serif;
+    }
+    .card {
+      width: 100%;
+      max-width: 440px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 28px 24px;
+      text-align: center;
+    }
+    h1 {
+      margin: 0 0 12px;
+      font-size: 22px;
+      line-height: 1.3;
+    }
+    p {
+      margin: 0 0 20px;
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.5;
+    }
+    .actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    a.btn {
+      display: inline-block;
+      padding: 13px 20px;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 15px;
+      text-decoration: none;
+    }
+    a.primary {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+    a.secondary {
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <h1>Install WanderStay to view this stay</h1>
+    <p>
+      This link cannot open directly because the WanderStay app is not installed on this device.
+      Please install WanderStay to continue.
+    </p>
+    <div class="actions">
+      <a id="open-app-link" class="btn primary" href="wanderstay://open/explore">Open in WanderStay</a>
+      <a class="btn secondary" href="https://play.google.com/store/apps/details?id=com.example.wander_stay">Get it on Google Play</a>
+      <a class="btn secondary" href="https://apps.apple.com/">Download on the App Store</a>
+    </div>
+  </main>
+  <script>
+    (function () {
+      var openBtn = document.getElementById('open-app-link');
+      var path = window.location.pathname || '/explore';
+      var search = window.location.search || '';
+      openBtn.setAttribute('href', 'wanderstay://open' + path + search);
+    })();
+  </script>
+</body>
+</html>

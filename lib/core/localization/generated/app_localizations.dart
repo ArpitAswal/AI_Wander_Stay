@@ -1808,6 +1808,18 @@ abstract class AppLocalizations {
   /// **'Stay details copied to share.'**
   String get detailShareCopied;
 
+  /// Text shared via the native OS share sheet for a stay
+  ///
+  /// In en, this message translates to:
+  /// **'Check out {name} ({location}) on WanderStay:\n{url}'**
+  String detailShareMessage(String name, String location, String url);
+
+  /// Error toast when invoking the OS share sheet fails
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t open the share sheet right now.'**
+  String get detailShareFailed;
+
   /// Section label next to the room quantity stepper on Stay Detail
   ///
   /// In en, this message translates to:

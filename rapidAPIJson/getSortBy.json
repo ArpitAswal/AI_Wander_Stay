@@ -1,0 +1,39 @@
+{
+    "status": true,
+    "message": "Success",
+    "timestamp": 1698331583058,
+    "data": [
+        {
+            "id": "upsort_bh",
+            "title": "Entire homes & apartments first"
+        },
+        {
+            "id": "popularity",
+            "title": "Popularity"
+        },
+        {
+            "id": "distance",
+            "title": "Distance from city centre"
+        },
+        {
+            "id": "closest_beach_distance",
+            "title": "Distance from closest beach"
+        },
+        {
+            "id": "class_descending",
+            "title": "Star rating (highest first)"
+        },
+        {
+            "id": "class_ascending",
+            "title": "Star rating (lowest first)"
+        },
+        {
+            "id": "bayesian_review_score",
+            "title": "Best reviewed first"
+        },
+        {
+            "id": "price",
+            "title": "Price (lowest first)"
+        }
+    ]
+}
