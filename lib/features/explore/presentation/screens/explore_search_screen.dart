@@ -25,7 +25,6 @@ import 'package:wanderstay/features/explore/presentation/widgets/explore_search_
 import 'package:wanderstay/features/explore/presentation/widgets/explore_search_toolbar.dart';
 import 'package:wanderstay/features/explore/presentation/widgets/explore_search_top_bar.dart';
 import 'package:wanderstay/features/saved/presentation/viewmodels/saved_stays_cubit.dart';
-import 'package:wanderstay/features/saved/presentation/viewmodels/saved_stays_state.dart';
 
 /// Adaptive Phase 5 destination & filter Search screen (`ExploreSearchScreen`).
 ///
@@ -174,21 +173,6 @@ class _ExploreSearchScreenState extends State<ExploreSearchScreen> {
         roomQty: currentState?.filters.roomQty ?? 1,
         heroTag: _heroTagFor(listing.id),
       ),
-    );
-  }
-
-  Future<void> _toggleSaved(
-    BuildContext context,
-    SavedStaysCubit? cubit,
-    StayListing listing,
-  ) async {
-    if (cubit == null) return;
-    final AppLocalizations l10n = AppLocalization.of(context);
-    final bool saved = await cubit.toggleSaved(listing);
-    if (!context.mounted) return;
-    MessageUtils.showSuccessToast(
-      context,
-      saved ? l10n.exploreSaveToggleAdded : l10n.exploreSaveToggleRemoved,
     );
   }
 
@@ -368,8 +352,6 @@ class _ExploreSearchScreenState extends State<ExploreSearchScreen> {
                                     scrollController: _scrollController,
                                     onStayTap: (StayListing stay) =>
                                         _openListingDetail(context, stay),
-                                    onToggleSave: (StayListing stay) =>
-                                        _toggleSaved(context, savedCubit, stay),
                                     onChooseAnotherDestination: () {
                                       _controller.selection = TextSelection(
                                         baseOffset: 0,
@@ -453,7 +435,6 @@ class _SearchResultsBody extends StatelessWidget {
     required this.savedCubit,
     required this.scrollController,
     required this.onStayTap,
-    required this.onToggleSave,
     required this.onChooseAnotherDestination,
   });
 
@@ -461,7 +442,6 @@ class _SearchResultsBody extends StatelessWidget {
   final SavedStaysCubit? savedCubit;
   final ScrollController scrollController;
   final ValueChanged<StayListing> onStayTap;
-  final ValueChanged<StayListing> onToggleSave;
   final VoidCallback onChooseAnotherDestination;
 
   String _formatFilterPrice(
@@ -608,132 +588,116 @@ class _SearchResultsBody extends StatelessWidget {
           );
         }
 
-        Widget buildGridOrList(SavedStaysState? savedState) {
-          bool isSaved(String id) => savedState?.isSaved(id) ?? false;
-
-          return CustomScrollView(
-            controller: scrollController,
-            physics: const AlwaysScrollableScrollPhysics(),
-            slivers: <Widget>[
-              if (useTwoColumns)
-                SliverPadding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppConstants.sectionSpacing,
+        return CustomScrollView(
+          controller: scrollController,
+          physics: const AlwaysScrollableScrollPhysics(),
+          slivers: <Widget>[
+            if (useTwoColumns)
+              SliverPadding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppConstants.sectionSpacing,
+                ),
+                sliver: SliverGrid(
+                  gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: 2,
+                    crossAxisSpacing: AppConstants.sectionSpacing,
+                    mainAxisSpacing: AppConstants.sectionSpacing,
+                    mainAxisExtent: 152.0 *
+                        MediaQuery.textScalerOf(context)
+                            .scale(1.0)
+                            .clamp(1.0, 1.35),
                   ),
-                  sliver: SliverGrid(
-                    gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                      crossAxisCount: 2,
-                      crossAxisSpacing: AppConstants.sectionSpacing,
-                      mainAxisSpacing: AppConstants.sectionSpacing,
-                      mainAxisExtent: 152.0 *
-                          MediaQuery.textScalerOf(context)
-                              .scale(1.0)
-                              .clamp(1.0, 1.35),
-                    ),
-                    delegate: SliverChildBuilderDelegate(
-                      (BuildContext context, int index) {
-                        final StayListing stay = state.results[index];
-                        return ExploreSearchResultCard(
-                          listing: stay,
-                          heroTag: 'stay_hero_search_${stay.id}',
-                          isSaved: isSaved(stay.id),
-                          onTap: () => onStayTap(stay),
-                          onToggleSave: () => onToggleSave(stay),
-                        );
-                      },
-                      childCount: state.results.length,
-                    ),
-                  ),
-                )
-              else
-                SliverPadding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppConstants.sectionSpacing,
-                  ),
-                  sliver: SliverList.separated(
-                    itemCount: state.results.length,
-                    separatorBuilder: (_, __) => const SizedBox(height: 12),
-                    itemBuilder: (BuildContext context, int index) {
+                  delegate: SliverChildBuilderDelegate(
+                    (BuildContext context, int index) {
                       final StayListing stay = state.results[index];
                       return ExploreSearchResultCard(
                         listing: stay,
                         heroTag: 'stay_hero_search_${stay.id}',
-                        isSaved: isSaved(stay.id),
+                        savedStaysCubit: savedCubit,
                         onTap: () => onStayTap(stay),
-                        onToggleSave: () => onToggleSave(stay),
                       );
                     },
+                    childCount: state.results.length,
                   ),
                 ),
-              // Pagination footer: spinner while loading more, error+retry on failure,
-              // or end message when all pages are loaded.
-              SliverToBoxAdapter(
-                child: Padding(
-                  padding: EdgeInsets.fromLTRB(
-                    AppConstants.sectionSpacing,
-                    AppConstants.pagePadding,
-                    AppConstants.sectionSpacing,
-                    AppConstants.pagePadding +
-                        MediaQuery.viewInsetsOf(context).bottom,
-                  ),
-                  child: Center(
-                    child: state.isLoadingMore
-                        ? const CircularProgressIndicator()
-                        : state.loadMoreErrorKey != null
-                            ? Column(
-                                mainAxisSize: MainAxisSize.min,
-                                children: <Widget>[
-                                  Text(
-                                    state.loadMoreErrorKey ==
-                                                ExploreErrorKey.rateLimited &&
-                                            (state.rateLimitRetryAfterSeconds ??
-                                                    0) >
-                                                0
-                                        ? l10n.exploreErrorRateLimitedWithRetry(
-                                            state.rateLimitRetryAfterSeconds!,
-                                          )
-                                        : AppLocalization.resolveExploreError(
-                                            l10n,
-                                            state.loadMoreErrorKey!,
-                                          ),
-                                    textAlign: TextAlign.center,
-                                    style: textTheme.bodySmall?.copyWith(
-                                      color: scheme.onSurfaceVariant,
-                                    ),
-                                  ),
-                                  const SizedBox(height: 8),
-                                  context.themedTextButton(
-                                    onPressed: () => bloc.add(
-                                      const ExploreSearchLoadMoreRetried(),
-                                    ),
-                                    child: Text(l10n.exploreRetry),
-                                  ),
-                                ],
-                              )
-                            : (!state.hasMore
-                                ? Text(
-                                    l10n.searchEndOfResults,
-                                    textAlign: TextAlign.center,
-                                    style: textTheme.bodySmall?.copyWith(
-                                      color: scheme.onSurfaceVariant,
-                                    ),
-                                  )
-                                : const SizedBox.shrink()),
-                  ),
+              )
+            else
+              SliverPadding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppConstants.sectionSpacing,
+                ),
+                sliver: SliverList.separated(
+                  itemCount: state.results.length,
+                  separatorBuilder: (_, __) => const SizedBox(height: 12),
+                  itemBuilder: (BuildContext context, int index) {
+                    final StayListing stay = state.results[index];
+                    return ExploreSearchResultCard(
+                      listing: stay,
+                      heroTag: 'stay_hero_search_${stay.id}',
+                      savedStaysCubit: savedCubit,
+                      onTap: () => onStayTap(stay),
+                    );
+                  },
                 ),
               ),
-            ],
-          );
-        }
-
-        final SavedStaysCubit? activeSavedCubit = savedCubit;
-        if (activeSavedCubit == null) {
-          return buildGridOrList(null);
-        }
-        return BlocBuilder<SavedStaysCubit, SavedStaysState>(
-          bloc: activeSavedCubit,
-          builder: (BuildContext context, SavedStaysState savedState) =>
-              buildGridOrList(savedState),
+            // Pagination footer: spinner while loading more, error+retry on failure,
+            // or end message when all pages are loaded.
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: EdgeInsets.fromLTRB(
+                  AppConstants.sectionSpacing,
+                  AppConstants.pagePadding,
+                  AppConstants.sectionSpacing,
+                  AppConstants.pagePadding +
+                      MediaQuery.viewInsetsOf(context).bottom,
+                ),
+                child: Center(
+                  child: state.isLoadingMore
+                      ? const CircularProgressIndicator()
+                      : state.loadMoreErrorKey != null
+                          ? Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: <Widget>[
+                                Text(
+                                  state.loadMoreErrorKey ==
+                                              ExploreErrorKey.rateLimited &&
+                                          (state.rateLimitRetryAfterSeconds ??
+                                                  0) >
+                                              0
+                                      ? l10n.exploreErrorRateLimitedWithRetry(
+                                          state.rateLimitRetryAfterSeconds!,
+                                        )
+                                      : AppLocalization.resolveExploreError(
+                                          l10n,
+                                          state.loadMoreErrorKey!,
+                                        ),
+                                  textAlign: TextAlign.center,
+                                  style: textTheme.bodySmall?.copyWith(
+                                    color: scheme.onSurfaceVariant,
+                                  ),
+                                ),
+                                const SizedBox(height: 8),
+                                context.themedTextButton(
+                                  onPressed: () => bloc.add(
+                                    const ExploreSearchLoadMoreRetried(),
+                                  ),
+                                  child: Text(l10n.exploreRetry),
+                                ),
+                              ],
+                            )
+                          : (!state.hasMore
+                              ? Text(
+                                  l10n.searchEndOfResults,
+                                  textAlign: TextAlign.center,
+                                  style: textTheme.bodySmall?.copyWith(
+                                    color: scheme.onSurfaceVariant,
+                                  ),
+                                )
+                              : const SizedBox.shrink()),
+                ),
+              ),
+            ),
+          ],
         );
       },
     );

@@ -79,26 +79,41 @@
 
 ## Wishlist / Saved Stays (Tracked Separately)
 - [x] SQLite `saved_stays` foundation (`LocalSavedStaysDao`, `SavedStaysRepository`, app-wide `SavedStaysCubit` driving distinct wishlist heart states across cards)
-- [ ] Saved / Wishlist UI screen (`/saved`) and wishlist management flows (pending)
+- [x] Saved / Wishlist UI screen (`/saved`) and wishlist management flows (see Phase 6 below)
 
-## Phase 5: Stay Detail, Cart & Test Booking
+## Phase 5: Stay Detail & Deep Linking ✅
 ### 5.1 Stay data & Detail Screen (`/explore/listing/:id`)
 - [x] `getHotelDetails` remote datasource + cache-first repository lookup matching tapped `hotel_id` (both device cache & bundled `rapidAPIJson/getHotelDetails.json`), passing `hotel_id`, Explore/Search `arrival_date` & `departure_date`, plus optional `adults` & `room_qty` (zero editable date picker inside detail screen)
 - [x] Friendly localized unavailable view (`StayDetailUnavailableView`) + Go back CTA when `useCache == true` and tapped `hotel_id` is absent from cache
 - [x] `StayDetails` & `StayRoomOption` domain entities + `HotelDetailsDto` (`data`, `rooms[].photos`, `block[]`, `facilities_block`, `hotel_facilities`, `property_highlight_strip`, `paymentterms`, `hotel_important_information_with_codes`)
-- [x] Event-driven `StayDetailBloc` (`StayDetailStarted`, `StayDetailRetried`) + `ValueNotifier<int>` gallery photo counter + sticky horizontal bottom bar (formatted nightly/total price left, `Book stay` primary button right) + wishlist heart sync + 429/offline error handling & unit/bloc/widget tests
-[ ] Pull to refresh replaces the cache entry for that search & client-side room recount estimation
-[ ] Multi-currency detail refresh tied to app language/currency selector
-### 5.2 Stay detail actions
-- [x] Wishlist heart, synced with cards across Explore/Section/Search (device SQLite database)
-- [x] Full details: photo gallery, highlights, amenities, room cards, cancellation & prepayment policies, important info, spoken languages
-[ ] Full-screen photo viewer, `share_plus` share sheet, and Firestore cart add/remove flows
-### 5.3 Test booking
-[ ] Booking summary: room, dates, guests, price breakdown, cancellation policy, app currency
-[ ] Price re-checked with the API before payment; if the price or availability changed, show the new total and ask the guest to confirm
-[ ] Booking blocked when the response has no room offer for the chosen dates
-[ ] Guest details prefilled from the account; Terms and Privacy links
-[ ] Book requires a verified account; guests go to sign-in, unverified users go to verification, both return to the booking
-[ ] Test payment with success and failure paths
-[ ] Booking saved to Firestore only after successful payment, with stay ID and details snapshot
-[ ] Confirmation screen
+- [x] Event-driven `StayDetailBloc` (`StayDetailStarted`, `StayDetailRetried`, `StayDetailRoomQtyChanged`) + `ValueNotifier<int>` gallery dot indicator + sticky horizontal bottom bar (formatted nightly/total price left, `Book stay` primary button right) + wishlist heart sync + 429/offline error handling & unit/bloc/widget tests
+- [x] Client-side room recount estimation (`StayDetailRoomQtyChanged` + `AppQuantityStepper` live room & price recalculation)
+- [x] Localized currency & number formatting on Stay Detail
+### 5.2 Stay detail actions & Deep Linking
+- [x] Wishlist heart, synced with cards across Explore/Section/Search (device SQLite database), with removal confirmation dialog (`AppConfirmDialog`) & localized Saved/Removed toast feedback
+- [x] Full details: photo gallery, highlights, amenities (`Show all` modal), borderless tonal room cards, cancellation & prepayment policies, important info
+- [x] Full-screen photo viewer (`AppImageViewer` on gallery tap)
+- [x] Native `share_plus` share sheet (`ShareService` / `SharePlusServiceImpl`) attaching primary stay photo (downloaded to OS temp dir and deleted immediately after sharing), title, location, and HTTPS deep link
+- [x] End-to-end Deep Linking & Fallback Web Page (`AppDeepLink`, `DeepLinkCoordinator` across `SplashScreen` & onboarding, `AppRouter` external URI normalization, Android App Links in `AndroidManifest.xml`, iOS Universal Links in `Runner.entitlements`/`Info.plist`, and Firebase Hosting fallback in `hosting/`)
+- [x] Standalone `stay_detail` MVVM feature extraction & modular UI refactor (`lib/features/stay_detail/` + shared primitives in `lib/core/shared_widgets/`)
+
+## Phase 6: Wishlist (Saved Tab) & Cloud Sync ✅
+### 6.1 Single source of truth
+- [x] Shared `SavedHeartButton` / `SavedHeartScope` (`BlocSelector` per `stayId`) used on every Explore card, Search result, Section card, Detail action bar, and Wishlist card (unused fallback callbacks removed; enforced as project rule in `AGENTS.md` & `context.md`)
+- [x] Optimistic updates in `SavedStaysCubit` with per-`stayId` FIFO write serialization, non-blocking background Firestore writes (offline-safe toast), and confirmation dialog on all removals
+### 6.2 Wishlist tab (`/saved`)
+- [x] Local SQLite list (zero API calls), newest first, with stay count & blank `coverPhotoUrl` persistence fix
+- [x] Adaptive layout: 1-column phone/short landscape, 2-column Medium, 3-column Expanded+; loading skeleton, empty state (`Explore stays`), guest banner returning to `/saved`, offline banner (debounced `1.5s` over Firestore `isFromCache`)
+- [x] `"View"` action on `"Added to your wishlist"` toast switching directly to Wishlist tab + compact action toast spacing (`status_message.dart`) + confirmation dialog on Wishlist removals
+- [x] Clear-all Wishlist header action (`AppAssets.deleteWishlistLogo` + confirmation dialog + chunked Firestore `WriteBatch` delete)
+- [x] Tap opens Stay Detail using current default dates when saved dates are absent or in the past; muted `"Last seen"` price
+### 6.3 Cloud sync & Security Rules
+- [x] Firestore `users/{uid}/saved_stays/{stayId}` (`SavedStayFirestoreDto`, `FirestoreSavedStaysDao`) with owner-only `firestore.rules` (authored via `firestore-rules-author`)
+- [x] LWW non-destructive union merge on sign-in (preserving remote `savedAtMs` for rule immutability) + live metadata listener + sign-out cleanup
+- [x] Unified `"Wishlist"` English & Hindi localizations across all screens + unit, `bloc_test`, and adaptive widget tests
+
+## Phase 7: Cart & Checkout
+> **Access & Verification Policy:** Adding to Cart is allowed for any signed-in account (`AuthTier.unverified` or `AuthTier.verified`), whereas **Booking / Checkout requires a verified account (`AuthTier.verified`)** (`AppRouteGuard`: `AppRoutes.bookingSummary` redirects unverified users to `/verify-email?from=...` and returns them to booking after verification).
+
+- [ ] Firestore cart add/remove flows (`users/{uid}/cart/{itemId}`, sign-in required; verification not required) & Cart screen
+- [ ] Checkout & Booking flow from Stay Detail & Cart (verification required before booking; prompt & return to booking when unverified)

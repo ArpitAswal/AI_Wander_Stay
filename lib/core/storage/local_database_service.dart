@@ -140,6 +140,7 @@ class LocalDatabaseService {
       final Database db = await database;
       await db.transaction((Transaction txn) async {
         await txn.delete(LocalDbConstants.tableUsers);
+        await txn.delete(LocalDbConstants.tableSavedStays);
       });
     } on LocalDbException {
       rethrow;

@@ -89,7 +89,7 @@
   "emailInvalidError": "Enter a valid email address.",
   "passwordRequiredError": "Enter your password.",
   "passwordInvalidError": "Meet all password requirements above.",
-  "signInSubtitle": "Welcome back. Sign in to view saved stays and bookings.",
+  "signInSubtitle": "Welcome back. Sign in to view your wishlist and bookings.",
   "signInSecurityNote": "Your session and saved credentials are encrypted on device.",
   "loggingIn": "Logging in...",
   "signInHeroTagline": "Pick up right where you left off.",
@@ -228,12 +228,12 @@
   "authErrorUserNotFound": "This account could not be found.",
   "authErrorUnknown": "Authentication failed. Please try again.",
   "navExplore": "Explore",
-  "navSaved": "Saved",
+  "navSaved": "Wishlist",
   "navProfile": "Profile",
   "legalLoadError": "Unable to load document.",
   "routeNotFoundRedirected": "Page not found. Redirected to Explore.",
   "profileGuestTitle": "Log in to see your profile",
-  "profileGuestSubtitle": "Bookings and saved stays sync across devices.",
+  "profileGuestSubtitle": "Bookings and wishlist sync across devices.",
   "profileGuestCta": "Log in or sign up",
   "profileEmailVerifiedChip": "Email verified",
   "profileEmailUnverifiedChip": "Email not verified",
@@ -497,15 +497,15 @@
   "@exploreEmptySection": {
     "description": "Empty-state message inside an Explore section"
   },
-  "exploreSaveToggleAdded": "Saved to your stays",
+  "exploreSaveToggleAdded": "Added to your wishlist",
   "@exploreSaveToggleAdded": {
     "description": "Toast feedback after bookmarking a stay"
   },
-  "exploreSaveToggleRemoved": "Removed from saved stays",
+  "exploreSaveToggleRemoved": "Removed from your wishlist",
   "@exploreSaveToggleRemoved": {
     "description": "Toast feedback after removing a bookmarked stay"
   },
-  "exploreSaveSemanticAdd": "Save {name}",
+  "exploreSaveSemanticAdd": "Add {name} to wishlist",
   "@exploreSaveSemanticAdd": {
     "description": "Semantic label on unsaved heart button",
     "placeholders": {
@@ -515,7 +515,7 @@
       }
     }
   },
-  "exploreSaveSemanticRemove": "Remove {name} from saved",
+  "exploreSaveSemanticRemove": "Remove {name} from wishlist",
   "@exploreSaveSemanticRemove": {
     "description": "Semantic label on saved heart button",
     "placeholders": {
@@ -1004,7 +1004,7 @@
   "@detailActionWishlist": {
     "description": "Label for Wishlist button in Stay Detail action bar"
   },
-  "detailActionSaved": "Saved",
+  "detailActionSaved": "Wishlisted",
   "@detailActionSaved": {
     "description": "Label for Wishlist button when stay is already saved"
   },
@@ -1145,5 +1145,121 @@
         "example": "3"
       }
     }
+  },
+  "savedTitle": "Wishlist",
+  "@savedTitle": {
+    "description": "App bar header title for the Saved tab"
+  },
+  "savedCount": "{count, plural, =1{1 stay} other{{count} stays}}",
+  "@savedCount": {
+    "description": "Count label showing total saved stays",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "6"
+      }
+    }
+  },
+  "savedGuestBannerMessage": "Stored on this device. Log in to sync your wishlist.",
+  "@savedGuestBannerMessage": {
+    "description": "Banner message shown to guests inside the Saved tab"
+  },
+  "savedGuestBannerAction": "Log in",
+  "@savedGuestBannerAction": {
+    "description": "CTA button in guest banner on Saved tab"
+  },
+  "savedOfflineBanner": "Offline — changes will sync when you're back online.",
+  "@savedOfflineBanner": {
+    "description": "Banner shown to signed-in users when Firestore serves cached data offline"
+  },
+  "savedSyncErrorPermission": "Couldn't sync your wishlist due to account permissions.",
+  "@savedSyncErrorPermission": {
+    "description": "Toast when Firestore rejects wishlist sync"
+  },
+  "savedSyncErrorOffline": "Offline — wishlist changes will sync later.",
+  "@savedSyncErrorOffline": {
+    "description": "Toast when wishlist sync is temporarily offline"
+  },
+  "savedSyncErrorGeneric": "Couldn't sync your wishlist right now.",
+  "@savedSyncErrorGeneric": {
+    "description": "Fallback toast for unexpected wishlist sync failures"
+  },
+  "savedEmptyTitle": "Your wishlist is empty",
+  "@savedEmptyTitle": {
+    "description": "Empty state headline on the Saved tab"
+  },
+  "savedEmptySubtitle": "Tap the heart on any stay to keep track of places you love.",
+  "@savedEmptySubtitle": {
+    "description": "Empty state helper text on the Saved tab"
+  },
+  "savedEmptyCta": "Explore stays",
+  "@savedEmptyCta": {
+    "description": "Primary CTA in Saved empty state switching to Explore"
+  },
+  "savedLastSeenPrice": "Last seen {price} / night",
+  "@savedLastSeenPrice": {
+    "description": "Muted cached nightly price label on Saved stay cards",
+    "placeholders": {
+      "price": {
+        "type": "String",
+        "example": "₹7,355"
+      }
+    }
+  },
+  "savedRemoveDialogTitle": "Remove from wishlist?",
+  "@savedRemoveDialogTitle": {
+    "description": "Confirmation dialog title when un-hearting a saved stay"
+  },
+  "savedRemoveDialogMessage": "Remove {name} from your wishlist?",
+  "@savedRemoveDialogMessage": {
+    "description": "Confirmation dialog body when un-hearting a saved stay",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Novotel Mumbai Juhu Beach"
+      }
+    }
+  },
+  "savedRemoveDialogConfirm": "Remove",
+  "@savedRemoveDialogConfirm": {
+    "description": "Confirm button label in remove saved stay dialog"
+  },
+  "savedActionView": "View",
+  "@savedActionView": {
+    "description": "Action button on Saved toast switching to the Saved tab"
+  },
+  "savedActionUndo": "Undo",
+  "@savedActionUndo": {
+    "description": "Action button restoring a just-removed saved stay"
+  },
+  "savedRemovedWithUndo": "Removed {name}",
+  "@savedRemovedWithUndo": {
+    "description": "Snackbar text shown after instant removal inside the Saved tab",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Novotel Mumbai Juhu Beach"
+      }
+    }
+  },
+  "wishlistClearAllTooltip": "Clear wishlist",
+  "@wishlistClearAllTooltip": {
+    "description": "Tooltip and semantic label for deleting the entire wishlist"
+  },
+  "wishlistClearDialogTitle": "Clear wishlist?",
+  "@wishlistClearDialogTitle": {
+    "description": "Confirmation dialog title when clearing the entire wishlist"
+  },
+  "wishlistClearDialogMessage": "Remove all stays from your wishlist? This can't be undone.",
+  "@wishlistClearDialogMessage": {
+    "description": "Confirmation dialog body when clearing the entire wishlist"
+  },
+  "wishlistClearDialogConfirm": "Clear all",
+  "@wishlistClearDialogConfirm": {
+    "description": "Confirm button label in the clear wishlist dialog"
+  },
+  "wishlistClearedToast": "Wishlist cleared",
+  "@wishlistClearedToast": {
+    "description": "Confirmation toast shown after clearing the entire wishlist"
   }
 }

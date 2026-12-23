@@ -38,6 +38,7 @@ import 'package:wanderstay/features/profile/data/datasources/local_user_dao.dart
 import 'package:wanderstay/features/profile/data/repositories/user_profile_repository_impl.dart';
 import 'package:wanderstay/features/profile/domain/repositories/user_profile_repository.dart';
 import 'package:wanderstay/features/profile/presentation/viewmodels/user_profile_cubit.dart';
+import 'package:wanderstay/features/saved/data/datasources/firestore_saved_stays_dao.dart';
 import 'package:wanderstay/features/saved/data/datasources/local_saved_stays_dao.dart';
 import 'package:wanderstay/features/saved/data/repositories/saved_stays_repository_impl.dart';
 import 'package:wanderstay/features/saved/domain/repositories/saved_stays_repository.dart';
@@ -207,9 +208,14 @@ abstract final class Injection {
           getIt<AuthRepository>(),
           getIt<PreferencesService>(),
           secureStorageService: getIt<SecureStorageService>(),
-          onSignOutCleanup: hasProfileRepo
-              ? () => getIt<UserProfileRepository>().clearLocalProfile()
-              : null,
+          onSignOutCleanup: () async {
+            if (getIt.isRegistered<SavedStaysCubit>()) {
+              await getIt<SavedStaysCubit>().handleSignOut();
+            }
+            if (hasProfileRepo) {
+              await getIt<UserProfileRepository>().clearLocalProfile();
+            }
+          },
         ),
       );
     }
@@ -377,18 +383,34 @@ abstract final class Injection {
       );
     }
 
+    if (authRepository == null &&
+        !getIt.isRegistered<FirestoreSavedStaysDao>()) {
+      getIt.registerLazySingleton<FirestoreSavedStaysDao>(
+        () => FirestoreSavedStaysDao(FirebaseFirestore.instance),
+      );
+    }
+
     if (!getIt.isRegistered<SavedStaysRepository>()) {
       getIt.registerFactory<SavedStaysRepository>(
         () =>
             savedStaysRepository ??
-            SavedStaysRepositoryImpl(getIt<LocalSavedStaysDao>()),
+            SavedStaysRepositoryImpl(
+              getIt<LocalSavedStaysDao>(),
+              remoteDao: getIt.isRegistered<FirestoreSavedStaysDao>()
+                  ? getIt<FirestoreSavedStaysDao>()
+                  : null,
+            ),
       );
     }
 
     if ((authRepository == null || savedStaysRepository != null) &&
         !getIt.isRegistered<SavedStaysCubit>()) {
       getIt.registerSingleton<SavedStaysCubit>(
-        SavedStaysCubit(getIt<SavedStaysRepository>()),
+        SavedStaysCubit(
+          getIt<SavedStaysRepository>(),
+          sessionCubit:
+              getIt.isRegistered<SessionCubit>() ? getIt<SessionCubit>() : null,
+        ),
       );
     }
   }

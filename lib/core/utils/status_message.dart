@@ -189,8 +189,13 @@ class _AnimatedMessageOverlayState extends State<_AnimatedMessageOverlay>
                 onVerticalDragEnd: (_) => dismiss(),
                 onHorizontalDragEnd: (_) => dismiss(),
                 child: Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                  padding: EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical:
+                        (widget.actionLabel != null && widget.onAction != null)
+                            ? 8
+                            : 12,
+                  ),
                   decoration: BoxDecoration(
                     color: backgroundColor,
                     borderRadius: BorderRadius.circular(12),
@@ -206,8 +211,8 @@ class _AnimatedMessageOverlayState extends State<_AnimatedMessageOverlay>
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Icon(_getIcon(widget.type),
-                          color: Colors.white, size: 24),
-                      const SizedBox(width: 12),
+                          color: Colors.white, size: 22),
+                      const SizedBox(width: 10),
                       Flexible(
                         child: Text(
                           widget.displayMessage,
@@ -218,8 +223,19 @@ class _AnimatedMessageOverlayState extends State<_AnimatedMessageOverlay>
                                   ),
                         ),
                       ),
-                      if (widget.actionLabel != null && widget.onAction != null)
+                      if (widget.actionLabel != null &&
+                          widget.onAction != null) ...[
+                        const SizedBox(width: 4),
                         TextButton(
+                          style: TextButton.styleFrom(
+                            minimumSize: const Size(0, 34),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 10,
+                              vertical: 4,
+                            ),
+                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                            visualDensity: VisualDensity.compact,
+                          ),
                           onPressed: () {
                             widget.onAction!();
                             dismiss();
@@ -232,6 +248,7 @@ class _AnimatedMessageOverlayState extends State<_AnimatedMessageOverlay>
                             ),
                           ),
                         ),
+                      ],
                     ],
                   ),
                 ),

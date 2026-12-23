@@ -42,4 +42,8 @@ abstract final class AppAssets {
 
   /// Bundled placeholder image shown while network photos load or are empty.
   static const String placeholderImage = 'assets/app_images/placeholder.png';
+
+  /// Custom delete-all action icon shown in the Wishlist header.
+  static const String deleteWishlistLogo =
+      'assets/app_images/wanderstay_delete_logo.png';
 }

@@ -5,6 +5,7 @@ import 'package:wanderstay/core/extensions/app_button_extensions.dart';
 import 'package:wanderstay/core/extensions/app_extensions.dart';
 import 'package:wanderstay/core/localization/app_localization.dart';
 import 'package:wanderstay/features/explore/domain/entities/stay_listing.dart';
+import 'package:wanderstay/features/saved/presentation/viewmodels/saved_stays_cubit.dart';
 import 'package:wanderstay/features/explore/presentation/widgets/stay_listing_card.dart';
 
 /// Shared section header with title and optional `"See all"` text action.
@@ -57,9 +58,8 @@ class ExploreStayCarousel extends StatelessWidget {
   /// Creates an [ExploreStayCarousel].
   const ExploreStayCarousel({
     required this.stays,
-    required this.isSaved,
     required this.onStayTap,
-    required this.onToggleSave,
+    this.savedStaysCubit,
     this.heroTagBuilder,
     super.key,
   });
@@ -67,14 +67,11 @@ class ExploreStayCarousel extends StatelessWidget {
   /// Loaded stays for the horizontal rail.
   final List<StayListing> stays;
 
-  /// Predicate returning `true` when a listing ID is saved locally.
-  final bool Function(String stayId) isSaved;
+  /// Optional explicit cubit passed to each card's `SavedHeartButton`.
+  final SavedStaysCubit? savedStaysCubit;
 
-  /// Opens listing detail stub.
+  /// Opens listing detail.
   final ValueChanged<StayListing> onStayTap;
-
-  /// Toggles saved status in `SavedStaysCubit`.
-  final ValueChanged<StayListing> onToggleSave;
 
   /// Optional [Hero] tag builder scoped to the parent section.
   final String Function(String stayId)? heroTagBuilder;
@@ -96,9 +93,8 @@ class ExploreStayCarousel extends StatelessWidget {
             width: 258,
             listing: stay,
             heroTag: heroTagBuilder?.call(stay.id),
-            isSaved: isSaved(stay.id),
+            savedStaysCubit: savedStaysCubit,
             onTap: () => onStayTap(stay),
-            onToggleSave: () => onToggleSave(stay),
           );
         },
       ),
@@ -113,9 +109,8 @@ class ExploreFeaturedGrid extends StatelessWidget {
   const ExploreFeaturedGrid({
     required this.stays,
     required this.columns,
-    required this.isSaved,
     required this.onStayTap,
-    required this.onToggleSave,
+    this.savedStaysCubit,
     this.heroTagBuilder,
     super.key,
   });
@@ -126,14 +121,11 @@ class ExploreFeaturedGrid extends StatelessWidget {
   /// Responsive grid column count (`2` for Medium, `3` for Expanded+).
   final int columns;
 
-  /// Predicate returning `true` when a listing ID is saved locally.
-  final bool Function(String stayId) isSaved;
+  /// Optional explicit cubit passed to each card's `SavedHeartButton`.
+  final SavedStaysCubit? savedStaysCubit;
 
-  /// Opens listing detail stub.
+  /// Opens listing detail.
   final ValueChanged<StayListing> onStayTap;
-
-  /// Toggles saved status in `SavedStaysCubit`.
-  final ValueChanged<StayListing> onToggleSave;
 
   /// Optional [Hero] tag builder scoped to the parent section.
   final String Function(String stayId)? heroTagBuilder;
@@ -159,9 +151,8 @@ class ExploreFeaturedGrid extends StatelessWidget {
           return StayListingCard(
             listing: stay,
             heroTag: heroTagBuilder?.call(stay.id),
-            isSaved: isSaved(stay.id),
+            savedStaysCubit: savedStaysCubit,
             onTap: () => onStayTap(stay),
-            onToggleSave: () => onToggleSave(stay),
           );
         },
       ),

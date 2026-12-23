@@ -305,7 +305,7 @@ abstract class AppLocalizations {
   /// No description provided for @signInSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Welcome back. Sign in to view saved stays and bookings.'**
+  /// **'Welcome back. Sign in to view your wishlist and bookings.'**
   String get signInSubtitle;
 
   /// No description provided for @signInSecurityNote.
@@ -869,7 +869,7 @@ abstract class AppLocalizations {
   /// No description provided for @navSaved.
   ///
   /// In en, this message translates to:
-  /// **'Saved'**
+  /// **'Wishlist'**
   String get navSaved;
 
   /// No description provided for @navProfile.
@@ -899,7 +899,7 @@ abstract class AppLocalizations {
   /// No description provided for @profileGuestSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Bookings and saved stays sync across devices.'**
+  /// **'Bookings and wishlist sync across devices.'**
   String get profileGuestSubtitle;
 
   /// No description provided for @profileGuestCta.
@@ -1235,25 +1235,25 @@ abstract class AppLocalizations {
   /// Toast feedback after bookmarking a stay
   ///
   /// In en, this message translates to:
-  /// **'Saved to your stays'**
+  /// **'Added to your wishlist'**
   String get exploreSaveToggleAdded;
 
   /// Toast feedback after removing a bookmarked stay
   ///
   /// In en, this message translates to:
-  /// **'Removed from saved stays'**
+  /// **'Removed from your wishlist'**
   String get exploreSaveToggleRemoved;
 
   /// Semantic label on unsaved heart button
   ///
   /// In en, this message translates to:
-  /// **'Save {name}'**
+  /// **'Add {name} to wishlist'**
   String exploreSaveSemanticAdd(String name);
 
   /// Semantic label on saved heart button
   ///
   /// In en, this message translates to:
-  /// **'Remove {name} from saved'**
+  /// **'Remove {name} from wishlist'**
   String exploreSaveSemanticRemove(String name);
 
   /// Title on guest prompt card at the bottom of Explore
@@ -1787,7 +1787,7 @@ abstract class AppLocalizations {
   /// Label for Wishlist button when stay is already saved
   ///
   /// In en, this message translates to:
-  /// **'Saved'**
+  /// **'Wishlisted'**
   String get detailActionSaved;
 
   /// Label for Checkout button in Stay Detail action bar
@@ -1903,6 +1903,144 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Up to {count, plural, =1{1 room} other{{count} rooms}} available'**
   String detailMaxRoomsAvailable(int count);
+
+  /// App bar header title for the Saved tab
+  ///
+  /// In en, this message translates to:
+  /// **'Wishlist'**
+  String get savedTitle;
+
+  /// Count label showing total saved stays
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 stay} other{{count} stays}}'**
+  String savedCount(int count);
+
+  /// Banner message shown to guests inside the Saved tab
+  ///
+  /// In en, this message translates to:
+  /// **'Stored on this device. Log in to sync your wishlist.'**
+  String get savedGuestBannerMessage;
+
+  /// CTA button in guest banner on Saved tab
+  ///
+  /// In en, this message translates to:
+  /// **'Log in'**
+  String get savedGuestBannerAction;
+
+  /// Banner shown to signed-in users when Firestore serves cached data offline
+  ///
+  /// In en, this message translates to:
+  /// **'Offline — changes will sync when you\'re back online.'**
+  String get savedOfflineBanner;
+
+  /// Toast when Firestore rejects wishlist sync
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t sync your wishlist due to account permissions.'**
+  String get savedSyncErrorPermission;
+
+  /// Toast when wishlist sync is temporarily offline
+  ///
+  /// In en, this message translates to:
+  /// **'Offline — wishlist changes will sync later.'**
+  String get savedSyncErrorOffline;
+
+  /// Fallback toast for unexpected wishlist sync failures
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t sync your wishlist right now.'**
+  String get savedSyncErrorGeneric;
+
+  /// Empty state headline on the Saved tab
+  ///
+  /// In en, this message translates to:
+  /// **'Your wishlist is empty'**
+  String get savedEmptyTitle;
+
+  /// Empty state helper text on the Saved tab
+  ///
+  /// In en, this message translates to:
+  /// **'Tap the heart on any stay to keep track of places you love.'**
+  String get savedEmptySubtitle;
+
+  /// Primary CTA in Saved empty state switching to Explore
+  ///
+  /// In en, this message translates to:
+  /// **'Explore stays'**
+  String get savedEmptyCta;
+
+  /// Muted cached nightly price label on Saved stay cards
+  ///
+  /// In en, this message translates to:
+  /// **'Last seen {price} / night'**
+  String savedLastSeenPrice(String price);
+
+  /// Confirmation dialog title when un-hearting a saved stay
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from wishlist?'**
+  String get savedRemoveDialogTitle;
+
+  /// Confirmation dialog body when un-hearting a saved stay
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {name} from your wishlist?'**
+  String savedRemoveDialogMessage(String name);
+
+  /// Confirm button label in remove saved stay dialog
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get savedRemoveDialogConfirm;
+
+  /// Action button on Saved toast switching to the Saved tab
+  ///
+  /// In en, this message translates to:
+  /// **'View'**
+  String get savedActionView;
+
+  /// Action button restoring a just-removed saved stay
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get savedActionUndo;
+
+  /// Snackbar text shown after instant removal inside the Saved tab
+  ///
+  /// In en, this message translates to:
+  /// **'Removed {name}'**
+  String savedRemovedWithUndo(String name);
+
+  /// Tooltip and semantic label for deleting the entire wishlist
+  ///
+  /// In en, this message translates to:
+  /// **'Clear wishlist'**
+  String get wishlistClearAllTooltip;
+
+  /// Confirmation dialog title when clearing the entire wishlist
+  ///
+  /// In en, this message translates to:
+  /// **'Clear wishlist?'**
+  String get wishlistClearDialogTitle;
+
+  /// Confirmation dialog body when clearing the entire wishlist
+  ///
+  /// In en, this message translates to:
+  /// **'Remove all stays from your wishlist? This can\'t be undone.'**
+  String get wishlistClearDialogMessage;
+
+  /// Confirm button label in the clear wishlist dialog
+  ///
+  /// In en, this message translates to:
+  /// **'Clear all'**
+  String get wishlistClearDialogConfirm;
+
+  /// Confirmation toast shown after clearing the entire wishlist
+  ///
+  /// In en, this message translates to:
+  /// **'Wishlist cleared'**
+  String get wishlistClearedToast;
 }
 
 class _AppLocalizationsDelegate

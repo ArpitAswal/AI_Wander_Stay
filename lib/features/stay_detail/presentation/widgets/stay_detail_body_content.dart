@@ -4,6 +4,8 @@ import 'package:wanderstay/core/extensions/app_extensions.dart';
 import 'package:wanderstay/core/localization/app_localization.dart';
 import 'package:wanderstay/core/shared_widgets/app_quantity_stepper.dart';
 import 'package:wanderstay/core/shared_widgets/app_section_header.dart';
+import 'package:wanderstay/features/explore/domain/entities/stay_listing.dart';
+import 'package:wanderstay/features/saved/presentation/viewmodels/saved_stays_cubit.dart';
 import 'package:wanderstay/features/stay_detail/domain/entities/stay_details.dart';
 import 'package:wanderstay/features/stay_detail/presentation/widgets/stay_detail_action_bar.dart';
 import 'package:wanderstay/features/stay_detail/presentation/widgets/stay_detail_amenities_section.dart';
@@ -20,6 +22,8 @@ class StayDetailBodyContent extends StatelessWidget {
     required this.onLocationTap,
     required this.onShareTap,
     required this.onCheckoutTap,
+    this.favoriteTarget,
+    this.savedStaysCubit,
     this.roomQty = 1,
     this.onRoomQtyChanged,
     this.isSaved = false,
@@ -29,6 +33,12 @@ class StayDetailBodyContent extends StatelessWidget {
 
   /// Loaded hotel details.
   final StayDetails details;
+
+  /// Optional stay snapshot powering scoped `SavedHeartScope` in the action bar.
+  final StayListing? favoriteTarget;
+
+  /// Optional explicit cubit override for isolated widget tests.
+  final SavedStaysCubit? savedStaysCubit;
 
   /// Callback when the user taps the address/location row.
   final VoidCallback onLocationTap;
@@ -145,6 +155,8 @@ class StayDetailBodyContent extends StatelessWidget {
           const SizedBox(height: AppConstants.sectionSpacing),
         ],
         StayDetailActionBar(
+          favoriteTarget: favoriteTarget,
+          savedStaysCubit: savedStaysCubit,
           isSaved: isSaved,
           onWishlistTap: onWishlistTap,
           onCheckoutTap: onCheckoutTap,

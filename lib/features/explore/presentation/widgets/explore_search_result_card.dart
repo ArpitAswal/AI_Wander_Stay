@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:wanderstay/core/constants/app_constants.dart';
 import 'package:wanderstay/core/extensions/app_extensions.dart';
-import 'package:wanderstay/core/extensions/app_glass_theme.dart';
 import 'package:wanderstay/core/localization/app_localization.dart';
 import 'package:wanderstay/core/shared_widgets/app_network_image.dart';
 import 'package:wanderstay/core/shared_widgets/stay_photo_hero.dart';
 import 'package:wanderstay/features/explore/domain/entities/stay_listing.dart';
 import 'package:wanderstay/features/explore/presentation/widgets/stay_listing_card.dart';
+import 'package:wanderstay/features/saved/presentation/viewmodels/saved_stays_cubit.dart';
+import 'package:wanderstay/features/saved/presentation/widgets/saved_heart_button.dart';
 
 /// Horizontal result card for `ExploreSearchScreen`:
 /// left cover thumbnail (with loading & neutral fallback states) and right
@@ -16,18 +17,16 @@ class ExploreSearchResultCard extends StatelessWidget {
   /// Creates an [ExploreSearchResultCard].
   const ExploreSearchResultCard({
     required this.listing,
-    required this.isSaved,
     required this.onTap,
-    required this.onToggleSave,
+    this.savedStaysCubit,
     this.onLocationTap,
     this.heroTag,
     super.key,
   });
 
   final StayListing listing;
-  final bool isSaved;
   final VoidCallback onTap;
-  final VoidCallback onToggleSave;
+  final SavedStaysCubit? savedStaysCubit;
   final VoidCallback? onLocationTap;
   final String? heroTag;
 
@@ -41,7 +40,6 @@ class ExploreSearchResultCard extends StatelessWidget {
     final AppLocalizations l10n = AppLocalization.of(context);
     final ColorScheme scheme = context.colorScheme;
     final TextTheme textTheme = context.textTheme;
-    final AppGlassTheme glass = context.glassTheme;
 
     return Material(
       color: scheme.surfaceContainerLow,
@@ -103,39 +101,9 @@ class ExploreSearchResultCard extends StatelessWidget {
                           ),
                           PositionedDirectional(
                             end: -12,
-                            child: Semantics(
-                              button: true,
-                              toggled: isSaved,
-                              label: isSaved
-                                  ? l10n.exploreSaveSemanticRemove(listing.name)
-                                  : l10n.exploreSaveSemanticAdd(listing.name),
-                              child: InkResponse(
-                                onTap: onToggleSave,
-                                radius: 24,
-                                child: SizedBox(
-                                  width: AppConstants.minTapTargetSize,
-                                  height: AppConstants.minTapTargetSize,
-                                  child: Center(
-                                    child: Container(
-                                      width: 34,
-                                      height: 34,
-                                      decoration: BoxDecoration(
-                                        color: glass.glassElevatedSurface,
-                                        shape: BoxShape.circle,
-                                      ),
-                                      child: Icon(
-                                        isSaved
-                                            ? Icons.favorite_rounded
-                                            : Icons.favorite_border_rounded,
-                                        color: isSaved
-                                            ? scheme.error
-                                            : scheme.onSurface,
-                                        size: 19,
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              ),
+                            child: SavedHeartButton(
+                              listing: listing,
+                              cubit: savedStaysCubit,
                             ),
                           ),
                         ],

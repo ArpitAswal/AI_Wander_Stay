@@ -436,7 +436,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get navExplore => 'खोजें';
 
   @override
-  String get navSaved => 'सहेजे गए';
+  String get navSaved => 'विशलिस्ट';
 
   @override
   String get navProfile => 'प्रोफ़ाइल';
@@ -665,19 +665,19 @@ class AppLocalizationsHi extends AppLocalizations {
       'इन तिथियों या श्रेणी के लिए कोई आवास नहीं मिला।';
 
   @override
-  String get exploreSaveToggleAdded => 'सहेजे गए आवास में जोड़ा गया';
+  String get exploreSaveToggleAdded => 'आपकी विशलिस्ट में जोड़ा गया';
 
   @override
-  String get exploreSaveToggleRemoved => 'सहेजे गए आवास से हटाया गया';
+  String get exploreSaveToggleRemoved => 'आपकी विशलिस्ट से हटाया गया';
 
   @override
   String exploreSaveSemanticAdd(String name) {
-    return '$name सहेजें';
+    return '$name को विशलिस्ट में जोड़ें';
   }
 
   @override
   String exploreSaveSemanticRemove(String name) {
-    return '$name को सहेजे गए से हटाएं';
+    return '$name को विशलिस्ट से हटाएं';
   }
 
   @override
@@ -1039,7 +1039,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get detailActionWishlist => 'विशलिस्ट';
 
   @override
-  String get detailActionSaved => 'सेव्ड';
+  String get detailActionSaved => 'विशलिस्ट में';
 
   @override
   String get detailActionCheckout => 'चेकआउट';
@@ -1142,4 +1142,93 @@ class AppLocalizationsHi extends AppLocalizations {
     );
     return 'अधिकतम $_temp0 उपलब्ध';
   }
+
+  @override
+  String get savedTitle => 'विशलिस्ट';
+
+  @override
+  String savedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count आवास',
+      one: '1 आवास',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get savedGuestBannerMessage =>
+      'इस डिवाइस पर सहेजा गया। अपनी विशलिस्ट सिंक करने के लिए लॉग इन करें।';
+
+  @override
+  String get savedGuestBannerAction => 'लॉग इन';
+
+  @override
+  String get savedOfflineBanner =>
+      'ऑफ़लाइन — ऑनलाइन होते ही बदलाव सिंक हो जाएंगे।';
+
+  @override
+  String get savedSyncErrorPermission =>
+      'खाता अनुमति के कारण आपकी विशलिस्ट सिंक नहीं हो सकी।';
+
+  @override
+  String get savedSyncErrorOffline =>
+      'ऑफ़लाइन — विशलिस्ट के बदलाव बाद में सिंक होंगे।';
+
+  @override
+  String get savedSyncErrorGeneric => 'अभी आपकी विशलिस्ट सिंक नहीं हो सकी।';
+
+  @override
+  String get savedEmptyTitle => 'आपकी विशलिस्ट खाली है';
+
+  @override
+  String get savedEmptySubtitle =>
+      'अपनी पसंदीदा जगहों को सहेजने के लिए किसी भी आवास पर हार्ट दबाएं।';
+
+  @override
+  String get savedEmptyCta => 'आवास देखें';
+
+  @override
+  String savedLastSeenPrice(String price) {
+    return 'पिछली बार देखा गया $price / रात';
+  }
+
+  @override
+  String get savedRemoveDialogTitle => 'विशलिस्ट से हटाएं?';
+
+  @override
+  String savedRemoveDialogMessage(String name) {
+    return 'क्या आप $name को अपनी विशलिस्ट से हटाना चाहते हैं?';
+  }
+
+  @override
+  String get savedRemoveDialogConfirm => 'हटाएं';
+
+  @override
+  String get savedActionView => 'देखें';
+
+  @override
+  String get savedActionUndo => 'पूर्ववत करें';
+
+  @override
+  String savedRemovedWithUndo(String name) {
+    return '$name हटाया गया';
+  }
+
+  @override
+  String get wishlistClearAllTooltip => 'विशलिस्ट साफ़ करें';
+
+  @override
+  String get wishlistClearDialogTitle => 'विशलिस्ट साफ़ करें?';
+
+  @override
+  String get wishlistClearDialogMessage =>
+      'क्या आप अपनी विशलिस्ट से सभी आवास हटाना चाहते हैं? इसे पूर्ववत नहीं किया जा सकता।';
+
+  @override
+  String get wishlistClearDialogConfirm => 'सभी हटाएं';
+
+  @override
+  String get wishlistClearedToast => 'विशलिस्ट साफ़ कर दी गई';
 }

@@ -16,7 +16,6 @@ import 'package:wanderstay/features/explore/presentation/bloc/explore_state.dart
 import 'package:wanderstay/features/explore/presentation/widgets/explore_section_widgets.dart';
 import 'package:wanderstay/features/explore/presentation/widgets/stay_listing_card.dart';
 import 'package:wanderstay/features/saved/presentation/viewmodels/saved_stays_cubit.dart';
-import 'package:wanderstay/features/saved/presentation/viewmodels/saved_stays_state.dart';
 
 /// Dedicated single-column stays list screen opened from a stay section's
 /// `"See all"` button (`/explore/section/:key`, e.g. `featured`, `topRated`,
@@ -164,21 +163,6 @@ class _ExploreSectionScreenState extends State<ExploreSectionScreen> {
         departureDate: currentState?.departureDate,
         heroTag: _heroTagFor(listing.id),
       ),
-    );
-  }
-
-  Future<void> _toggleSaved(
-    BuildContext context,
-    SavedStaysCubit? cubit,
-    StayListing listing,
-  ) async {
-    if (cubit == null) return;
-    final AppLocalizations l10n = AppLocalization.of(context);
-    final bool saved = await cubit.toggleSaved(listing);
-    if (!context.mounted) return;
-    MessageUtils.showSuccessToast(
-      context,
-      saved ? l10n.exploreSaveToggleAdded : l10n.exploreSaveToggleRemoved,
     );
   }
 
@@ -376,33 +360,26 @@ class _ExploreSectionScreenState extends State<ExploreSectionScreen> {
             section.loadMoreErrorKey != null ||
             (!section.hasMore && section.items.isNotEmpty);
 
-        return _wrapSavedState(
-          savedCubit,
-          (SavedStaysState? savedState) {
-            bool isSaved(String id) => savedState?.isSaved(id) ?? false;
-            return ListView.separated(
-              controller: _scrollController,
-              padding: const EdgeInsets.all(AppConstants.sectionSpacing),
-              itemCount: section.items.length + (hasFooter ? 1 : 0),
-              separatorBuilder: (_, __) =>
-                  const SizedBox(height: AppConstants.sectionSpacing),
-              itemBuilder: (BuildContext context, int index) {
-                if (index >= section.items.length) {
-                  return _buildFooter(context, l10n, bloc, section);
-                }
-                final StayListing stay = section.items[index];
-                return SizedBox(
-                  height: cardHeight,
-                  child: StayListingCard(
-                    listing: stay,
-                    photoHeight: photoHeight,
-                    heroTag: _heroTagFor(stay.id),
-                    isSaved: isSaved(stay.id),
-                    onTap: () => _openListingDetail(context, stay),
-                    onToggleSave: () => _toggleSaved(context, savedCubit, stay),
-                  ),
-                );
-              },
+        return ListView.separated(
+          controller: _scrollController,
+          padding: const EdgeInsets.all(AppConstants.sectionSpacing),
+          itemCount: section.items.length + (hasFooter ? 1 : 0),
+          separatorBuilder: (_, __) =>
+              const SizedBox(height: AppConstants.sectionSpacing),
+          itemBuilder: (BuildContext context, int index) {
+            if (index >= section.items.length) {
+              return _buildFooter(context, l10n, bloc, section);
+            }
+            final StayListing stay = section.items[index];
+            return SizedBox(
+              height: cardHeight,
+              child: StayListingCard(
+                listing: stay,
+                photoHeight: photoHeight,
+                heroTag: _heroTagFor(stay.id),
+                savedStaysCubit: savedCubit,
+                onTap: () => _openListingDetail(context, stay),
+              ),
             );
           },
         );
@@ -441,19 +418,6 @@ class _ExploreSectionScreenState extends State<ExploreSectionScreen> {
           ),
         ),
       ),
-    );
-  }
-
-  Widget _wrapSavedState(
-    SavedStaysCubit? savedCubit,
-    Widget Function(SavedStaysState? savedState) builder,
-  ) {
-    if (savedCubit == null) {
-      return builder(null);
-    }
-    return BlocBuilder<SavedStaysCubit, SavedStaysState>(
-      bloc: savedCubit,
-      builder: (_, SavedStaysState savedState) => builder(savedState),
     );
   }
 }

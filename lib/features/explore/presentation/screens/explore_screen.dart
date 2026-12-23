@@ -24,7 +24,6 @@ import 'package:wanderstay/features/explore/presentation/widgets/explore_guest_c
 import 'package:wanderstay/features/explore/presentation/widgets/explore_header.dart';
 import 'package:wanderstay/features/explore/presentation/widgets/explore_section_widgets.dart';
 import 'package:wanderstay/features/saved/presentation/viewmodels/saved_stays_cubit.dart';
-import 'package:wanderstay/features/saved/presentation/viewmodels/saved_stays_state.dart';
 
 /// Adaptive Booking.com-backed Explore discovery tab hosted inside `AppShell`.
 ///
@@ -197,21 +196,6 @@ class _ExploreScreenState extends State<ExploreScreen>
     );
   }
 
-  Future<void> _toggleSaved(
-    BuildContext context,
-    SavedStaysCubit? cubit,
-    StayListing listing,
-  ) async {
-    if (cubit == null) return;
-    final AppLocalizations l10n = AppLocalization.of(context);
-    final bool saved = await cubit.toggleSaved(listing);
-    if (!context.mounted) return;
-    MessageUtils.showSuccessToast(
-      context,
-      saved ? l10n.exploreSaveToggleAdded : l10n.exploreSaveToggleRemoved,
-    );
-  }
-
   void _openGuestLogin(BuildContext context) {
     context.appNavigator.push<void>(
       AppRouteNames.auth,
@@ -265,7 +249,6 @@ class _ExploreScreenState extends State<ExploreScreen>
           onSectionSeeAllTap: _openSectionSeeAll,
           onDestinationsSeeAllTap: _openDestinationsSeeAll,
           onListingTap: _openListingDetail,
-          onToggleSave: _toggleSaved,
           onGuestLoginTap: _openGuestLogin,
           maxContentWidth: _maxContentWidth,
         ),
@@ -354,7 +337,6 @@ class _ExploreBody extends StatelessWidget {
     required this.onSectionSeeAllTap,
     required this.onDestinationsSeeAllTap,
     required this.onListingTap,
-    required this.onToggleSave,
     required this.onGuestLoginTap,
     required this.maxContentWidth,
   });
@@ -375,8 +357,6 @@ class _ExploreBody extends StatelessWidget {
   final void Function(BuildContext) onDestinationsSeeAllTap;
   final void Function(BuildContext, StayListing, {String? heroTag})
       onListingTap;
-  final Future<void> Function(BuildContext, SavedStaysCubit?, StayListing)
-      onToggleSave;
   final void Function(BuildContext) onGuestLoginTap;
   final double maxContentWidth;
 
@@ -821,50 +801,31 @@ class _ExploreBody extends StatelessWidget {
               ),
       ExploreSectionStatus.loaded => section.items.isEmpty
           ? ExploreSectionEmptyTile(message: l10n.exploreEmptySection)
-          : _wrapSavedState(
-              (SavedStaysState? savedState) {
-                bool checkSaved(String id) => savedState?.isSaved(id) ?? false;
-                final List<StayListing> previewStays = section.items
-                    .take(AppConstants.exploreSectionPreviewLimit)
-                    .toList(growable: false);
-                String heroTagFor(String stayId) =>
-                    'stay_hero_${kind.routeKey}_$stayId';
-                if (useGrid) {
-                  return ExploreFeaturedGrid(
-                    stays: previewStays,
-                    columns: gridColumns,
-                    isSaved: checkSaved,
-                    heroTagBuilder: heroTagFor,
-                    onStayTap: (StayListing s) =>
-                        onListingTap(context, s, heroTag: heroTagFor(s.id)),
-                    onToggleSave: (StayListing s) =>
-                        onToggleSave(context, savedCubit, s),
-                  );
-                }
-                return ExploreStayCarousel(
+          : () {
+              final List<StayListing> previewStays = section.items
+                  .take(AppConstants.exploreSectionPreviewLimit)
+                  .toList(growable: false);
+              String heroTagFor(String stayId) =>
+                  'stay_hero_${kind.routeKey}_$stayId';
+              if (useGrid) {
+                return ExploreFeaturedGrid(
                   stays: previewStays,
-                  isSaved: checkSaved,
+                  columns: gridColumns,
+                  savedStaysCubit: savedCubit,
                   heroTagBuilder: heroTagFor,
                   onStayTap: (StayListing s) =>
                       onListingTap(context, s, heroTag: heroTagFor(s.id)),
-                  onToggleSave: (StayListing s) =>
-                      onToggleSave(context, savedCubit, s),
                 );
-              },
-            ),
+              }
+              return ExploreStayCarousel(
+                stays: previewStays,
+                savedStaysCubit: savedCubit,
+                heroTagBuilder: heroTagFor,
+                onStayTap: (StayListing s) =>
+                    onListingTap(context, s, heroTag: heroTagFor(s.id)),
+              );
+            }(),
     };
-  }
-
-  Widget _wrapSavedState(
-    Widget Function(SavedStaysState? savedState) builder,
-  ) {
-    if (savedCubit == null) {
-      return builder(null);
-    }
-    return BlocBuilder<SavedStaysCubit, SavedStaysState>(
-      bloc: savedCubit,
-      builder: (_, SavedStaysState savedState) => builder(savedState),
-    );
   }
 
   Widget _buildGuestSection(BuildContext context) {

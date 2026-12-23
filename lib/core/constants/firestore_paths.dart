@@ -22,6 +22,10 @@ abstract final class FirestorePaths {
   /// Returns the subcollection path `users/{uid}/saved_stays`.
   static String userSavedStays(String uid) => '$users/$uid/$savedStays';
 
+  /// Returns the document path `users/{uid}/saved_stays/{stayId}`.
+  static String userSavedStay(String uid, String stayId) =>
+      '$users/$uid/$savedStays/$stayId';
+
   /// Returns the subcollection path `users/{uid}/bookings`.
   static String userBookings(String uid) => '$users/$uid/$bookings';
 

@@ -83,6 +83,7 @@ class SessionCubit extends Cubit<SessionState> {
       }
       if (reloaded == null) {
         await _clearRememberedCredentials();
+        await _onSignOutCleanup?.call();
         _redirectNextVerifyToSignUp = true;
         emit(const SessionState(tier: AuthTier.guest));
         return DiscardAccountOutcome.discarded;
@@ -91,12 +92,14 @@ class SessionCubit extends Cubit<SessionState> {
       try {
         await _authRepository.discardUnverifiedAccount();
         await _clearRememberedCredentials();
+        await _onSignOutCleanup?.call();
         _redirectNextVerifyToSignUp = true;
         emit(const SessionState(tier: AuthTier.guest));
         return DiscardAccountOutcome.discarded;
       } on RequiresRecentLoginAuthException {
         await _authRepository.signOut();
         await _clearRememberedCredentials();
+        await _onSignOutCleanup?.call();
         _redirectNextVerifyToSignUp = true;
         emit(const SessionState(tier: AuthTier.guest));
         return DiscardAccountOutcome.signedOutFallback;

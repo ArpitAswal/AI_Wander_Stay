@@ -120,7 +120,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get signInSubtitle =>
-      'Welcome back. Sign in to view saved stays and bookings.';
+      'Welcome back. Sign in to view your wishlist and bookings.';
 
   @override
   String get signInSecurityNote =>
@@ -432,7 +432,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get navExplore => 'Explore';
 
   @override
-  String get navSaved => 'Saved';
+  String get navSaved => 'Wishlist';
 
   @override
   String get navProfile => 'Profile';
@@ -449,7 +449,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get profileGuestSubtitle =>
-      'Bookings and saved stays sync across devices.';
+      'Bookings and wishlist sync across devices.';
 
   @override
   String get profileGuestCta => 'Log in or sign up';
@@ -663,19 +663,19 @@ class AppLocalizationsEn extends AppLocalizations {
       'No stays matched for these dates or category.';
 
   @override
-  String get exploreSaveToggleAdded => 'Saved to your stays';
+  String get exploreSaveToggleAdded => 'Added to your wishlist';
 
   @override
-  String get exploreSaveToggleRemoved => 'Removed from saved stays';
+  String get exploreSaveToggleRemoved => 'Removed from your wishlist';
 
   @override
   String exploreSaveSemanticAdd(String name) {
-    return 'Save $name';
+    return 'Add $name to wishlist';
   }
 
   @override
   String exploreSaveSemanticRemove(String name) {
-    return 'Remove $name from saved';
+    return 'Remove $name from wishlist';
   }
 
   @override
@@ -1038,7 +1038,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get detailActionWishlist => 'Wishlist';
 
   @override
-  String get detailActionSaved => 'Saved';
+  String get detailActionSaved => 'Wishlisted';
 
   @override
   String get detailActionCheckout => 'Checkout';
@@ -1143,4 +1143,93 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return 'Up to $_temp0 available';
   }
+
+  @override
+  String get savedTitle => 'Wishlist';
+
+  @override
+  String savedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count stays',
+      one: '1 stay',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get savedGuestBannerMessage =>
+      'Stored on this device. Log in to sync your wishlist.';
+
+  @override
+  String get savedGuestBannerAction => 'Log in';
+
+  @override
+  String get savedOfflineBanner =>
+      'Offline — changes will sync when you\'re back online.';
+
+  @override
+  String get savedSyncErrorPermission =>
+      'Couldn\'t sync your wishlist due to account permissions.';
+
+  @override
+  String get savedSyncErrorOffline =>
+      'Offline — wishlist changes will sync later.';
+
+  @override
+  String get savedSyncErrorGeneric => 'Couldn\'t sync your wishlist right now.';
+
+  @override
+  String get savedEmptyTitle => 'Your wishlist is empty';
+
+  @override
+  String get savedEmptySubtitle =>
+      'Tap the heart on any stay to keep track of places you love.';
+
+  @override
+  String get savedEmptyCta => 'Explore stays';
+
+  @override
+  String savedLastSeenPrice(String price) {
+    return 'Last seen $price / night';
+  }
+
+  @override
+  String get savedRemoveDialogTitle => 'Remove from wishlist?';
+
+  @override
+  String savedRemoveDialogMessage(String name) {
+    return 'Remove $name from your wishlist?';
+  }
+
+  @override
+  String get savedRemoveDialogConfirm => 'Remove';
+
+  @override
+  String get savedActionView => 'View';
+
+  @override
+  String get savedActionUndo => 'Undo';
+
+  @override
+  String savedRemovedWithUndo(String name) {
+    return 'Removed $name';
+  }
+
+  @override
+  String get wishlistClearAllTooltip => 'Clear wishlist';
+
+  @override
+  String get wishlistClearDialogTitle => 'Clear wishlist?';
+
+  @override
+  String get wishlistClearDialogMessage =>
+      'Remove all stays from your wishlist? This can\'t be undone.';
+
+  @override
+  String get wishlistClearDialogConfirm => 'Clear all';
+
+  @override
+  String get wishlistClearedToast => 'Wishlist cleared';
 }

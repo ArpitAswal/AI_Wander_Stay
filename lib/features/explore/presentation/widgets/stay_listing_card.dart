@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:wanderstay/core/constants/app_constants.dart';
 import 'package:wanderstay/core/extensions/app_extensions.dart';
-import 'package:wanderstay/core/extensions/app_glass_theme.dart';
 import 'package:wanderstay/core/localization/app_localization.dart';
 import 'package:wanderstay/core/shared_widgets/app_network_image.dart';
 import 'package:wanderstay/core/shared_widgets/stay_photo_hero.dart';
 import 'package:wanderstay/core/utils/price_formatter.dart';
 import 'package:wanderstay/features/explore/domain/entities/stay_listing.dart';
+import 'package:wanderstay/features/saved/presentation/viewmodels/saved_stays_cubit.dart';
+import 'package:wanderstay/features/saved/presentation/widgets/saved_heart_button.dart';
 
 /// Adaptive Booking.com stay card used in both horizontal Explore carousels and
 /// tablet `Featured stays` grids.
@@ -19,9 +20,8 @@ class StayListingCard extends StatelessWidget {
   /// Creates a [StayListingCard].
   const StayListingCard({
     required this.listing,
-    required this.isSaved,
     required this.onTap,
-    required this.onToggleSave,
+    this.savedStaysCubit,
     this.onLocationTap,
     this.width,
     this.photoHeight = AppConstants.stayCardPhotoHeight,
@@ -32,14 +32,11 @@ class StayListingCard extends StatelessWidget {
   /// Stay data model hydrated from RapidAPI or local JSON cache.
   final StayListing listing;
 
-  /// Whether [listing.id] is currently bookmarked in `SavedStaysCubit`.
-  final bool isSaved;
-
-  /// Opens Phase 6 `ListingDetailScreen` stub.
+  /// Opens `ListingDetailScreen`.
   final VoidCallback onTap;
 
-  /// Toggles the heart bookmark in `SavedStaysCubit`.
-  final VoidCallback onToggleSave;
+  /// Optional explicit cubit passed to [SavedHeartButton] in widget tests.
+  final SavedStaysCubit? savedStaysCubit;
 
   /// Optional map-pin callback when [listing] has coordinates.
   final VoidCallback? onLocationTap;
@@ -146,7 +143,6 @@ class StayListingCard extends StatelessWidget {
     final AppLocalizations l10n = AppLocalization.of(context);
     final ColorScheme scheme = context.colorScheme;
     final TextTheme textTheme = context.textTheme;
-    final AppGlassTheme glass = context.glassTheme;
 
     return SizedBox(
       width: width,
@@ -175,38 +171,9 @@ class StayListingCard extends StatelessWidget {
                   PositionedDirectional(
                     top: 4,
                     end: 4,
-                    child: Semantics(
-                      button: true,
-                      toggled: isSaved,
-                      label: isSaved
-                          ? l10n.exploreSaveSemanticRemove(listing.name)
-                          : l10n.exploreSaveSemanticAdd(listing.name),
-                      child: InkResponse(
-                        onTap: onToggleSave,
-                        radius: 24,
-                        child: SizedBox(
-                          width: AppConstants.minTapTargetSize,
-                          height: AppConstants.minTapTargetSize,
-                          child: Center(
-                            child: Container(
-                              width: 34,
-                              height: 34,
-                              decoration: BoxDecoration(
-                                color: glass.glassElevatedSurface,
-                                shape: BoxShape.circle,
-                              ),
-                              child: Icon(
-                                isSaved
-                                    ? Icons.favorite_rounded
-                                    : Icons.favorite_border_rounded,
-                                color:
-                                    isSaved ? scheme.error : scheme.onSurface,
-                                size: 19,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
+                    child: SavedHeartButton(
+                      listing: listing,
+                      cubit: savedStaysCubit,
                     ),
                   ),
                 ],

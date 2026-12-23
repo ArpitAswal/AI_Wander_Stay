@@ -42,6 +42,7 @@
 | 2026-12 | `sqflite` (`LocalDatabaseService`) + `JsonCacheService` | Relational SQLite handles user profiles & distinct saved stays (`BaseDao`), while sandboxed JSON files cache RapidAPI payloads (`useCache`) |
 | 2026-12 | Single-fetch Explore curation & local chip filtering | Explore loads `StayCategory.all` once per city/dates and curates Featured/Top Rated/Budget rails locally to protect RapidAPI quota |
 | 2026-12 | Stay Detail (`StayDetailBloc` + `ValueNotifier<int>`) | `/explore/listing/:id` forwards Explore/Search dates & guests into `getHotelDetails`, matches `hotel_id` in cache before falling back to live API (`useCache=false`), and keeps photo-counter updates isolated in `ValueNotifier` |
+| 2026-12 | Single-source Wishlist (`SavedStaysCubit` + `SavedHeartScope`) | Every card and detail tile watches only its own `stayId` via `BlocSelector` (`SavedHeartButton` / `SavedHeartScope`), updates optimistically with SQLite + Firestore LWW sync (`users/{uid}/saved_stays/{stayId}`), and confirms removals via dialog |
 
 ## Current Focus
-- Phase 5 (`ListingDetailScreen` backed by `getHotelDetails`, cache/bundled `hotel_id` lookup + unavailable view, `StayDetailBloc`, and sticky `Book stay` bottom bar) is implemented and verified; cart & test booking flows are next when prioritized.
+- Phase 5 (Stay Detail & Deep Linking) and Phase 6 (Wishlist tab & Firestore cloud sync) are complete; Phase 7 (Cart & Checkout) is next when prioritized.

@@ -14,9 +14,7 @@ import 'package:wanderstay/core/services/share_service.dart';
 import 'package:wanderstay/core/utils/status_message.dart';
 import 'package:wanderstay/features/explore/domain/entities/stay_listing.dart';
 import 'package:wanderstay/features/explore/presentation/widgets/explore_section_widgets.dart';
-import 'package:wanderstay/features/saved/presentation/utils/saved_toggle_helper.dart';
 import 'package:wanderstay/features/saved/presentation/viewmodels/saved_stays_cubit.dart';
-import 'package:wanderstay/features/saved/presentation/viewmodels/saved_stays_state.dart';
 import 'package:wanderstay/features/stay_detail/domain/entities/stay_details.dart';
 import 'package:wanderstay/features/stay_detail/presentation/bloc/stay_detail_bloc.dart';
 import 'package:wanderstay/features/stay_detail/presentation/bloc/stay_detail_event.dart';
@@ -385,37 +383,16 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
       _detailBloc.add(StayDetailRoomQtyChanged(nextQty));
     }
 
-    if (savedCubit == null) {
-      return StayDetailBodyContent(
-        details: details,
-        roomQty: detailState.roomQty,
-        onRoomQtyChanged: handleRoomQtyChanged,
-        onLocationTap: () => context.showSuccessToast(l10n.detailMapComingSoon),
-        onCheckoutTap: () =>
-            context.showSuccessToast(l10n.detailBookingComingSoon),
-        onShareTap: shareStay,
-      );
-    }
-
-    return BlocBuilder<SavedStaysCubit, SavedStaysState>(
-      bloc: savedCubit,
-      builder: (BuildContext context, SavedStaysState savedState) {
-        final StayListing favoriteTarget = details.toStayListing();
-        final bool isSaved = savedState.isSaved(favoriteTarget.id);
-        return StayDetailBodyContent(
-          details: details,
-          roomQty: detailState.roomQty,
-          onRoomQtyChanged: handleRoomQtyChanged,
-          isSaved: isSaved,
-          onWishlistTap: () =>
-              toggleSavedWithFeedback(context, savedCubit, favoriteTarget),
-          onCheckoutTap: () =>
-              context.showSuccessToast(l10n.detailBookingComingSoon),
-          onShareTap: shareStay,
-          onLocationTap: () =>
-              context.showSuccessToast(l10n.detailMapComingSoon),
-        );
-      },
+    return StayDetailBodyContent(
+      details: details,
+      favoriteTarget: savedCubit == null ? null : details.toStayListing(),
+      savedStaysCubit: savedCubit,
+      roomQty: detailState.roomQty,
+      onRoomQtyChanged: handleRoomQtyChanged,
+      onCheckoutTap: () =>
+          context.showSuccessToast(l10n.detailBookingComingSoon),
+      onShareTap: shareStay,
+      onLocationTap: () => context.showSuccessToast(l10n.detailMapComingSoon),
     );
   }
 
