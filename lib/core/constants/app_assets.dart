@@ -46,4 +46,8 @@ abstract final class AppAssets {
   /// Custom delete-all action icon shown in the Wishlist header.
   static const String deleteWishlistLogo =
       'assets/app_images/wanderstay_delete_logo.png';
+
+  /// Custom clear-cart action icon shown in the Cart header.
+  static const String clearCartLogo =
+      'assets/app_images/wanderstay_clear_cart.png';
 }

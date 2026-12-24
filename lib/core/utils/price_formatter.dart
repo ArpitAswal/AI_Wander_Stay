@@ -45,19 +45,26 @@ abstract final class PriceFormatter {
     return (amount / fromRate) * toRate;
   }
 
-  /// Formats any monetary [amount] from [sourceCurrency] using the active
-  /// `AppSettingsCubit` currency override (or Indian `INR` fallback).
-  static String formatPrice(
+  /// Converts [amount] from [sourceCurrency] into the active display currency.
+  static double convertAmount(
     BuildContext context, {
     required double amount,
     required String sourceCurrency,
   }) {
-    final Locale appLocale = Localizations.localeOf(context);
     final String sourceCode = sourceCurrency.trim().isEmpty
         ? 'USD'
         : sourceCurrency.trim().toUpperCase();
     final String targetCode = resolveCurrencyCode(context);
-    final double displayAmount = _convertPrice(amount, sourceCode, targetCode);
+    return _convertPrice(amount, sourceCode, targetCode);
+  }
+
+  /// Formats an amount already converted into the active display currency.
+  static String formatDisplayAmount(
+    BuildContext context,
+    double displayAmount,
+  ) {
+    final Locale appLocale = Localizations.localeOf(context);
+    final String targetCode = resolveCurrencyCode(context);
     final String formatLocale = targetCode == 'INR'
         ? '${appLocale.languageCode}_IN'
         : appLocale.languageCode;
@@ -70,5 +77,20 @@ abstract final class PriceFormatter {
     } catch (_) {
       return '$targetCode ${displayAmount.round()}';
     }
+  }
+
+  /// Formats any monetary [amount] from [sourceCurrency] using the active
+  /// `AppSettingsCubit` currency override (or Indian `INR` fallback).
+  static String formatPrice(
+    BuildContext context, {
+    required double amount,
+    required String sourceCurrency,
+  }) {
+    final double displayAmount = convertAmount(
+      context,
+      amount: amount,
+      sourceCurrency: sourceCurrency,
+    );
+    return formatDisplayAmount(context, displayAmount);
   }
 }

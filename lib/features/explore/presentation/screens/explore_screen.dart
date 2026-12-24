@@ -12,6 +12,7 @@ import 'package:wanderstay/core/utils/loading_overlay.dart';
 import 'package:wanderstay/core/utils/status_message.dart';
 import 'package:wanderstay/features/auth/presentation/viewmodels/session_cubit.dart';
 import 'package:wanderstay/features/auth/presentation/viewmodels/session_state.dart';
+import 'package:wanderstay/features/cart/presentation/widgets/cart_icon_badge.dart';
 import 'package:wanderstay/features/explore/domain/entities/destination_item.dart';
 import 'package:wanderstay/features/explore/domain/entities/explore_feed_result.dart';
 import 'package:wanderstay/features/explore/domain/entities/stay_listing.dart';
@@ -118,17 +119,23 @@ class _ExploreScreenState extends State<ExploreScreen>
     final DateTime firstDate = DateTime(now.year, now.month, now.day);
     final DateTime lastDate = firstDate.add(const Duration(days: 365));
 
+    final DateTime effectiveStart =
+        state.arrivalDate.isBefore(firstDate) ? firstDate : state.arrivalDate;
+    final DateTime rawEnd =
+        state.departureDate.isAfter(lastDate) ? lastDate : state.departureDate;
+    final DateTime effectiveEnd = rawEnd.isBefore(effectiveStart)
+        ? (effectiveStart.add(const Duration(days: 1)).isAfter(lastDate)
+            ? lastDate
+            : effectiveStart.add(const Duration(days: 1)))
+        : rawEnd;
+
     final DateTimeRange? picked = await showDateRangePicker(
       context: context,
       firstDate: firstDate,
       lastDate: lastDate,
       initialDateRange: DateTimeRange(
-        start: state.arrivalDate.isBefore(firstDate)
-            ? firstDate
-            : state.arrivalDate,
-        end: state.departureDate.isAfter(lastDate)
-            ? lastDate
-            : state.departureDate,
+        start: effectiveStart,
+        end: effectiveEnd,
       ),
     );
     if (picked == null || !mounted) return;
@@ -397,16 +404,17 @@ class _ExploreBody extends StatelessWidget {
                       AppConstants.itemSpacing,
                     ),
                     child: BlocSelector<ExploreBloc, ExploreState,
-                        (String, ResolvedLocation?, bool)>(
+                        (String, ResolvedLocation?, bool, int)>(
                       bloc: exploreBloc,
                       selector: (ExploreState s) => (
                         resolveActiveCity(s),
                         s.resolvedLocation,
                         s.isResolvingLocation,
+                        s.nights,
                       ),
                       builder: (
                         BuildContext context,
-                        (String, ResolvedLocation?, bool) data,
+                        (String, ResolvedLocation?, bool, int) data,
                       ) =>
                           _buildGreeting(
                         context,
@@ -718,6 +726,7 @@ class _ExploreBody extends StatelessWidget {
         activeCityName: activeCity,
         nights: state.nights,
         isResolvingLocation: state.isResolvingLocation,
+        cartAction: const CartIconBadge(),
         onRequestLocation: () =>
             exploreBloc.add(const ExploreLocationPermissionRequested()),
         onCalendarTap: () => onCalendarTap(context, state),
@@ -735,6 +744,7 @@ class _ExploreBody extends StatelessWidget {
           activeCityName: activeCity,
           nights: state.nights,
           isResolvingLocation: state.isResolvingLocation,
+          cartAction: CartIconBadge(sessionCubit: sessionCubit),
           onRequestLocation: () =>
               exploreBloc.add(const ExploreLocationPermissionRequested()),
           onCalendarTap: () => onCalendarTap(context, state),

@@ -49,6 +49,10 @@ abstract final class AppRoutes {
   /// Profile & account tab branch root inside `AppShell` (public).
   static const String profile = '/profile';
 
+  /// Cart screen route pushed above `AppShell` (renders guest sign-in gate
+  /// when unauthenticated and live Firestore cart items when signed in).
+  static const String cart = '/cart';
+
   /// Booking summary route (verified-only).
   static const String bookingSummary = '/booking/summary';
 
@@ -65,6 +69,7 @@ abstract final class AppRoutes {
     explore,
     saved,
     profile,
+    cart,
     bookingSummary,
   };
 
@@ -153,6 +158,9 @@ abstract final class AppRouteNames {
 
   /// Route name for [AppRoutes.profile] (`ProfileScreen`).
   static const String profile = 'profile';
+
+  /// Route name for [AppRoutes.cart] (`CartScreen`).
+  static const String cart = 'cart';
 
   /// Modal route name logged by `AppNavigationObserver` for profile sign-out.
   static const String signOutConfirmDialog = 'signOutConfirmDialog';

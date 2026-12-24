@@ -25,6 +25,10 @@ import 'package:wanderstay/features/auth/presentation/viewmodels/session_cubit.d
 import 'package:wanderstay/features/auth/presentation/viewmodels/sign_in_cubit.dart';
 import 'package:wanderstay/features/auth/presentation/viewmodels/sign_up_cubit.dart';
 import 'package:wanderstay/features/auth/presentation/viewmodels/social_auth_cubit.dart';
+import 'package:wanderstay/features/cart/data/datasources/firestore_cart_dao.dart';
+import 'package:wanderstay/features/cart/data/repositories/cart_repository_impl.dart';
+import 'package:wanderstay/features/cart/domain/repositories/cart_repository.dart';
+import 'package:wanderstay/features/cart/presentation/viewmodels/cart_cubit.dart';
 import 'package:wanderstay/features/explore/data/datasources/booking_remote_datasource.dart';
 import 'package:wanderstay/features/explore/data/datasources/explore_cache_datasource.dart';
 import 'package:wanderstay/features/explore/data/repositories/explore_repository_impl.dart';
@@ -211,6 +215,9 @@ abstract final class Injection {
           onSignOutCleanup: () async {
             if (getIt.isRegistered<SavedStaysCubit>()) {
               await getIt<SavedStaysCubit>().handleSignOut();
+            }
+            if (getIt.isRegistered<CartCubit>()) {
+              await getIt<CartCubit>().handleSignOut();
             }
             if (hasProfileRepo) {
               await getIt<UserProfileRepository>().clearLocalProfile();
@@ -408,6 +415,32 @@ abstract final class Injection {
       getIt.registerSingleton<SavedStaysCubit>(
         SavedStaysCubit(
           getIt<SavedStaysRepository>(),
+          sessionCubit:
+              getIt.isRegistered<SessionCubit>() ? getIt<SessionCubit>() : null,
+        ),
+      );
+    }
+
+    if (authRepository == null && !getIt.isRegistered<FirestoreCartDao>()) {
+      getIt.registerLazySingleton<FirestoreCartDao>(
+        () => FirestoreCartDao(FirebaseFirestore.instance),
+      );
+    }
+
+    if (!getIt.isRegistered<CartRepository>()) {
+      getIt.registerFactory<CartRepository>(
+        () => CartRepositoryImpl(
+          remoteDao: getIt.isRegistered<FirestoreCartDao>()
+              ? getIt<FirestoreCartDao>()
+              : null,
+        ),
+      );
+    }
+
+    if (authRepository == null && !getIt.isRegistered<CartCubit>()) {
+      getIt.registerSingleton<CartCubit>(
+        CartCubit(
+          getIt<CartRepository>(),
           sessionCubit:
               getIt.isRegistered<SessionCubit>() ? getIt<SessionCubit>() : null,
         ),

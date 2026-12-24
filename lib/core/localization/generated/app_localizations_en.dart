@@ -1232,4 +1232,230 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get wishlistClearedToast => 'Wishlist cleared';
+
+  @override
+  String get cartTitle => 'Cart';
+
+  @override
+  String cartCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count stays',
+      one: '1 stay',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get cartIconSemantic => 'Open cart';
+
+  @override
+  String get cartGuestTitle => 'Sign in to see your cart';
+
+  @override
+  String get cartGuestSubtitle =>
+      'Keep track of stays you\'re ready to book across your devices.';
+
+  @override
+  String get cartGuestSignInCta => 'Sign in';
+
+  @override
+  String get cartSheetTitle => 'Sign in to use Cart';
+
+  @override
+  String get cartSheetSubtitle =>
+      'Sign in to save stays in your cart and continue to checkout.';
+
+  @override
+  String get cartEmptyTitle => 'Your cart is empty';
+
+  @override
+  String get cartEmptySubtitle =>
+      'Add a stay from Explore or Search when you\'re ready to plan your trip.';
+
+  @override
+  String get cartEmptyCta => 'Explore stays';
+
+  @override
+  String get cartOfflineBanner =>
+      'Offline — cart changes will sync when you\'re back online.';
+
+  @override
+  String get cartSyncErrorPermission =>
+      'Couldn\'t sync your cart due to account permissions.';
+
+  @override
+  String get cartSyncErrorOffline => 'Offline — cart changes will sync later.';
+
+  @override
+  String get cartSyncErrorGeneric => 'Couldn\'t sync your cart right now.';
+
+  @override
+  String get cartRemoveDialogTitle => 'Remove from cart?';
+
+  @override
+  String cartRemoveDialogMessage(String name) {
+    return 'Remove $name from your cart?';
+  }
+
+  @override
+  String get cartRemoveTooltip => 'Remove from cart';
+
+  @override
+  String get cartClearAllTooltip => 'Clear cart';
+
+  @override
+  String get cartClearDialogTitle => 'Clear cart?';
+
+  @override
+  String get cartClearDialogMessage =>
+      'Remove all stays from your cart? This can\'t be undone.';
+
+  @override
+  String get cartClearedToast => 'Cart cleared';
+
+  @override
+  String get cartItemRemovedToast => 'Removed from cart';
+
+  @override
+  String get cartProceedToCheckout => 'Checkout';
+
+  @override
+  String cartCheckoutComingSoon(String name) {
+    return 'Checkout for $name arrives in the next step.';
+  }
+
+  @override
+  String get cartProfileSubtitleEmpty => 'Review stays ready to book';
+
+  @override
+  String cartProfileSubtitleCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count stays in cart',
+      one: '1 stay in cart',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String cartGuestsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count guests',
+      one: '1 guest',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get detailAddedToCartToast => 'Added to your cart';
+
+  @override
+  String get detailViewInCart => 'View cart';
+
+  @override
+  String get detailAlreadyInCartToast => 'This stay is already in your cart';
+
+  @override
+  String get detailUpdatedCartToast => 'Updated in your cart';
+
+  @override
+  String get cartPolicyMore => 'Policy';
+
+  @override
+  String get cartPoliciesSheetTitle => 'Cancellation & policies';
+
+  @override
+  String cartNightlyRate(String price) {
+    return '$price / night';
+  }
+
+  @override
+  String cartDateRangeSameMonth(
+      int startDay, int endDay, String month, int year) {
+    return '$startDay to $endDay $month, $year';
+  }
+
+  @override
+  String cartDateRangeCrossMonth(int startDay, String startMonth, int startYear,
+      int endDay, String endMonth, int endYear) {
+    return '$startDay $startMonth $startYear to $endDay $endMonth $endYear';
+  }
+
+  @override
+  String cartGrandTotalSummary(int stays, int rooms) {
+    String _temp0 = intl.Intl.pluralLogic(
+      stays,
+      locale: localeName,
+      other: '$stays stays',
+      one: '1 stay',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      rooms,
+      locale: localeName,
+      other: '$rooms rooms',
+      one: '1 room',
+    );
+    return '$_temp0 · $_temp1';
+  }
+
+  @override
+  String cartTotalBookingPrice(String price) {
+    return 'Total Booking Price : $price';
+  }
+
+  @override
+  String cartTaxesIncluded(String price) {
+    return 'Includes $price taxes & charges';
+  }
+
+  @override
+  String get cartRoomsLabel => 'Room quantity';
+
+  @override
+  String cartDateWithNights(String dateRange, int nights) {
+    String _temp0 = intl.Intl.pluralLogic(
+      nights,
+      locale: localeName,
+      other: '$nights nights',
+      one: '1 night',
+    );
+    return '$dateRange · $_temp0';
+  }
+
+  @override
+  String cartStayTotalNights(int nights) {
+    String _temp0 = intl.Intl.pluralLogic(
+      nights,
+      locale: localeName,
+      other: '$nights nights',
+      one: '1 night',
+    );
+    return 'Stay total · $_temp0';
+  }
+
+  @override
+  String cartInclTaxes(String price) {
+    return 'Incl. $price taxes & charges';
+  }
+
+  @override
+  String cartTotalPrices(String price) {
+    return 'Total Prices : $price';
+  }
+
+  @override
+  String cartStaysWithTaxesSummary(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count stays',
+      one: '1 stay',
+    );
+    return '$_temp0 · Incl. taxes & charges';
+  }
 }

@@ -114,6 +114,23 @@
 
 ## Phase 7: Cart & Checkout
 > **Access & Verification Policy:** Adding to Cart is allowed for any signed-in account (`AuthTier.unverified` or `AuthTier.verified`), whereas **Booking / Checkout requires a verified account (`AuthTier.verified`)** (`AppRouteGuard`: `AppRoutes.bookingSummary` redirects unverified users to `/verify-email?from=...` and returns them to booking after verification).
-
-- [ ] Firestore cart add/remove flows (`users/{uid}/cart/{itemId}`, sign-in required; verification not required) & Cart screen
-- [ ] Checkout & Booking flow from Stay Detail & Cart (verification required before booking; prompt & return to booking when unverified)
+### 7.1 Cart
+- [ ] `CartCubit` (app-level singleton), Firestore `users/{uid}/cart/{hotelId}`, owner-only rules
+- [ ] Cart icon with badge in the Explore app bar; hidden for guests
+- [ ] "Cart" entry in Profile
+- [ ] Cart screen: list, remove with confirmation, empty state, adaptive columns
+- [ ] Guest view: "Sign in to see your cart" state
+- [ ] Guest "Add to cart" and cart checkout open a sign-in bottom sheet, returning to the same step after sign-in
+### 7.2 Stay detail checkout
+- [ ] "Add to cart" button, synced with the cart icon and cart screen
+- [ ] "Checkout" button: adds the stay to the cart if absent, then opens checkout for that stay only
+- [ ] Stay is removed from the cart only after successful payment
+### 7.3 Checkout
+- [ ] `CheckoutBloc`: booking summary, price re-check before payment, guest details prefilled from the account
+- [ ] Verified-account gate, returning to the same checkout step
+- [ ] Fake `PaymentService` with success and failure paths (test cards deferred)
+- [ ] `BookingRepository.createBooking`, written to Firestore only after payment success
+- [ ] Confirmation screen, linking to Trips
+### 7.4 Trips (minimum to see the result)
+- [ ] Trips list from `users/{uid}/bookings`, entry from Profile
+- [ ] English and Hindi strings throughout

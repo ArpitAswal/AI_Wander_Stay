@@ -109,6 +109,31 @@ class ProfileScreen extends StatelessWidget {
     }
   }
 
+  void _openCart(BuildContext context) {
+    context.appNavigator.push<void>(AppRouteNames.cart);
+  }
+
+  Widget _buildCartEntry(
+    BuildContext context,
+    AppLocalizations l10n,
+  ) {
+    final ColorScheme scheme = context.colorScheme;
+
+    return Card(
+      clipBehavior: Clip.antiAlias,
+      child: ListTile(
+        leading: const Icon(Icons.shopping_cart_outlined),
+        title: Text(l10n.cartTitle),
+        subtitle: Text(l10n.cartProfileSubtitleEmpty),
+        trailing: Icon(
+          Icons.chevron_right,
+          color: scheme.onSurfaceVariant,
+        ),
+        onTap: () => _openCart(context),
+      ),
+    );
+  }
+
   Widget _buildIdentitySection(
     BuildContext context,
     AppLocalizations l10n,
@@ -218,6 +243,7 @@ class ProfileScreen extends StatelessWidget {
 
     final Widget identitySection =
         _buildIdentitySection(context, l10n, tier, user);
+    final Widget cartSection = _buildCartEntry(context, l10n);
     final Widget preferencesSection = ProfilePreferencesCard(
       l10n: l10n,
       themeMode: themeMode,
@@ -291,6 +317,10 @@ class ProfileScreen extends StatelessWidget {
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             mainAxisSize: MainAxisSize.min,
                             children: <Widget>[
+                              cartSection,
+                              const SizedBox(
+                                height: AppConstants.pagePadding,
+                              ),
                               preferencesSection,
                               const SizedBox(
                                 height: AppConstants.pagePadding,
@@ -307,6 +337,8 @@ class ProfileScreen extends StatelessWidget {
                     )
                   else ...<Widget>[
                     identitySection,
+                    const SizedBox(height: AppConstants.pagePadding),
+                    cartSection,
                     const SizedBox(height: AppConstants.pagePadding),
                     preferencesSection,
                     const SizedBox(height: AppConstants.pagePadding),

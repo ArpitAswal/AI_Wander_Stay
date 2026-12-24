@@ -22,6 +22,7 @@ class AppQuantityStepper extends StatelessWidget {
     this.padding = const EdgeInsets.all(AppConstants.sectionSpacing),
     this.labelStyle,
     this.valueMinWidth = 68.0,
+    this.compactPill = false,
     super.key,
   });
 
@@ -64,12 +65,46 @@ class AppQuantityStepper extends StatelessWidget {
   /// Minimum width allocated for the center value readout.
   final double valueMinWidth;
 
+  /// When `true`, renders the controls inside a compact Stitch-style rounded pill.
+  final bool compactPill;
+
   @override
   Widget build(BuildContext context) {
     final ColorScheme scheme = context.colorScheme;
     final TextTheme textTheme = context.textTheme;
     final bool canDecrement = value > minValue;
     final bool canIncrement = value < maxValue;
+
+    final Widget controls = Row(
+      mainAxisSize: MainAxisSize.min,
+      children: <Widget>[
+        _StepperCircleButton(
+          icon: Icons.remove_rounded,
+          enabled: canDecrement,
+          compact: compactPill,
+          onTap: canDecrement ? () => onChanged(value - 1) : null,
+        ),
+        ConstrainedBox(
+          constraints: BoxConstraints(minWidth: valueMinWidth),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 6),
+            child: Text(
+              displayValue ?? '$value',
+              textAlign: TextAlign.center,
+              style: textTheme.bodyMedium?.copyWith(
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+        ),
+        _StepperCircleButton(
+          icon: Icons.add_rounded,
+          enabled: canIncrement,
+          compact: compactPill,
+          onTap: canIncrement ? () => onChanged(value + 1) : null,
+        ),
+      ],
+    );
 
     final Widget row = Row(
       children: <Widget>[
@@ -98,34 +133,18 @@ class AppQuantityStepper extends StatelessWidget {
           ),
         ),
         const SizedBox(width: 12),
-        Row(
-          mainAxisSize: MainAxisSize.min,
-          children: <Widget>[
-            _StepperCircleButton(
-              icon: Icons.remove_rounded,
-              enabled: canDecrement,
-              onTap: canDecrement ? () => onChanged(value - 1) : null,
+        if (compactPill)
+          Container(
+            padding: const EdgeInsets.all(3),
+            decoration: BoxDecoration(
+              color: scheme.surfaceContainerLowest,
+              borderRadius: BorderRadius.circular(999),
+              border: Border.all(color: scheme.outlineVariant),
             ),
-            ConstrainedBox(
-              constraints: BoxConstraints(minWidth: valueMinWidth),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 6),
-                child: Text(
-                  displayValue ?? '$value',
-                  textAlign: TextAlign.center,
-                  style: textTheme.bodyMedium?.copyWith(
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ),
-            ),
-            _StepperCircleButton(
-              icon: Icons.add_rounded,
-              enabled: canIncrement,
-              onTap: canIncrement ? () => onChanged(value + 1) : null,
-            ),
-          ],
-        ),
+            child: controls,
+          )
+        else
+          controls,
       ],
     );
 
@@ -148,25 +167,34 @@ class _StepperCircleButton extends StatelessWidget {
     required this.icon,
     required this.enabled,
     required this.onTap,
+    this.compact = false,
   });
 
   final IconData icon;
   final bool enabled;
   final VoidCallback? onTap;
+  final bool compact;
 
   @override
   Widget build(BuildContext context) {
     final ColorScheme scheme = context.colorScheme;
+    final double outerSize = compact ? 32.0 : AppConstants.minTapTargetSize;
+    final double circleSize =
+        compact ? 30.0 : AppConstants.minTapTargetSize * 0.75;
+    final double iconSize = compact ? 17.0 : AppConstants.minTapTargetSize / 2;
+
     return SizedBox(
-      width: AppConstants.minTapTargetSize,
-      height: AppConstants.minTapTargetSize,
+      width: outerSize,
+      height: outerSize,
       child: Center(
         child: Material(
-          color: scheme.surfaceContainerLowest,
+          color: compact
+              ? scheme.surfaceContainerLow
+              : scheme.surfaceContainerLowest,
           shape: CircleBorder(
             side: BorderSide(
               color: enabled
-                  ? scheme.outline
+                  ? (compact ? scheme.outlineVariant : scheme.outline)
                   : scheme.outlineVariant.withValues(alpha: 0.45),
             ),
           ),
@@ -175,11 +203,11 @@ class _StepperCircleButton extends StatelessWidget {
             onTap: onTap,
             customBorder: const CircleBorder(),
             child: SizedBox(
-              width: AppConstants.minTapTargetSize * 0.75,
-              height: AppConstants.minTapTargetSize * 0.75,
+              width: circleSize,
+              height: circleSize,
               child: Icon(
                 icon,
-                size: AppConstants.minTapTargetSize / 2,
+                size: iconSize,
                 color: enabled
                     ? scheme.onSurface
                     : scheme.onSurface.withValues(alpha: 0.35),

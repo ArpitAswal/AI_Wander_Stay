@@ -11,6 +11,7 @@ import 'package:wanderstay/core/theme/app_theme.dart';
 import 'package:wanderstay/core/utils/orientation_policy.dart';
 import 'package:wanderstay/core/utils/status_message.dart';
 import 'package:wanderstay/features/auth/presentation/viewmodels/session_cubit.dart';
+import 'package:wanderstay/features/cart/presentation/viewmodels/cart_cubit.dart';
 import 'package:wanderstay/features/profile/presentation/viewmodels/user_profile_cubit.dart';
 import 'package:wanderstay/features/profile/presentation/viewmodels/user_profile_state.dart';
 import 'package:wanderstay/features/saved/presentation/viewmodels/saved_stays_cubit.dart';
@@ -32,6 +33,7 @@ class WanderStayApp extends StatefulWidget {
     this.appSettingsCubit,
     this.userProfileCubit,
     this.savedStaysCubit,
+    this.cartCubit,
     super.key,
   });
 
@@ -54,6 +56,10 @@ class WanderStayApp extends StatefulWidget {
   /// Optional app-wide saved-stays cubit override for testing; defaults to
   /// `Injection.getIt` when registered.
   final SavedStaysCubit? savedStaysCubit;
+
+  /// Optional app-wide cart cubit override for testing; defaults to
+  /// `Injection.getIt` when registered.
+  final CartCubit? cartCubit;
 
   @override
   State<WanderStayApp> createState() => _WanderStayAppState();
@@ -93,6 +99,10 @@ class _WanderStayAppState extends State<WanderStayApp>
         (Injection.getIt.isRegistered<SavedStaysCubit>()
             ? Injection.getIt<SavedStaysCubit>()
             : null);
+    final CartCubit? cartCubit = widget.cartCubit ??
+        (Injection.getIt.isRegistered<CartCubit>()
+            ? Injection.getIt<CartCubit>()
+            : null);
 
     return MultiBlocProvider(
       providers: <BlocProvider<dynamic>>[
@@ -102,6 +112,7 @@ class _WanderStayAppState extends State<WanderStayApp>
           BlocProvider<UserProfileCubit>.value(value: userProfileCubit),
         if (savedStaysCubit != null)
           BlocProvider<SavedStaysCubit>.value(value: savedStaysCubit),
+        if (cartCubit != null) BlocProvider<CartCubit>.value(value: cartCubit),
       ],
       child: BlocSelector<AppSettingsCubit, AppSettingsState,
           ({ThemeMode themeMode, Locale? locale})>(

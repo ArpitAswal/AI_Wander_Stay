@@ -23,6 +23,7 @@ import 'package:wanderstay/features/auth/presentation/screens/forgot_password_sc
 import 'package:wanderstay/features/auth/presentation/screens/sign_in_screen.dart';
 import 'package:wanderstay/features/auth/presentation/screens/sign_up_screen.dart';
 import 'package:wanderstay/features/auth/presentation/viewmodels/session_cubit.dart';
+import 'package:wanderstay/features/cart/presentation/screens/cart_screen.dart';
 import 'package:wanderstay/features/explore/domain/entities/explore_feed_result.dart';
 import 'package:wanderstay/features/explore/presentation/screens/explore_destinations_screen.dart';
 import 'package:wanderstay/features/explore/presentation/screens/explore_screen.dart';
@@ -252,6 +253,18 @@ abstract final class AppRouter {
               ),
             ),
             defaultTransition: const AppFadeTransition(),
+          ),
+        ),
+        GoRoute(
+          name: AppRouteNames.cart,
+          path: AppRoutes.cart,
+          parentNavigatorKey: rootNavigatorKey,
+          pageBuilder: (BuildContext context, GoRouterState state) =>
+              AppTransitionPageBuilder.build<void>(
+            state: state,
+            child: const CartScreen(),
+            defaultTransition:
+                const AppSlideTransition(AppSlideDirection.fromRight),
           ),
         ),
         GoRoute(

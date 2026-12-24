@@ -1231,4 +1231,231 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get wishlistClearedToast => 'विशलिस्ट साफ़ कर दी गई';
+
+  @override
+  String get cartTitle => 'कार्ट';
+
+  @override
+  String cartCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count आवास',
+      one: '1 आवास',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get cartIconSemantic => 'कार्ट खोलें';
+
+  @override
+  String get cartGuestTitle => 'अपना कार्ट देखने के लिए साइन इन करें';
+
+  @override
+  String get cartGuestSubtitle =>
+      'अपने सभी डिवाइस पर बुक करने के लिए तैयार आवास सहेज कर रखें।';
+
+  @override
+  String get cartGuestSignInCta => 'साइन इन करें';
+
+  @override
+  String get cartSheetTitle => 'कार्ट का उपयोग करने के लिए साइन इन करें';
+
+  @override
+  String get cartSheetSubtitle =>
+      'कार्ट में आवास जोड़ने और चेकआउट करने के लिए साइन इन करें।';
+
+  @override
+  String get cartEmptyTitle => 'आपका कार्ट खाली है';
+
+  @override
+  String get cartEmptySubtitle =>
+      'यात्रा की योजना बनाने के लिए एक्सप्लोर या खोज से आवास जोड़ें।';
+
+  @override
+  String get cartEmptyCta => 'आवास देखें';
+
+  @override
+  String get cartOfflineBanner =>
+      'ऑफ़लाइन — ऑनलाइन होते ही कार्ट बदलाव सिंक हो जाएंगे।';
+
+  @override
+  String get cartSyncErrorPermission =>
+      'खाता अनुमति के कारण आपका कार्ट सिंक नहीं हो सका।';
+
+  @override
+  String get cartSyncErrorOffline =>
+      'ऑफ़लाइन — कार्ट बदलाव बाद में सिंक होंगे।';
+
+  @override
+  String get cartSyncErrorGeneric => 'अभी आपका कार्ट सिंक नहीं हो सका।';
+
+  @override
+  String get cartRemoveDialogTitle => 'कार्ट से हटाएं?';
+
+  @override
+  String cartRemoveDialogMessage(String name) {
+    return 'क्या आप $name को अपने कार्ट से हटाना चाहते हैं?';
+  }
+
+  @override
+  String get cartRemoveTooltip => 'कार्ट से हटाएं';
+
+  @override
+  String get cartClearAllTooltip => 'कार्ट साफ़ करें';
+
+  @override
+  String get cartClearDialogTitle => 'कार्ट साफ़ करें?';
+
+  @override
+  String get cartClearDialogMessage =>
+      'क्या आप अपने कार्ट से सभी आवास हटाना चाहते हैं? इसे पूर्ववत नहीं किया जा सकता।';
+
+  @override
+  String get cartClearedToast => 'कार्ट साफ़ कर दिया गया';
+
+  @override
+  String get cartItemRemovedToast => 'कार्ट से हटाया गया';
+
+  @override
+  String get cartProceedToCheckout => 'चेकआउट';
+
+  @override
+  String cartCheckoutComingSoon(String name) {
+    return '$name के लिए चेकआउट अगले चरण में आएगा।';
+  }
+
+  @override
+  String get cartProfileSubtitleEmpty => 'बुक करने के लिए तैयार आवास देखें';
+
+  @override
+  String cartProfileSubtitleCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'कार्ट में $count आवास',
+      one: 'कार्ट में 1 आवास',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String cartGuestsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count अतिथि',
+      one: '1 अतिथि',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get detailAddedToCartToast => 'आपके कार्ट में जोड़ा गया';
+
+  @override
+  String get detailViewInCart => 'कार्ट देखें';
+
+  @override
+  String get detailAlreadyInCartToast => 'यह आवास पहले से आपके कार्ट में है';
+
+  @override
+  String get detailUpdatedCartToast => 'आपके कार्ट में अपडेट किया गया';
+
+  @override
+  String get cartPolicyMore => 'नीतियां';
+
+  @override
+  String get cartPoliciesSheetTitle => 'रद्दीकरण और नीतियां';
+
+  @override
+  String cartNightlyRate(String price) {
+    return '$price / रात';
+  }
+
+  @override
+  String cartDateRangeSameMonth(
+      int startDay, int endDay, String month, int year) {
+    return '$startDay से $endDay $month, $year';
+  }
+
+  @override
+  String cartDateRangeCrossMonth(int startDay, String startMonth, int startYear,
+      int endDay, String endMonth, int endYear) {
+    return '$startDay $startMonth $startYear से $endDay $endMonth $endYear';
+  }
+
+  @override
+  String cartGrandTotalSummary(int stays, int rooms) {
+    String _temp0 = intl.Intl.pluralLogic(
+      stays,
+      locale: localeName,
+      other: '$stays आवास',
+      one: '1 आवास',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      rooms,
+      locale: localeName,
+      other: '$rooms कमरे',
+      one: '1 कमरा',
+    );
+    return '$_temp0 · $_temp1';
+  }
+
+  @override
+  String cartTotalBookingPrice(String price) {
+    return 'कुल बुकिंग मूल्य : $price';
+  }
+
+  @override
+  String cartTaxesIncluded(String price) {
+    return '$price कर और शुल्क शामिल';
+  }
+
+  @override
+  String get cartRoomsLabel => 'कमरे की संख्या';
+
+  @override
+  String cartDateWithNights(String dateRange, int nights) {
+    String _temp0 = intl.Intl.pluralLogic(
+      nights,
+      locale: localeName,
+      other: '$nights रातें',
+      one: '1 रात',
+    );
+    return '$dateRange · $_temp0';
+  }
+
+  @override
+  String cartStayTotalNights(int nights) {
+    String _temp0 = intl.Intl.pluralLogic(
+      nights,
+      locale: localeName,
+      other: '$nights रातें',
+      one: '1 रात',
+    );
+    return 'आवास कुल · $_temp0';
+  }
+
+  @override
+  String cartInclTaxes(String price) {
+    return '$price कर और शुल्क शामिल';
+  }
+
+  @override
+  String cartTotalPrices(String price) {
+    return 'कुल कीमत : $price';
+  }
+
+  @override
+  String cartStaysWithTaxesSummary(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count आवास',
+      one: '1 आवास',
+    );
+    return '$_temp0 · कर और शुल्क शामिल';
+  }
 }

@@ -20,6 +20,7 @@ class ExploreGreetingBanner extends StatelessWidget {
     required this.onRequestLocation,
     required this.onCalendarTap,
     this.onDefaultCityTap,
+    this.cartAction,
     super.key,
   });
 
@@ -46,6 +47,9 @@ class ExploreGreetingBanner extends StatelessWidget {
 
   /// Reloads/switches Explore stays for the default city (`Mumbai, India`).
   final VoidCallback? onDefaultCityTap;
+
+  /// Optional top-right Cart icon button rendered next to greeting copy.
+  final Widget? cartAction;
 
   @override
   Widget build(BuildContext context) {
@@ -78,6 +82,18 @@ class ExploreGreetingBanner extends StatelessWidget {
             color: scheme.onSurfaceVariant,
           ),
         ),
+      ],
+    );
+
+    final Widget? action = cartAction;
+    final Widget greetingHeaderRow = Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        Expanded(child: greetingCopy),
+        if (action != null) ...<Widget>[
+          const SizedBox(width: AppConstants.itemSpacing),
+          action,
+        ],
       ],
     );
 
@@ -127,7 +143,7 @@ class ExploreGreetingBanner extends StatelessWidget {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          greetingCopy,
+          greetingHeaderRow,
           const SizedBox(height: AppConstants.itemSpacing),
           buildBadges(),
         ],
@@ -138,7 +154,7 @@ class ExploreGreetingBanner extends StatelessWidget {
       builder: (BuildContext context, BoxConstraints constraints) {
         if (constraints.maxWidth >= 660.0) {
           return Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
               Expanded(flex: 4, child: greetingCopy),
               const SizedBox(width: AppConstants.sectionSpacing),
@@ -149,6 +165,10 @@ class ExploreGreetingBanner extends StatelessWidget {
                   child: buildBadges(alignment: WrapAlignment.end),
                 ),
               ),
+              if (action != null) ...<Widget>[
+                const SizedBox(width: AppConstants.itemSpacing),
+                action,
+              ],
             ],
           );
         }
@@ -156,7 +176,7 @@ class ExploreGreetingBanner extends StatelessWidget {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
-            greetingCopy,
+            greetingHeaderRow,
             const SizedBox(height: AppConstants.itemSpacing),
             buildBadges(),
           ],

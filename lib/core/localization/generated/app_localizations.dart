@@ -2041,6 +2041,284 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Wishlist cleared'**
   String get wishlistClearedToast;
+
+  /// Title shown on Cart screen and Profile cart entry
+  ///
+  /// In en, this message translates to:
+  /// **'Cart'**
+  String get cartTitle;
+
+  /// Item count label in Cart header
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 stay} other{{count} stays}}'**
+  String cartCount(int count);
+
+  /// Accessibility label for top-right Cart icon button
+  ///
+  /// In en, this message translates to:
+  /// **'Open cart'**
+  String get cartIconSemantic;
+
+  /// Headline on Cart screen for guest users
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to see your cart'**
+  String get cartGuestTitle;
+
+  /// Helper copy on Cart screen for guest users
+  ///
+  /// In en, this message translates to:
+  /// **'Keep track of stays you\'re ready to book across your devices.'**
+  String get cartGuestSubtitle;
+
+  /// Primary CTA button on guest Cart screen and sign-in bottom sheet
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in'**
+  String get cartGuestSignInCta;
+
+  /// Title for the bottom sheet shown when a guest taps a gated cart action
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to use Cart'**
+  String get cartSheetTitle;
+
+  /// Body copy for the guest cart sign-in bottom sheet
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to save stays in your cart and continue to checkout.'**
+  String get cartSheetSubtitle;
+
+  /// Headline on Cart screen when signed-in user has zero items
+  ///
+  /// In en, this message translates to:
+  /// **'Your cart is empty'**
+  String get cartEmptyTitle;
+
+  /// Helper copy on empty Cart screen
+  ///
+  /// In en, this message translates to:
+  /// **'Add a stay from Explore or Search when you\'re ready to plan your trip.'**
+  String get cartEmptySubtitle;
+
+  /// Primary CTA on empty Cart screen
+  ///
+  /// In en, this message translates to:
+  /// **'Explore stays'**
+  String get cartEmptyCta;
+
+  /// Offline notice displayed when Firestore serves cached cart items
+  ///
+  /// In en, this message translates to:
+  /// **'Offline — cart changes will sync when you\'re back online.'**
+  String get cartOfflineBanner;
+
+  /// Error banner when Firestore denies cart access
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t sync your cart due to account permissions.'**
+  String get cartSyncErrorPermission;
+
+  /// Error message when cart write cannot reach Firestore
+  ///
+  /// In en, this message translates to:
+  /// **'Offline — cart changes will sync later.'**
+  String get cartSyncErrorOffline;
+
+  /// Fallback error message for unexpected cart sync failure
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t sync your cart right now.'**
+  String get cartSyncErrorGeneric;
+
+  /// Dialog title confirming removal of one stay from cart
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from cart?'**
+  String get cartRemoveDialogTitle;
+
+  /// Dialog body confirming removal of one stay from cart
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {name} from your cart?'**
+  String cartRemoveDialogMessage(String name);
+
+  /// Tooltip for remove icon on cart card
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from cart'**
+  String get cartRemoveTooltip;
+
+  /// Tooltip for clear cart icon button
+  ///
+  /// In en, this message translates to:
+  /// **'Clear cart'**
+  String get cartClearAllTooltip;
+
+  /// Dialog title confirming clearing all items from cart
+  ///
+  /// In en, this message translates to:
+  /// **'Clear cart?'**
+  String get cartClearDialogTitle;
+
+  /// Dialog body confirming clearing all items from cart
+  ///
+  /// In en, this message translates to:
+  /// **'Remove all stays from your cart? This can\'t be undone.'**
+  String get cartClearDialogMessage;
+
+  /// Toast after clearing the entire cart
+  ///
+  /// In en, this message translates to:
+  /// **'Cart cleared'**
+  String get cartClearedToast;
+
+  /// Toast after removing one stay from cart
+  ///
+  /// In en, this message translates to:
+  /// **'Removed from cart'**
+  String get cartItemRemovedToast;
+
+  /// Per-stay checkout action button in Cart card
+  ///
+  /// In en, this message translates to:
+  /// **'Checkout'**
+  String get cartProceedToCheckout;
+
+  /// Temporary feedback when tapping Checkout before Phase 7.3 checkout is wired
+  ///
+  /// In en, this message translates to:
+  /// **'Checkout for {name} arrives in the next step.'**
+  String cartCheckoutComingSoon(String name);
+
+  /// Profile Cart menu subtitle when cart is empty or guest
+  ///
+  /// In en, this message translates to:
+  /// **'Review stays ready to book'**
+  String get cartProfileSubtitleEmpty;
+
+  /// Profile Cart menu subtitle showing active item count
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 stay in cart} other{{count} stays in cart}}'**
+  String cartProfileSubtitleCount(int count);
+
+  /// Adult guest count label on a cart stay card
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 guest} other{{count} guests}}'**
+  String cartGuestsCount(int count);
+
+  /// Toast shown after adding a stay to the cart from Stay Detail
+  ///
+  /// In en, this message translates to:
+  /// **'Added to your cart'**
+  String get detailAddedToCartToast;
+
+  /// Primary bottom bar button label on Stay Detail when stay is already in cart
+  ///
+  /// In en, this message translates to:
+  /// **'View cart'**
+  String get detailViewInCart;
+
+  /// Toast shown when tapping Add stay with identical dates and room quantity already in cart
+  ///
+  /// In en, this message translates to:
+  /// **'This stay is already in your cart'**
+  String get detailAlreadyInCartToast;
+
+  /// Toast shown when tapping Add stay updates dates or room quantity for an item already in cart
+  ///
+  /// In en, this message translates to:
+  /// **'Updated in your cart'**
+  String get detailUpdatedCartToast;
+
+  /// Text link opening full cancellation and hotel policies on a cart item
+  ///
+  /// In en, this message translates to:
+  /// **'Policy'**
+  String get cartPolicyMore;
+
+  /// Title of modal sheet listing full cancellation and policy bullet points
+  ///
+  /// In en, this message translates to:
+  /// **'Cancellation & policies'**
+  String get cartPoliciesSheetTitle;
+
+  /// Per-night rate for selected rooms in cart card
+  ///
+  /// In en, this message translates to:
+  /// **'{price} / night'**
+  String cartNightlyRate(String price);
+
+  /// Human-readable date range within the same month and year
+  ///
+  /// In en, this message translates to:
+  /// **'{startDay} to {endDay} {month}, {year}'**
+  String cartDateRangeSameMonth(
+      int startDay, int endDay, String month, int year);
+
+  /// Human-readable date range spanning different months or years
+  ///
+  /// In en, this message translates to:
+  /// **'{startDay} {startMonth} {startYear} to {endDay} {endMonth} {endYear}'**
+  String cartDateRangeCrossMonth(int startDay, String startMonth, int startYear,
+      int endDay, String endMonth, int endYear);
+
+  /// Compact stays and rooms count shown below grand total in Cart bottom bar
+  ///
+  /// In en, this message translates to:
+  /// **'{stays, plural, =1{1 stay} other{{stays} stays}} · {rooms, plural, =1{1 room} other{{rooms} rooms}}'**
+  String cartGrandTotalSummary(int stays, int rooms);
+
+  /// Grand total label in Cart bottom bar including taxes and charges
+  ///
+  /// In en, this message translates to:
+  /// **'Total Booking Price : {price}'**
+  String cartTotalBookingPrice(String price);
+
+  /// Tax breakdown note shown when taxes are included in stay/cart total
+  ///
+  /// In en, this message translates to:
+  /// **'Includes {price} taxes & charges'**
+  String cartTaxesIncluded(String price);
+
+  /// Label next to room quantity stepper inside a cart card
+  ///
+  /// In en, this message translates to:
+  /// **'Room quantity'**
+  String get cartRoomsLabel;
+
+  /// Date range paired with night count on a cart stay card
+  ///
+  /// In en, this message translates to:
+  /// **'{dateRange} · {nights, plural, =1{1 night} other{{nights} nights}}'**
+  String cartDateWithNights(String dateRange, int nights);
+
+  /// Left label inside the tonal price footer strip of a cart card
+  ///
+  /// In en, this message translates to:
+  /// **'Stay total · {nights, plural, =1{1 night} other{{nights} nights}}'**
+  String cartStayTotalNights(int nights);
+
+  /// Compact tax inclusion line shown under card total price in Cart
+  ///
+  /// In en, this message translates to:
+  /// **'Incl. {price} taxes & charges'**
+  String cartInclTaxes(String price);
+
+  /// Grand total label in Cart bottom bar
+  ///
+  /// In en, this message translates to:
+  /// **'Total Prices : {price}'**
+  String cartTotalPrices(String price);
+
+  /// Stays count and tax inclusion subtext in Cart bottom bar
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 stay} other{{count} stays}} · Incl. taxes & charges'**
+  String cartStaysWithTaxesSummary(int count);
 }
 
 class _AppLocalizationsDelegate

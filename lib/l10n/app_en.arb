@@ -1261,5 +1261,325 @@
   "wishlistClearedToast": "Wishlist cleared",
   "@wishlistClearedToast": {
     "description": "Confirmation toast shown after clearing the entire wishlist"
+  },
+  "cartTitle": "Cart",
+  "@cartTitle": {
+    "description": "Title shown on Cart screen and Profile cart entry"
+  },
+  "cartCount": "{count, plural, =1{1 stay} other{{count} stays}}",
+  "@cartCount": {
+    "description": "Item count label in Cart header",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "2"
+      }
+    }
+  },
+  "cartIconSemantic": "Open cart",
+  "@cartIconSemantic": {
+    "description": "Accessibility label for top-right Cart icon button"
+  },
+  "cartGuestTitle": "Sign in to see your cart",
+  "@cartGuestTitle": {
+    "description": "Headline on Cart screen for guest users"
+  },
+  "cartGuestSubtitle": "Keep track of stays you're ready to book across your devices.",
+  "@cartGuestSubtitle": {
+    "description": "Helper copy on Cart screen for guest users"
+  },
+  "cartGuestSignInCta": "Sign in",
+  "@cartGuestSignInCta": {
+    "description": "Primary CTA button on guest Cart screen and sign-in bottom sheet"
+  },
+  "cartSheetTitle": "Sign in to use Cart",
+  "@cartSheetTitle": {
+    "description": "Title for the bottom sheet shown when a guest taps a gated cart action"
+  },
+  "cartSheetSubtitle": "Sign in to save stays in your cart and continue to checkout.",
+  "@cartSheetSubtitle": {
+    "description": "Body copy for the guest cart sign-in bottom sheet"
+  },
+  "cartEmptyTitle": "Your cart is empty",
+  "@cartEmptyTitle": {
+    "description": "Headline on Cart screen when signed-in user has zero items"
+  },
+  "cartEmptySubtitle": "Add a stay from Explore or Search when you're ready to plan your trip.",
+  "@cartEmptySubtitle": {
+    "description": "Helper copy on empty Cart screen"
+  },
+  "cartEmptyCta": "Explore stays",
+  "@cartEmptyCta": {
+    "description": "Primary CTA on empty Cart screen"
+  },
+  "cartOfflineBanner": "Offline — cart changes will sync when you're back online.",
+  "@cartOfflineBanner": {
+    "description": "Offline notice displayed when Firestore serves cached cart items"
+  },
+  "cartSyncErrorPermission": "Couldn't sync your cart due to account permissions.",
+  "@cartSyncErrorPermission": {
+    "description": "Error banner when Firestore denies cart access"
+  },
+  "cartSyncErrorOffline": "Offline — cart changes will sync later.",
+  "@cartSyncErrorOffline": {
+    "description": "Error message when cart write cannot reach Firestore"
+  },
+  "cartSyncErrorGeneric": "Couldn't sync your cart right now.",
+  "@cartSyncErrorGeneric": {
+    "description": "Fallback error message for unexpected cart sync failure"
+  },
+  "cartRemoveDialogTitle": "Remove from cart?",
+  "@cartRemoveDialogTitle": {
+    "description": "Dialog title confirming removal of one stay from cart"
+  },
+  "cartRemoveDialogMessage": "Remove {name} from your cart?",
+  "@cartRemoveDialogMessage": {
+    "description": "Dialog body confirming removal of one stay from cart",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Novotel Mumbai Juhu Beach"
+      }
+    }
+  },
+  "cartRemoveTooltip": "Remove from cart",
+  "@cartRemoveTooltip": {
+    "description": "Tooltip for remove icon on cart card"
+  },
+  "cartClearAllTooltip": "Clear cart",
+  "@cartClearAllTooltip": {
+    "description": "Tooltip for clear cart icon button"
+  },
+  "cartClearDialogTitle": "Clear cart?",
+  "@cartClearDialogTitle": {
+    "description": "Dialog title confirming clearing all items from cart"
+  },
+  "cartClearDialogMessage": "Remove all stays from your cart? This can't be undone.",
+  "@cartClearDialogMessage": {
+    "description": "Dialog body confirming clearing all items from cart"
+  },
+  "cartClearedToast": "Cart cleared",
+  "@cartClearedToast": {
+    "description": "Toast after clearing the entire cart"
+  },
+  "cartItemRemovedToast": "Removed from cart",
+  "@cartItemRemovedToast": {
+    "description": "Toast after removing one stay from cart"
+  },
+  "cartProceedToCheckout": "Checkout",
+  "@cartProceedToCheckout": {
+    "description": "Per-stay checkout action button in Cart card"
+  },
+  "cartCheckoutComingSoon": "Checkout for {name} arrives in the next step.",
+  "@cartCheckoutComingSoon": {
+    "description": "Temporary feedback when tapping Checkout before Phase 7.3 checkout is wired",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Novotel Mumbai Juhu Beach"
+      }
+    }
+  },
+  "cartProfileSubtitleEmpty": "Review stays ready to book",
+  "@cartProfileSubtitleEmpty": {
+    "description": "Profile Cart menu subtitle when cart is empty or guest"
+  },
+  "cartProfileSubtitleCount": "{count, plural, =1{1 stay in cart} other{{count} stays in cart}}",
+  "@cartProfileSubtitleCount": {
+    "description": "Profile Cart menu subtitle showing active item count",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "2"
+      }
+    }
+  },
+  "cartGuestsCount": "{count, plural, =1{1 guest} other{{count} guests}}",
+  "@cartGuestsCount": {
+    "description": "Adult guest count label on a cart stay card",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "2"
+      }
+    }
+  },
+  "detailAddedToCartToast": "Added to your cart",
+  "@detailAddedToCartToast": {
+    "description": "Toast shown after adding a stay to the cart from Stay Detail"
+  },
+  "detailViewInCart": "View cart",
+  "@detailViewInCart": {
+    "description": "Primary bottom bar button label on Stay Detail when stay is already in cart"
+  },
+  "detailAlreadyInCartToast": "This stay is already in your cart",
+  "@detailAlreadyInCartToast": {
+    "description": "Toast shown when tapping Add stay with identical dates and room quantity already in cart"
+  },
+  "detailUpdatedCartToast": "Updated in your cart",
+  "@detailUpdatedCartToast": {
+    "description": "Toast shown when tapping Add stay updates dates or room quantity for an item already in cart"
+  },
+  "cartPolicyMore": "Policy",
+  "@cartPolicyMore": {
+    "description": "Text link opening full cancellation and hotel policies on a cart item"
+  },
+  "cartPoliciesSheetTitle": "Cancellation & policies",
+  "@cartPoliciesSheetTitle": {
+    "description": "Title of modal sheet listing full cancellation and policy bullet points"
+  },
+  "cartNightlyRate": "{price} / night",
+  "@cartNightlyRate": {
+    "description": "Per-night rate for selected rooms in cart card",
+    "placeholders": {
+      "price": {
+        "type": "String",
+        "example": "₹12,000"
+      }
+    }
+  },
+  "cartDateRangeSameMonth": "{startDay} to {endDay} {month}, {year}",
+  "@cartDateRangeSameMonth": {
+    "description": "Human-readable date range within the same month and year",
+    "placeholders": {
+      "startDay": {
+        "type": "int",
+        "example": "25"
+      },
+      "endDay": {
+        "type": "int",
+        "example": "28"
+      },
+      "month": {
+        "type": "String",
+        "example": "Dec"
+      },
+      "year": {
+        "type": "int",
+        "example": "2026"
+      }
+    }
+  },
+  "cartDateRangeCrossMonth": "{startDay} {startMonth} {startYear} to {endDay} {endMonth} {endYear}",
+  "@cartDateRangeCrossMonth": {
+    "description": "Human-readable date range spanning different months or years",
+    "placeholders": {
+      "startDay": {
+        "type": "int",
+        "example": "25"
+      },
+      "startMonth": {
+        "type": "String",
+        "example": "Dec"
+      },
+      "startYear": {
+        "type": "int",
+        "example": "2026"
+      },
+      "endDay": {
+        "type": "int",
+        "example": "2"
+      },
+      "endMonth": {
+        "type": "String",
+        "example": "Jan"
+      },
+      "endYear": {
+        "type": "int",
+        "example": "2027"
+      }
+    }
+  },
+  "cartGrandTotalSummary": "{stays, plural, =1{1 stay} other{{stays} stays}} · {rooms, plural, =1{1 room} other{{rooms} rooms}}",
+  "@cartGrandTotalSummary": {
+    "description": "Compact stays and rooms count shown below grand total in Cart bottom bar",
+    "placeholders": {
+      "stays": {
+        "type": "int",
+        "example": "2"
+      },
+      "rooms": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "cartTotalBookingPrice": "Total Booking Price : {price}",
+  "@cartTotalBookingPrice": {
+    "description": "Grand total label in Cart bottom bar including taxes and charges",
+    "placeholders": {
+      "price": {
+        "type": "String",
+        "example": "$1,048"
+      }
+    }
+  },
+  "cartTaxesIncluded": "Includes {price} taxes & charges",
+  "@cartTaxesIncluded": {
+    "description": "Tax breakdown note shown when taxes are included in stay/cart total",
+    "placeholders": {
+      "price": {
+        "type": "String",
+        "example": "$160"
+      }
+    }
+  },
+  "cartRoomsLabel": "Room quantity",
+  "@cartRoomsLabel": {
+    "description": "Label next to room quantity stepper inside a cart card"
+  },
+  "cartDateWithNights": "{dateRange} · {nights, plural, =1{1 night} other{{nights} nights}}",
+  "@cartDateWithNights": {
+    "description": "Date range paired with night count on a cart stay card",
+    "placeholders": {
+      "dateRange": {
+        "type": "String",
+        "example": "24 to 27 Dec, 2026"
+      },
+      "nights": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "cartStayTotalNights": "Stay total · {nights, plural, =1{1 night} other{{nights} nights}}",
+  "@cartStayTotalNights": {
+    "description": "Left label inside the tonal price footer strip of a cart card",
+    "placeholders": {
+      "nights": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "cartInclTaxes": "Incl. {price} taxes & charges",
+  "@cartInclTaxes": {
+    "description": "Compact tax inclusion line shown under card total price in Cart",
+    "placeholders": {
+      "price": {
+        "type": "String",
+        "example": "$80"
+      }
+    }
+  },
+  "cartTotalPrices": "Total Prices : {price}",
+  "@cartTotalPrices": {
+    "description": "Grand total label in Cart bottom bar",
+    "placeholders": {
+      "price": {
+        "type": "String",
+        "example": "$1,399"
+      }
+    }
+  },
+  "cartStaysWithTaxesSummary": "{count, plural, =1{1 stay} other{{count} stays}} · Incl. taxes & charges",
+  "@cartStaysWithTaxesSummary": {
+    "description": "Stays count and tax inclusion subtext in Cart bottom bar",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "2"
+      }
+    }
   }
 }

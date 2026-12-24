@@ -189,9 +189,10 @@ class SavedScreen extends StatelessWidget {
                         Expanded(
                           child: Text(
                             l10n.savedTitle,
-                            style: textTheme.headlineMedium?.copyWith(
-                              fontWeight: FontWeight.w800,
-                            ),
+                            style: (context.isCompact
+                                    ? textTheme.headlineSmall
+                                    : textTheme.headlineMedium)
+                                ?.copyWith(fontWeight: FontWeight.w700),
                           ),
                         ),
                         if (!state.isLoading && count > 0) ...<Widget>[
@@ -209,13 +210,11 @@ class SavedScreen extends StatelessWidget {
                               scheme,
                               activeSavedCubit,
                             ),
-                            style: IconButton.styleFrom(
-                              iconSize: AppConstants.defaultIconSize * 1.5,
-                              minimumSize: const Size(
-                                AppConstants.minTapTargetSize,
-                                AppConstants.minTapTargetSize,
-                              ),
+                            constraints: const BoxConstraints.tightFor(
+                              width: AppConstants.minTapTargetSize,
+                              height: AppConstants.minTapTargetSize,
                             ),
+                            iconSize: AppConstants.defaultIconSize * 1.5,
                             tooltip: l10n.wishlistClearAllTooltip,
                             icon: Image.asset(
                               AppAssets.deleteWishlistLogo,

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:wanderstay/core/constants/app_constants.dart';
 import 'package:wanderstay/core/di/injection.dart';
+import 'package:wanderstay/core/enums/auth_enums.dart';
 import 'package:wanderstay/core/enums/explore_enums.dart';
 import 'package:wanderstay/core/extensions/app_extensions.dart';
 import 'package:wanderstay/core/extensions/app_glass_theme.dart';
@@ -12,6 +13,11 @@ import 'package:wanderstay/core/router/app_deep_link.dart';
 import 'package:wanderstay/core/router/app_routes.dart';
 import 'package:wanderstay/core/services/share_service.dart';
 import 'package:wanderstay/core/utils/status_message.dart';
+import 'package:wanderstay/features/auth/presentation/viewmodels/session_cubit.dart';
+import 'package:wanderstay/features/cart/domain/entities/cart_item.dart';
+import 'package:wanderstay/features/cart/presentation/viewmodels/cart_cubit.dart';
+import 'package:wanderstay/features/cart/presentation/widgets/cart_guest_sign_in_sheet.dart';
+import 'package:wanderstay/features/cart/presentation/widgets/cart_icon_badge.dart';
 import 'package:wanderstay/features/explore/domain/entities/stay_listing.dart';
 import 'package:wanderstay/features/explore/presentation/widgets/explore_section_widgets.dart';
 import 'package:wanderstay/features/saved/presentation/viewmodels/saved_stays_cubit.dart';
@@ -42,6 +48,8 @@ class ListingDetailScreen extends StatefulWidget {
     this.heroTag,
     this.detailBloc,
     this.savedStaysCubit,
+    this.cartCubit,
+    this.sessionCubit,
     this.shareService,
     super.key,
   });
@@ -72,6 +80,12 @@ class ListingDetailScreen extends StatefulWidget {
 
   /// Optional saved-stays cubit override for isolated widget tests.
   final SavedStaysCubit? savedStaysCubit;
+
+  /// Optional cart cubit override for isolated widget tests.
+  final CartCubit? cartCubit;
+
+  /// Optional session cubit override for isolated widget tests.
+  final SessionCubit? sessionCubit;
 
   /// Optional native share service override for isolated widget tests.
   final ShareService? shareService;
@@ -149,18 +163,43 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
               final StayDetails? details = state.details;
               final ColorScheme scheme = context.colorScheme;
               final SavedStaysCubit? savedCubit =
-                  widget.savedStaysCubit ?? _tryReadSavedCubit(context);
+                  widget.savedStaysCubit ?? _tryRead<SavedStaysCubit>(context);
+              final CartCubit? activeCartCubit =
+                  widget.cartCubit ?? _tryRead<CartCubit>(context);
+              final SessionCubit? activeSessionCubit =
+                  widget.sessionCubit ?? _tryRead<SessionCubit>(context);
 
               return Scaffold(
-                appBar: _buildAppBar(context, l10n, scheme, state),
-                body: _buildBody(context, l10n, state, heroHeight, savedCubit),
+                appBar: _buildAppBar(
+                  context,
+                  l10n,
+                  scheme,
+                  state,
+                  activeCartCubit,
+                  activeSessionCubit,
+                ),
+                body: _buildBody(
+                  context,
+                  l10n,
+                  state,
+                  heroHeight,
+                  savedCubit,
+                  activeCartCubit,
+                  activeSessionCubit,
+                ),
                 bottomNavigationBar:
                     state.status == StayDetailStatus.loaded && details != null
                         ? StayDetailBottomBar(
                             details: details,
                             roomQty: state.roomQty,
-                            onBookTap: () => context.showSuccessToast(
-                              l10n.detailBookingComingSoon,
+                            nights: state.nights,
+                            onBookTap: () => _handleAddToCartTap(
+                              context,
+                              l10n,
+                              state,
+                              details,
+                              activeCartCubit,
+                              activeSessionCubit,
                             ),
                           )
                         : null,
@@ -186,6 +225,8 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
     AppLocalizations l10n,
     ColorScheme scheme,
     StayDetailState state,
+    CartCubit? activeCartCubit,
+    SessionCubit? activeSessionCubit,
   ) {
     return AppBar(
       backgroundColor: context.glassTheme.glassElevatedSurface,
@@ -220,6 +261,17 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
           fontWeight: FontWeight.w600,
         ),
       ),
+      actions: <Widget>[
+        Padding(
+          padding: const EdgeInsetsDirectional.only(
+            end: AppConstants.itemSpacing,
+          ),
+          child: CartIconBadge(
+            cartCubit: activeCartCubit,
+            sessionCubit: activeSessionCubit,
+          ),
+        ),
+      ],
       bottom: PreferredSize(
         preferredSize: const Size.fromHeight(1),
         child: Divider(
@@ -237,6 +289,8 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
     StayDetailState state,
     double heroHeight,
     SavedStaysCubit? savedCubit,
+    CartCubit? activeCartCubit,
+    SessionCubit? activeSessionCubit,
   ) {
     return switch (state.status) {
       StayDetailStatus.unavailable => StayDetailUnavailableView(
@@ -265,7 +319,15 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
       StayDetailStatus.initial ||
       StayDetailStatus.loading ||
       StayDetailStatus.loaded =>
-        _buildScrollContent(context, l10n, state, heroHeight, savedCubit),
+        _buildScrollContent(
+          context,
+          l10n,
+          state,
+          heroHeight,
+          savedCubit,
+          activeCartCubit,
+          activeSessionCubit,
+        ),
     };
   }
 
@@ -275,6 +337,8 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
     StayDetailState state,
     double heroHeight,
     SavedStaysCubit? savedCubit,
+    CartCubit? activeCartCubit,
+    SessionCubit? activeSessionCubit,
   ) {
     final StayDetails? details = state.details;
     final List<String> heroPhotos = details != null
@@ -307,6 +371,8 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
                   details,
                   state,
                   savedCubit,
+                  activeCartCubit,
+                  activeSessionCubit,
                 )
               else
                 StayDetailLoadingShimmer(
@@ -326,6 +392,8 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
     StayDetails details,
     StayDetailState detailState,
     SavedStaysCubit? savedCubit,
+    CartCubit? activeCartCubit,
+    SessionCubit? activeSessionCubit,
   ) {
     Future<void> shareStay() async {
       if (_isSharing) return;
@@ -389,16 +457,183 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
       savedStaysCubit: savedCubit,
       roomQty: detailState.roomQty,
       onRoomQtyChanged: handleRoomQtyChanged,
-      onCheckoutTap: () =>
-          context.showSuccessToast(l10n.detailBookingComingSoon),
+      onCheckoutTap: () => _handleCheckoutTap(
+        context,
+        l10n,
+        detailState,
+        details,
+        activeCartCubit,
+        activeSessionCubit,
+      ),
       onShareTap: shareStay,
       onLocationTap: () => context.showSuccessToast(l10n.detailMapComingSoon),
     );
   }
 
-  SavedStaysCubit? _tryReadSavedCubit(BuildContext context) {
+  Future<void> _handleAddToCartTap(
+    BuildContext context,
+    AppLocalizations l10n,
+    StayDetailState state,
+    StayDetails details,
+    CartCubit? activeCartCubit,
+    SessionCubit? activeSessionCubit,
+  ) async {
+    final bool isGuest =
+        (activeSessionCubit?.state.tier ?? AuthTier.guest) == AuthTier.guest;
+    if (isGuest) {
+      await CartGuestSignInSheet.show(
+        context,
+        returnLocation: _detailReturnPath(details.hotelId, state),
+      );
+      return;
+    }
+
+    if (activeCartCubit == null) {
+      context.showSuccessToast(l10n.detailBookingComingSoon);
+      return;
+    }
+
+    final CartItem nextItem = _buildCartItem(state, details);
+    final CartItem? existing = activeCartCubit.state.itemForTrip(
+      hotelId: nextItem.hotelId,
+      arrivalDate: nextItem.arrivalDate,
+      departureDate: nextItem.departureDate,
+    );
+    if (existing != null) {
+      final bool unchanged = existing.roomQty == nextItem.roomQty &&
+          existing.adults == nextItem.adults;
+      if (unchanged) {
+        context.showSuccess(
+          l10n.detailAlreadyInCartToast,
+          dur: const Duration(seconds: 3),
+          actionLabel: l10n.savedActionView,
+          onAction: () => context.appNavigator.push<void>(AppRouteNames.cart),
+        );
+        return;
+      }
+    }
+
+    final bool added = await activeCartCubit.addToCart(nextItem);
+    if (!context.mounted) return;
+    if (!added) {
+      await CartGuestSignInSheet.show(
+        context,
+        returnLocation: _detailReturnPath(details.hotelId, state),
+      );
+      return;
+    }
+
+    context.showSuccess(
+      existing != null
+          ? l10n.detailUpdatedCartToast
+          : l10n.detailAddedToCartToast,
+      dur: const Duration(seconds: 3),
+      actionLabel: l10n.savedActionView,
+      onAction: () => context.appNavigator.push<void>(AppRouteNames.cart),
+    );
+  }
+
+  Future<void> _handleCheckoutTap(
+    BuildContext context,
+    AppLocalizations l10n,
+    StayDetailState state,
+    StayDetails details,
+    CartCubit? activeCartCubit,
+    SessionCubit? activeSessionCubit,
+  ) async {
+    final bool isGuest =
+        (activeSessionCubit?.state.tier ?? AuthTier.guest) == AuthTier.guest;
+    if (isGuest) {
+      await CartGuestSignInSheet.show(
+        context,
+        returnLocation: _detailReturnPath(details.hotelId, state),
+      );
+      return;
+    }
+
+    // Add to cart automatically if absent for the selected trip dates so
+    // Checkout & Cart stay in sync without overwriting different dates.
+    if (activeCartCubit != null) {
+      final CartItem checkoutItem = _buildCartItem(state, details);
+      final CartItem? existing = activeCartCubit.state.itemForTrip(
+        hotelId: checkoutItem.hotelId,
+        arrivalDate: checkoutItem.arrivalDate,
+        departureDate: checkoutItem.departureDate,
+      );
+      if (existing == null || existing.roomQty != checkoutItem.roomQty) {
+        await activeCartCubit.addToCart(checkoutItem);
+        if (!context.mounted) return;
+      }
+    }
+    context.showSuccessToast(l10n.detailBookingComingSoon);
+  }
+
+  String _detailReturnPath(String hotelId, StayDetailState state) {
+    final Uri uri = AppDeepLink.buildStayShareUri(
+      stayId: hotelId,
+      arrivalDate: state.arrivalDate,
+      departureDate: state.departureDate,
+      adults: state.adults,
+      roomQty: state.roomQty,
+    );
+    return uri.hasQuery ? '${uri.path}?${uri.query}' : uri.path;
+  }
+
+  CartItem _buildCartItem(StayDetailState state, StayDetails details) {
+    final int nowMs = DateTime.now().toUtc().millisecondsSinceEpoch;
+    final StayRoomOption? primaryRoom =
+        details.rooms.isNotEmpty ? details.rooms.first : null;
+    final String cancelSummary = primaryRoom != null &&
+            primaryRoom.cancellationDescription.trim().isNotEmpty
+        ? primaryRoom.cancellationDescription.trim()
+        : (primaryRoom?.cancellationTitle.trim() ?? '');
+
+    final List<String> policies = <String>[
+      if (cancelSummary.isNotEmpty) cancelSummary,
+      ...details.importantInfo.where(
+        (String info) => info.trim().isNotEmpty && info.trim() != cancelSummary,
+      ),
+    ];
+
+    final int baseNights = details.nights < 1 ? 1 : details.nights;
+    final double? scaledExcluded = details.excludedChargesAmount != null &&
+            details.excludedChargesAmount! > 0
+        ? (details.excludedChargesAmount! / baseNights) * state.nights
+        : null;
+
+    return CartItem(
+      listing: details.toStayListing(),
+      arrivalDate: _formatIsoDate(state.arrivalDate),
+      departureDate: _formatIsoDate(state.departureDate),
+      nights: state.nights,
+      adults: state.adults < 1 ? 1 : state.adults,
+      roomQty: state.roomQty < 1 ? 1 : state.roomQty,
+      availableRooms:
+          details.availableRooms > 0 ? details.availableRooms : null,
+      nightlyPrice: details.nightlyPrice,
+      totalPrice: details.totalPrice,
+      excludedChargesAmount: scaledExcluded,
+      roomName: primaryRoom?.name ?? '',
+      bedSummary: primaryRoom?.bedSummary ?? '',
+      maxOccupancyPerRoom:
+          (primaryRoom?.maxOccupancy ?? 2) < 1 ? 2 : primaryRoom!.maxOccupancy,
+      cancellationSummary: cancelSummary,
+      policyNotes: List<String>.unmodifiable(policies),
+      addedAtMs: nowMs,
+      updatedAtMs: nowMs,
+    );
+  }
+
+  static String _formatIsoDate(DateTime date) {
+    final String y = date.year.toString().padLeft(4, '0');
+    final String m = date.month.toString().padLeft(2, '0');
+    final String d = date.day.toString().padLeft(2, '0');
+    return '$y-$m-$d';
+  }
+
+  T? _tryRead<T extends StateStreamableSource<Object?>>(BuildContext context) {
     try {
-      return context.read<SavedStaysCubit>();
+      return context.read<T>();
     } on ProviderNotFoundException {
       return null;
     }

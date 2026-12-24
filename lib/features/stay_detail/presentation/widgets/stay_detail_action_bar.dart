@@ -68,7 +68,11 @@ class StayDetailActionBar extends StatelessWidget {
                     icon: scopedSaved
                         ? Icons.favorite_rounded
                         : Icons.favorite_border_rounded,
-                    iconColor: scopedSaved ? scheme.error : scheme.primary,
+                    iconColor: scopedSaved
+                        ? (Theme.of(context).brightness == Brightness.dark
+                            ? const Color(0xFFEF4444)
+                            : scheme.error)
+                        : scheme.primary,
                     label: scopedSaved
                         ? l10n.detailActionSaved
                         : l10n.detailActionWishlist,
@@ -89,7 +93,11 @@ class StayDetailActionBar extends StatelessWidget {
                 icon: isSaved
                     ? Icons.favorite_rounded
                     : Icons.favorite_border_rounded,
-                iconColor: isSaved ? scheme.error : scheme.primary,
+                iconColor: isSaved
+                    ? (Theme.of(context).brightness == Brightness.dark
+                        ? const Color(0xFFEF4444)
+                        : scheme.error)
+                    : scheme.primary,
                 label: isSaved
                     ? l10n.detailActionSaved
                     : l10n.detailActionWishlist,

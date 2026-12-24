@@ -15,6 +15,7 @@ class StayDetailBottomBar extends StatelessWidget {
     required this.details,
     required this.onBookTap,
     this.roomQty = 1,
+    this.nights,
     super.key,
   });
 
@@ -24,8 +25,24 @@ class StayDetailBottomBar extends StatelessWidget {
   /// Selected room quantity (`1 .. availableRooms`).
   final int roomQty;
 
+  /// Trip night count from selected dates; falls back to [details.nights].
+  final int? nights;
+
   /// Callback invoked when the user taps `"Add stay"`.
   final VoidCallback onBookTap;
+
+  int get _effectiveNights {
+    final int? n = nights;
+    if (n != null && n >= 1) return n;
+    return details.nights < 1 ? 1 : details.nights;
+  }
+
+  double _scaledExcludedTaxes(int safeRooms) {
+    final double? excluded = details.excludedChargesAmount;
+    if (excluded == null || excluded <= 0) return 0.0;
+    final int baseNights = details.nights < 1 ? 1 : details.nights;
+    return (excluded / baseNights) * _effectiveNights * safeRooms;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -118,20 +135,19 @@ class StayDetailBottomBar extends StatelessWidget {
     AppLocalizations l10n,
     int safeRooms,
   ) {
-    if (details.nights > 1 || safeRooms > 1) {
-      final String total = PriceFormatter.formatPrice(
-        context,
-        amount: details.totalPrice * safeRooms,
-        sourceCurrency: details.currencyCode,
-      );
-      return l10n.detailTotalForStayWithRooms(total, safeRooms, details.nights);
-    }
-    final String nightly = PriceFormatter.formatPrice(
+    final int effectiveNights = _effectiveNights;
+    final double basePerRoom = details.nightlyPrice > 0
+        ? details.nightlyPrice * effectiveNights
+        : details.totalPrice;
+    final double totalWithTaxes =
+        (basePerRoom * safeRooms) + _scaledExcludedTaxes(safeRooms);
+
+    final String total = PriceFormatter.formatPrice(
       context,
-      amount: details.nightlyPrice,
+      amount: totalWithTaxes,
       sourceCurrency: details.currencyCode,
     );
-    return l10n.explorePricePerNight(nightly);
+    return l10n.detailTotalForStayWithRooms(total, safeRooms, effectiveNights);
   }
 
   String? _buildTaxesLabel(
@@ -139,13 +155,13 @@ class StayDetailBottomBar extends StatelessWidget {
     AppLocalizations l10n,
     int safeRooms,
   ) {
-    final double? excluded = details.excludedChargesAmount;
-    if (excluded == null || excluded <= 0) return null;
+    final double taxes = _scaledExcludedTaxes(safeRooms);
+    if (taxes <= 0) return null;
     final String formatted = PriceFormatter.formatPrice(
       context,
-      amount: excluded * safeRooms,
+      amount: taxes,
       sourceCurrency: details.excludedChargesCurrency ?? details.currencyCode,
     );
-    return l10n.detailTaxesAndCharges(formatted);
+    return l10n.cartTaxesIncluded(formatted);
   }
 }

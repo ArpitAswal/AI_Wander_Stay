@@ -10,6 +10,9 @@ abstract final class FirestorePaths {
   /// Subcollection under a user document storing saved stay IDs.
   static const String savedStays = 'saved_stays';
 
+  /// Subcollection under a user document storing stay booking cart items.
+  static const String cart = 'cart';
+
   /// Subcollection under a user document storing booking summaries.
   static const String bookings = 'bookings';
 
@@ -25,6 +28,13 @@ abstract final class FirestorePaths {
   /// Returns the document path `users/{uid}/saved_stays/{stayId}`.
   static String userSavedStay(String uid, String stayId) =>
       '$users/$uid/$savedStays/$stayId';
+
+  /// Returns the subcollection path `users/{uid}/cart`.
+  static String userCart(String uid) => '$users/$uid/$cart';
+
+  /// Returns the document path `users/{uid}/cart/{hotelId}`.
+  static String userCartItem(String uid, String hotelId) =>
+      '$users/$uid/$cart/$hotelId';
 
   /// Returns the subcollection path `users/{uid}/bookings`.
   static String userBookings(String uid) => '$users/$uid/$bookings';
