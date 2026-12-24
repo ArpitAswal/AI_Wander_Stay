@@ -115,7 +115,11 @@ class SavedHeartButton extends StatelessWidget {
                     isSaved
                         ? Icons.favorite_rounded
                         : Icons.favorite_border_rounded,
-                    color: isSaved ? scheme.error : scheme.onSurface,
+                    color: isSaved
+                        ? (Theme.of(context).brightness == Brightness.dark
+                            ? const Color(0xFFEF4444)
+                            : scheme.error)
+                        : scheme.onSurface,
                     size: 19,
                   ),
                 ),

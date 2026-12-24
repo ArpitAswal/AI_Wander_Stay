@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:wanderstay/core/constants/app_assets.dart';
 import 'package:wanderstay/core/extensions/app_extensions.dart';
 import 'package:wanderstay/core/localization/app_localization.dart';
 import 'package:wanderstay/core/router/app_navigation_observer.dart';
@@ -90,6 +91,7 @@ class AppShell extends StatelessWidget {
               selectedIndex: navigationShell.currentIndex,
               onDestinationSelected: _onDestinationSelected,
               labelType: NavigationRailLabelType.all,
+              leading: _RailBrandHeader(appTitle: l10n.appTitle),
               destinations: _railDestinations(l10n),
             ),
             const VerticalDivider(),
@@ -105,6 +107,33 @@ class AppShell extends StatelessWidget {
         selectedIndex: navigationShell.currentIndex,
         onDestinationSelected: _onDestinationSelected,
         destinations: _destinations(l10n),
+      ),
+    );
+  }
+}
+
+class _RailBrandHeader extends StatelessWidget {
+  const _RailBrandHeader({required this.appTitle});
+
+  final String appTitle;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      label: appTitle,
+      image: true,
+      child: Padding(
+        padding: const EdgeInsets.only(top: 12, bottom: 16),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(12),
+          child: Image.asset(
+            AppAssets.appLogo,
+            width: 44,
+            height: 44,
+            fit: BoxFit.cover,
+            errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+          ),
+        ),
       ),
     );
   }

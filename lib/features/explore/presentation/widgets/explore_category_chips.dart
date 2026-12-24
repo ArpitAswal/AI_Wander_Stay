@@ -13,6 +13,9 @@ class ExploreCategoryChips extends StatelessWidget {
     required this.categories,
     required this.selectedCategory,
     required this.onCategorySelected,
+    this.padding = const EdgeInsets.symmetric(
+      horizontal: AppConstants.sectionSpacing,
+    ),
     super.key,
   });
 
@@ -24,6 +27,9 @@ class ExploreCategoryChips extends StatelessWidget {
 
   /// Invoked when the user selects a property-type chip.
   final ValueChanged<StayCategory> onCategorySelected;
+
+  /// Outer horizontal padding around the scrollable chip strip.
+  final EdgeInsetsGeometry padding;
 
   IconData _iconForCategory(StayCategory category) {
     return switch (category) {
@@ -47,9 +53,8 @@ class ExploreCategoryChips extends StatelessWidget {
       height: 46.0 * scale,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(
-          horizontal: AppConstants.sectionSpacing,
-        ),
+        shrinkWrap: true,
+        padding: padding,
         itemCount: categories.length,
         separatorBuilder: (_, __) =>
             const SizedBox(width: AppConstants.itemSpacing),

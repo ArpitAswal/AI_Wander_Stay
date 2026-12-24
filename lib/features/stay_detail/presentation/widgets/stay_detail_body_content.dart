@@ -279,7 +279,7 @@ class StayDetailBodyContent extends StatelessWidget {
       crossAxisAlignment: WrapCrossAlignment.center,
       children: <Widget>[
         if (details.hasRating) ...<Widget>[
-          Icon(Icons.star_rounded, size: 18, color: scheme.primaryFixed),
+          const Icon(Icons.star_rounded, size: 18, color: Color(0xFFF59E0B)),
           Text(
             details.ratingOutOfFive.toStringAsFixed(1),
             style: textTheme.bodyMedium?.copyWith(

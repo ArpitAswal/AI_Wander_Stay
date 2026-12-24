@@ -123,10 +123,10 @@ class SavedStayCard extends StatelessWidget {
                       const SizedBox(height: AppConstants.cardGapMedium),
                       Row(
                         children: <Widget>[
-                          Icon(
+                          const Icon(
                             Icons.star_rounded,
                             size: 16,
-                            color: scheme.tertiary,
+                            color: Color(0xFFF59E0B),
                           ),
                           const SizedBox(width: 4),
                           if (listing.hasRating) ...<Widget>[

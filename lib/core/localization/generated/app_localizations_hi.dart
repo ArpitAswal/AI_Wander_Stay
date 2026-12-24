@@ -643,7 +643,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String explorePricePerNight(String price) {
-    return '$price / रात से';
+    return '$price से / रात';
   }
 
   @override

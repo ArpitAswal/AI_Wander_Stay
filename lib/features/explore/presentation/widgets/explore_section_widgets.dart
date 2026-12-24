@@ -14,6 +14,7 @@ class ExploreSectionHeader extends StatelessWidget {
   const ExploreSectionHeader({
     required this.title,
     this.onSeeAllTap,
+    this.horizontalPadding = AppConstants.sectionSpacing,
     super.key,
   });
 
@@ -23,13 +24,14 @@ class ExploreSectionHeader extends StatelessWidget {
   /// Optional `"See all"` callback opening Search with this section's context.
   final VoidCallback? onSeeAllTap;
 
+  /// Horizontal inset aligned with phone (`16dp`) or tablet (`24dp`) layout.
+  final double horizontalPadding;
+
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalization.of(context);
     return Padding(
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppConstants.sectionSpacing,
-      ),
+      padding: EdgeInsets.symmetric(horizontal: horizontalPadding),
       child: Row(
         children: <Widget>[
           Expanded(
@@ -61,6 +63,7 @@ class ExploreStayCarousel extends StatelessWidget {
     required this.onStayTap,
     this.savedStaysCubit,
     this.heroTagBuilder,
+    this.horizontalPadding = AppConstants.sectionSpacing,
     super.key,
   });
 
@@ -76,21 +79,33 @@ class ExploreStayCarousel extends StatelessWidget {
   /// Optional [Hero] tag builder scoped to the parent section.
   final String Function(String stayId)? heroTagBuilder;
 
+  /// Horizontal inset aligned with phone (`16dp`) or tablet (`24dp`) layout.
+  final double horizontalPadding;
+
   @override
   Widget build(BuildContext context) {
+    final bool isTablet = !context.isCompactLayout;
+    final double cardWidth = isTablet ? 340.0 : 258.0;
+    final double photoHeight =
+        isTablet ? 160.0 : AppConstants.stayCardPhotoHeight;
+
     return SizedBox(
-      height: StayListingCard.calculateCardHeight(context),
+      height: StayListingCard.calculateCardHeight(
+        context,
+        photoHeight: photoHeight,
+        inlineFooter: isTablet,
+      ),
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(
-          horizontal: AppConstants.sectionSpacing,
-        ),
+        padding: EdgeInsets.symmetric(horizontal: horizontalPadding),
         itemCount: stays.length,
-        separatorBuilder: (_, __) => const SizedBox(width: 12),
+        separatorBuilder: (_, __) => SizedBox(width: isTablet ? 16 : 12),
         itemBuilder: (BuildContext context, int index) {
           final StayListing stay = stays[index];
           return StayListingCard(
-            width: 258,
+            width: cardWidth,
+            photoHeight: photoHeight,
+            inlineFooter: isTablet,
             listing: stay,
             heroTag: heroTagBuilder?.call(stay.id),
             savedStaysCubit: savedStaysCubit,
@@ -102,24 +117,29 @@ class ExploreStayCarousel extends StatelessWidget {
   }
 }
 
-/// Adaptive 2-column (Medium) or 3-column (Expanded+) grid for `"Featured stays"`
-/// on tablet viewports.
+/// Responsive stay-card grid sized by max tile extent on tablet viewports.
 class ExploreFeaturedGrid extends StatelessWidget {
   /// Creates an [ExploreFeaturedGrid].
   const ExploreFeaturedGrid({
     required this.stays,
-    required this.columns,
     required this.onStayTap,
     this.savedStaysCubit,
     this.heroTagBuilder,
+    this.maxCrossAxisExtent = defaultMaxCrossAxisExtent,
+    this.photoHeight = defaultTabletPhotoHeight,
+    this.horizontalPadding = AppConstants.pagePadding,
     super.key,
   });
 
+  /// Default max card width (`460dp`) rendering 2 wide cards at `1024px`
+  /// landscape and scaling naturally to 3+ on wider desktop/tablet canvases.
+  static const double defaultMaxCrossAxisExtent = 460.0;
+
+  /// Cover photo height (`160dp`) matching Stitch tablet stay cards.
+  static const double defaultTabletPhotoHeight = 160.0;
+
   /// Loaded featured stays.
   final List<StayListing> stays;
-
-  /// Responsive grid column count (`2` for Medium, `3` for Expanded+).
-  final int columns;
 
   /// Optional explicit cubit passed to each card's `SavedHeartButton`.
   final SavedStaysCubit? savedStaysCubit;
@@ -130,26 +150,39 @@ class ExploreFeaturedGrid extends StatelessWidget {
   /// Optional [Hero] tag builder scoped to the parent section.
   final String Function(String stayId)? heroTagBuilder;
 
+  /// Maximum tile width driving dynamic responsive column counts.
+  final double maxCrossAxisExtent;
+
+  /// Cover photo height passed to each [StayListingCard].
+  final double photoHeight;
+
+  /// Outer horizontal padding aligned with tablet section margins.
+  final double horizontalPadding;
+
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppConstants.sectionSpacing,
-      ),
+      padding: EdgeInsets.symmetric(horizontal: horizontalPadding),
       child: GridView.builder(
         shrinkWrap: true,
         physics: const NeverScrollableScrollPhysics(),
         itemCount: stays.length,
-        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-          crossAxisCount: columns,
+        gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
+          maxCrossAxisExtent: maxCrossAxisExtent,
           crossAxisSpacing: 16,
           mainAxisSpacing: 16,
-          mainAxisExtent: StayListingCard.calculateCardHeight(context),
+          mainAxisExtent: StayListingCard.calculateCardHeight(
+            context,
+            photoHeight: photoHeight,
+            inlineFooter: true,
+          ),
         ),
         itemBuilder: (BuildContext context, int index) {
           final StayListing stay = stays[index];
           return StayListingCard(
             listing: stay,
+            photoHeight: photoHeight,
+            inlineFooter: true,
             heroTag: heroTagBuilder?.call(stay.id),
             savedStaysCubit: savedStaysCubit,
             onTap: () => onStayTap(stay),
@@ -166,37 +199,37 @@ class ExploreSectionSkeleton extends StatelessWidget {
   const ExploreSectionSkeleton({
     this.isDestination = false,
     this.isGrid = false,
-    this.gridColumns = 2,
+    this.horizontalPadding = AppConstants.sectionSpacing,
     super.key,
   });
 
   /// Matches compact destination card proportions when `true`.
   final bool isDestination;
 
-  /// Uses a multi-column skeleton grid when `true` (tablets Featured stays).
+  /// Uses a responsive max-extent skeleton grid when `true` (tablet viewports).
   final bool isGrid;
 
-  /// Column count when [isGrid] is `true`.
-  final int gridColumns;
+  /// Outer horizontal padding aligned with the active viewport layout.
+  final double horizontalPadding;
 
   @override
   Widget build(BuildContext context) {
     final ColorScheme scheme = context.colorScheme;
 
     if (isGrid) {
+      final double maxExtent = isDestination ? 350.0 : 460.0;
+      final double itemHeight = isDestination ? 214.0 : 254.0;
       return Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: AppConstants.sectionSpacing,
-        ),
+        padding: EdgeInsets.symmetric(horizontal: horizontalPadding),
         child: GridView.builder(
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
           itemCount: AppConstants.exploreSectionPreviewLimit,
-          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: gridColumns,
+          gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
+            maxCrossAxisExtent: maxExtent,
             crossAxisSpacing: 16,
             mainAxisSpacing: 16,
-            mainAxisExtent: 260,
+            mainAxisExtent: itemHeight,
           ),
           itemBuilder: (_, __) => _SkeletonCard(scheme: scheme),
         ),
@@ -210,9 +243,7 @@ class ExploreSectionSkeleton extends StatelessWidget {
       height: height,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(
-          horizontal: AppConstants.sectionSpacing,
-        ),
+        padding: EdgeInsets.symmetric(horizontal: horizontalPadding),
         itemCount: AppConstants.exploreSectionPreviewLimit,
         separatorBuilder: (_, __) => const SizedBox(width: 12),
         itemBuilder: (_, __) => SizedBox(
@@ -285,6 +316,7 @@ class ExploreSectionRetryTile extends StatelessWidget {
   const ExploreSectionRetryTile({
     required this.message,
     required this.onRetry,
+    this.horizontalPadding = AppConstants.sectionSpacing,
     super.key,
   });
 
@@ -294,15 +326,16 @@ class ExploreSectionRetryTile extends StatelessWidget {
   /// Dispatches `ExploreSectionRetried` (`useCache: false`).
   final VoidCallback onRetry;
 
+  /// Outer horizontal padding aligned with phone (`16dp`) or tablet (`24dp`).
+  final double horizontalPadding;
+
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalization.of(context);
     final ColorScheme scheme = context.colorScheme;
 
     return Padding(
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppConstants.sectionSpacing,
-      ),
+      padding: EdgeInsets.symmetric(horizontal: horizontalPadding),
       child: Container(
         padding: const EdgeInsets.all(AppConstants.sectionSpacing),
         decoration: BoxDecoration(
@@ -340,6 +373,7 @@ class ExploreSectionEmptyTile extends StatelessWidget {
   const ExploreSectionEmptyTile({
     required this.message,
     this.icon = Icons.search_off_rounded,
+    this.horizontalPadding = AppConstants.sectionSpacing,
     super.key,
   });
 
@@ -349,13 +383,14 @@ class ExploreSectionEmptyTile extends StatelessWidget {
   /// Leading icon shown inside a subtle tinted badge.
   final IconData icon;
 
+  /// Outer horizontal padding aligned with phone (`16dp`) or tablet (`24dp`).
+  final double horizontalPadding;
+
   @override
   Widget build(BuildContext context) {
     final ColorScheme scheme = context.colorScheme;
     return Padding(
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppConstants.sectionSpacing,
-      ),
+      padding: EdgeInsets.symmetric(horizontal: horizontalPadding),
       child: Container(
         width: double.infinity,
         padding: const EdgeInsets.all(AppConstants.sectionSpacing),

@@ -25,6 +25,7 @@ class StayListingCard extends StatelessWidget {
     this.onLocationTap,
     this.width,
     this.photoHeight = AppConstants.stayCardPhotoHeight,
+    this.inlineFooter = false,
     this.heroTag,
     super.key,
   });
@@ -49,6 +50,10 @@ class StayListingCard extends StatelessWidget {
 
   /// Cover photo height (`AppConstants.stayCardPhotoHeight` by default).
   final double photoHeight;
+
+  /// Places rating/review count left and nightly price right on a single footer
+  /// row (used on wider tablet grid cards).
+  final bool inlineFooter;
 
   /// Computes a responsive cover photo height for full-width section cards
   /// from [availableWidth] and viewport height while protecting short
@@ -81,6 +86,7 @@ class StayListingCard extends StatelessWidget {
   static double calculateCardHeight(
     BuildContext context, {
     double photoHeight = AppConstants.stayCardPhotoHeight,
+    bool inlineFooter = false,
   }) {
     final TextTheme textTheme = context.textTheme;
     final double scale = MediaQuery.textScalerOf(context).scale(1.0);
@@ -96,6 +102,9 @@ class StayListingCard extends StatelessWidget {
     final double ratingHeight =
         (ratingFontSize * lineHeight * scale).clamp(16.0, double.infinity);
     final double priceHeight = priceFontSize * lineHeight * scale;
+    final double footerHeight = inlineFooter
+        ? (ratingHeight > priceHeight ? ratingHeight : priceHeight)
+        : (ratingHeight + AppConstants.cardGapMedium + priceHeight);
 
     return photoHeight +
         AppConstants.cardPadding +
@@ -103,9 +112,7 @@ class StayListingCard extends StatelessWidget {
         AppConstants.cardGapSmall +
         locationHeight +
         AppConstants.cardGapMedium +
-        ratingHeight +
-        AppConstants.cardGapMedium +
-        priceHeight +
+        footerHeight +
         AppConstants.cardPadding +
         4.0; // 2dp border + subpixel rounding safety
   }
@@ -138,11 +145,108 @@ class StayListingCard extends StatelessWidget {
         child: child,
       );
 
+  Widget _buildRatingContent(BuildContext context) {
+    final AppLocalizations l10n = AppLocalization.of(context);
+    final ColorScheme scheme = context.colorScheme;
+    final TextTheme textTheme = context.textTheme;
+
+    return Row(
+      children: <Widget>[
+        const Icon(
+          Icons.star_rounded,
+          size: 16,
+          color: Color(0xFFF59E0B),
+        ),
+        const SizedBox(width: 4),
+        if (listing.hasRating) ...<Widget>[
+          Text(
+            listing.ratingOutOfFive.toStringAsFixed(1),
+            style: textTheme.labelLarge?.copyWith(
+              fontWeight: FontWeight.w700,
+              height: _lineHeightForLocale(context),
+            ),
+          ),
+          if (listing.reviewCount > 0) ...<Widget>[
+            const SizedBox(width: 4),
+            Flexible(
+              child: Text(
+                l10n.exploreReviewsCount(
+                  listing.reviewCount,
+                ),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: textTheme.bodySmall?.copyWith(
+                  color: scheme.onSurfaceVariant,
+                  height: _lineHeightForLocale(context),
+                ),
+              ),
+            ),
+          ],
+        ] else
+          Text(
+            l10n.exploreRatingNew,
+            style: textTheme.labelMedium?.copyWith(
+              color: scheme.tertiary,
+              fontWeight: FontWeight.w700,
+              height: _lineHeightForLocale(context),
+            ),
+          ),
+      ],
+    );
+  }
+
+  Widget _buildLocationPin(BuildContext context) {
+    final AppLocalizations l10n = AppLocalization.of(context);
+    final ColorScheme scheme = context.colorScheme;
+
+    return PositionedDirectional(
+      end: -14,
+      child: Semantics(
+        button: true,
+        label: l10n.searchShowOnMap,
+        child: Tooltip(
+          message: l10n.searchShowOnMap,
+          child: InkResponse(
+            onTap: onLocationTap ?? () {},
+            radius: 24,
+            child: SizedBox(
+              width: AppConstants.minTapTargetSize,
+              height: AppConstants.minTapTargetSize,
+              child: Center(
+                child: Icon(
+                  Icons.location_on_outlined,
+                  size: 20,
+                  color: scheme.primary,
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalization.of(context);
     final ColorScheme scheme = context.colorScheme;
     final TextTheme textTheme = context.textTheme;
+    final bool hasCoords =
+        listing.latitude != null && listing.longitude != null;
+
+    final Widget priceText = Text(
+      l10n.explorePricePerNight(
+        formatNightlyPrice(context, listing),
+      ),
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      textAlign: inlineFooter ? TextAlign.end : TextAlign.start,
+      style: textTheme.titleSmall?.copyWith(
+        color: scheme.primary,
+        fontWeight: FontWeight.w700,
+        height: _lineHeightForLocale(context),
+      ),
+    );
 
     return SizedBox(
       width: width,
@@ -195,113 +299,70 @@ class StayListingCard extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(height: AppConstants.cardGapSmall),
-                      Text(
-                        listing.locationLabel,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: textTheme.bodySmall?.copyWith(
-                          color: scheme.onSurfaceVariant,
-                          height: _lineHeightForLocale(context),
-                        ),
-                      ),
-                      const SizedBox(height: AppConstants.cardGapMedium),
-                      Stack(
-                        clipBehavior: Clip.none,
-                        alignment: AlignmentDirectional.centerStart,
-                        children: <Widget>[
-                          Padding(
-                            padding: EdgeInsetsDirectional.only(
-                              end: (listing.latitude != null &&
-                                      listing.longitude != null)
-                                  ? 36
-                                  : 0,
-                            ),
-                            child: Row(
-                              children: <Widget>[
-                                Icon(
-                                  Icons.star_rounded,
-                                  size: 16,
-                                  color: scheme.tertiary,
+                      if (inlineFooter && hasCoords)
+                        SizedBox(
+                          width: double.infinity,
+                          child: Stack(
+                            clipBehavior: Clip.none,
+                            alignment: AlignmentDirectional.centerStart,
+                            children: <Widget>[
+                              Padding(
+                                padding: const EdgeInsetsDirectional.only(
+                                  end: 32,
                                 ),
-                                const SizedBox(width: 4),
-                                if (listing.hasRating) ...<Widget>[
-                                  Text(
-                                    listing.ratingOutOfFive.toStringAsFixed(1),
-                                    style: textTheme.labelLarge?.copyWith(
-                                      fontWeight: FontWeight.w700,
-                                      height: _lineHeightForLocale(context),
-                                    ),
-                                  ),
-                                  if (listing.reviewCount > 0) ...<Widget>[
-                                    const SizedBox(width: 4),
-                                    Flexible(
-                                      child: Text(
-                                        l10n.exploreReviewsCount(
-                                          listing.reviewCount,
-                                        ),
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: textTheme.bodySmall?.copyWith(
-                                          color: scheme.onSurfaceVariant,
-                                          height: _lineHeightForLocale(context),
-                                        ),
-                                      ),
-                                    ),
-                                  ],
-                                ] else
-                                  Text(
-                                    l10n.exploreRatingNew,
-                                    style: textTheme.labelMedium?.copyWith(
-                                      color: scheme.tertiary,
-                                      fontWeight: FontWeight.w700,
-                                      height: _lineHeightForLocale(context),
-                                    ),
-                                  ),
-                              ],
-                            ),
-                          ),
-                          if (listing.latitude != null &&
-                              listing.longitude != null)
-                            PositionedDirectional(
-                              end: -12,
-                              child: Semantics(
-                                button: true,
-                                label: l10n.searchShowOnMap,
-                                child: Tooltip(
-                                  message: l10n.searchShowOnMap,
-                                  child: InkResponse(
-                                    onTap: onLocationTap ?? () {},
-                                    radius: 24,
-                                    child: SizedBox(
-                                      width: AppConstants.minTapTargetSize,
-                                      height: AppConstants.minTapTargetSize,
-                                      child: Center(
-                                        child: Icon(
-                                          Icons.location_on_outlined,
-                                          size: 20,
-                                          color: scheme.primary,
-                                        ),
-                                      ),
-                                    ),
+                                child: Text(
+                                  listing.locationLabel,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: textTheme.bodySmall?.copyWith(
+                                    color: scheme.onSurfaceVariant,
+                                    height: _lineHeightForLocale(context),
                                   ),
                                 ),
                               ),
-                            ),
-                        ],
-                      ),
+                              _buildLocationPin(context),
+                            ],
+                          ),
+                        )
+                      else
+                        Text(
+                          listing.locationLabel,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: textTheme.bodySmall?.copyWith(
+                            color: scheme.onSurfaceVariant,
+                            height: _lineHeightForLocale(context),
+                          ),
+                        ),
                       const SizedBox(height: AppConstants.cardGapMedium),
-                      Text(
-                        l10n.explorePricePerNight(
-                          formatNightlyPrice(context, listing),
+                      if (inlineFooter)
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: <Widget>[
+                            Flexible(
+                              child: _buildRatingContent(context),
+                            ),
+                            const SizedBox(width: 8),
+                            Flexible(child: priceText),
+                          ],
+                        )
+                      else ...<Widget>[
+                        Stack(
+                          clipBehavior: Clip.none,
+                          alignment: AlignmentDirectional.centerStart,
+                          children: <Widget>[
+                            Padding(
+                              padding: EdgeInsetsDirectional.only(
+                                end: hasCoords ? 36 : 0,
+                              ),
+                              child: _buildRatingContent(context),
+                            ),
+                            if (hasCoords) _buildLocationPin(context),
+                          ],
                         ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: textTheme.titleSmall?.copyWith(
-                          color: scheme.primary,
-                          fontWeight: FontWeight.w700,
-                          height: _lineHeightForLocale(context),
-                        ),
-                      ),
+                        const SizedBox(height: AppConstants.cardGapMedium),
+                        priceText,
+                      ],
                     ],
                   ),
                 ),

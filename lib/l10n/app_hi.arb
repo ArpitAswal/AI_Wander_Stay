@@ -185,7 +185,7 @@
   "exploreRetry": "पुनः प्रयास करें",
   "exploreShowingSavedCache": "सहेजे गए परिणाम · लाइव दरों के लिए खींचें",
   "exploreDestinationsCount": "{count} आवास",
-  "explorePricePerNight": "{price} / रात से",
+  "explorePricePerNight": "{price} से / रात",
   "exploreReviewsCount": "{count, plural, =1{(1 समीक्षा)} other{({count} समीक्षाएं)}}",
   "exploreRatingNew": "नया",
   "exploreEmptySection": "इन तिथियों या श्रेणी के लिए कोई आवास नहीं मिला।",

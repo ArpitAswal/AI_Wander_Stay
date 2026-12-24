@@ -364,8 +364,10 @@ class _ExploreBody extends StatelessWidget {
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalization.of(context);
     final double scale = MediaQuery.textScalerOf(context).scale(1.0);
-    final bool useGridFeatured = !context.isCompactLayout;
-    final int featuredColumns = context.isMedium ? 2 : 3;
+    final bool useTabletGrid = !context.isCompactLayout;
+    final bool useInlineSearchBar = context.usesMasterDetail;
+    final double horizontalPadding =
+        useTabletGrid ? AppConstants.pagePadding : AppConstants.sectionSpacing;
 
     String resolveActiveCity(ExploreState s) =>
         s.activeDestination?.name ?? s.resolvedLocation?.city ?? 'Mumbai';
@@ -388,10 +390,10 @@ class _ExploreBody extends StatelessWidget {
               slivers: <Widget>[
                 SliverToBoxAdapter(
                   child: Padding(
-                    padding: const EdgeInsets.fromLTRB(
+                    padding: EdgeInsets.fromLTRB(
+                      horizontalPadding,
                       AppConstants.sectionSpacing,
-                      AppConstants.sectionSpacing,
-                      AppConstants.sectionSpacing,
+                      horizontalPadding,
                       AppConstants.itemSpacing,
                     ),
                     child: BlocSelector<ExploreBloc, ExploreState,
@@ -419,6 +421,8 @@ class _ExploreBody extends StatelessWidget {
                   pinned: true,
                   delegate: ExplorePinnedSearchHeaderDelegate(
                     textScaleFactor: scale,
+                    isInlineBar: useInlineSearchBar,
+                    horizontalPadding: horizontalPadding,
                     onSearchTap: () => onSearchTap(context, exploreBloc.state),
                     chips: BlocSelector<ExploreBloc, ExploreState,
                         (List<ExploreFilterCategory>, StayCategory)>(
@@ -432,6 +436,11 @@ class _ExploreBody extends StatelessWidget {
                           ExploreCategoryChips(
                         categories: data.$1,
                         selectedCategory: data.$2,
+                        padding: useInlineSearchBar
+                            ? EdgeInsets.zero
+                            : EdgeInsets.symmetric(
+                                horizontal: horizontalPadding,
+                              ),
                         onCategorySelected: (StayCategory category) {
                           exploreBloc.add(ExploreCategorySelected(category));
                         },
@@ -452,6 +461,7 @@ class _ExploreBody extends StatelessWidget {
                     builder: (BuildContext context, bool hasDestinations) =>
                         ExploreSectionHeader(
                       title: l10n.exploreSectionDestinations,
+                      horizontalPadding: horizontalPadding,
                       onSeeAllTap: hasDestinations
                           ? () => onDestinationsSeeAllTap(context)
                           : null,
@@ -474,6 +484,8 @@ class _ExploreBody extends StatelessWidget {
                       context,
                       l10n,
                       exploreBloc.state,
+                      useGrid: useTabletGrid,
+                      horizontalPadding: horizontalPadding,
                     ),
                   ),
                 ),
@@ -499,6 +511,7 @@ class _ExploreBody extends StatelessWidget {
                         children: <Widget>[
                           ExploreSectionHeader(
                             title: l10n.exploreSectionDetailPreview,
+                            horizontalPadding: horizontalPadding,
                             onSeeAllTap: () => onSectionSeeAllTap(
                               context,
                               ExploreSectionKind.detailPreview,
@@ -510,6 +523,8 @@ class _ExploreBody extends StatelessWidget {
                             l10n,
                             detailPreview,
                             ExploreSectionKind.detailPreview,
+                            useGrid: useTabletGrid,
+                            horizontalPadding: horizontalPadding,
                           ),
                           const SizedBox(height: AppConstants.pagePadding),
                         ],
@@ -533,6 +548,7 @@ class _ExploreBody extends StatelessWidget {
                     ) =>
                         ExploreSectionHeader(
                       title: l10n.exploreSectionFeatured(data.$1),
+                      horizontalPadding: horizontalPadding,
                       onSeeAllTap: data.$2
                           ? () => onSectionSeeAllTap(
                                 context,
@@ -559,8 +575,8 @@ class _ExploreBody extends StatelessWidget {
                       l10n,
                       featured,
                       ExploreSectionKind.featured,
-                      useGrid: useGridFeatured,
-                      gridColumns: featuredColumns,
+                      useGrid: useTabletGrid,
+                      horizontalPadding: horizontalPadding,
                     ),
                   ),
                 ),
@@ -577,6 +593,7 @@ class _ExploreBody extends StatelessWidget {
                     builder: (BuildContext context, bool hasTopRated) =>
                         ExploreSectionHeader(
                       title: l10n.exploreSectionTopRated,
+                      horizontalPadding: horizontalPadding,
                       onSeeAllTap: hasTopRated
                           ? () => onSectionSeeAllTap(
                                 context,
@@ -603,6 +620,8 @@ class _ExploreBody extends StatelessWidget {
                       l10n,
                       topRated,
                       ExploreSectionKind.topRated,
+                      useGrid: useTabletGrid,
+                      horizontalPadding: horizontalPadding,
                     ),
                   ),
                 ),
@@ -635,6 +654,7 @@ class _ExploreBody extends StatelessWidget {
                                 );
                       return ExploreSectionHeader(
                         title: thirdSectionTitle,
+                        horizontalPadding: horizontalPadding,
                         onSeeAllTap: data.$3
                             ? () => onSectionSeeAllTap(
                                   context,
@@ -662,12 +682,17 @@ class _ExploreBody extends StatelessWidget {
                       l10n,
                       categoryStays,
                       ExploreSectionKind.categoryStays,
+                      useGrid: useTabletGrid,
+                      horizontalPadding: horizontalPadding,
                     ),
                   ),
                 ),
                 // ── Guest Login Card (Guests Only) ───────────────────
                 SliverToBoxAdapter(
-                  child: _buildGuestSection(context),
+                  child: _buildGuestSection(
+                    context,
+                    horizontalPadding: horizontalPadding,
+                  ),
                 ),
                 const SliverToBoxAdapter(
                   child: SizedBox(height: AppConstants.pagePadding),
@@ -723,24 +748,31 @@ class _ExploreBody extends StatelessWidget {
   Widget _buildDestinationsSection(
     BuildContext context,
     AppLocalizations l10n,
-    ExploreState state,
-  ) {
+    ExploreState state, {
+    required bool useGrid,
+    required double horizontalPadding,
+  }) {
     final ExploreSectionData<DestinationItem> section = state.destinations;
     return switch (section.status) {
       ExploreSectionStatus.initial ||
       ExploreSectionStatus.loading =>
-        const ExploreSectionSkeleton(isDestination: true),
+        ExploreSectionSkeleton(
+          isDestination: true,
+          horizontalPadding: horizontalPadding,
+        ),
       ExploreSectionStatus.failure =>
         section.errorKey == ExploreErrorKey.rateLimited
             ? ExploreSectionEmptyTile(
                 message: l10n.exploreEmptyDestinations,
                 icon: Icons.travel_explore_rounded,
+                horizontalPadding: horizontalPadding,
               )
             : ExploreSectionRetryTile(
                 message: AppLocalization.resolveExploreError(
                   l10n,
                   section.errorKey ?? ExploreErrorKey.unknown,
                 ),
+                horizontalPadding: horizontalPadding,
                 onRetry: () => exploreBloc.add(
                   const ExploreSectionRetried(ExploreSectionKind.destinations),
                 ),
@@ -749,10 +781,14 @@ class _ExploreBody extends StatelessWidget {
           ? ExploreSectionEmptyTile(
               message: l10n.exploreEmptyDestinations,
               icon: Icons.travel_explore_rounded,
+              horizontalPadding: horizontalPadding,
             )
           : ExploreDestinationsCarousel(
-              destinations: section.items,
+              destinations: section.items
+                  .take(AppConstants.exploreSectionPreviewLimit)
+                  .toList(growable: false),
               activeDestination: state.activeDestination,
+              horizontalPadding: horizontalPadding,
               onDestinationTap: (DestinationItem destination) {
                 exploreBloc.add(ExploreDestinationChanged(destination));
               },
@@ -768,15 +804,14 @@ class _ExploreBody extends StatelessWidget {
     AppLocalizations l10n,
     ExploreSectionData<StayListing> section,
     ExploreSectionKind kind, {
-    bool useGrid = false,
-    int gridColumns = 2,
+    required bool useGrid,
+    required double horizontalPadding,
   }) {
     return switch (section.status) {
       ExploreSectionStatus.initial ||
       ExploreSectionStatus.loading =>
         ExploreSectionSkeleton(
-          isGrid: useGrid,
-          gridColumns: gridColumns,
+          horizontalPadding: horizontalPadding,
         ),
       ExploreSectionStatus.failure =>
         section.errorKey == ExploreErrorKey.rateLimited
@@ -791,36 +826,32 @@ class _ExploreBody extends StatelessWidget {
                   ExploreSectionKind.categoryStays =>
                     l10n.exploreEmptyCategoryStays,
                 },
+                horizontalPadding: horizontalPadding,
               )
             : ExploreSectionRetryTile(
                 message: AppLocalization.resolveExploreError(
                   l10n,
                   section.errorKey ?? ExploreErrorKey.unknown,
                 ),
+                horizontalPadding: horizontalPadding,
                 onRetry: () => exploreBloc.add(ExploreSectionRetried(kind)),
               ),
       ExploreSectionStatus.loaded => section.items.isEmpty
-          ? ExploreSectionEmptyTile(message: l10n.exploreEmptySection)
+          ? ExploreSectionEmptyTile(
+              message: l10n.exploreEmptySection,
+              horizontalPadding: horizontalPadding,
+            )
           : () {
               final List<StayListing> previewStays = section.items
                   .take(AppConstants.exploreSectionPreviewLimit)
                   .toList(growable: false);
               String heroTagFor(String stayId) =>
                   'stay_hero_${kind.routeKey}_$stayId';
-              if (useGrid) {
-                return ExploreFeaturedGrid(
-                  stays: previewStays,
-                  columns: gridColumns,
-                  savedStaysCubit: savedCubit,
-                  heroTagBuilder: heroTagFor,
-                  onStayTap: (StayListing s) =>
-                      onListingTap(context, s, heroTag: heroTagFor(s.id)),
-                );
-              }
               return ExploreStayCarousel(
                 stays: previewStays,
                 savedStaysCubit: savedCubit,
                 heroTagBuilder: heroTagFor,
+                horizontalPadding: horizontalPadding,
                 onStayTap: (StayListing s) =>
                     onListingTap(context, s, heroTag: heroTagFor(s.id)),
               );
@@ -828,13 +859,16 @@ class _ExploreBody extends StatelessWidget {
     };
   }
 
-  Widget _buildGuestSection(BuildContext context) {
+  Widget _buildGuestSection(
+    BuildContext context, {
+    required double horizontalPadding,
+  }) {
     if (sessionCubit == null) {
       return Padding(
-        padding: const EdgeInsets.fromLTRB(
-          AppConstants.sectionSpacing,
+        padding: EdgeInsets.fromLTRB(
+          horizontalPadding,
           AppConstants.pagePadding,
-          AppConstants.sectionSpacing,
+          horizontalPadding,
           0,
         ),
         child: ExploreGuestCard(
@@ -850,10 +884,10 @@ class _ExploreBody extends StatelessWidget {
           return const SizedBox.shrink();
         }
         return Padding(
-          padding: const EdgeInsets.fromLTRB(
-            AppConstants.sectionSpacing,
+          padding: EdgeInsets.fromLTRB(
+            horizontalPadding,
             AppConstants.pagePadding,
-            AppConstants.sectionSpacing,
+            horizontalPadding,
             0,
           ),
           child: ExploreGuestCard(

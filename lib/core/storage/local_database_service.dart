@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:path/path.dart' as p;
 import 'package:sqflite/sqflite.dart';
 import 'package:wanderstay/core/constants/local_db_constants.dart';
@@ -19,13 +20,24 @@ class LocalDatabaseService {
   LocalDatabaseService({
     DatabaseFactory? databaseFactoryOverride,
     DatabasePathResolver? databasePathResolver,
-  })  : _databaseFactory = databaseFactoryOverride ?? databaseFactory,
+  })  : _databaseFactoryOverride = databaseFactoryOverride,
         _databasePathResolver = databasePathResolver;
 
-  final DatabaseFactory _databaseFactory;
+  final DatabaseFactory? _databaseFactoryOverride;
   final DatabasePathResolver? _databasePathResolver;
   Database? _database;
   Future<Database>? _openingFuture;
+
+  DatabaseFactory get _resolvedFactory {
+    final DatabaseFactory? override = _databaseFactoryOverride;
+    if (override != null) return override;
+    if (kIsWeb) {
+      throw const LocalDbOpenException(
+        'Local SQLite database is not supported on Flutter Web.',
+      );
+    }
+    return databaseFactory;
+  }
 
   /// Returns the open [Database] instance, opening and initializing the schema
   /// lazily on first access.
@@ -51,14 +63,15 @@ class LocalDatabaseService {
 
   Future<Database> _open() async {
     try {
+      final DatabaseFactory factory = _resolvedFactory;
       final String resolvedPath = _databasePathResolver != null
           ? await _databasePathResolver()
           : p.join(
-              await _databaseFactory.getDatabasesPath(),
+              await factory.getDatabasesPath(),
               LocalDbConstants.databaseName,
             );
 
-      return await _databaseFactory.openDatabase(
+      return await factory.openDatabase(
         resolvedPath,
         options: OpenDatabaseOptions(
           version: LocalDbConstants.databaseVersion,
