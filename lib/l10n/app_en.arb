@@ -1581,5 +1581,306 @@
         "example": "2"
       }
     }
+  },
+  "phoneRequiredError": "Enter your phone number.",
+  "@phoneRequiredError": {
+    "description": "Validation error when required phone number field on checkout is blank"
+  },
+  "phoneInvalidError": "Enter a valid phone number (7–15 digits).",
+  "@phoneInvalidError": {
+    "description": "Validation error when entered phone number does not have 7 to 15 digits"
+  },
+  "checkoutTitle": "Checkout",
+  "@checkoutTitle": {
+    "description": "Top bar heading on CheckoutScreen"
+  },
+  "checkoutStaysSummaryTitle": "{count, plural, =1{Your stay} other{Your stays ({count})}}",
+  "@checkoutStaysSummaryTitle": {
+    "description": "Section title above selected stay card(s) on CheckoutScreen",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "2"
+      }
+    }
+  },
+  "checkoutGuestSectionTitle": "Guest details",
+  "@checkoutGuestSectionTitle": {
+    "description": "Section title above editable guest contact form on CheckoutScreen"
+  },
+  "checkoutGuestSectionSubtitle": "Prefilled from your account. Phone number is required so the property can reach you.",
+  "@checkoutGuestSectionSubtitle": {
+    "description": "Helper copy under Guest details heading"
+  },
+  "checkoutPhoneLabel": "Phone number",
+  "@checkoutPhoneLabel": {
+    "description": "Text field label for guest phone number on CheckoutScreen"
+  },
+  "checkoutPhoneHint": "+91 98765 43210",
+  "@checkoutPhoneHint": {
+    "description": "Example phone placeholder in guest details form"
+  },
+  "checkoutPriceSummaryTitle": "Price breakdown",
+  "@checkoutPriceSummaryTitle": {
+    "description": "Title above room subtotal, taxes, and total payable"
+  },
+  "checkoutRoomsLabel": "Rooms",
+  "@checkoutRoomsLabel": {
+    "description": "Row label for total rooms count in checkout price breakdown"
+  },
+  "checkoutNightsLabel": "Nights",
+  "@checkoutNightsLabel": {
+    "description": "Row label for total nights count in checkout price breakdown"
+  },
+  "checkoutNightsValue": "{count, plural, =1{1 night} other{{count} nights}}",
+  "@checkoutNightsValue": {
+    "description": "Formatted nights count value in checkout price breakdown",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "checkoutSubtotalLabel": "Room subtotal",
+  "@checkoutSubtotalLabel": {
+    "description": "Pre-tax room price line item in Checkout price breakdown"
+  },
+  "checkoutTaxesLabel": "Taxes & charges",
+  "@checkoutTaxesLabel": {
+    "description": "Taxes & charges line item in Checkout price breakdown"
+  },
+  "checkoutTotalPayableLabel": "Total payable",
+  "@checkoutTotalPayableLabel": {
+    "description": "Final grand total row in Checkout price breakdown and sticky bar"
+  },
+  "checkoutRecheckButton": "Refresh rate",
+  "@checkoutRecheckButton": {
+    "description": "Action button to re-check current stay prices before payment"
+  },
+  "checkoutRecheckingBanner": "Verifying latest stay prices...",
+  "@checkoutRecheckingBanner": {
+    "description": "Banner message while CheckoutBloc verifies live/cached stay pricing"
+  },
+  "checkoutPriceVerifiedBadge": "Rates verified",
+  "@checkoutPriceVerifiedBadge": {
+    "description": "Status pill when pre-payment price check matches snapshot total"
+  },
+  "checkoutPriceUpdatedBanner": "Latest rate refreshed ({price}).",
+  "@checkoutPriceUpdatedBanner": {
+    "description": "Notice when refreshed stay rate differs from earlier snapshot",
+    "placeholders": {
+      "price": {
+        "type": "String",
+        "example": "$524"
+      }
+    }
+  },
+  "checkoutPriceRecheckOfflineNote": "Showing saved stay pricing (live rate check unavailable right now).",
+  "@checkoutPriceRecheckOfflineNote": {
+    "description": "Non-blocking note when live/cached price refresh fails and snapshot pricing is kept"
+  },
+  "checkoutProceedToPayment": "Book & Pay",
+  "@checkoutProceedToPayment": {
+    "description": "Primary CTA button in Checkout bottom bar"
+  },
+  "checkoutPaymentTitle": "Payment",
+  "@checkoutPaymentTitle": {
+    "description": "Top bar heading on placeholder payment screen"
+  },
+  "checkoutPaymentStubHeadline": "Ready for payment",
+  "@checkoutPaymentStubHeadline": {
+    "description": "Headline on placeholder payment step navigated to from Checkout"
+  },
+  "checkoutPaymentStubSubtitle": "Payment processing and booking confirmation arrive in the next phase.",
+  "@checkoutPaymentStubSubtitle": {
+    "description": "Helper copy explaining payment processing comes next"
+  },
+  "checkoutPaymentGuestSummary": "Guest contact: {name} · {phone}",
+  "@checkoutPaymentGuestSummary": {
+    "description": "Contact summary displayed on placeholder payment screen",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Arpit Aswal"
+      },
+      "phone": {
+        "type": "String",
+        "example": "+91 98765 43210"
+      }
+    }
+  },
+  "checkoutPaymentBackButton": "Back to checkout",
+  "@checkoutPaymentBackButton": {
+    "description": "Button returning from placeholder payment UI back to Checkout"
+  },
+  "checkoutUnavailableTitle": "Checkout details unavailable",
+  "@checkoutUnavailableTitle": {
+    "description": "Error heading when checkout cannot resolve any stay or cart items"
+  },
+  "checkoutUnavailableSubtitle": "We couldn't load this stay for checkout right now.",
+  "@checkoutUnavailableSubtitle": {
+    "description": "Error body when checkout fails to load stay details"
+  },
+  "checkinDetailsTitle": "Booking Profile",
+  "@checkinDetailsTitle": {
+    "description": "Heading and Profile menu title for guest Check-in Profiles"
+  },
+  "checkinDetailsProfileSubtitle": "Manage booking check-in details",
+  "@checkinDetailsProfileSubtitle": {
+    "description": "Subtitle on Profile Check-in Details menu entry"
+  },
+  "checkinEmptyHeadline": "Guest Verification",
+  "@checkinEmptyHeadline": {
+    "description": "Empty Check-in Details box headline shown first on Checkout"
+  },
+  "checkinEmptySubtitle": "Save your booking details for check-in verification.",
+  "@checkinEmptySubtitle": {
+    "description": "Empty Check-in Details box prompt on Checkout"
+  },
+  "checkinAddButton": "New Booking Profile",
+  "@checkinAddButton": {
+    "description": "Primary/outlined button opening Check-in Details creation form"
+  },
+  "checkinAlternateButton": "Alternate",
+  "@checkinAlternateButton": {
+    "description": "Action button on Checkout flipping between the 2 saved Check-in Profiles"
+  },
+  "checkinProfileNumber": "Guest profile {index}",
+  "@checkinProfileNumber": {
+    "description": "Profile slot label in Check-in Profiles list",
+    "placeholders": {
+      "index": {
+        "type": "int",
+        "example": "1"
+      }
+    }
+  },
+  "checkinProfilesLimitNote": "{count} of 2 check-in profiles saved. Delete an existing profile to add a different one.",
+  "@checkinProfilesLimitNote": {
+    "description": "Notice when user has saved check-in profiles explaining the 2-profile cap",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "2"
+      }
+    }
+  },
+  "checkinEmptyProfilesTitle": "No check-in details saved",
+  "@checkinEmptyProfilesTitle": {
+    "description": "Empty state title inside Check-in Profiles management screen"
+  },
+  "checkinEmptyProfilesSubtitle": "Save up to 2 guest & official ID profiles for faster check-in at your stays.",
+  "@checkinEmptyProfilesSubtitle": {
+    "description": "Empty state description inside Check-in Profiles management screen"
+  },
+  "checkinFormAddTitle": "Add Booking Profile",
+  "@checkinFormAddTitle": {
+    "description": "Title when creating a new Booking Profile"
+  },
+  "checkinFormEditTitle": "Edit Booking Profile",
+  "@checkinFormEditTitle": {
+    "description": "Title when updating an existing Booking Profile from Profile screen"
+  },
+  "checkinPhoneHint": "9876543210",
+  "@checkinPhoneHint": {
+    "description": "Hint text for 10-digit Indian mobile number input"
+  },
+  "phoneInvalid10DigitsError": "Enter a valid 10-digit mobile number.",
+  "@phoneInvalid10DigitsError": {
+    "description": "Validation error when mobile number is not 10 digits"
+  },
+  "checkinGovtIdLabel": "Official Government ID number",
+  "@checkinGovtIdLabel": {
+    "description": "Input label for Aadhaar, PAN, or Driving Licence number"
+  },
+  "checkinGovtIdHint": "Enter Aadhaar, PAN, or Driving Licence",
+  "@checkinGovtIdHint": {
+    "description": "Placeholder text for Govt ID input"
+  },
+  "checkinPinLabel": "Verification PIN",
+  "@checkinPinLabel": {
+    "description": "Input label for 4-digit OTP-style verification PIN"
+  },
+  "checkinPinHelper": "Enter verification PIN code for security and authentication.",
+  "@checkinPinHelper": {
+    "description": "Helper explanation beneath 4-digit OTP PIN boxes"
+  },
+  "checkinPinSetBadge": "PIN configured",
+  "@checkinPinSetBadge": {
+    "description": "Badge confirming a check-in PIN is saved"
+  },
+  "checkinResidentIndiaBadge": "Resident (India)",
+  "@checkinResidentIndiaBadge": {
+    "description": "Badge when Indian resident verification applies"
+  },
+  "checkinForeignVisitorBadge": "Foreign Visitor",
+  "@checkinForeignVisitorBadge": {
+    "description": "Badge when foreign visitor passport responsibility applies"
+  },
+  "checkinForeignVisitorCheckbox": "Tourist / Visitor / Immigrant / Student",
+  "@checkinForeignVisitorCheckbox": {
+    "description": "Checkbox toggling foreign visitor declaration in Booking Profile form"
+  },
+  "checkinForeignVisitorDisclaimer": "Passport verification at check-in is mandatory. Failure to verify cancels the booking with a 30% fee.",
+  "@checkinForeignVisitorDisclaimer": {
+    "description": "Concise notice displayed when user selects Tourist/Visitor/Immigrant/Student checkbox"
+  },
+  "checkinSaveButton": "Save Details",
+  "@checkinSaveButton": {
+    "description": "Save CTA button inside Check-in Details form"
+  },
+  "checkinSavingOverlay": "Saving booking profile...",
+  "@checkinSavingOverlay": {
+    "description": "Loading overlay label while persisting Check-in Profile"
+  },
+  "checkinSavedToast": "Check-in details saved",
+  "@checkinSavedToast": {
+    "description": "Success toast after saving a Check-in Profile"
+  },
+  "checkinDeleteDialogTitle": "Delete check-in details?",
+  "@checkinDeleteDialogTitle": {
+    "description": "Confirmation dialog title before deleting a Check-in Profile"
+  },
+  "checkinDeleteDialogMessage": "Remove {name}'s check-in & ID verification details?",
+  "@checkinDeleteDialogMessage": {
+    "description": "Confirmation dialog body before deleting a Check-in Profile",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Arpit Aswal"
+      }
+    }
+  },
+  "checkinDeletedToast": "Check-in details deleted",
+  "@checkinDeletedToast": {
+    "description": "Toast after deleting a Check-in Profile"
+  },
+  "govtIdRequiredError": "Enter your official Government ID number.",
+  "@govtIdRequiredError": {
+    "description": "Validation error when Govt ID field is empty"
+  },
+  "govtIdInvalidError": "Enter a valid Government ID (6–20 letters or digits).",
+  "@govtIdInvalidError": {
+    "description": "Validation error when Govt ID format is invalid"
+  },
+  "checkinPinRequiredError": "Enter a 4-digit verification PIN.",
+  "@checkinPinRequiredError": {
+    "description": "Validation error when Check-in PIN field is empty"
+  },
+  "checkinPinInvalidError": "Verification PIN must be 4 digits.",
+  "@checkinPinInvalidError": {
+    "description": "Validation error when Check-in PIN is not 4 digits"
+  },
+  "checkinSaveFailedError": "Couldn't save check-in details right now. Please try again.",
+  "@checkinSaveFailedError": {
+    "description": "Error toast when saving Check-in Profile fails"
+  },
+  "checkinEditBlockedNote": "Check-in details can be edited or deleted from your Profile.",
+  "@checkinEditBlockedNote": {
+    "description": "Note shown on Checkout explaining check-in details cannot be edited during checkout"
+  },
+  "checkinAddBeforePaymentHint": "Add check-in details above to continue",
+  "@checkinAddBeforePaymentHint": {
+    "description": "Subtitle inside Checkout bottom bar when no Check-in Profile is saved yet"
   }
 }

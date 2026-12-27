@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 import 'package:wanderstay/core/constants/app_constants.dart';
 import 'package:wanderstay/core/extensions/app_extensions.dart';
 import 'package:wanderstay/core/localization/app_localization.dart';
 import 'package:wanderstay/core/shared_widgets/app_network_image.dart';
 import 'package:wanderstay/core/shared_widgets/app_quantity_stepper.dart';
 import 'package:wanderstay/core/shared_widgets/stay_photo_hero.dart';
+import 'package:wanderstay/core/utils/date_range_formatter.dart';
 import 'package:wanderstay/core/utils/price_formatter.dart';
 import 'package:wanderstay/features/cart/domain/entities/cart_item.dart';
 import 'package:wanderstay/features/cart/presentation/widgets/cart_policy_sheet.dart';
@@ -41,37 +41,6 @@ class CartItemCard extends StatelessWidget {
   /// Optional [Hero] tag animating the cover photo into Stay Detail.
   final String? heroTag;
 
-  String _formatDateRange(BuildContext context, AppLocalizations l10n) {
-    final DateTime? start = DateTime.tryParse(item.arrivalDate);
-    final DateTime? end = DateTime.tryParse(item.departureDate);
-    if (start == null || end == null) {
-      return '${item.arrivalDate} – ${item.departureDate}';
-    }
-
-    final String locale = Localizations.localeOf(context).toLanguageTag();
-    final DateFormat monthFormat = DateFormat('MMM', locale);
-    final String startMonth = monthFormat.format(start);
-    final String endMonth = monthFormat.format(end);
-
-    if (start.year == end.year && start.month == end.month) {
-      return l10n.cartDateRangeSameMonth(
-        start.day,
-        end.day,
-        startMonth,
-        start.year,
-      );
-    }
-
-    return l10n.cartDateRangeCrossMonth(
-      start.day,
-      startMonth,
-      start.year,
-      end.day,
-      endMonth,
-      end.year,
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final StayListing listing = item.listing;
@@ -93,7 +62,12 @@ class CartItemCard extends StatelessWidget {
             sourceCurrency: item.currencyCode,
           )
         : null;
-    final String dateRangeLabel = _formatDateRange(context, l10n);
+    final String dateRangeLabel = DateRangeFormatter.format(
+      context,
+      l10n,
+      arrivalDate: item.arrivalDate,
+      departureDate: item.departureDate,
+    );
     final String bedGuestSummary = item.bedSummary.isNotEmpty
         ? '${item.bedSummary} · ${l10n.detailMaxGuests(item.totalGuestsForRooms)}'
         : l10n.detailMaxGuests(item.totalGuestsForRooms);

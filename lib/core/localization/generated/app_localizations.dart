@@ -2319,6 +2319,390 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =1{1 stay} other{{count} stays}} · Incl. taxes & charges'**
   String cartStaysWithTaxesSummary(int count);
+
+  /// Validation error when required phone number field on checkout is blank
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your phone number.'**
+  String get phoneRequiredError;
+
+  /// Validation error when entered phone number does not have 7 to 15 digits
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid phone number (7–15 digits).'**
+  String get phoneInvalidError;
+
+  /// Top bar heading on CheckoutScreen
+  ///
+  /// In en, this message translates to:
+  /// **'Checkout'**
+  String get checkoutTitle;
+
+  /// Section title above selected stay card(s) on CheckoutScreen
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Your stay} other{Your stays ({count})}}'**
+  String checkoutStaysSummaryTitle(int count);
+
+  /// Section title above editable guest contact form on CheckoutScreen
+  ///
+  /// In en, this message translates to:
+  /// **'Guest details'**
+  String get checkoutGuestSectionTitle;
+
+  /// Helper copy under Guest details heading
+  ///
+  /// In en, this message translates to:
+  /// **'Prefilled from your account. Phone number is required so the property can reach you.'**
+  String get checkoutGuestSectionSubtitle;
+
+  /// Text field label for guest phone number on CheckoutScreen
+  ///
+  /// In en, this message translates to:
+  /// **'Phone number'**
+  String get checkoutPhoneLabel;
+
+  /// Example phone placeholder in guest details form
+  ///
+  /// In en, this message translates to:
+  /// **'+91 98765 43210'**
+  String get checkoutPhoneHint;
+
+  /// Title above room subtotal, taxes, and total payable
+  ///
+  /// In en, this message translates to:
+  /// **'Price breakdown'**
+  String get checkoutPriceSummaryTitle;
+
+  /// Row label for total rooms count in checkout price breakdown
+  ///
+  /// In en, this message translates to:
+  /// **'Rooms'**
+  String get checkoutRoomsLabel;
+
+  /// Row label for total nights count in checkout price breakdown
+  ///
+  /// In en, this message translates to:
+  /// **'Nights'**
+  String get checkoutNightsLabel;
+
+  /// Formatted nights count value in checkout price breakdown
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 night} other{{count} nights}}'**
+  String checkoutNightsValue(int count);
+
+  /// Pre-tax room price line item in Checkout price breakdown
+  ///
+  /// In en, this message translates to:
+  /// **'Room subtotal'**
+  String get checkoutSubtotalLabel;
+
+  /// Taxes & charges line item in Checkout price breakdown
+  ///
+  /// In en, this message translates to:
+  /// **'Taxes & charges'**
+  String get checkoutTaxesLabel;
+
+  /// Final grand total row in Checkout price breakdown and sticky bar
+  ///
+  /// In en, this message translates to:
+  /// **'Total payable'**
+  String get checkoutTotalPayableLabel;
+
+  /// Action button to re-check current stay prices before payment
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh rate'**
+  String get checkoutRecheckButton;
+
+  /// Banner message while CheckoutBloc verifies live/cached stay pricing
+  ///
+  /// In en, this message translates to:
+  /// **'Verifying latest stay prices...'**
+  String get checkoutRecheckingBanner;
+
+  /// Status pill when pre-payment price check matches snapshot total
+  ///
+  /// In en, this message translates to:
+  /// **'Rates verified'**
+  String get checkoutPriceVerifiedBadge;
+
+  /// Notice when refreshed stay rate differs from earlier snapshot
+  ///
+  /// In en, this message translates to:
+  /// **'Latest rate refreshed ({price}).'**
+  String checkoutPriceUpdatedBanner(String price);
+
+  /// Non-blocking note when live/cached price refresh fails and snapshot pricing is kept
+  ///
+  /// In en, this message translates to:
+  /// **'Showing saved stay pricing (live rate check unavailable right now).'**
+  String get checkoutPriceRecheckOfflineNote;
+
+  /// Primary CTA button in Checkout bottom bar
+  ///
+  /// In en, this message translates to:
+  /// **'Book & Pay'**
+  String get checkoutProceedToPayment;
+
+  /// Top bar heading on placeholder payment screen
+  ///
+  /// In en, this message translates to:
+  /// **'Payment'**
+  String get checkoutPaymentTitle;
+
+  /// Headline on placeholder payment step navigated to from Checkout
+  ///
+  /// In en, this message translates to:
+  /// **'Ready for payment'**
+  String get checkoutPaymentStubHeadline;
+
+  /// Helper copy explaining payment processing comes next
+  ///
+  /// In en, this message translates to:
+  /// **'Payment processing and booking confirmation arrive in the next phase.'**
+  String get checkoutPaymentStubSubtitle;
+
+  /// Contact summary displayed on placeholder payment screen
+  ///
+  /// In en, this message translates to:
+  /// **'Guest contact: {name} · {phone}'**
+  String checkoutPaymentGuestSummary(String name, String phone);
+
+  /// Button returning from placeholder payment UI back to Checkout
+  ///
+  /// In en, this message translates to:
+  /// **'Back to checkout'**
+  String get checkoutPaymentBackButton;
+
+  /// Error heading when checkout cannot resolve any stay or cart items
+  ///
+  /// In en, this message translates to:
+  /// **'Checkout details unavailable'**
+  String get checkoutUnavailableTitle;
+
+  /// Error body when checkout fails to load stay details
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn\'t load this stay for checkout right now.'**
+  String get checkoutUnavailableSubtitle;
+
+  /// Heading and Profile menu title for guest Check-in Profiles
+  ///
+  /// In en, this message translates to:
+  /// **'Booking Profile'**
+  String get checkinDetailsTitle;
+
+  /// Subtitle on Profile Check-in Details menu entry
+  ///
+  /// In en, this message translates to:
+  /// **'Manage booking check-in details'**
+  String get checkinDetailsProfileSubtitle;
+
+  /// Empty Check-in Details box headline shown first on Checkout
+  ///
+  /// In en, this message translates to:
+  /// **'Guest Verification'**
+  String get checkinEmptyHeadline;
+
+  /// Empty Check-in Details box prompt on Checkout
+  ///
+  /// In en, this message translates to:
+  /// **'Save your booking details for check-in verification.'**
+  String get checkinEmptySubtitle;
+
+  /// Primary/outlined button opening Check-in Details creation form
+  ///
+  /// In en, this message translates to:
+  /// **'New Booking Profile'**
+  String get checkinAddButton;
+
+  /// Action button on Checkout flipping between the 2 saved Check-in Profiles
+  ///
+  /// In en, this message translates to:
+  /// **'Alternate'**
+  String get checkinAlternateButton;
+
+  /// Profile slot label in Check-in Profiles list
+  ///
+  /// In en, this message translates to:
+  /// **'Guest profile {index}'**
+  String checkinProfileNumber(int index);
+
+  /// Notice when user has saved check-in profiles explaining the 2-profile cap
+  ///
+  /// In en, this message translates to:
+  /// **'{count} of 2 check-in profiles saved. Delete an existing profile to add a different one.'**
+  String checkinProfilesLimitNote(int count);
+
+  /// Empty state title inside Check-in Profiles management screen
+  ///
+  /// In en, this message translates to:
+  /// **'No check-in details saved'**
+  String get checkinEmptyProfilesTitle;
+
+  /// Empty state description inside Check-in Profiles management screen
+  ///
+  /// In en, this message translates to:
+  /// **'Save up to 2 guest & official ID profiles for faster check-in at your stays.'**
+  String get checkinEmptyProfilesSubtitle;
+
+  /// Title when creating a new Booking Profile
+  ///
+  /// In en, this message translates to:
+  /// **'Add Booking Profile'**
+  String get checkinFormAddTitle;
+
+  /// Title when updating an existing Booking Profile from Profile screen
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Booking Profile'**
+  String get checkinFormEditTitle;
+
+  /// Hint text for 10-digit Indian mobile number input
+  ///
+  /// In en, this message translates to:
+  /// **'9876543210'**
+  String get checkinPhoneHint;
+
+  /// Validation error when mobile number is not 10 digits
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid 10-digit mobile number.'**
+  String get phoneInvalid10DigitsError;
+
+  /// Input label for Aadhaar, PAN, or Driving Licence number
+  ///
+  /// In en, this message translates to:
+  /// **'Official Government ID number'**
+  String get checkinGovtIdLabel;
+
+  /// Placeholder text for Govt ID input
+  ///
+  /// In en, this message translates to:
+  /// **'Enter Aadhaar, PAN, or Driving Licence'**
+  String get checkinGovtIdHint;
+
+  /// Input label for 4-digit OTP-style verification PIN
+  ///
+  /// In en, this message translates to:
+  /// **'Verification PIN'**
+  String get checkinPinLabel;
+
+  /// Helper explanation beneath 4-digit OTP PIN boxes
+  ///
+  /// In en, this message translates to:
+  /// **'Enter verification PIN code for security and authentication.'**
+  String get checkinPinHelper;
+
+  /// Badge confirming a check-in PIN is saved
+  ///
+  /// In en, this message translates to:
+  /// **'PIN configured'**
+  String get checkinPinSetBadge;
+
+  /// Badge when Indian resident verification applies
+  ///
+  /// In en, this message translates to:
+  /// **'Resident (India)'**
+  String get checkinResidentIndiaBadge;
+
+  /// Badge when foreign visitor passport responsibility applies
+  ///
+  /// In en, this message translates to:
+  /// **'Foreign Visitor'**
+  String get checkinForeignVisitorBadge;
+
+  /// Checkbox toggling foreign visitor declaration in Booking Profile form
+  ///
+  /// In en, this message translates to:
+  /// **'Tourist / Visitor / Immigrant / Student'**
+  String get checkinForeignVisitorCheckbox;
+
+  /// Concise notice displayed when user selects Tourist/Visitor/Immigrant/Student checkbox
+  ///
+  /// In en, this message translates to:
+  /// **'Passport verification at check-in is mandatory. Failure to verify cancels the booking with a 30% fee.'**
+  String get checkinForeignVisitorDisclaimer;
+
+  /// Save CTA button inside Check-in Details form
+  ///
+  /// In en, this message translates to:
+  /// **'Save Details'**
+  String get checkinSaveButton;
+
+  /// Loading overlay label while persisting Check-in Profile
+  ///
+  /// In en, this message translates to:
+  /// **'Saving booking profile...'**
+  String get checkinSavingOverlay;
+
+  /// Success toast after saving a Check-in Profile
+  ///
+  /// In en, this message translates to:
+  /// **'Check-in details saved'**
+  String get checkinSavedToast;
+
+  /// Confirmation dialog title before deleting a Check-in Profile
+  ///
+  /// In en, this message translates to:
+  /// **'Delete check-in details?'**
+  String get checkinDeleteDialogTitle;
+
+  /// Confirmation dialog body before deleting a Check-in Profile
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {name}\'s check-in & ID verification details?'**
+  String checkinDeleteDialogMessage(String name);
+
+  /// Toast after deleting a Check-in Profile
+  ///
+  /// In en, this message translates to:
+  /// **'Check-in details deleted'**
+  String get checkinDeletedToast;
+
+  /// Validation error when Govt ID field is empty
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your official Government ID number.'**
+  String get govtIdRequiredError;
+
+  /// Validation error when Govt ID format is invalid
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid Government ID (6–20 letters or digits).'**
+  String get govtIdInvalidError;
+
+  /// Validation error when Check-in PIN field is empty
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a 4-digit verification PIN.'**
+  String get checkinPinRequiredError;
+
+  /// Validation error when Check-in PIN is not 4 digits
+  ///
+  /// In en, this message translates to:
+  /// **'Verification PIN must be 4 digits.'**
+  String get checkinPinInvalidError;
+
+  /// Error toast when saving Check-in Profile fails
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t save check-in details right now. Please try again.'**
+  String get checkinSaveFailedError;
+
+  /// Note shown on Checkout explaining check-in details cannot be edited during checkout
+  ///
+  /// In en, this message translates to:
+  /// **'Check-in details can be edited or deleted from your Profile.'**
+  String get checkinEditBlockedNote;
+
+  /// Subtitle inside Checkout bottom bar when no Check-in Profile is saved yet
+  ///
+  /// In en, this message translates to:
+  /// **'Add check-in details above to continue'**
+  String get checkinAddBeforePaymentHint;
 }
 
 class _AppLocalizationsDelegate

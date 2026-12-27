@@ -115,11 +115,15 @@ class LocalDatabaseService {
     ''');
 
     await _createSavedStaysTable(db);
+    await _createCheckinProfilesTable(db);
   }
 
   Future<void> _onUpgrade(Database db, int oldVersion, int newVersion) async {
     if (oldVersion < 2) {
       await _createSavedStaysTable(db);
+    }
+    if (oldVersion < 3) {
+      await _createCheckinProfilesTable(db);
     }
   }
 
@@ -145,6 +149,27 @@ class LocalDatabaseService {
     ''');
   }
 
+  Future<void> _createCheckinProfilesTable(Database db) async {
+    // Store only masked Govt ID and SHA-256 hashes in SQLite; plaintext Govt ID
+    // and check-in PIN reside exclusively in Keychain/Keystore (`SecureStorageService`).
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS ${LocalDbConstants.tableCheckinProfiles} (
+        ${LocalDbConstants.colProfileId} TEXT PRIMARY KEY,
+        ${LocalDbConstants.colUid} TEXT NOT NULL DEFAULT '',
+        ${LocalDbConstants.colFullName} TEXT NOT NULL DEFAULT '',
+        ${LocalDbConstants.colEmail} TEXT NOT NULL DEFAULT '',
+        ${LocalDbConstants.colPhone} TEXT NOT NULL DEFAULT '',
+        ${LocalDbConstants.colGovtIdMasked} TEXT NOT NULL DEFAULT '',
+        ${LocalDbConstants.colGovtIdHash} TEXT NOT NULL DEFAULT '',
+        ${LocalDbConstants.colCheckinPinHash} TEXT NOT NULL DEFAULT '',
+        ${LocalDbConstants.colIsForeignVisitor} INTEGER NOT NULL DEFAULT 0,
+        ${LocalDbConstants.colHasCheckinPin} INTEGER NOT NULL DEFAULT 0,
+        ${LocalDbConstants.colCreatedAtMs} INTEGER NOT NULL DEFAULT 0,
+        ${LocalDbConstants.colUpdatedAtMs} INTEGER NOT NULL DEFAULT 0
+      )
+    ''');
+  }
+
   /// Clears all user-scoped local database tables (invoked on sign-out).
   ///
   /// Device preferences (`PreferencesService`) remain untouched across sign-outs.
@@ -154,6 +179,7 @@ class LocalDatabaseService {
       await db.transaction((Transaction txn) async {
         await txn.delete(LocalDbConstants.tableUsers);
         await txn.delete(LocalDbConstants.tableSavedStays);
+        await txn.delete(LocalDbConstants.tableCheckinProfiles);
       });
     } on LocalDbException {
       rethrow;

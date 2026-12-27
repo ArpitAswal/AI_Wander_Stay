@@ -9,13 +9,19 @@ abstract final class LocalDbConstants {
   /// Current SQLite schema version passed to `openDatabase`.
   ///
   /// Bump monotonically whenever adding tables or columns in `onUpgrade`.
-  static const int databaseVersion = 2;
+  static const int databaseVersion = 3;
 
   /// Table caching authenticated user profile records keyed by `uid`.
   static const String tableUsers = 'users';
 
   /// Table storing bookmarked stays locally for guests and signed-in users.
   static const String tableSavedStays = 'saved_stays';
+
+  /// Table storing masked/hashed guest check-in verification profiles per `uid`.
+  ///
+  /// Full raw Government ID numbers and raw 4–6 digit check-in PINs are never
+  /// stored in SQLite; they stay encrypted in `SecureStorageService`.
+  static const String tableCheckinProfiles = 'checkin_profiles';
 
   // ── `users` Table Columns ──────────────────────────────────────────────────
 
@@ -89,4 +95,30 @@ abstract final class LocalDbConstants {
 
   /// UTC epoch milliseconds when the user tapped heart to save the stay.
   static const String colSavedAtMs = 'saved_at_ms';
+
+  // ── `checkin_profiles` Table Columns ───────────────────────────────────────
+
+  /// Primary key identifying the check-in profile (`primary`, `secondary`, or UUID).
+  static const String colProfileId = 'profile_id';
+
+  /// Guest full legal name for property check-in.
+  static const String colFullName = 'full_name';
+
+  /// Guest phone number required for property contact.
+  static const String colPhone = 'phone';
+
+  /// Masked representation of official Govt ID (e.g. `XXXX XXXX 1234`).
+  static const String colGovtIdMasked = 'govt_id_masked';
+
+  /// SHA-256 hex digest of normalized Govt ID number.
+  static const String colGovtIdHash = 'govt_id_hash';
+
+  /// SHA-256 hex digest of the 4–6 digit property check-in verification PIN.
+  static const String colCheckinPinHash = 'checkin_pin_hash';
+
+  /// Integer boolean (`1` = foreign visitor in India with passport responsibility, `0` = resident).
+  static const String colIsForeignVisitor = 'is_foreign_visitor';
+
+  /// Integer boolean (`1` = 4–6 digit verification PIN configured).
+  static const String colHasCheckinPin = 'has_checkin_pin';
 }

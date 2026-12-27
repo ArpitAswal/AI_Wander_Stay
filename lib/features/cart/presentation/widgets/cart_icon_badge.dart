@@ -53,11 +53,6 @@ class CartIconBadge extends StatelessWidget {
     final CartCubit? activeCart = _resolveCubit<CartCubit>(context, cartCubit);
 
     Widget buildButton({required bool isGuest, required int count}) {
-      final ColorScheme scheme = context.colorScheme;
-      final Color badgeColor = Theme.of(context).brightness == Brightness.dark
-          ? const Color(0xFFEF4444)
-          : scheme.error;
-
       return Tooltip(
         message: l10n.cartIconSemantic,
         child: IconButton(
@@ -75,8 +70,6 @@ class CartIconBadge extends StatelessWidget {
           icon: Badge.count(
             count: count,
             isLabelVisible: !isGuest && count > 0,
-            backgroundColor: badgeColor,
-            textColor: Colors.white,
             child: const Icon(Icons.shopping_cart_outlined),
           ),
         ),

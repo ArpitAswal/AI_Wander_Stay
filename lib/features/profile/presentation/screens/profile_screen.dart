@@ -113,6 +113,31 @@ class ProfileScreen extends StatelessWidget {
     context.appNavigator.push<void>(AppRouteNames.cart);
   }
 
+  void _openCheckinDetails(BuildContext context) {
+    context.appNavigator.push<void>(AppRouteNames.checkinProfiles);
+  }
+
+  Widget _buildCheckinDetailsEntry(
+    BuildContext context,
+    AppLocalizations l10n,
+  ) {
+    final ColorScheme scheme = context.colorScheme;
+
+    return Card(
+      clipBehavior: Clip.antiAlias,
+      child: ListTile(
+        leading: const Icon(Icons.badge_outlined),
+        title: Text(l10n.checkinDetailsTitle),
+        subtitle: Text(l10n.checkinDetailsProfileSubtitle),
+        trailing: Icon(
+          Icons.chevron_right,
+          color: scheme.onSurfaceVariant,
+        ),
+        onTap: () => _openCheckinDetails(context),
+      ),
+    );
+  }
+
   Widget _buildCartEntry(
     BuildContext context,
     AppLocalizations l10n,
@@ -243,6 +268,8 @@ class ProfileScreen extends StatelessWidget {
 
     final Widget identitySection =
         _buildIdentitySection(context, l10n, tier, user);
+    final Widget checkinDetailsSection =
+        _buildCheckinDetailsEntry(context, l10n);
     final Widget cartSection = _buildCartEntry(context, l10n);
     final Widget preferencesSection = ProfilePreferencesCard(
       l10n: l10n,
@@ -317,6 +344,10 @@ class ProfileScreen extends StatelessWidget {
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             mainAxisSize: MainAxisSize.min,
                             children: <Widget>[
+                              checkinDetailsSection,
+                              const SizedBox(
+                                height: AppConstants.pagePadding,
+                              ),
                               cartSection,
                               const SizedBox(
                                 height: AppConstants.pagePadding,
@@ -337,6 +368,8 @@ class ProfileScreen extends StatelessWidget {
                     )
                   else ...<Widget>[
                     identitySection,
+                    const SizedBox(height: AppConstants.pagePadding),
+                    checkinDetailsSection,
                     const SizedBox(height: AppConstants.pagePadding),
                     cartSection,
                     const SizedBox(height: AppConstants.pagePadding),

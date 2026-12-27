@@ -295,7 +295,6 @@ class _SignInViewState extends State<_SignInView> {
       },
       child: BlocConsumer<SocialAuthCubit, SocialAuthState>(
         listener: (BuildContext context, SocialAuthState socialState) {
-          context.showLoading(message: l10n.googleSignInLoading);
           if (socialState.isBusy) {
             context.showLoading(message: l10n.googleSignInLoading);
           } else if (!_signInCubit.state.isSubmitting) {

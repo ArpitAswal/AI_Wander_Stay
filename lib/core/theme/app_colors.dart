@@ -124,8 +124,8 @@ abstract final class AppColors {
     onTertiaryFixedVariant: Color(0xFF004F4E),
 
     // Error: high-contrast coral/crimson roles for dark validation and banners.
-    error: Color(0xFFFFB4AB),
-    onError: Color(0xFF690005),
+    error: Color(0xFFEF4444),
+    onError: Color(0xFFFFFFFF),
     errorContainer: Color(0xFF93000A),
     onErrorContainer: Color(0xFFFFDAD6),
 

@@ -1458,4 +1458,236 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0 · Incl. taxes & charges';
   }
+
+  @override
+  String get phoneRequiredError => 'Enter your phone number.';
+
+  @override
+  String get phoneInvalidError => 'Enter a valid phone number (7–15 digits).';
+
+  @override
+  String get checkoutTitle => 'Checkout';
+
+  @override
+  String checkoutStaysSummaryTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Your stays ($count)',
+      one: 'Your stay',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get checkoutGuestSectionTitle => 'Guest details';
+
+  @override
+  String get checkoutGuestSectionSubtitle =>
+      'Prefilled from your account. Phone number is required so the property can reach you.';
+
+  @override
+  String get checkoutPhoneLabel => 'Phone number';
+
+  @override
+  String get checkoutPhoneHint => '+91 98765 43210';
+
+  @override
+  String get checkoutPriceSummaryTitle => 'Price breakdown';
+
+  @override
+  String get checkoutRoomsLabel => 'Rooms';
+
+  @override
+  String get checkoutNightsLabel => 'Nights';
+
+  @override
+  String checkoutNightsValue(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count nights',
+      one: '1 night',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get checkoutSubtotalLabel => 'Room subtotal';
+
+  @override
+  String get checkoutTaxesLabel => 'Taxes & charges';
+
+  @override
+  String get checkoutTotalPayableLabel => 'Total payable';
+
+  @override
+  String get checkoutRecheckButton => 'Refresh rate';
+
+  @override
+  String get checkoutRecheckingBanner => 'Verifying latest stay prices...';
+
+  @override
+  String get checkoutPriceVerifiedBadge => 'Rates verified';
+
+  @override
+  String checkoutPriceUpdatedBanner(String price) {
+    return 'Latest rate refreshed ($price).';
+  }
+
+  @override
+  String get checkoutPriceRecheckOfflineNote =>
+      'Showing saved stay pricing (live rate check unavailable right now).';
+
+  @override
+  String get checkoutProceedToPayment => 'Book & Pay';
+
+  @override
+  String get checkoutPaymentTitle => 'Payment';
+
+  @override
+  String get checkoutPaymentStubHeadline => 'Ready for payment';
+
+  @override
+  String get checkoutPaymentStubSubtitle =>
+      'Payment processing and booking confirmation arrive in the next phase.';
+
+  @override
+  String checkoutPaymentGuestSummary(String name, String phone) {
+    return 'Guest contact: $name · $phone';
+  }
+
+  @override
+  String get checkoutPaymentBackButton => 'Back to checkout';
+
+  @override
+  String get checkoutUnavailableTitle => 'Checkout details unavailable';
+
+  @override
+  String get checkoutUnavailableSubtitle =>
+      'We couldn\'t load this stay for checkout right now.';
+
+  @override
+  String get checkinDetailsTitle => 'Booking Profile';
+
+  @override
+  String get checkinDetailsProfileSubtitle => 'Manage booking check-in details';
+
+  @override
+  String get checkinEmptyHeadline => 'Guest Verification';
+
+  @override
+  String get checkinEmptySubtitle =>
+      'Save your booking details for check-in verification.';
+
+  @override
+  String get checkinAddButton => 'New Booking Profile';
+
+  @override
+  String get checkinAlternateButton => 'Alternate';
+
+  @override
+  String checkinProfileNumber(int index) {
+    return 'Guest profile $index';
+  }
+
+  @override
+  String checkinProfilesLimitNote(int count) {
+    return '$count of 2 check-in profiles saved. Delete an existing profile to add a different one.';
+  }
+
+  @override
+  String get checkinEmptyProfilesTitle => 'No check-in details saved';
+
+  @override
+  String get checkinEmptyProfilesSubtitle =>
+      'Save up to 2 guest & official ID profiles for faster check-in at your stays.';
+
+  @override
+  String get checkinFormAddTitle => 'Add Booking Profile';
+
+  @override
+  String get checkinFormEditTitle => 'Edit Booking Profile';
+
+  @override
+  String get checkinPhoneHint => '9876543210';
+
+  @override
+  String get phoneInvalid10DigitsError =>
+      'Enter a valid 10-digit mobile number.';
+
+  @override
+  String get checkinGovtIdLabel => 'Official Government ID number';
+
+  @override
+  String get checkinGovtIdHint => 'Enter Aadhaar, PAN, or Driving Licence';
+
+  @override
+  String get checkinPinLabel => 'Verification PIN';
+
+  @override
+  String get checkinPinHelper =>
+      'Enter verification PIN code for security and authentication.';
+
+  @override
+  String get checkinPinSetBadge => 'PIN configured';
+
+  @override
+  String get checkinResidentIndiaBadge => 'Resident (India)';
+
+  @override
+  String get checkinForeignVisitorBadge => 'Foreign Visitor';
+
+  @override
+  String get checkinForeignVisitorCheckbox =>
+      'Tourist / Visitor / Immigrant / Student';
+
+  @override
+  String get checkinForeignVisitorDisclaimer =>
+      'Passport verification at check-in is mandatory. Failure to verify cancels the booking with a 30% fee.';
+
+  @override
+  String get checkinSaveButton => 'Save Details';
+
+  @override
+  String get checkinSavingOverlay => 'Saving booking profile...';
+
+  @override
+  String get checkinSavedToast => 'Check-in details saved';
+
+  @override
+  String get checkinDeleteDialogTitle => 'Delete check-in details?';
+
+  @override
+  String checkinDeleteDialogMessage(String name) {
+    return 'Remove $name\'s check-in & ID verification details?';
+  }
+
+  @override
+  String get checkinDeletedToast => 'Check-in details deleted';
+
+  @override
+  String get govtIdRequiredError => 'Enter your official Government ID number.';
+
+  @override
+  String get govtIdInvalidError =>
+      'Enter a valid Government ID (6–20 letters or digits).';
+
+  @override
+  String get checkinPinRequiredError => 'Enter a 4-digit verification PIN.';
+
+  @override
+  String get checkinPinInvalidError => 'Verification PIN must be 4 digits.';
+
+  @override
+  String get checkinSaveFailedError =>
+      'Couldn\'t save check-in details right now. Please try again.';
+
+  @override
+  String get checkinEditBlockedNote =>
+      'Check-in details can be edited or deleted from your Profile.';
+
+  @override
+  String get checkinAddBeforePaymentHint =>
+      'Add check-in details above to continue';
 }

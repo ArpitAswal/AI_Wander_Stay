@@ -78,6 +78,9 @@ dependencies:
   # Native OS share sheet (Android Sharesheet & iOS UIActivityViewController) for stay deep links.
   share_plus: ^13.3.1
 
+  # SHA-256 digest hashing for sensitive Check-in Govt ID numbers and 4-6 digit verification PINs.
+  crypto: ^3.0.6
+
 dev_dependencies:
   flutter_test:
     sdk: flutter

@@ -14,6 +14,7 @@ import 'package:wanderstay/core/router/app_routes.dart';
 import 'package:wanderstay/core/services/share_service.dart';
 import 'package:wanderstay/core/utils/status_message.dart';
 import 'package:wanderstay/features/auth/presentation/viewmodels/session_cubit.dart';
+import 'package:wanderstay/features/booking/domain/entities/checkout_models.dart';
 import 'package:wanderstay/features/cart/domain/entities/cart_item.dart';
 import 'package:wanderstay/features/cart/presentation/viewmodels/cart_cubit.dart';
 import 'package:wanderstay/features/cart/presentation/widgets/cart_guest_sign_in_sheet.dart';
@@ -541,20 +542,21 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
     CartCubit? activeCartCubit,
     SessionCubit? activeSessionCubit,
   ) async {
+    final String checkoutLocation = _checkoutReturnPath(details.hotelId, state);
     final bool isGuest =
         (activeSessionCubit?.state.tier ?? AuthTier.guest) == AuthTier.guest;
     if (isGuest) {
       await CartGuestSignInSheet.show(
         context,
-        returnLocation: _detailReturnPath(details.hotelId, state),
+        returnLocation: checkoutLocation,
       );
       return;
     }
 
-    // Add to cart automatically if absent for the selected trip dates so
-    // Checkout & Cart stay in sync without overwriting different dates.
+    final CartItem checkoutItem = _buildCartItem(state, details);
+    // Add to cart if absent when authenticated; CheckoutBloc also ensures this
+    // after post-auth deep redirects so both paths behave identically.
     if (activeCartCubit != null) {
-      final CartItem checkoutItem = _buildCartItem(state, details);
       final CartItem? existing = activeCartCubit.state.itemForTrip(
         hotelId: checkoutItem.hotelId,
         arrivalDate: checkoutItem.arrivalDate,
@@ -565,7 +567,27 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
         if (!context.mounted) return;
       }
     }
-    context.showSuccessToast(l10n.detailBookingComingSoon);
+
+    context.appNavigator.push<void>(
+      AppRouteNames.stayCheckout,
+      pathParameters: <String, String>{'id': details.hotelId},
+      queryParameters: <String, String>{
+        'arrival': checkoutItem.arrivalDate,
+        'departure': checkoutItem.departureDate,
+        'adults': '${state.adults}',
+        'roomQty': '${state.roomQty}',
+      },
+      payload: CheckoutArgs(
+        source: CheckoutSource.detail,
+        stayId: details.hotelId,
+        stayDetails: details,
+        cartItems: <CartItem>[checkoutItem],
+        arrivalDate: state.arrivalDate,
+        departureDate: state.departureDate,
+        adults: state.adults,
+        roomQty: state.roomQty,
+      ),
+    );
   }
 
   String _detailReturnPath(String hotelId, StayDetailState state) {
@@ -579,48 +601,27 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
     return uri.hasQuery ? '${uri.path}?${uri.query}' : uri.path;
   }
 
+  String _checkoutReturnPath(String hotelId, StayDetailState state) {
+    final Uri uri = Uri(
+      path: AppRoutes.stayCheckoutPath(hotelId),
+      queryParameters: <String, String>{
+        'arrival': _formatIsoDate(state.arrivalDate),
+        'departure': _formatIsoDate(state.departureDate),
+        'adults': '${state.adults}',
+        'roomQty': '${state.roomQty}',
+      },
+    );
+    return uri.toString();
+  }
+
   CartItem _buildCartItem(StayDetailState state, StayDetails details) {
-    final int nowMs = DateTime.now().toUtc().millisecondsSinceEpoch;
-    final StayRoomOption? primaryRoom =
-        details.rooms.isNotEmpty ? details.rooms.first : null;
-    final String cancelSummary = primaryRoom != null &&
-            primaryRoom.cancellationDescription.trim().isNotEmpty
-        ? primaryRoom.cancellationDescription.trim()
-        : (primaryRoom?.cancellationTitle.trim() ?? '');
-
-    final List<String> policies = <String>[
-      if (cancelSummary.isNotEmpty) cancelSummary,
-      ...details.importantInfo.where(
-        (String info) => info.trim().isNotEmpty && info.trim() != cancelSummary,
-      ),
-    ];
-
-    final int baseNights = details.nights < 1 ? 1 : details.nights;
-    final double? scaledExcluded = details.excludedChargesAmount != null &&
-            details.excludedChargesAmount! > 0
-        ? (details.excludedChargesAmount! / baseNights) * state.nights
-        : null;
-
-    return CartItem(
-      listing: details.toStayListing(),
-      arrivalDate: _formatIsoDate(state.arrivalDate),
-      departureDate: _formatIsoDate(state.departureDate),
+    return CartItem.fromStayDetails(
+      details: details,
+      arrivalDate: state.arrivalDate,
+      departureDate: state.departureDate,
       nights: state.nights,
-      adults: state.adults < 1 ? 1 : state.adults,
-      roomQty: state.roomQty < 1 ? 1 : state.roomQty,
-      availableRooms:
-          details.availableRooms > 0 ? details.availableRooms : null,
-      nightlyPrice: details.nightlyPrice,
-      totalPrice: details.totalPrice,
-      excludedChargesAmount: scaledExcluded,
-      roomName: primaryRoom?.name ?? '',
-      bedSummary: primaryRoom?.bedSummary ?? '',
-      maxOccupancyPerRoom:
-          (primaryRoom?.maxOccupancy ?? 2) < 1 ? 2 : primaryRoom!.maxOccupancy,
-      cancellationSummary: cancelSummary,
-      policyNotes: List<String>.unmodifiable(policies),
-      addedAtMs: nowMs,
-      updatedAtMs: nowMs,
+      adults: state.adults,
+      roomQty: state.roomQty,
     );
   }
 

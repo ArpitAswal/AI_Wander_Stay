@@ -1,5 +1,6 @@
 import 'package:equatable/equatable.dart';
 import 'package:wanderstay/features/explore/domain/entities/stay_listing.dart';
+import 'package:wanderstay/features/stay_detail/domain/entities/stay_details.dart';
 
 /// Immutable domain entity representing a stay added to the user's cart
 /// along with selected trip dates, guests, room quantity, room/policy snapshot,
@@ -30,6 +31,70 @@ final class CartItem extends Equatable {
     this.policyNotes = const <String>[],
     int? updatedAtMs,
   }) : updatedAtMs = updatedAtMs ?? addedAtMs;
+
+  /// Builds a [CartItem] snapshot from full [StayDetails] and active trip
+  /// selections, scaling excluded charges proportionally by [nights].
+  factory CartItem.fromStayDetails({
+    required StayDetails details,
+    required DateTime arrivalDate,
+    required DateTime departureDate,
+    required int nights,
+    int adults = 1,
+    int roomQty = 1,
+    int? timestampMs,
+  }) {
+    final int nowMs =
+        timestampMs ?? DateTime.now().toUtc().millisecondsSinceEpoch;
+    final int safeNights = nights < 1 ? 1 : nights;
+    final StayRoomOption? primaryRoom =
+        details.rooms.isNotEmpty ? details.rooms.first : null;
+    final String cancelSummary = primaryRoom != null &&
+            primaryRoom.cancellationDescription.trim().isNotEmpty
+        ? primaryRoom.cancellationDescription.trim()
+        : (primaryRoom?.cancellationTitle.trim() ?? '');
+
+    final List<String> policies = <String>[
+      if (cancelSummary.isNotEmpty) cancelSummary,
+      ...details.importantInfo.where(
+        (String info) => info.trim().isNotEmpty && info.trim() != cancelSummary,
+      ),
+    ];
+
+    final int baseNights = details.nights < 1 ? 1 : details.nights;
+    final int rawMaxOccupancy = primaryRoom?.maxOccupancy ?? 2;
+    final double? scaledExcluded = details.excludedChargesAmount != null &&
+            details.excludedChargesAmount! > 0
+        ? (details.excludedChargesAmount! / baseNights) * safeNights
+        : null;
+
+    return CartItem(
+      listing: details.toStayListing(),
+      arrivalDate: _formatIsoDate(arrivalDate),
+      departureDate: _formatIsoDate(departureDate),
+      nights: safeNights,
+      adults: adults < 1 ? 1 : adults,
+      roomQty: roomQty < 1 ? 1 : roomQty,
+      availableRooms:
+          details.availableRooms > 0 ? details.availableRooms : null,
+      nightlyPrice: details.nightlyPrice,
+      totalPrice: details.totalPrice,
+      excludedChargesAmount: scaledExcluded,
+      roomName: primaryRoom?.name ?? '',
+      bedSummary: primaryRoom?.bedSummary ?? '',
+      maxOccupancyPerRoom: rawMaxOccupancy < 1 ? 2 : rawMaxOccupancy,
+      cancellationSummary: cancelSummary,
+      policyNotes: List<String>.unmodifiable(policies),
+      addedAtMs: nowMs,
+      updatedAtMs: nowMs,
+    );
+  }
+
+  static String _formatIsoDate(DateTime date) {
+    final String y = date.year.toString().padLeft(4, '0');
+    final String m = date.month.toString().padLeft(2, '0');
+    final String d = date.day.toString().padLeft(2, '0');
+    return '$y-$m-$d';
+  }
 
   /// Builds the canonical composite Firestore cart key (`hotelId_arrival_departure`)
   /// so identical stays with different dates coexist as separate cart entries.

@@ -23,7 +23,13 @@ import 'package:wanderstay/features/auth/presentation/screens/forgot_password_sc
 import 'package:wanderstay/features/auth/presentation/screens/sign_in_screen.dart';
 import 'package:wanderstay/features/auth/presentation/screens/sign_up_screen.dart';
 import 'package:wanderstay/features/auth/presentation/viewmodels/session_cubit.dart';
+import 'package:wanderstay/features/booking/domain/entities/checkout_models.dart';
+import 'package:wanderstay/features/booking/presentation/screens/booking_payment_screen.dart';
+import 'package:wanderstay/features/booking/presentation/screens/checkout_screen.dart';
 import 'package:wanderstay/features/cart/presentation/screens/cart_screen.dart';
+import 'package:wanderstay/features/checkin_profile/domain/entities/checkin_profile.dart';
+import 'package:wanderstay/features/checkin_profile/presentation/screens/checkin_profile_form_screen.dart';
+import 'package:wanderstay/features/checkin_profile/presentation/screens/checkin_profiles_screen.dart';
 import 'package:wanderstay/features/explore/domain/entities/explore_feed_result.dart';
 import 'package:wanderstay/features/explore/presentation/screens/explore_destinations_screen.dart';
 import 'package:wanderstay/features/explore/presentation/screens/explore_screen.dart';
@@ -266,6 +272,70 @@ abstract final class AppRouter {
             defaultTransition:
                 const AppSlideTransition(AppSlideDirection.fromRight),
           ),
+          routes: <RouteBase>[
+            GoRoute(
+              name: AppRouteNames.cartCheckout,
+              path: 'checkout',
+              parentNavigatorKey: rootNavigatorKey,
+              pageBuilder: (BuildContext context, GoRouterState state) {
+                final CheckoutArgs? args =
+                    AppNavigationOptions.payloadOf<CheckoutArgs>(state);
+                return AppTransitionPageBuilder.build<void>(
+                  state: state,
+                  child: CheckoutScreen(
+                    source: CheckoutSource.cart,
+                    args: args,
+                  ),
+                  defaultTransition:
+                      const AppSlideTransition(AppSlideDirection.fromRight),
+                );
+              },
+            ),
+          ],
+        ),
+        GoRoute(
+          name: AppRouteNames.bookingPayment,
+          path: AppRoutes.bookingPayment,
+          parentNavigatorKey: rootNavigatorKey,
+          pageBuilder: (BuildContext context, GoRouterState state) =>
+              AppTransitionPageBuilder.build<void>(
+            state: state,
+            child: BookingPaymentScreen(
+              paymentArgs:
+                  AppNavigationOptions.payloadOf<CheckoutPaymentArgs>(state),
+            ),
+            defaultTransition:
+                const AppSlideTransition(AppSlideDirection.fromRight),
+          ),
+        ),
+        GoRoute(
+          name: AppRouteNames.checkinProfiles,
+          path: AppRoutes.checkinProfiles,
+          parentNavigatorKey: rootNavigatorKey,
+          pageBuilder: (BuildContext context, GoRouterState state) =>
+              AppTransitionPageBuilder.build<void>(
+            state: state,
+            child: const CheckinProfilesScreen(),
+            defaultTransition:
+                const AppSlideTransition(AppSlideDirection.fromRight),
+          ),
+          routes: <RouteBase>[
+            GoRoute(
+              name: AppRouteNames.checkinProfileForm,
+              path: 'form',
+              parentNavigatorKey: rootNavigatorKey,
+              pageBuilder: (BuildContext context, GoRouterState state) =>
+                  AppTransitionPageBuilder.build<void>(
+                state: state,
+                child: CheckinProfileFormScreen(
+                  editingProfile:
+                      AppNavigationOptions.payloadOf<CheckinProfile>(state),
+                ),
+                defaultTransition:
+                    const AppSlideTransition(AppSlideDirection.fromBottom),
+              ),
+            ),
+          ],
         ),
         GoRoute(
           name: AppRouteNames.exploreSearch,
@@ -310,38 +380,6 @@ abstract final class AppRouter {
                 const AppSlideTransition(AppSlideDirection.fromRight),
           ),
         ),
-        GoRoute(
-          name: AppRouteNames.listingDetail,
-          path: AppRoutes.listingDetail,
-          parentNavigatorKey: rootNavigatorKey,
-          pageBuilder: (BuildContext context, GoRouterState state) {
-            final ListingDetailArgs? args =
-                AppNavigationOptions.payloadOf<ListingDetailArgs>(state);
-            final StayDeepLinkParams? deepLink =
-                AppDeepLink.parseStayUri(state.uri);
-            return AppTransitionPageBuilder.build<void>(
-              state: state,
-              child: ListingDetailScreen(
-                stayId: state.pathParameters['id'] ??
-                    args?.stayId ??
-                    deepLink?.stayId ??
-                    '',
-                listing: args?.listing,
-                arrivalDate: args?.arrivalDate ?? deepLink?.arrivalDate,
-                departureDate: args?.departureDate ?? deepLink?.departureDate,
-                adults: args?.adults ?? deepLink?.adults ?? 1,
-                roomQty: args?.roomQty ?? deepLink?.roomQty ?? 1,
-                heroTag: args?.heroTag,
-              ),
-              defaultTransition: const AppFadeTransition(
-                duration: Duration(
-                  milliseconds: AppConstants.detailHeroTransitionDurationMs,
-                ),
-                curve: Curves.easeInOutCubic,
-              ),
-            );
-          },
-        ),
         StatefulShellRoute.indexedStack(
           pageBuilder: (
             BuildContext context,
@@ -358,10 +396,103 @@ abstract final class AppRouter {
             defaultTransition: const AppFadeTransition(),
           ),
           branches: <StatefulShellBranch>[
-            _shellBranch(
-              name: AppRouteNames.explore,
-              path: AppRoutes.explore,
-              child: const ExploreScreen(),
+            StatefulShellBranch(
+              observers: <NavigatorObserver>[
+                AppNavigationObserver(scope: AppRouteNames.explore),
+              ],
+              routes: <RouteBase>[
+                GoRoute(
+                  name: AppRouteNames.explore,
+                  path: AppRoutes.explore,
+                  pageBuilder: (BuildContext context, GoRouterState state) =>
+                      AppTransitionPageBuilder.build<void>(
+                    state: state,
+                    child: const ExploreScreen(),
+                    defaultTransition: const AppNoTransition(),
+                  ),
+                  // Nest Stay Detail and Checkout under `/explore` (mounted on
+                  // `rootNavigatorKey`) so post-auth redirects rebuild `[explore,
+                  // detail, checkout]` declaratively.
+                  routes: <RouteBase>[
+                    GoRoute(
+                      name: AppRouteNames.listingDetail,
+                      path: 'listing/:id',
+                      parentNavigatorKey: rootNavigatorKey,
+                      pageBuilder: (BuildContext context, GoRouterState state) {
+                        final ListingDetailArgs? args =
+                            AppNavigationOptions.payloadOf<ListingDetailArgs>(
+                          state,
+                        );
+                        final StayDeepLinkParams? deepLink =
+                            AppDeepLink.parseStayUri(state.uri);
+                        return AppTransitionPageBuilder.build<void>(
+                          state: state,
+                          child: ListingDetailScreen(
+                            stayId: state.pathParameters['id'] ??
+                                args?.stayId ??
+                                deepLink?.stayId ??
+                                '',
+                            listing: args?.listing,
+                            arrivalDate:
+                                args?.arrivalDate ?? deepLink?.arrivalDate,
+                            departureDate:
+                                args?.departureDate ?? deepLink?.departureDate,
+                            adults: args?.adults ?? deepLink?.adults ?? 1,
+                            roomQty: args?.roomQty ?? deepLink?.roomQty ?? 1,
+                            heroTag: args?.heroTag,
+                          ),
+                          defaultTransition: const AppFadeTransition(
+                            duration: Duration(
+                              milliseconds:
+                                  AppConstants.detailHeroTransitionDurationMs,
+                            ),
+                            curve: Curves.easeInOutCubic,
+                          ),
+                        );
+                      },
+                      routes: <RouteBase>[
+                        GoRoute(
+                          name: AppRouteNames.stayCheckout,
+                          path: 'checkout',
+                          parentNavigatorKey: rootNavigatorKey,
+                          pageBuilder: (
+                            BuildContext context,
+                            GoRouterState state,
+                          ) {
+                            final CheckoutArgs? args =
+                                AppNavigationOptions.payloadOf<CheckoutArgs>(
+                              state,
+                            );
+                            final Map<String, String> qp =
+                                state.uri.queryParameters;
+                            return AppTransitionPageBuilder.build<void>(
+                              state: state,
+                              child: CheckoutScreen(
+                                source: CheckoutSource.detail,
+                                stayId: state.pathParameters['id'] ??
+                                    args?.stayId ??
+                                    '',
+                                arrivalDate: args?.arrivalDate ??
+                                    DateTime.tryParse(qp['arrival'] ?? ''),
+                                departureDate: args?.departureDate ??
+                                    DateTime.tryParse(qp['departure'] ?? ''),
+                                adults: args?.adults ??
+                                    (int.tryParse(qp['adults'] ?? '') ?? 1),
+                                roomQty: args?.roomQty ??
+                                    (int.tryParse(qp['roomQty'] ?? '') ?? 1),
+                                args: args,
+                              ),
+                              defaultTransition: const AppSlideTransition(
+                                AppSlideDirection.fromRight,
+                              ),
+                            );
+                          },
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ],
             ),
             _shellBranch(
               name: AppRouteNames.saved,

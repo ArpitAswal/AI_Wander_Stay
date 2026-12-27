@@ -113,24 +113,24 @@
 - [x] Unified `"Wishlist"` English & Hindi localizations across all screens + unit, `bloc_test`, and adaptive widget tests
 
 ## Phase 7: Cart & Checkout
-> **Access & Verification Policy:** Adding to Cart is allowed for any signed-in account (`AuthTier.unverified` or `AuthTier.verified`), whereas **Booking / Checkout requires a verified account (`AuthTier.verified`)** (`AppRouteGuard`: `AppRoutes.bookingSummary` redirects unverified users to `/verify-email?from=...` and returns them to booking after verification).
-### 7.1 Cart
-- [ ] `CartCubit` (app-level singleton), Firestore `users/{uid}/cart/{hotelId}`, owner-only rules
-- [ ] Cart icon with badge in the Explore app bar; hidden for guests
-- [ ] "Cart" entry in Profile
-- [ ] Cart screen: list, remove with confirmation, empty state, adaptive columns
-- [ ] Guest view: "Sign in to see your cart" state
-- [ ] Guest "Add to cart" and cart checkout open a sign-in bottom sheet, returning to the same step after sign-in
-### 7.2 Stay detail checkout
-- [ ] "Add to cart" button, synced with the cart icon and cart screen
-- [ ] "Checkout" button: adds the stay to the cart if absent, then opens checkout for that stay only
+> **Access & Verification Policy:** Adding to Cart is allowed for any signed-in account (`AuthTier.unverified` or `AuthTier.verified`), whereas **Booking / Checkout requires a verified account (`AuthTier.verified`)** (`AppRouteGuard`: `/explore/listing/:id/checkout`, `/cart/checkout`, `/booking/*` redirect guests to `/auth?from=...` and unverified users to `/verify-email?from=...` before returning to Checkout).
+### 7.1 Cart ✅
+- [x] `CartCubit` (app-level singleton), Firestore `users/{uid}/cart/{hotelId}` (composite `hotelId_arrival_departure` keys), owner-only rules
+- [x] Cart icon with badge in Explore & Stay Detail app bars; hidden for guests
+- [x] "Cart" entry in Profile
+- [x] Cart screen: list, remove with confirmation (decrementing from 1 + clear-all), empty state, Stitch mobile & 2-column tablet layouts
+- [x] Guest view: "Sign in to see your cart" state
+- [x] Guest "Add to cart" and cart checkout open a sign-in bottom sheet / guard redirect, returning to the same step after sign-in
+### 7.2 Stay detail checkout 🚧
+- [x] "Add stay" button, synced with the cart icon and cart screen
+- [x] "Checkout" button: adds the stay to the cart if absent, then opens `/explore/listing/:id/checkout` for that stay only (and `/cart/checkout` checks out all cart stays)
 - [ ] Stay is removed from the cart only after successful payment
-### 7.3 Checkout
-- [ ] `CheckoutBloc`: booking summary, price re-check before payment, guest details prefilled from the account
-- [ ] Verified-account gate, returning to the same checkout step
-- [ ] Fake `PaymentService` with success and failure paths (test cards deferred)
+### 7.3 Checkout UI & Validation 🚧
+- [x] `CheckoutBloc` & adaptive `CheckoutScreen`: booking summary, pre-payment rate re-check via `StayDetailRepository`, account-prefilled editable guest Name/Email with required Phone validation (`AppValidators.phone`), and navigation to `/booking/payment` UI handoff
+- [x] Verified-account gate (`AppRouteGuard`) + declarative `[Explore, Detail, Checkout]` and `[Explore, Cart, Checkout]` back stacks
+- [ ] Fake `PaymentService` with success and failure paths (test cards deferred) & payment-in-progress Back lock
 - [ ] `BookingRepository.createBooking`, written to Firestore only after payment success
-- [ ] Confirmation screen, linking to Trips
+- [ ] Confirmation screen, replacing Checkout and linking to Explore / Trips
 ### 7.4 Trips (minimum to see the result)
 - [ ] Trips list from `users/{uid}/bookings`, entry from Profile
 - [ ] English and Hindi strings throughout

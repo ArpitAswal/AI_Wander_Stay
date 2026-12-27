@@ -201,7 +201,7 @@ class SignInFormCard extends StatelessWidget {
               labelText: l10n.emailLabel,
               hintText: l10n.emailHint,
               prefixIcon: const Icon(Icons.mail_outline),
-              enabled: enabled,
+              readOnly: !enabled,
               keyboardType: TextInputType.emailAddress,
               textInputAction: TextInputAction.next,
               autofillHints: const <String>[AutofillHints.email],
@@ -226,7 +226,7 @@ class SignInFormCard extends StatelessWidget {
               hintText: l10n.passwordHint,
               prefixIcon: const Icon(Icons.lock_outline),
               isPassword: true,
-              enabled: enabled,
+              readOnly: !enabled,
               textInputAction: TextInputAction.done,
               autofillHints: const <String>[AutofillHints.password],
               errorText: state.passwordErrorKey != null

@@ -29,6 +29,11 @@ import 'package:wanderstay/features/cart/data/datasources/firestore_cart_dao.dar
 import 'package:wanderstay/features/cart/data/repositories/cart_repository_impl.dart';
 import 'package:wanderstay/features/cart/domain/repositories/cart_repository.dart';
 import 'package:wanderstay/features/cart/presentation/viewmodels/cart_cubit.dart';
+import 'package:wanderstay/features/checkin_profile/data/datasources/firestore_checkin_profile_dao.dart';
+import 'package:wanderstay/features/checkin_profile/data/datasources/local_checkin_profile_dao.dart';
+import 'package:wanderstay/features/checkin_profile/data/repositories/checkin_profile_repository_impl.dart';
+import 'package:wanderstay/features/checkin_profile/domain/repositories/checkin_profile_repository.dart';
+import 'package:wanderstay/features/checkin_profile/presentation/viewmodels/checkin_profile_cubit.dart';
 import 'package:wanderstay/features/explore/data/datasources/booking_remote_datasource.dart';
 import 'package:wanderstay/features/explore/data/datasources/explore_cache_datasource.dart';
 import 'package:wanderstay/features/explore/data/repositories/explore_repository_impl.dart';
@@ -218,6 +223,9 @@ abstract final class Injection {
             }
             if (getIt.isRegistered<CartCubit>()) {
               await getIt<CartCubit>().handleSignOut();
+            }
+            if (getIt.isRegistered<CheckinProfileCubit>()) {
+              await getIt<CheckinProfileCubit>().handleSignOut();
             }
             if (hasProfileRepo) {
               await getIt<UserProfileRepository>().clearLocalProfile();
@@ -441,6 +449,41 @@ abstract final class Injection {
       getIt.registerSingleton<CartCubit>(
         CartCubit(
           getIt<CartRepository>(),
+          sessionCubit:
+              getIt.isRegistered<SessionCubit>() ? getIt<SessionCubit>() : null,
+        ),
+      );
+    }
+
+    if (!getIt.isRegistered<LocalCheckinProfileDao>()) {
+      getIt.registerLazySingleton<LocalCheckinProfileDao>(
+        () => LocalCheckinProfileDao(getIt<LocalDatabaseService>()),
+      );
+    }
+
+    if (authRepository == null &&
+        !getIt.isRegistered<FirestoreCheckinProfileDao>()) {
+      getIt.registerLazySingleton<FirestoreCheckinProfileDao>(
+        () => FirestoreCheckinProfileDao(FirebaseFirestore.instance),
+      );
+    }
+
+    if (!getIt.isRegistered<CheckinProfileRepository>()) {
+      getIt.registerFactory<CheckinProfileRepository>(
+        () => CheckinProfileRepositoryImpl(
+          localDao: getIt<LocalCheckinProfileDao>(),
+          secureStorage: getIt<SecureStorageService>(),
+          remoteDao: getIt.isRegistered<FirestoreCheckinProfileDao>()
+              ? getIt<FirestoreCheckinProfileDao>()
+              : null,
+        ),
+      );
+    }
+
+    if (authRepository == null && !getIt.isRegistered<CheckinProfileCubit>()) {
+      getIt.registerSingleton<CheckinProfileCubit>(
+        CheckinProfileCubit(
+          getIt<CheckinProfileRepository>(),
           sessionCubit:
               getIt.isRegistered<SessionCubit>() ? getIt<SessionCubit>() : null,
         ),

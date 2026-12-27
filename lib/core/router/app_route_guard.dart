@@ -11,8 +11,9 @@ import 'package:wanderstay/features/auth/presentation/viewmodels/session_cubit.d
 ///    `/verify-email?from=` when unverified on `/auth/sign-up`, else `from ?? /explore`
 ///    (with Rule 4 applied to that target).
 /// 3. Guest on `/verify-email` -> `/auth`.
-/// 4. Verified-only route (`/booking/summary`) -> `/auth?from=` for guests,
-///    `/verify-email?from=` for unverified users.
+/// 4. Verified-only routes (`/booking/*`, `/explore/listing/:id/checkout`,
+///    `/cart/checkout`) -> `/auth?from=` for guests, `/verify-email?from=` for
+///    unverified users.
 /// 5. Verified user on `/verify-email` -> `from ?? /explore`.
 final class AppRouteGuard {
   /// Creates an [AppRouteGuard] backed by [_preferencesService] and [_sessionCubit].
@@ -31,10 +32,6 @@ final class AppRouteGuard {
     AppRoutes.signIn,
     AppRoutes.forgotPassword,
     AppRoutes.signUp,
-  };
-
-  static const Set<String> _verifiedOnlyRoutes = <String>{
-    AppRoutes.bookingSummary,
   };
 
   /// Evaluates the destination redirect for [matchedLocation] and [fullUri],
@@ -81,7 +78,7 @@ final class AppRouteGuard {
     }
 
     // Rule 4: Verified-only route protection.
-    if (_verifiedOnlyRoutes.contains(matchedLocation)) {
+    if (AppRoutes.isCheckoutOrBookingPath(matchedLocation)) {
       final String encodedTarget = fullUri.toString();
       if (tier == AuthTier.guest) {
         return _appendFrom(AppRoutes.auth, encodedTarget);
@@ -101,7 +98,7 @@ final class AppRouteGuard {
 
   static bool _isVerifiedOnly(String target) {
     final String path = Uri.tryParse(target)?.path ?? target;
-    return _verifiedOnlyRoutes.contains(path);
+    return AppRoutes.isCheckoutOrBookingPath(path);
   }
 
   static String _appendFrom(String basePath, String? from) {

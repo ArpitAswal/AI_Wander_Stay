@@ -1458,4 +1458,238 @@ class AppLocalizationsHi extends AppLocalizations {
     );
     return '$_temp0 · कर और शुल्क शामिल';
   }
+
+  @override
+  String get phoneRequiredError => 'अपना फ़ोन नंबर दर्ज करें।';
+
+  @override
+  String get phoneInvalidError => 'मान्य फ़ोन नंबर दर्ज करें (7–15 अंक)।';
+
+  @override
+  String get checkoutTitle => 'चेकआउट';
+
+  @override
+  String checkoutStaysSummaryTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'आपके आवास ($count)',
+      one: 'आपका आवास',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get checkoutGuestSectionTitle => 'अतिथि विवरण';
+
+  @override
+  String get checkoutGuestSectionSubtitle =>
+      'आपके खाते से पहले से भरा गया है। संपत्ति से संपर्क के लिए फ़ोन नंबर आवश्यक है।';
+
+  @override
+  String get checkoutPhoneLabel => 'फ़ोन नंबर';
+
+  @override
+  String get checkoutPhoneHint => '+91 98765 43210';
+
+  @override
+  String get checkoutPriceSummaryTitle => 'मूल्य विवरण';
+
+  @override
+  String get checkoutRoomsLabel => 'कमरे';
+
+  @override
+  String get checkoutNightsLabel => 'रातें';
+
+  @override
+  String checkoutNightsValue(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count रातें',
+      one: '1 रात',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get checkoutSubtotalLabel => 'कमरे का उप-कुल';
+
+  @override
+  String get checkoutTaxesLabel => 'कर और शुल्क';
+
+  @override
+  String get checkoutTotalPayableLabel => 'कुल देय राशि';
+
+  @override
+  String get checkoutRecheckButton => 'दर रीफ्रेश करें';
+
+  @override
+  String get checkoutRecheckingBanner =>
+      'नवीनतम आवास कीमतें सत्यापित हो रही हैं...';
+
+  @override
+  String get checkoutPriceVerifiedBadge => 'दरें सत्यापित';
+
+  @override
+  String checkoutPriceUpdatedBanner(String price) {
+    return 'नवीनतम दर अपडेट की गई ($price)।';
+  }
+
+  @override
+  String get checkoutPriceRecheckOfflineNote =>
+      'सहेजी गई कीमत दिखाई जा रही है (लाइव दर जांच अभी उपलब्ध नहीं है)।';
+
+  @override
+  String get checkoutProceedToPayment => 'बुक और भुगतान करें';
+
+  @override
+  String get checkoutPaymentTitle => 'भुगतान';
+
+  @override
+  String get checkoutPaymentStubHeadline => 'भुगतान के लिए तैयार';
+
+  @override
+  String get checkoutPaymentStubSubtitle =>
+      'भुगतान प्रक्रिया और बुकिंग पुष्टि अगले चरण में आएगी।';
+
+  @override
+  String checkoutPaymentGuestSummary(String name, String phone) {
+    return 'संपर्क: $name · $phone';
+  }
+
+  @override
+  String get checkoutPaymentBackButton => 'चेकआउट पर वापस जाएं';
+
+  @override
+  String get checkoutUnavailableTitle => 'चेकआउट विवरण उपलब्ध नहीं है';
+
+  @override
+  String get checkoutUnavailableSubtitle =>
+      'हम अभी चेकआउट के लिए यह आवास लोड नहीं कर सके।';
+
+  @override
+  String get checkinDetailsTitle => 'बुकिंग प्रोफ़ाइल';
+
+  @override
+  String get checkinDetailsProfileSubtitle =>
+      'बुकिंग चेक-इन विवरण प्रबंधित करें';
+
+  @override
+  String get checkinEmptyHeadline => 'अतिथि सत्यापन';
+
+  @override
+  String get checkinEmptySubtitle =>
+      'चेक-इन सत्यापन के लिए अपना बुकिंग विवरण सहेजें।';
+
+  @override
+  String get checkinAddButton => 'नई बुकिंग प्रोफ़ाइल';
+
+  @override
+  String get checkinAlternateButton => 'बदलें';
+
+  @override
+  String checkinProfileNumber(int index) {
+    return 'अतिथि प्रोफ़ाइल $index';
+  }
+
+  @override
+  String checkinProfilesLimitNote(int count) {
+    return '2 में से $count चेक-इन प्रोफ़ाइल सहेजी गई हैं। दूसरी जोड़ने के लिए मौजूदा प्रोफ़ाइल हटाएं।';
+  }
+
+  @override
+  String get checkinEmptyProfilesTitle => 'कोई चेक-इन विवरण सहेजा नहीं गया';
+
+  @override
+  String get checkinEmptyProfilesSubtitle =>
+      'अपने आवास पर तेज़ चेक-इन के लिए अधिकतम 2 अतिथि और सरकारी आईडी प्रोफ़ाइल सहेजें।';
+
+  @override
+  String get checkinFormAddTitle => 'बुकिंग प्रोफ़ाइल जोड़ें';
+
+  @override
+  String get checkinFormEditTitle => 'बुकिंग प्रोफ़ाइल संपादित करें';
+
+  @override
+  String get checkinPhoneHint => '9876543210';
+
+  @override
+  String get phoneInvalid10DigitsError =>
+      'मान्य 10 अंकों का मोबाइल नंबर दर्ज करें।';
+
+  @override
+  String get checkinGovtIdLabel => 'आधिकारिक सरकारी आईडी नंबर';
+
+  @override
+  String get checkinGovtIdHint => 'आधार, पैन या ड्राइविंग लाइसेंस दर्ज करें';
+
+  @override
+  String get checkinPinLabel => 'सत्यापन पिन';
+
+  @override
+  String get checkinPinHelper =>
+      'सुरक्षा और प्रमाणीकरण के लिए 4 अंकों का सत्यापन पिन दर्ज करें।';
+
+  @override
+  String get checkinPinSetBadge => 'पिन सेट है';
+
+  @override
+  String get checkinResidentIndiaBadge => 'निवासी (भारत)';
+
+  @override
+  String get checkinForeignVisitorBadge => 'विदेशी आगंतुक';
+
+  @override
+  String get checkinForeignVisitorCheckbox =>
+      'पर्यटक / आगंतुक / प्रवासी / छात्र';
+
+  @override
+  String get checkinForeignVisitorDisclaimer =>
+      'चेक-इन पर पासपोर्ट सत्यापन अनिवार्य है। सत्यापन न होने पर 30% शुल्क के साथ बुकिंग रद्द कर दी जाएगी।';
+
+  @override
+  String get checkinSaveButton => 'विवरण सहेजें';
+
+  @override
+  String get checkinSavingOverlay => 'बुकिंग प्रोफ़ाइल सहेजी जा रही है...';
+
+  @override
+  String get checkinSavedToast => 'चेक-इन विवरण सहेजे गए';
+
+  @override
+  String get checkinDeleteDialogTitle => 'चेक-इन विवरण हटाएं?';
+
+  @override
+  String checkinDeleteDialogMessage(String name) {
+    return 'क्या आप $name का चेक-इन और आईडी सत्यापन विवरण हटाना चाहते हैं?';
+  }
+
+  @override
+  String get checkinDeletedToast => 'चेक-इन विवरण हटाया गया';
+
+  @override
+  String get govtIdRequiredError => 'अपना आधिकारिक सरकारी आईडी नंबर दर्ज करें।';
+
+  @override
+  String get govtIdInvalidError =>
+      'मान्य सरकारी आईडी दर्ज करें (6–20 अक्षर या अंक)।';
+
+  @override
+  String get checkinPinRequiredError => '4 अंकों का सत्यापन पिन दर्ज करें।';
+
+  @override
+  String get checkinPinInvalidError => 'सत्यापन पिन 4 अंकों का होना चाहिए।';
+
+  @override
+  String get checkinSaveFailedError =>
+      'अभी चेक-इन विवरण सहेजे नहीं जा सके। कृपया पुनः प्रयास करें।';
+
+  @override
+  String get checkinEditBlockedNote =>
+      'चेक-इन विवरण केवल आपकी प्रोफ़ाइल से संपादित या हटाए जा सकते हैं।';
+
+  @override
+  String get checkinAddBeforePaymentHint =>
+      'आगे बढ़ने के लिए ऊपर चेक-इन विवरण जोड़ें';
 }

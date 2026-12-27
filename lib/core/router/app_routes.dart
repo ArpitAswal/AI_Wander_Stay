@@ -43,18 +43,37 @@ abstract final class AppRoutes {
   /// Phase 6 stay listing detail route pushed above `AppShell` (public).
   static const String listingDetail = '/explore/listing/:id';
 
+  /// Verified-only checkout route nested under stay listing detail.
+  static const String stayCheckout = '/explore/listing/:id/checkout';
+
   /// Saved stays tab branch root inside `AppShell` (public).
   static const String saved = '/saved';
 
   /// Profile & account tab branch root inside `AppShell` (public).
   static const String profile = '/profile';
 
+  /// Check-in & official ID profiles list screen (max 2 profiles).
+  static const String checkinProfiles = '/profile/checkin-details';
+
+  /// Add / edit check-in verification profile form route.
+  static const String checkinProfileForm = '/profile/checkin-details/form';
+
   /// Cart screen route pushed above `AppShell` (renders guest sign-in gate
   /// when unauthenticated and live Firestore cart items when signed in).
   static const String cart = '/cart';
 
+  /// Verified-only checkout route nested under `/cart`.
+  static const String cartCheckout = '/cart/checkout';
+
   /// Booking summary route (verified-only).
   static const String bookingSummary = '/booking/summary';
+
+  /// Verified-only payment processing step route launched from Checkout.
+  static const String bookingPayment = '/booking/payment';
+
+  /// Builds the concrete [stayCheckout] path for [stayId].
+  static String stayCheckoutPath(String stayId) =>
+      '/explore/listing/$stayId/checkout';
 
   /// Path prefix matched for public legal document routes.
   static const String legalPathPrefix = '/legal';
@@ -69,9 +88,26 @@ abstract final class AppRoutes {
     explore,
     saved,
     profile,
+    checkinProfiles,
+    checkinProfileForm,
     cart,
+    cartCheckout,
     bookingSummary,
+    bookingPayment,
   };
+
+  static final RegExp _stayCheckoutPattern =
+      RegExp(r'^/explore/listing/[^/]+/checkout/?$');
+
+  /// Returns `true` when [path] targets any verified-only checkout or booking route.
+  static bool isCheckoutOrBookingPath(String path) {
+    return path == bookingSummary ||
+        path == bookingPayment ||
+        path.startsWith('/booking/') ||
+        path == cartCheckout ||
+        path.startsWith('$cartCheckout/') ||
+        _stayCheckoutPattern.hasMatch(path);
+  }
 
   /// Validates that [rawFrom] is a safe, known internal path and never an auth,
   /// verification, onboarding, or splash route (preventing open redirects and
@@ -93,18 +129,21 @@ abstract final class AppRoutes {
 
     if (_knownInternalDestinations.contains(path) ||
         path.startsWith('$explore/') ||
+        path.startsWith('$profile/') ||
+        path.startsWith('$cart/') ||
+        path.startsWith('/booking/') ||
         path.startsWith('$legalPathPrefix/')) {
       return rawFrom;
     }
     return null;
   }
 
-  /// Returns `true` when [rawFrom] targets a protected booking route.
+  /// Returns `true` when [rawFrom] targets a protected booking/checkout route.
   static bool isBookingDestination(String? rawFrom) {
     final String? valid = validateRedirectTarget(rawFrom);
     if (valid == null) return false;
     final String path = Uri.tryParse(valid)?.path ?? valid;
-    return path == bookingSummary || path.startsWith('/booking/');
+    return isCheckoutOrBookingPath(path);
   }
 }
 
@@ -153,14 +192,29 @@ abstract final class AppRouteNames {
   /// Route name for [AppRoutes.listingDetail] (`ListingDetailScreen`).
   static const String listingDetail = 'listingDetail';
 
+  /// Route name for [AppRoutes.stayCheckout] (`CheckoutScreen` from Stay Detail).
+  static const String stayCheckout = 'stayCheckout';
+
   /// Route name for [AppRoutes.saved] (`SavedScreen`).
   static const String saved = 'saved';
 
   /// Route name for [AppRoutes.profile] (`ProfileScreen`).
   static const String profile = 'profile';
 
+  /// Route name for [AppRoutes.checkinProfiles] (`CheckinProfilesScreen`).
+  static const String checkinProfiles = 'checkinProfiles';
+
+  /// Route name for [AppRoutes.checkinProfileForm] (`CheckinProfileFormScreen`).
+  static const String checkinProfileForm = 'checkinProfileForm';
+
   /// Route name for [AppRoutes.cart] (`CartScreen`).
   static const String cart = 'cart';
+
+  /// Route name for [AppRoutes.cartCheckout] (`CheckoutScreen` from Cart).
+  static const String cartCheckout = 'cartCheckout';
+
+  /// Route name for [AppRoutes.bookingPayment] (`BookingPaymentScreen`).
+  static const String bookingPayment = 'bookingPayment';
 
   /// Modal route name logged by `AppNavigationObserver` for profile sign-out.
   static const String signOutConfirmDialog = 'signOutConfirmDialog';

@@ -12,6 +12,7 @@ import 'package:wanderstay/core/utils/orientation_policy.dart';
 import 'package:wanderstay/core/utils/status_message.dart';
 import 'package:wanderstay/features/auth/presentation/viewmodels/session_cubit.dart';
 import 'package:wanderstay/features/cart/presentation/viewmodels/cart_cubit.dart';
+import 'package:wanderstay/features/checkin_profile/presentation/viewmodels/checkin_profile_cubit.dart';
 import 'package:wanderstay/features/profile/presentation/viewmodels/user_profile_cubit.dart';
 import 'package:wanderstay/features/profile/presentation/viewmodels/user_profile_state.dart';
 import 'package:wanderstay/features/saved/presentation/viewmodels/saved_stays_cubit.dart';
@@ -34,6 +35,7 @@ class WanderStayApp extends StatefulWidget {
     this.userProfileCubit,
     this.savedStaysCubit,
     this.cartCubit,
+    this.checkinProfileCubit,
     super.key,
   });
 
@@ -60,6 +62,10 @@ class WanderStayApp extends StatefulWidget {
   /// Optional app-wide cart cubit override for testing; defaults to
   /// `Injection.getIt` when registered.
   final CartCubit? cartCubit;
+
+  /// Optional app-wide check-in profiles cubit override for testing; defaults to
+  /// `Injection.getIt` when registered.
+  final CheckinProfileCubit? checkinProfileCubit;
 
   @override
   State<WanderStayApp> createState() => _WanderStayAppState();
@@ -103,6 +109,11 @@ class _WanderStayAppState extends State<WanderStayApp>
         (Injection.getIt.isRegistered<CartCubit>()
             ? Injection.getIt<CartCubit>()
             : null);
+    final CheckinProfileCubit? checkinProfileCubit =
+        widget.checkinProfileCubit ??
+            (Injection.getIt.isRegistered<CheckinProfileCubit>()
+                ? Injection.getIt<CheckinProfileCubit>()
+                : null);
 
     return MultiBlocProvider(
       providers: <BlocProvider<dynamic>>[
@@ -113,6 +124,8 @@ class _WanderStayAppState extends State<WanderStayApp>
         if (savedStaysCubit != null)
           BlocProvider<SavedStaysCubit>.value(value: savedStaysCubit),
         if (cartCubit != null) BlocProvider<CartCubit>.value(value: cartCubit),
+        if (checkinProfileCubit != null)
+          BlocProvider<CheckinProfileCubit>.value(value: checkinProfileCubit),
       ],
       child: BlocSelector<AppSettingsCubit, AppSettingsState,
           ({ThemeMode themeMode, Locale? locale})>(
