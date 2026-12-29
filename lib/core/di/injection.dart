@@ -25,6 +25,14 @@ import 'package:wanderstay/features/auth/presentation/viewmodels/session_cubit.d
 import 'package:wanderstay/features/auth/presentation/viewmodels/sign_in_cubit.dart';
 import 'package:wanderstay/features/auth/presentation/viewmodels/sign_up_cubit.dart';
 import 'package:wanderstay/features/auth/presentation/viewmodels/social_auth_cubit.dart';
+import 'package:wanderstay/features/booking/data/datasources/firestore_booking_dao.dart';
+import 'package:wanderstay/features/booking/data/datasources/local_pending_booking_dao.dart';
+import 'package:wanderstay/features/booking/data/datasources/payment_backend_datasource.dart';
+import 'package:wanderstay/features/booking/data/repositories/booking_repository_impl.dart';
+import 'package:wanderstay/features/booking/data/services/razorpay_payment_service_impl.dart';
+import 'package:wanderstay/features/booking/domain/repositories/booking_repository.dart';
+import 'package:wanderstay/features/booking/domain/services/payment_service.dart';
+import 'package:wanderstay/features/booking/presentation/viewmodels/trips_cubit.dart';
 import 'package:wanderstay/features/cart/data/datasources/firestore_cart_dao.dart';
 import 'package:wanderstay/features/cart/data/repositories/cart_repository_impl.dart';
 import 'package:wanderstay/features/cart/domain/repositories/cart_repository.dart';
@@ -226,6 +234,9 @@ abstract final class Injection {
             }
             if (getIt.isRegistered<CheckinProfileCubit>()) {
               await getIt<CheckinProfileCubit>().handleSignOut();
+            }
+            if (getIt.isRegistered<TripsCubit>()) {
+              await getIt<TripsCubit>().handleSignOut();
             }
             if (hasProfileRepo) {
               await getIt<UserProfileRepository>().clearLocalProfile();
@@ -484,6 +495,53 @@ abstract final class Injection {
       getIt.registerSingleton<CheckinProfileCubit>(
         CheckinProfileCubit(
           getIt<CheckinProfileRepository>(),
+          sessionCubit:
+              getIt.isRegistered<SessionCubit>() ? getIt<SessionCubit>() : null,
+        ),
+      );
+    }
+
+    if (!getIt.isRegistered<PaymentBackendDataSource>()) {
+      getIt.registerLazySingleton<PaymentBackendDataSource>(
+        PaymentBackendDataSource.new,
+      );
+    }
+
+    if (!getIt.isRegistered<PaymentService>()) {
+      getIt.registerLazySingleton<PaymentService>(
+        () => RazorpayPaymentServiceImpl(
+          backendDataSource: getIt<PaymentBackendDataSource>(),
+        ),
+      );
+    }
+
+    if (!getIt.isRegistered<LocalPendingBookingDao>()) {
+      getIt.registerLazySingleton<LocalPendingBookingDao>(
+        () => LocalPendingBookingDao(getIt<LocalDatabaseService>()),
+      );
+    }
+
+    if (authRepository == null && !getIt.isRegistered<FirestoreBookingDao>()) {
+      getIt.registerLazySingleton<FirestoreBookingDao>(
+        () => FirestoreBookingDao(FirebaseFirestore.instance),
+      );
+    }
+
+    if (!getIt.isRegistered<BookingRepository>()) {
+      getIt.registerFactory<BookingRepository>(
+        () => BookingRepositoryImpl(
+          localPendingDao: getIt<LocalPendingBookingDao>(),
+          remoteDao: getIt.isRegistered<FirestoreBookingDao>()
+              ? getIt<FirestoreBookingDao>()
+              : null,
+        ),
+      );
+    }
+
+    if (authRepository == null && !getIt.isRegistered<TripsCubit>()) {
+      getIt.registerSingleton<TripsCubit>(
+        TripsCubit(
+          getIt<BookingRepository>(),
           sessionCubit:
               getIt.isRegistered<SessionCubit>() ? getIt<SessionCubit>() : null,
         ),

@@ -26,6 +26,7 @@ import 'package:wanderstay/features/auth/presentation/viewmodels/session_cubit.d
 import 'package:wanderstay/features/booking/domain/entities/checkout_models.dart';
 import 'package:wanderstay/features/booking/presentation/screens/booking_payment_screen.dart';
 import 'package:wanderstay/features/booking/presentation/screens/checkout_screen.dart';
+import 'package:wanderstay/features/booking/presentation/screens/trips_screen.dart';
 import 'package:wanderstay/features/cart/presentation/screens/cart_screen.dart';
 import 'package:wanderstay/features/checkin_profile/domain/entities/checkin_profile.dart';
 import 'package:wanderstay/features/checkin_profile/presentation/screens/checkin_profile_form_screen.dart';
@@ -304,6 +305,18 @@ abstract final class AppRouter {
               paymentArgs:
                   AppNavigationOptions.payloadOf<CheckoutPaymentArgs>(state),
             ),
+            defaultTransition:
+                const AppSlideTransition(AppSlideDirection.fromRight),
+          ),
+        ),
+        GoRoute(
+          name: AppRouteNames.trips,
+          path: AppRoutes.trips,
+          parentNavigatorKey: rootNavigatorKey,
+          pageBuilder: (BuildContext context, GoRouterState state) =>
+              AppTransitionPageBuilder.build<void>(
+            state: state,
+            child: const TripsScreen(),
             defaultTransition:
                 const AppSlideTransition(AppSlideDirection.fromRight),
           ),

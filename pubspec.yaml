@@ -81,6 +81,9 @@ dependencies:
   # SHA-256 digest hashing for sensitive Check-in Govt ID numbers and 4-6 digit verification PINs.
   crypto: ^3.0.6
 
+  # Official Razorpay Flutter SDK for UPI, Cards, Wallets, Pay Later & Netbanking checkout.
+  razorpay_flutter: ^1.4.7
+
 dev_dependencies:
   flutter_test:
     sdk: flutter

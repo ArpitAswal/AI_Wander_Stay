@@ -116,6 +116,7 @@ class LocalDatabaseService {
 
     await _createSavedStaysTable(db);
     await _createCheckinProfilesTable(db);
+    await _createPendingBookingsTable(db);
   }
 
   Future<void> _onUpgrade(Database db, int oldVersion, int newVersion) async {
@@ -124,6 +125,9 @@ class LocalDatabaseService {
     }
     if (oldVersion < 3) {
       await _createCheckinProfilesTable(db);
+    }
+    if (oldVersion < 4) {
+      await _createPendingBookingsTable(db);
     }
   }
 
@@ -170,6 +174,19 @@ class LocalDatabaseService {
     ''');
   }
 
+  Future<void> _createPendingBookingsTable(Database db) async {
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS ${LocalDbConstants.tablePendingBookings} (
+        ${LocalDbConstants.colBookingId} TEXT PRIMARY KEY,
+        ${LocalDbConstants.colUid} TEXT NOT NULL DEFAULT '',
+        ${LocalDbConstants.colAttemptId} TEXT NOT NULL DEFAULT '',
+        ${LocalDbConstants.colCartDocId} TEXT NOT NULL DEFAULT '',
+        ${LocalDbConstants.colPayloadJson} TEXT NOT NULL DEFAULT '{}',
+        ${LocalDbConstants.colCreatedAtMs} INTEGER NOT NULL DEFAULT 0
+      )
+    ''');
+  }
+
   /// Clears all user-scoped local database tables (invoked on sign-out).
   ///
   /// Device preferences (`PreferencesService`) remain untouched across sign-outs.
@@ -180,6 +197,7 @@ class LocalDatabaseService {
         await txn.delete(LocalDbConstants.tableUsers);
         await txn.delete(LocalDbConstants.tableSavedStays);
         await txn.delete(LocalDbConstants.tableCheckinProfiles);
+        await txn.delete(LocalDbConstants.tablePendingBookings);
       });
     } on LocalDbException {
       rethrow;

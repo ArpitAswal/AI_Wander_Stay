@@ -1713,6 +1713,269 @@
   "@checkoutPaymentBackButton": {
     "description": "Button returning from placeholder payment UI back to Checkout"
   },
+  "paymentCreatingOrderOverlay": "Creating payment order...",
+  "@paymentCreatingOrderOverlay": {
+    "description": "Blocking overlay text while creating Razorpay order on backend"
+  },
+  "paymentProcessingOverlay": "Opening Razorpay...",
+  "@paymentProcessingOverlay": {
+    "description": "Blocking overlay text while opening or awaiting Razorpay checkout"
+  },
+  "paymentVerifyingOverlay": "Verifying payment...",
+  "@paymentVerifyingOverlay": {
+    "description": "Blocking overlay text while verifying Razorpay signature on backend"
+  },
+  "paymentConfirmingOverlay": "Confirming booking...",
+  "@paymentConfirmingOverlay": {
+    "description": "Blocking overlay text while writing booking & clearing cart"
+  },
+  "paymentReviewTitle": "Ready to pay",
+  "@paymentReviewTitle": {
+    "description": "Headline inside centered initial payment box"
+  },
+  "paymentReviewSubtitle": "Review your stay total and select a payment method powered by Razorpay.",
+  "@paymentReviewSubtitle": {
+    "description": "Subtitle inside centered initial payment box"
+  },
+  "paymentTotalLabel": "TOTAL",
+  "@paymentTotalLabel": {
+    "description": "Uppercase total label inside payment & confirmation box"
+  },
+  "paymentTaxesIncludedLine": "Includes {taxes} taxes & charges",
+  "@paymentTaxesIncludedLine": {
+    "description": "Tax note below big total in initial payment box",
+    "placeholders": {
+      "taxes": {
+        "type": "String",
+        "example": "$80"
+      }
+    }
+  },
+  "paymentPaidWithMethod": "Includes {taxes} taxes & charges · Paid with {method}",
+  "@paymentPaidWithMethod": {
+    "description": "Tax and payment method subtitle inside confirmed booking box",
+    "placeholders": {
+      "taxes": {
+        "type": "String",
+        "example": "$80"
+      },
+      "method": {
+        "type": "String",
+        "example": "Google Pay UPI"
+      }
+    }
+  },
+  "paymentColumnDates": "DATES",
+  "@paymentColumnDates": {
+    "description": "First column header in payment confirmation box"
+  },
+  "paymentColumnStay": "STAY",
+  "@paymentColumnStay": {
+    "description": "Second column header in payment confirmation box"
+  },
+  "paymentColumnGuests": "GUESTS",
+  "@paymentColumnGuests": {
+    "description": "Third column header in payment confirmation box"
+  },
+  "paymentMultiStayCount": "{count} stays",
+  "@paymentMultiStayCount": {
+    "description": "Compact stay count label when multiple cart stays are paid together",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "2"
+      }
+    }
+  },
+  "paymentReadyToPayButton": "Ready to pay",
+  "@paymentReadyToPayButton": {
+    "description": "Primary button opening Razorpay payment methods bottom sheet"
+  },
+  "paymentBillTotalHeader": "Bill total: {amount}",
+  "@paymentBillTotalHeader": {
+    "description": "Header inside payment methods bottom sheet",
+    "placeholders": {
+      "amount": {
+        "type": "String",
+        "example": "$524"
+      }
+    }
+  },
+  "paymentSheetCategoryRecommended": "Recommended",
+  "@paymentSheetCategoryRecommended": {
+    "description": "Recommended UPI payment methods section title"
+  },
+  "paymentSheetCategoryCards": "Cards",
+  "@paymentSheetCategoryCards": {
+    "description": "Credit & debit card payment methods section title"
+  },
+  "paymentSheetCategoryWallets": "Wallets",
+  "@paymentSheetCategoryWallets": {
+    "description": "Digital wallets payment methods section title"
+  },
+  "paymentSheetCategoryPayLater": "Pay Later",
+  "@paymentSheetCategoryPayLater": {
+    "description": "Pay Later credit options section title"
+  },
+  "paymentSheetCategoryNetbanking": "Netbanking",
+  "@paymentSheetCategoryNetbanking": {
+    "description": "Netbanking section title"
+  },
+  "paymentMethodGooglePayTitle": "Google Pay UPI",
+  "@paymentMethodGooglePayTitle": {
+    "description": "Google Pay UPI option inside Razorpay sheet"
+  },
+  "paymentMethodPaytmTitle": "Paytm UPI",
+  "@paymentMethodPaytmTitle": {
+    "description": "Paytm UPI option inside Razorpay sheet"
+  },
+  "paymentMethodPhonePeTitle": "PhonePe / BHIM UPI",
+  "@paymentMethodPhonePeTitle": {
+    "description": "PhonePe or BHIM UPI option inside Razorpay sheet"
+  },
+  "paymentMethodCardTitle": "Credit or debit card",
+  "@paymentMethodCardTitle": {
+    "description": "Card payment option inside Razorpay sheet"
+  },
+  "paymentMethodCardSubtitle": "Visa, Mastercard, RuPay & Maestro",
+  "@paymentMethodCardSubtitle": {
+    "description": "Subtitle for Credit or debit card option"
+  },
+  "paymentMethodAmazonPayTitle": "Amazon Pay",
+  "@paymentMethodAmazonPayTitle": {
+    "description": "Amazon Pay wallet option"
+  },
+  "paymentMethodAmazonPaySubtitle": "Pay quickly with your Amazon Pay balance",
+  "@paymentMethodAmazonPaySubtitle": {
+    "description": "Subtitle for Amazon Pay wallet"
+  },
+  "paymentMethodMobikwikTitle": "Mobikwik",
+  "@paymentMethodMobikwikTitle": {
+    "description": "Mobikwik wallet option"
+  },
+  "paymentMethodFreechargeTitle": "Freecharge",
+  "@paymentMethodFreechargeTitle": {
+    "description": "Freecharge wallet option"
+  },
+  "paymentMethodLazyPayTitle": "LazyPay",
+  "@paymentMethodLazyPayTitle": {
+    "description": "LazyPay option"
+  },
+  "paymentMethodLazyPaySubtitle": "Pay in one click and settle later",
+  "@paymentMethodLazyPaySubtitle": {
+    "description": "Subtitle for LazyPay"
+  },
+  "paymentMethodSimplTitle": "Simpl",
+  "@paymentMethodSimplTitle": {
+    "description": "Simpl pay later option"
+  },
+  "paymentMethodNetbankingTitle": "Netbanking",
+  "@paymentMethodNetbankingTitle": {
+    "description": "Netbanking option title"
+  },
+  "paymentMethodNetbankingSubtitle": "All major Indian banks supported",
+  "@paymentMethodNetbankingSubtitle": {
+    "description": "Subtitle for Netbanking option"
+  },
+  "paymentSheetActionPay": "PAY",
+  "@paymentSheetActionPay": {
+    "description": "Trailing action label on non-UPI payment options"
+  },
+  "paymentCancelledMessage": "Payment was cancelled. No booking was created and your stay remains in the cart.",
+  "@paymentCancelledMessage": {
+    "description": "Banner message shown when user dismisses Razorpay checkout"
+  },
+  "paymentFailedMessage": "Payment could not be completed. No booking was created and your stay remains in the cart.",
+  "@paymentFailedMessage": {
+    "description": "Fallback error banner message shown when Razorpay checkout fails"
+  },
+  "paymentMissingKeyError": "Razorpay Key ID is not configured. Add RAZORPAY_KEY_ID to your local .env file and build with --dart-define-from-file=.env.",
+  "@paymentMissingKeyError": {
+    "description": "Configuration message shown when RAZORPAY_KEY_ID is empty"
+  },
+  "paymentMissingBackendUrlError": "Payment verification server URL is not configured. Deploy payment_backend to Vercel or Render and set PAYMENT_API_BASE_URL in your local .env.",
+  "@paymentMissingBackendUrlError": {
+    "description": "Configuration message shown when PAYMENT_API_BASE_URL is empty"
+  },
+  "paymentMissingProfileError": "Your booking profile is missing or incomplete. Please update it to continue.",
+  "@paymentMissingProfileError": {
+    "description": "Error toast when Booking Profile was deleted before payment"
+  },
+  "bookingConfirmedTitle": "Booking confirmed!",
+  "@bookingConfirmedTitle": {
+    "description": "Headline on confirmation state after payment & batch save succeed"
+  },
+  "bookingConfirmedSubtitle": "Your reservation is confirmed. Safe travels with WanderStay!",
+  "@bookingConfirmedSubtitle": {
+    "description": "Subtitle on confirmation state after cloud commit succeeds"
+  },
+  "bookingPendingSyncTitle": "Payment received — confirming soon",
+  "@bookingPendingSyncTitle": {
+    "description": "Headline when payment succeeded but cloud write was queued locally"
+  },
+  "bookingPendingSyncSubtitle": "We received your payment and saved your booking offline. It will finish syncing automatically when connected—you will not be charged twice.",
+  "@bookingPendingSyncSubtitle": {
+    "description": "Reassurance message explaining pending booking reconciliation"
+  },
+  "bookingAttemptIdLabel": "Reference: {attemptId}",
+  "@bookingAttemptIdLabel": {
+    "description": "Booking attempt reference line on confirmation screen",
+    "placeholders": {
+      "attemptId": {
+        "type": "String",
+        "example": "att_1798"
+      }
+    }
+  },
+  "bookingExploreAction": "Explore stays",
+  "@bookingExploreAction": {
+    "description": "Action on confirmation screen returning to Explore root"
+  },
+  "bookingViewTripsAction": "View my trips",
+  "@bookingViewTripsAction": {
+    "description": "Action on confirmation screen navigating to My trips under Profile"
+  },
+  "tripsTitle": "My trips",
+  "@tripsTitle": {
+    "description": "Title for Trips list row on Profile and Trips screen header"
+  },
+  "tripsProfileCountSubtitle": "{count, plural, =0{No trips yet} =1{1 trip} other{{count} trips}}",
+  "@tripsProfileCountSubtitle": {
+    "description": "Live trip count subtitle on Profile screen for signed-in users",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "tripsProfileGuestSubtitle": "View your booked stays",
+  "@tripsProfileGuestSubtitle": {
+    "description": "Static subtitle on Profile screen My trips row for guests"
+  },
+  "tripsGuestTitle": "Sign in to see your trips",
+  "@tripsGuestTitle": {
+    "description": "Guest prompt headline on Trips screen"
+  },
+  "tripsGuestSubtitle": "Your confirmed stays and check-in details appear here once you sign in.",
+  "@tripsGuestSubtitle": {
+    "description": "Guest prompt body on Trips screen"
+  },
+  "tripsEmptyTitle": "No trips yet",
+  "@tripsEmptyTitle": {
+    "description": "Empty state headline on Trips screen"
+  },
+  "tripsEmptySubtitle": "Book a stay from Explore or Cart and your reservations will appear here.",
+  "@tripsEmptySubtitle": {
+    "description": "Empty state body on Trips screen"
+  },
+  "tripsStatusConfirmed": "Confirmed",
+  "@tripsStatusConfirmed": {
+    "description": "Confirmed status chip on Trips card"
+  },
+  "tripsStatusPendingSync": "Syncing confirmation",
+  "@tripsStatusPendingSync": {
+    "description": "Pending sync chip on Trips card while queued locally"
+  },
   "checkoutUnavailableTitle": "Checkout details unavailable",
   "@checkoutUnavailableTitle": {
     "description": "Error heading when checkout cannot resolve any stay or cart items"

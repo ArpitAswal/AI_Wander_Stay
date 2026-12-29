@@ -1562,6 +1562,206 @@ class AppLocalizationsHi extends AppLocalizations {
   String get checkoutPaymentBackButton => 'चेकआउट पर वापस जाएं';
 
   @override
+  String get paymentCreatingOrderOverlay => 'भुगतान ऑर्डर बन रहा है...';
+
+  @override
+  String get paymentProcessingOverlay => 'Razorpay खुल रहा है...';
+
+  @override
+  String get paymentVerifyingOverlay => 'भुगतान सत्यापित हो रहा है...';
+
+  @override
+  String get paymentConfirmingOverlay => 'बुकिंग की पुष्टि हो रही है...';
+
+  @override
+  String get paymentReviewTitle => 'भुगतान के लिए तैयार';
+
+  @override
+  String get paymentReviewSubtitle =>
+      'अपने आवास की कुल राशि जांचें और Razorpay से भुगतान विधि चुनें।';
+
+  @override
+  String get paymentTotalLabel => 'कुल राशि';
+
+  @override
+  String paymentTaxesIncludedLine(String taxes) {
+    return '$taxes कर और शुल्क शामिल';
+  }
+
+  @override
+  String paymentPaidWithMethod(String taxes, String method) {
+    return '$taxes कर और शुल्क शामिल · $method से भुगतान';
+  }
+
+  @override
+  String get paymentColumnDates => 'तारीखें';
+
+  @override
+  String get paymentColumnStay => 'आवास';
+
+  @override
+  String get paymentColumnGuests => 'अतिथि';
+
+  @override
+  String paymentMultiStayCount(int count) {
+    return '$count आवास';
+  }
+
+  @override
+  String get paymentReadyToPayButton => 'भुगतान के लिए तैयार';
+
+  @override
+  String paymentBillTotalHeader(String amount) {
+    return 'कुल बिल: $amount';
+  }
+
+  @override
+  String get paymentSheetCategoryRecommended => 'सुझाए गए विकल्प';
+
+  @override
+  String get paymentSheetCategoryCards => 'कार्ड';
+
+  @override
+  String get paymentSheetCategoryWallets => 'वॉलेट';
+
+  @override
+  String get paymentSheetCategoryPayLater => 'बाद में भुगतान';
+
+  @override
+  String get paymentSheetCategoryNetbanking => 'नेटबैंकिंग';
+
+  @override
+  String get paymentMethodGooglePayTitle => 'Google Pay UPI';
+
+  @override
+  String get paymentMethodPaytmTitle => 'Paytm UPI';
+
+  @override
+  String get paymentMethodPhonePeTitle => 'PhonePe / BHIM UPI';
+
+  @override
+  String get paymentMethodCardTitle => 'क्रेडिट या डेबिट कार्ड';
+
+  @override
+  String get paymentMethodCardSubtitle => 'Visa, Mastercard, RuPay और अन्य';
+
+  @override
+  String get paymentMethodAmazonPayTitle => 'Amazon Pay';
+
+  @override
+  String get paymentMethodAmazonPaySubtitle =>
+      'Amazon Pay वॉलेट से तुरंत भुगतान करें';
+
+  @override
+  String get paymentMethodMobikwikTitle => 'Mobikwik';
+
+  @override
+  String get paymentMethodFreechargeTitle => 'Freecharge';
+
+  @override
+  String get paymentMethodLazyPayTitle => 'LazyPay';
+
+  @override
+  String get paymentMethodLazyPaySubtitle =>
+      'अभी बुक करें और बाद में भुगतान करें';
+
+  @override
+  String get paymentMethodSimplTitle => 'Simpl';
+
+  @override
+  String get paymentMethodNetbankingTitle => 'नेटबैंकिंग';
+
+  @override
+  String get paymentMethodNetbankingSubtitle => 'सभी प्रमुख भारतीय बैंक उपलब्ध';
+
+  @override
+  String get paymentSheetActionPay => 'भुगतान';
+
+  @override
+  String get paymentCancelledMessage =>
+      'भुगतान रद्द कर दिया गया। कोई बुकिंग नहीं बनी और आपका आवास कार्ट में सुरक्षित है।';
+
+  @override
+  String get paymentFailedMessage =>
+      'भुगतान पूरा नहीं हो सका। कोई बुकिंग नहीं बनी और आपका आवास कार्ट में सुरक्षित है।';
+
+  @override
+  String get paymentMissingKeyError =>
+      'Razorpay Key ID उपलब्ध नहीं है। कृपया अपनी स्थानीय .env फ़ाइल में RAZORPAY_KEY_ID जोड़ें और --dart-define-from-file=.env के साथ बिल्ड करें।';
+
+  @override
+  String get paymentMissingBackendUrlError =>
+      'भुगतान सत्यापन सर्वर URL सेट नहीं है। कृपया payment_backend को Vercel या Render पर डिप्लॉय करें और .env में PAYMENT_API_BASE_URL जोड़ें।';
+
+  @override
+  String get paymentMissingProfileError =>
+      'आपकी बुकिंग प्रोफ़ाइल उपलब्ध नहीं है। कृपया आगे बढ़ने के लिए इसे अपडेट करें।';
+
+  @override
+  String get bookingConfirmedTitle => 'बुकिंग पक्की हो गई!';
+
+  @override
+  String get bookingConfirmedSubtitle =>
+      'आपका आरक्षण पक्का हो गया है। WanderStay के साथ शुभ यात्रा!';
+
+  @override
+  String get bookingPendingSyncTitle =>
+      'भुगतान प्राप्त — पुष्टि सिंक हो रही है';
+
+  @override
+  String get bookingPendingSyncSubtitle =>
+      'आपका भुगतान प्राप्त हो गया है और बुकिंग ऑफ़लाइन सहेज ली गई है। कनेक्शन मिलने पर यह अपने आप सिंक हो जाएगी—आपसे दोबारा शुल्क नहीं लिया जाएगा।';
+
+  @override
+  String bookingAttemptIdLabel(String attemptId) {
+    return 'संदर्भ: $attemptId';
+  }
+
+  @override
+  String get bookingExploreAction => 'आवास खोजें';
+
+  @override
+  String get bookingViewTripsAction => 'मेरी यात्राएं देखें';
+
+  @override
+  String get tripsTitle => 'मेरी यात्राएं';
+
+  @override
+  String tripsProfileCountSubtitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count यात्राएं',
+      one: '1 यात्रा',
+      zero: 'अभी कोई यात्रा नहीं',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get tripsProfileGuestSubtitle => 'अपनी बुक की गई यात्राएं देखें';
+
+  @override
+  String get tripsGuestTitle => 'अपनी यात्राएं देखने के लिए साइन इन करें';
+
+  @override
+  String get tripsGuestSubtitle =>
+      'साइन इन करने के बाद आपकी पक्की बुकिंग और चेक-इन विवरण यहां दिखेंगे।';
+
+  @override
+  String get tripsEmptyTitle => 'अभी कोई यात्रा नहीं';
+
+  @override
+  String get tripsEmptySubtitle =>
+      'एक्सप्लोर या कार्ट से आवास बुक करें और आपकी सभी बुकिंग यहां दिखेंगी।';
+
+  @override
+  String get tripsStatusConfirmed => 'पुष्ट';
+
+  @override
+  String get tripsStatusPendingSync => 'पुष्टि सिंक हो रही है';
+
+  @override
   String get checkoutUnavailableTitle => 'चेकआउट विवरण उपलब्ध नहीं है';
 
   @override

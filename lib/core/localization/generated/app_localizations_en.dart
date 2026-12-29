@@ -1561,6 +1561,206 @@ class AppLocalizationsEn extends AppLocalizations {
   String get checkoutPaymentBackButton => 'Back to checkout';
 
   @override
+  String get paymentCreatingOrderOverlay => 'Creating payment order...';
+
+  @override
+  String get paymentProcessingOverlay => 'Opening Razorpay...';
+
+  @override
+  String get paymentVerifyingOverlay => 'Verifying payment...';
+
+  @override
+  String get paymentConfirmingOverlay => 'Confirming booking...';
+
+  @override
+  String get paymentReviewTitle => 'Ready to pay';
+
+  @override
+  String get paymentReviewSubtitle =>
+      'Review your stay total and select a payment method powered by Razorpay.';
+
+  @override
+  String get paymentTotalLabel => 'TOTAL';
+
+  @override
+  String paymentTaxesIncludedLine(String taxes) {
+    return 'Includes $taxes taxes & charges';
+  }
+
+  @override
+  String paymentPaidWithMethod(String taxes, String method) {
+    return 'Includes $taxes taxes & charges · Paid with $method';
+  }
+
+  @override
+  String get paymentColumnDates => 'DATES';
+
+  @override
+  String get paymentColumnStay => 'STAY';
+
+  @override
+  String get paymentColumnGuests => 'GUESTS';
+
+  @override
+  String paymentMultiStayCount(int count) {
+    return '$count stays';
+  }
+
+  @override
+  String get paymentReadyToPayButton => 'Ready to pay';
+
+  @override
+  String paymentBillTotalHeader(String amount) {
+    return 'Bill total: $amount';
+  }
+
+  @override
+  String get paymentSheetCategoryRecommended => 'Recommended';
+
+  @override
+  String get paymentSheetCategoryCards => 'Cards';
+
+  @override
+  String get paymentSheetCategoryWallets => 'Wallets';
+
+  @override
+  String get paymentSheetCategoryPayLater => 'Pay Later';
+
+  @override
+  String get paymentSheetCategoryNetbanking => 'Netbanking';
+
+  @override
+  String get paymentMethodGooglePayTitle => 'Google Pay UPI';
+
+  @override
+  String get paymentMethodPaytmTitle => 'Paytm UPI';
+
+  @override
+  String get paymentMethodPhonePeTitle => 'PhonePe / BHIM UPI';
+
+  @override
+  String get paymentMethodCardTitle => 'Credit or debit card';
+
+  @override
+  String get paymentMethodCardSubtitle => 'Visa, Mastercard, RuPay & Maestro';
+
+  @override
+  String get paymentMethodAmazonPayTitle => 'Amazon Pay';
+
+  @override
+  String get paymentMethodAmazonPaySubtitle =>
+      'Pay quickly with your Amazon Pay balance';
+
+  @override
+  String get paymentMethodMobikwikTitle => 'Mobikwik';
+
+  @override
+  String get paymentMethodFreechargeTitle => 'Freecharge';
+
+  @override
+  String get paymentMethodLazyPayTitle => 'LazyPay';
+
+  @override
+  String get paymentMethodLazyPaySubtitle =>
+      'Pay in one click and settle later';
+
+  @override
+  String get paymentMethodSimplTitle => 'Simpl';
+
+  @override
+  String get paymentMethodNetbankingTitle => 'Netbanking';
+
+  @override
+  String get paymentMethodNetbankingSubtitle =>
+      'All major Indian banks supported';
+
+  @override
+  String get paymentSheetActionPay => 'PAY';
+
+  @override
+  String get paymentCancelledMessage =>
+      'Payment was cancelled. No booking was created and your stay remains in the cart.';
+
+  @override
+  String get paymentFailedMessage =>
+      'Payment could not be completed. No booking was created and your stay remains in the cart.';
+
+  @override
+  String get paymentMissingKeyError =>
+      'Razorpay Key ID is not configured. Add RAZORPAY_KEY_ID to your local .env file and build with --dart-define-from-file=.env.';
+
+  @override
+  String get paymentMissingBackendUrlError =>
+      'Payment verification server URL is not configured. Deploy payment_backend to Vercel or Render and set PAYMENT_API_BASE_URL in your local .env.';
+
+  @override
+  String get paymentMissingProfileError =>
+      'Your booking profile is missing or incomplete. Please update it to continue.';
+
+  @override
+  String get bookingConfirmedTitle => 'Booking confirmed!';
+
+  @override
+  String get bookingConfirmedSubtitle =>
+      'Your reservation is confirmed. Safe travels with WanderStay!';
+
+  @override
+  String get bookingPendingSyncTitle => 'Payment received — confirming soon';
+
+  @override
+  String get bookingPendingSyncSubtitle =>
+      'We received your payment and saved your booking offline. It will finish syncing automatically when connected—you will not be charged twice.';
+
+  @override
+  String bookingAttemptIdLabel(String attemptId) {
+    return 'Reference: $attemptId';
+  }
+
+  @override
+  String get bookingExploreAction => 'Explore stays';
+
+  @override
+  String get bookingViewTripsAction => 'View my trips';
+
+  @override
+  String get tripsTitle => 'My trips';
+
+  @override
+  String tripsProfileCountSubtitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count trips',
+      one: '1 trip',
+      zero: 'No trips yet',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get tripsProfileGuestSubtitle => 'View your booked stays';
+
+  @override
+  String get tripsGuestTitle => 'Sign in to see your trips';
+
+  @override
+  String get tripsGuestSubtitle =>
+      'Your confirmed stays and check-in details appear here once you sign in.';
+
+  @override
+  String get tripsEmptyTitle => 'No trips yet';
+
+  @override
+  String get tripsEmptySubtitle =>
+      'Book a stay from Explore or Cart and your reservations will appear here.';
+
+  @override
+  String get tripsStatusConfirmed => 'Confirmed';
+
+  @override
+  String get tripsStatusPendingSync => 'Syncing confirmation';
+
+  @override
   String get checkoutUnavailableTitle => 'Checkout details unavailable';
 
   @override

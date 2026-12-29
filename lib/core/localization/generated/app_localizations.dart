@@ -2476,6 +2476,342 @@ abstract class AppLocalizations {
   /// **'Back to checkout'**
   String get checkoutPaymentBackButton;
 
+  /// Blocking overlay text while creating Razorpay order on backend
+  ///
+  /// In en, this message translates to:
+  /// **'Creating payment order...'**
+  String get paymentCreatingOrderOverlay;
+
+  /// Blocking overlay text while opening or awaiting Razorpay checkout
+  ///
+  /// In en, this message translates to:
+  /// **'Opening Razorpay...'**
+  String get paymentProcessingOverlay;
+
+  /// Blocking overlay text while verifying Razorpay signature on backend
+  ///
+  /// In en, this message translates to:
+  /// **'Verifying payment...'**
+  String get paymentVerifyingOverlay;
+
+  /// Blocking overlay text while writing booking & clearing cart
+  ///
+  /// In en, this message translates to:
+  /// **'Confirming booking...'**
+  String get paymentConfirmingOverlay;
+
+  /// Headline inside centered initial payment box
+  ///
+  /// In en, this message translates to:
+  /// **'Ready to pay'**
+  String get paymentReviewTitle;
+
+  /// Subtitle inside centered initial payment box
+  ///
+  /// In en, this message translates to:
+  /// **'Review your stay total and select a payment method powered by Razorpay.'**
+  String get paymentReviewSubtitle;
+
+  /// Uppercase total label inside payment & confirmation box
+  ///
+  /// In en, this message translates to:
+  /// **'TOTAL'**
+  String get paymentTotalLabel;
+
+  /// Tax note below big total in initial payment box
+  ///
+  /// In en, this message translates to:
+  /// **'Includes {taxes} taxes & charges'**
+  String paymentTaxesIncludedLine(String taxes);
+
+  /// Tax and payment method subtitle inside confirmed booking box
+  ///
+  /// In en, this message translates to:
+  /// **'Includes {taxes} taxes & charges · Paid with {method}'**
+  String paymentPaidWithMethod(String taxes, String method);
+
+  /// First column header in payment confirmation box
+  ///
+  /// In en, this message translates to:
+  /// **'DATES'**
+  String get paymentColumnDates;
+
+  /// Second column header in payment confirmation box
+  ///
+  /// In en, this message translates to:
+  /// **'STAY'**
+  String get paymentColumnStay;
+
+  /// Third column header in payment confirmation box
+  ///
+  /// In en, this message translates to:
+  /// **'GUESTS'**
+  String get paymentColumnGuests;
+
+  /// Compact stay count label when multiple cart stays are paid together
+  ///
+  /// In en, this message translates to:
+  /// **'{count} stays'**
+  String paymentMultiStayCount(int count);
+
+  /// Primary button opening Razorpay payment methods bottom sheet
+  ///
+  /// In en, this message translates to:
+  /// **'Ready to pay'**
+  String get paymentReadyToPayButton;
+
+  /// Header inside payment methods bottom sheet
+  ///
+  /// In en, this message translates to:
+  /// **'Bill total: {amount}'**
+  String paymentBillTotalHeader(String amount);
+
+  /// Recommended UPI payment methods section title
+  ///
+  /// In en, this message translates to:
+  /// **'Recommended'**
+  String get paymentSheetCategoryRecommended;
+
+  /// Credit & debit card payment methods section title
+  ///
+  /// In en, this message translates to:
+  /// **'Cards'**
+  String get paymentSheetCategoryCards;
+
+  /// Digital wallets payment methods section title
+  ///
+  /// In en, this message translates to:
+  /// **'Wallets'**
+  String get paymentSheetCategoryWallets;
+
+  /// Pay Later credit options section title
+  ///
+  /// In en, this message translates to:
+  /// **'Pay Later'**
+  String get paymentSheetCategoryPayLater;
+
+  /// Netbanking section title
+  ///
+  /// In en, this message translates to:
+  /// **'Netbanking'**
+  String get paymentSheetCategoryNetbanking;
+
+  /// Google Pay UPI option inside Razorpay sheet
+  ///
+  /// In en, this message translates to:
+  /// **'Google Pay UPI'**
+  String get paymentMethodGooglePayTitle;
+
+  /// Paytm UPI option inside Razorpay sheet
+  ///
+  /// In en, this message translates to:
+  /// **'Paytm UPI'**
+  String get paymentMethodPaytmTitle;
+
+  /// PhonePe or BHIM UPI option inside Razorpay sheet
+  ///
+  /// In en, this message translates to:
+  /// **'PhonePe / BHIM UPI'**
+  String get paymentMethodPhonePeTitle;
+
+  /// Card payment option inside Razorpay sheet
+  ///
+  /// In en, this message translates to:
+  /// **'Credit or debit card'**
+  String get paymentMethodCardTitle;
+
+  /// Subtitle for Credit or debit card option
+  ///
+  /// In en, this message translates to:
+  /// **'Visa, Mastercard, RuPay & Maestro'**
+  String get paymentMethodCardSubtitle;
+
+  /// Amazon Pay wallet option
+  ///
+  /// In en, this message translates to:
+  /// **'Amazon Pay'**
+  String get paymentMethodAmazonPayTitle;
+
+  /// Subtitle for Amazon Pay wallet
+  ///
+  /// In en, this message translates to:
+  /// **'Pay quickly with your Amazon Pay balance'**
+  String get paymentMethodAmazonPaySubtitle;
+
+  /// Mobikwik wallet option
+  ///
+  /// In en, this message translates to:
+  /// **'Mobikwik'**
+  String get paymentMethodMobikwikTitle;
+
+  /// Freecharge wallet option
+  ///
+  /// In en, this message translates to:
+  /// **'Freecharge'**
+  String get paymentMethodFreechargeTitle;
+
+  /// LazyPay option
+  ///
+  /// In en, this message translates to:
+  /// **'LazyPay'**
+  String get paymentMethodLazyPayTitle;
+
+  /// Subtitle for LazyPay
+  ///
+  /// In en, this message translates to:
+  /// **'Pay in one click and settle later'**
+  String get paymentMethodLazyPaySubtitle;
+
+  /// Simpl pay later option
+  ///
+  /// In en, this message translates to:
+  /// **'Simpl'**
+  String get paymentMethodSimplTitle;
+
+  /// Netbanking option title
+  ///
+  /// In en, this message translates to:
+  /// **'Netbanking'**
+  String get paymentMethodNetbankingTitle;
+
+  /// Subtitle for Netbanking option
+  ///
+  /// In en, this message translates to:
+  /// **'All major Indian banks supported'**
+  String get paymentMethodNetbankingSubtitle;
+
+  /// Trailing action label on non-UPI payment options
+  ///
+  /// In en, this message translates to:
+  /// **'PAY'**
+  String get paymentSheetActionPay;
+
+  /// Banner message shown when user dismisses Razorpay checkout
+  ///
+  /// In en, this message translates to:
+  /// **'Payment was cancelled. No booking was created and your stay remains in the cart.'**
+  String get paymentCancelledMessage;
+
+  /// Fallback error banner message shown when Razorpay checkout fails
+  ///
+  /// In en, this message translates to:
+  /// **'Payment could not be completed. No booking was created and your stay remains in the cart.'**
+  String get paymentFailedMessage;
+
+  /// Configuration message shown when RAZORPAY_KEY_ID is empty
+  ///
+  /// In en, this message translates to:
+  /// **'Razorpay Key ID is not configured. Add RAZORPAY_KEY_ID to your local .env file and build with --dart-define-from-file=.env.'**
+  String get paymentMissingKeyError;
+
+  /// Configuration message shown when PAYMENT_API_BASE_URL is empty
+  ///
+  /// In en, this message translates to:
+  /// **'Payment verification server URL is not configured. Deploy payment_backend to Vercel or Render and set PAYMENT_API_BASE_URL in your local .env.'**
+  String get paymentMissingBackendUrlError;
+
+  /// Error toast when Booking Profile was deleted before payment
+  ///
+  /// In en, this message translates to:
+  /// **'Your booking profile is missing or incomplete. Please update it to continue.'**
+  String get paymentMissingProfileError;
+
+  /// Headline on confirmation state after payment & batch save succeed
+  ///
+  /// In en, this message translates to:
+  /// **'Booking confirmed!'**
+  String get bookingConfirmedTitle;
+
+  /// Subtitle on confirmation state after cloud commit succeeds
+  ///
+  /// In en, this message translates to:
+  /// **'Your reservation is confirmed. Safe travels with WanderStay!'**
+  String get bookingConfirmedSubtitle;
+
+  /// Headline when payment succeeded but cloud write was queued locally
+  ///
+  /// In en, this message translates to:
+  /// **'Payment received — confirming soon'**
+  String get bookingPendingSyncTitle;
+
+  /// Reassurance message explaining pending booking reconciliation
+  ///
+  /// In en, this message translates to:
+  /// **'We received your payment and saved your booking offline. It will finish syncing automatically when connected—you will not be charged twice.'**
+  String get bookingPendingSyncSubtitle;
+
+  /// Booking attempt reference line on confirmation screen
+  ///
+  /// In en, this message translates to:
+  /// **'Reference: {attemptId}'**
+  String bookingAttemptIdLabel(String attemptId);
+
+  /// Action on confirmation screen returning to Explore root
+  ///
+  /// In en, this message translates to:
+  /// **'Explore stays'**
+  String get bookingExploreAction;
+
+  /// Action on confirmation screen navigating to My trips under Profile
+  ///
+  /// In en, this message translates to:
+  /// **'View my trips'**
+  String get bookingViewTripsAction;
+
+  /// Title for Trips list row on Profile and Trips screen header
+  ///
+  /// In en, this message translates to:
+  /// **'My trips'**
+  String get tripsTitle;
+
+  /// Live trip count subtitle on Profile screen for signed-in users
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No trips yet} =1{1 trip} other{{count} trips}}'**
+  String tripsProfileCountSubtitle(int count);
+
+  /// Static subtitle on Profile screen My trips row for guests
+  ///
+  /// In en, this message translates to:
+  /// **'View your booked stays'**
+  String get tripsProfileGuestSubtitle;
+
+  /// Guest prompt headline on Trips screen
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to see your trips'**
+  String get tripsGuestTitle;
+
+  /// Guest prompt body on Trips screen
+  ///
+  /// In en, this message translates to:
+  /// **'Your confirmed stays and check-in details appear here once you sign in.'**
+  String get tripsGuestSubtitle;
+
+  /// Empty state headline on Trips screen
+  ///
+  /// In en, this message translates to:
+  /// **'No trips yet'**
+  String get tripsEmptyTitle;
+
+  /// Empty state body on Trips screen
+  ///
+  /// In en, this message translates to:
+  /// **'Book a stay from Explore or Cart and your reservations will appear here.'**
+  String get tripsEmptySubtitle;
+
+  /// Confirmed status chip on Trips card
+  ///
+  /// In en, this message translates to:
+  /// **'Confirmed'**
+  String get tripsStatusConfirmed;
+
+  /// Pending sync chip on Trips card while queued locally
+  ///
+  /// In en, this message translates to:
+  /// **'Syncing confirmation'**
+  String get tripsStatusPendingSync;
+
   /// Error heading when checkout cannot resolve any stay or cart items
   ///
   /// In en, this message translates to:

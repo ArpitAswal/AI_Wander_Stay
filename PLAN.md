@@ -125,12 +125,17 @@
 - [x] "Add stay" button, synced with the cart icon and cart screen
 - [x] "Checkout" button: adds the stay to the cart if absent, then opens `/explore/listing/:id/checkout` for that stay only (and `/cart/checkout` checks out all cart stays)
 - [ ] Stay is removed from the cart only after successful payment
-### 7.3 Checkout UI & Validation 🚧
-- [x] `CheckoutBloc` & adaptive `CheckoutScreen`: booking summary, pre-payment rate re-check via `StayDetailRepository`, account-prefilled editable guest Name/Email with required Phone validation (`AppValidators.phone`), and navigation to `/booking/payment` UI handoff
+### 7.3 Checkout UI, Booking Profiles & Validation 🚧
+- [x] `CheckoutBloc` & adaptive `CheckoutScreen`: booking summary, pre-payment rate re-check via `StayDetailRepository`, and navigation to `/booking/payment` UI handoff (`Book & Pay` CTA with M3 disabled contrast)
 - [x] Verified-account gate (`AppRouteGuard`) + declarative `[Explore, Detail, Checkout]` and `[Explore, Cart, Checkout]` back stacks
+- [x] Persistent **Booking Profile** (`CheckinProfileCubit`, max 2 profiles): Keychain/Keystore encryption (`SecureStorageService`) for raw Govt ID & 4-digit OTP PIN, plus masked & SHA-256 hashed SQLite v3 + Firestore sync
+- [x] First-time Checkout gate: hides stays/price breakdown and disables `Book & Pay` until a Booking Profile is saved; shows `Alternate` switcher when 2 profiles exist; editing/deleting restricted to **Profile → Booking Profile** (`/profile/checkin-details`)
+- [x] Adaptive **Add/Edit Booking Profile** modal bottom sheet (`CheckinProfileFormScreen.showModal`): `+91` 10-digit phone, read-only Auth email, 4-box masked OTP PIN, Visitor toggle disabling Govt ID with 30% cancellation notice, center-bottom `560dp` tablet sheet & keyboard clearance
+- [x] Adaptive Checkout layout: paired horizontal stay-pair scrolling (`> 2` stays), clean `Price breakdown` (Rooms, Nights, Room subtotal, Taxes & charges), and `SignInFormCard` `readOnly` fix so wrong-password errors keep password editable
+- [x] Migrated Firestore paths to `WanderStay/data/users/{uid}/...` (`FirestorePaths`) and simplified `firestore.rules`
 - [ ] Fake `PaymentService` with success and failure paths (test cards deferred) & payment-in-progress Back lock
 - [ ] `BookingRepository.createBooking`, written to Firestore only after payment success
 - [ ] Confirmation screen, replacing Checkout and linking to Explore / Trips
 ### 7.4 Trips (minimum to see the result)
-- [ ] Trips list from `users/{uid}/bookings`, entry from Profile
-- [ ] English and Hindi strings throughout
+- [ ] Trips list from `WanderStay/data/users/{uid}/bookings`, entry from Profile
+- [x] English and Hindi strings for Cart, Checkout, and Booking Profile

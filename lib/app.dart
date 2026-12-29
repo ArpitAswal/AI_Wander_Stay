@@ -11,6 +11,7 @@ import 'package:wanderstay/core/theme/app_theme.dart';
 import 'package:wanderstay/core/utils/orientation_policy.dart';
 import 'package:wanderstay/core/utils/status_message.dart';
 import 'package:wanderstay/features/auth/presentation/viewmodels/session_cubit.dart';
+import 'package:wanderstay/features/booking/presentation/viewmodels/trips_cubit.dart';
 import 'package:wanderstay/features/cart/presentation/viewmodels/cart_cubit.dart';
 import 'package:wanderstay/features/checkin_profile/presentation/viewmodels/checkin_profile_cubit.dart';
 import 'package:wanderstay/features/profile/presentation/viewmodels/user_profile_cubit.dart';
@@ -36,6 +37,7 @@ class WanderStayApp extends StatefulWidget {
     this.savedStaysCubit,
     this.cartCubit,
     this.checkinProfileCubit,
+    this.tripsCubit,
     super.key,
   });
 
@@ -66,6 +68,10 @@ class WanderStayApp extends StatefulWidget {
   /// Optional app-wide check-in profiles cubit override for testing; defaults to
   /// `Injection.getIt` when registered.
   final CheckinProfileCubit? checkinProfileCubit;
+
+  /// Optional app-wide trips cubit override for testing; defaults to
+  /// `Injection.getIt` when registered.
+  final TripsCubit? tripsCubit;
 
   @override
   State<WanderStayApp> createState() => _WanderStayAppState();
@@ -114,6 +120,10 @@ class _WanderStayAppState extends State<WanderStayApp>
             (Injection.getIt.isRegistered<CheckinProfileCubit>()
                 ? Injection.getIt<CheckinProfileCubit>()
                 : null);
+    final TripsCubit? tripsCubit = widget.tripsCubit ??
+        (Injection.getIt.isRegistered<TripsCubit>()
+            ? Injection.getIt<TripsCubit>()
+            : null);
 
     return MultiBlocProvider(
       providers: <BlocProvider<dynamic>>[
@@ -126,6 +136,8 @@ class _WanderStayAppState extends State<WanderStayApp>
         if (cartCubit != null) BlocProvider<CartCubit>.value(value: cartCubit),
         if (checkinProfileCubit != null)
           BlocProvider<CheckinProfileCubit>.value(value: checkinProfileCubit),
+        if (tripsCubit != null)
+          BlocProvider<TripsCubit>.value(value: tripsCubit),
       ],
       child: BlocSelector<AppSettingsCubit, AppSettingsState,
           ({ThemeMode themeMode, Locale? locale})>(

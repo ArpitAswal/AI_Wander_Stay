@@ -16,6 +16,7 @@ import 'package:wanderstay/core/shared_widgets/app_confirm_dialog.dart';
 import 'package:wanderstay/features/auth/domain/entities/auth_user.dart';
 import 'package:wanderstay/features/auth/presentation/viewmodels/session_cubit.dart';
 import 'package:wanderstay/features/auth/presentation/widgets/auth_error_banner.dart';
+import 'package:wanderstay/features/booking/presentation/viewmodels/trips_cubit.dart';
 import 'package:wanderstay/features/profile/domain/entities/user_profile.dart';
 import 'package:wanderstay/features/profile/presentation/viewmodels/user_profile_cubit.dart';
 import 'package:wanderstay/features/profile/presentation/viewmodels/user_profile_state.dart';
@@ -111,6 +112,45 @@ class ProfileScreen extends StatelessWidget {
 
   void _openCart(BuildContext context) {
     context.appNavigator.push<void>(AppRouteNames.cart);
+  }
+
+  void _openTrips(BuildContext context) {
+    context.appNavigator.push<void>(AppRouteNames.trips);
+  }
+
+  Widget _buildTripsEntry(
+    BuildContext context,
+    AppLocalizations l10n,
+    AuthTier tier,
+    AuthUser? user,
+  ) {
+    final ColorScheme scheme = context.colorScheme;
+    final bool isGuest = tier == AuthTier.guest || user == null;
+
+    int tripCount = 0;
+    try {
+      tripCount = context.watch<TripsCubit>().state.tripCount;
+    } on ProviderNotFoundException {
+      tripCount = 0;
+    }
+
+    final String subtitle = isGuest
+        ? l10n.tripsProfileGuestSubtitle
+        : l10n.tripsProfileCountSubtitle(tripCount);
+
+    return Card(
+      clipBehavior: Clip.antiAlias,
+      child: ListTile(
+        leading: const Icon(Icons.luggage_outlined),
+        title: Text(l10n.tripsTitle),
+        subtitle: Text(subtitle),
+        trailing: Icon(
+          Icons.chevron_right,
+          color: scheme.onSurfaceVariant,
+        ),
+        onTap: () => _openTrips(context),
+      ),
+    );
   }
 
   void _openCheckinDetails(BuildContext context) {
@@ -268,6 +308,7 @@ class ProfileScreen extends StatelessWidget {
 
     final Widget identitySection =
         _buildIdentitySection(context, l10n, tier, user);
+    final Widget tripsSection = _buildTripsEntry(context, l10n, tier, user);
     final Widget checkinDetailsSection =
         _buildCheckinDetailsEntry(context, l10n);
     final Widget cartSection = _buildCartEntry(context, l10n);
@@ -344,6 +385,10 @@ class ProfileScreen extends StatelessWidget {
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             mainAxisSize: MainAxisSize.min,
                             children: <Widget>[
+                              tripsSection,
+                              const SizedBox(
+                                height: AppConstants.pagePadding,
+                              ),
                               checkinDetailsSection,
                               const SizedBox(
                                 height: AppConstants.pagePadding,
@@ -368,6 +413,8 @@ class ProfileScreen extends StatelessWidget {
                     )
                   else ...<Widget>[
                     identitySection,
+                    const SizedBox(height: AppConstants.pagePadding),
+                    tripsSection,
                     const SizedBox(height: AppConstants.pagePadding),
                     checkinDetailsSection,
                     const SizedBox(height: AppConstants.pagePadding),

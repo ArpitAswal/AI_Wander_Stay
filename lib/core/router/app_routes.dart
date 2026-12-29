@@ -58,6 +58,9 @@ abstract final class AppRoutes {
   /// Add / edit check-in verification profile form route.
   static const String checkinProfileForm = '/profile/checkin-details/form';
 
+  /// User's confirmed/pending bookings history list (`TripsScreen`).
+  static const String trips = '/profile/trips';
+
   /// Cart screen route pushed above `AppShell` (renders guest sign-in gate
   /// when unauthenticated and live Firestore cart items when signed in).
   static const String cart = '/cart';
@@ -90,6 +93,7 @@ abstract final class AppRoutes {
     profile,
     checkinProfiles,
     checkinProfileForm,
+    trips,
     cart,
     cartCheckout,
     bookingSummary,
@@ -206,6 +210,9 @@ abstract final class AppRouteNames {
 
   /// Route name for [AppRoutes.checkinProfileForm] (`CheckinProfileFormScreen`).
   static const String checkinProfileForm = 'checkinProfileForm';
+
+  /// Route name for [AppRoutes.trips] (`TripsScreen`).
+  static const String trips = 'trips';
 
   /// Route name for [AppRoutes.cart] (`CartScreen`).
   static const String cart = 'cart';

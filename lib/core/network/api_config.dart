@@ -18,6 +18,22 @@ abstract final class ApiConfig {
   /// RapidAPI key supplied via `--dart-define=RAPIDAPI_KEY=...` or `--dart-define-from-file=.env`.
   static const String rapidApiKey = String.fromEnvironment('RAPIDAPI_KEY');
 
+  /// Razorpay publishable Key ID (`rzp_test_...` or `rzp_live_...`) injected
+  /// at compile time via `--dart-define=RAZORPAY_KEY_ID=...` or
+  /// `--dart-define-from-file=.env` (never embed Razorpay Key Secret in client builds).
+  static const String razorpayKeyId = String.fromEnvironment('RAZORPAY_KEY_ID');
+
+  /// HTTPS base URL for the WanderStay Razorpay payment backend (deployed on
+  /// Vercel or Render) that creates `order_id`s and verifies HMAC signatures.
+  static const String paymentApiBaseUrl =
+      String.fromEnvironment('PAYMENT_API_BASE_URL');
+
+  /// Endpoint creating a Razorpay Order (`POST /api/razorpay/orders`).
+  static const String razorpayCreateOrderPath = '/api/razorpay/orders';
+
+  /// Endpoint verifying `{orderId, paymentId, signature}` (`POST /api/razorpay/verify`).
+  static const String razorpayVerifyPaymentPath = '/api/razorpay/verify';
+
   // ── Booking.com RapidAPI Endpoints ─────────────────────────────────────────
 
   /// Resolves a city/location query into `dest_id` and `search_type`.

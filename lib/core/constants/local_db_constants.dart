@@ -9,7 +9,7 @@ abstract final class LocalDbConstants {
   /// Current SQLite schema version passed to `openDatabase`.
   ///
   /// Bump monotonically whenever adding tables or columns in `onUpgrade`.
-  static const int databaseVersion = 3;
+  static const int databaseVersion = 4;
 
   /// Table caching authenticated user profile records keyed by `uid`.
   static const String tableUsers = 'users';
@@ -22,6 +22,10 @@ abstract final class LocalDbConstants {
   /// Full raw Government ID numbers and raw 4–6 digit check-in PINs are never
   /// stored in SQLite; they stay encrypted in `SecureStorageService`.
   static const String tableCheckinProfiles = 'checkin_profiles';
+
+  /// Table storing paid bookings whose Firestore batch commit failed so they
+  /// reconcile automatically on the next connection / app launch by `attempt_id`.
+  static const String tablePendingBookings = 'pending_bookings';
 
   // ── `users` Table Columns ──────────────────────────────────────────────────
 
@@ -121,4 +125,15 @@ abstract final class LocalDbConstants {
 
   /// Integer boolean (`1` = 4–6 digit verification PIN configured).
   static const String colHasCheckinPin = 'has_checkin_pin';
+
+  // ── `pending_bookings` Table Columns ───────────────────────────────────────
+
+  /// Deterministic booking document ID (`${attemptId}_$index`).
+  static const String colBookingId = 'booking_id';
+
+  /// Payment attempt ID preventing duplicate booking creation on retry.
+  static const String colAttemptId = 'attempt_id';
+
+  /// Matching cart document ID to delete when the batch commits to Firestore.
+  static const String colCartDocId = 'cart_doc_id';
 }

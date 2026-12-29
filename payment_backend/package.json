@@ -1,0 +1,14 @@
+{
+  "name": "wanderstay-payment-backend",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Minimal Vercel/Render-ready backend for Razorpay Order creation and HMAC-SHA256 signature verification.",
+  "main": "server.js",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test test/razorpay_service.test.js"
+  }
+}
