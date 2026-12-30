@@ -23,14 +23,20 @@ class MessageConfig {
   final String message;
   final MessageType type;
   final Duration duration;
+  final String? boldText;
   final String? actionLabel;
+  final IconData? actionIcon;
+  final String? actionTooltip;
   final VoidCallback? onAction;
 
   const MessageConfig({
     required this.message,
     required this.type,
     this.duration = const Duration(seconds: 2),
+    this.boldText,
     this.actionLabel,
+    this.actionIcon,
+    this.actionTooltip,
     this.onAction,
   });
 
@@ -71,7 +77,10 @@ class _AnimatedMessageOverlay extends StatefulWidget {
   final MessageType type;
   final String displayMessage;
   final Duration displayDuration;
+  final String? boldText;
   final String? actionLabel;
+  final IconData? actionIcon;
+  final String? actionTooltip;
   final VoidCallback? onAction;
   final VoidCallback onDismissed;
   final void Function(_AnimatedMessageOverlayState state)? onStateAttached;
@@ -86,7 +95,10 @@ class _AnimatedMessageOverlay extends StatefulWidget {
     required this.displayDuration,
     required this.onDismissed,
     this.onStateAttached,
+    this.boldText,
     this.actionLabel,
+    this.actionIcon,
+    this.actionTooltip,
     this.onAction,
     this.stackOffset = 0,
   });
@@ -214,16 +226,23 @@ class _AnimatedMessageOverlayState extends State<_AnimatedMessageOverlay>
                           color: Colors.white, size: 22),
                       const SizedBox(width: 10),
                       Flexible(
-                        child: Text(
-                          widget.displayMessage,
-                          style:
-                              Theme.of(context).textTheme.bodyMedium?.copyWith(
-                                    color: Colors.white,
-                                    fontWeight: FontWeight.w500,
-                                  ),
-                        ),
+                        child: _buildMessageText(context),
                       ),
-                      if (widget.actionLabel != null &&
+                      if (widget.actionIcon != null && widget.onAction != null)
+                        IconButton(
+                          tooltip: widget.actionTooltip,
+                          icon: Icon(
+                            widget.actionIcon,
+                            color: Colors.white,
+                            size: 20,
+                          ),
+                          visualDensity: VisualDensity.compact,
+                          onPressed: () {
+                            widget.onAction!();
+                            dismiss();
+                          },
+                        )
+                      else if (widget.actionLabel != null &&
                           widget.onAction != null) ...[
                         const SizedBox(width: 4),
                         TextButton(
@@ -258,6 +277,37 @@ class _AnimatedMessageOverlayState extends State<_AnimatedMessageOverlay>
         ),
       ),
     );
+  }
+
+  Widget _buildMessageText(BuildContext context) {
+    final TextStyle? baseStyle =
+        Theme.of(context).textTheme.bodyMedium?.copyWith(
+              color: Colors.white,
+              fontWeight: FontWeight.w500,
+            );
+    final String? boldTarget = widget.boldText;
+    if (boldTarget != null && boldTarget.isNotEmpty) {
+      final int idx = widget.displayMessage.indexOf(boldTarget);
+      if (idx >= 0) {
+        final String before = widget.displayMessage.substring(0, idx);
+        final String after =
+            widget.displayMessage.substring(idx + boldTarget.length);
+        return Text.rich(
+          TextSpan(
+            style: baseStyle,
+            children: [
+              if (before.isNotEmpty) TextSpan(text: before),
+              TextSpan(
+                text: boldTarget,
+                style: baseStyle?.copyWith(fontWeight: FontWeight.w800),
+              ),
+              if (after.isNotEmpty) TextSpan(text: after),
+            ],
+          ),
+        );
+      }
+    }
+    return Text(widget.displayMessage, style: baseStyle);
   }
 }
 
@@ -414,7 +464,10 @@ class _MessageManager {
         type: config.type,
         displayMessage: displayMessage,
         displayDuration: config.duration,
+        boldText: config.boldText,
         actionLabel: config.actionLabel,
+        actionIcon: config.actionIcon,
+        actionTooltip: config.actionTooltip,
         onAction: config.onAction,
         stackOffset: stackOffset,
         onStateAttached: (state) {
@@ -460,7 +513,10 @@ class MessageUtils {
     BuildContext context,
     String message, {
     Duration? duration,
+    String? boldText,
     String? actionLabel,
+    IconData? actionIcon,
+    String? actionTooltip,
     VoidCallback? onAction,
   }) {
     _showMessage(
@@ -469,7 +525,10 @@ class MessageUtils {
         message: message,
         type: MessageType.success,
         duration: duration ?? const Duration(seconds: 2),
+        boldText: boldText,
         actionLabel: actionLabel,
+        actionIcon: actionIcon,
+        actionTooltip: actionTooltip,
         onAction: onAction,
       ),
       _Channel.snackbar,
@@ -739,14 +798,20 @@ extension MessageExtensions on BuildContext {
   /// Show success snackbar
   void showSuccess(
     String message, {
+    String? boldText,
     String? actionLabel,
+    IconData? actionIcon,
+    String? actionTooltip,
     VoidCallback? onAction,
     Duration? dur,
   }) {
     MessageUtils.showSuccess(
       this,
       message,
+      boldText: boldText,
       actionLabel: actionLabel,
+      actionIcon: actionIcon,
+      actionTooltip: actionTooltip,
       onAction: onAction,
       duration: dur,
     );

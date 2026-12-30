@@ -45,6 +45,19 @@ abstract final class PriceFormatter {
     return (amount / fromRate) * toRate;
   }
 
+  /// Converts [amount] between any two supported ISO currency codes.
+  static double convertBetweenCurrencies({
+    required double amount,
+    required String fromCurrency,
+    required String toCurrency,
+  }) {
+    final String fromCode =
+        fromCurrency.trim().isEmpty ? 'USD' : fromCurrency.trim().toUpperCase();
+    final String toCode =
+        toCurrency.trim().isEmpty ? 'USD' : toCurrency.trim().toUpperCase();
+    return _convertPrice(amount, fromCode, toCode);
+  }
+
   /// Converts [amount] from [sourceCurrency] into the active display currency.
   static double convertAmount(
     BuildContext context, {

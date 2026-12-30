@@ -9,17 +9,83 @@ enum BookingStatus {
   confirmed,
 }
 
+/// Installed UPI payment application discovered on Android or iOS and surfaced
+/// inside the unified `UPI Pay` section.
+final class InstalledUpiApp extends Equatable {
+  /// Creates an [InstalledUpiApp].
+  const InstalledUpiApp({
+    required this.id,
+    required this.label,
+  });
+
+  /// Canonical Google Pay entry.
+  static const InstalledUpiApp googlePay =
+      InstalledUpiApp(id: 'gpay', label: 'Google Pay');
+
+  /// Canonical PhonePe entry.
+  static const InstalledUpiApp phonePe =
+      InstalledUpiApp(id: 'phonepe', label: 'PhonePe');
+
+  /// Canonical Paytm entry.
+  static const InstalledUpiApp paytm =
+      InstalledUpiApp(id: 'paytm', label: 'Paytm');
+
+  /// Canonical BHIM entry.
+  static const InstalledUpiApp bhim =
+      InstalledUpiApp(id: 'bhim', label: 'BHIM');
+
+  /// Canonical CRED entry.
+  static const InstalledUpiApp cred =
+      InstalledUpiApp(id: 'cred', label: 'CRED');
+
+  /// Canonical Amazon Pay entry.
+  static const InstalledUpiApp amazonPay =
+      InstalledUpiApp(id: 'amazonpay', label: 'Amazon Pay');
+
+  static const List<InstalledUpiApp> _knownApps = <InstalledUpiApp>[
+    googlePay,
+    phonePe,
+    paytm,
+    bhim,
+    cred,
+    amazonPay,
+  ];
+
+  /// Native platform channel identifier or Android package name.
+  final String id;
+
+  /// Human-readable app name shown inside `UPI Pay`.
+  final String label;
+
+  /// Parses either a `{id, name}` native payload map or a legacy string ID.
+  static InstalledUpiApp? fromPlatform(Object? raw) {
+    if (raw is Map<dynamic, dynamic>) {
+      final String id = (raw['id'] as String? ?? '').trim();
+      final String name = (raw['name'] as String? ?? '').trim();
+      if (id.isEmpty && name.isEmpty) return null;
+      return InstalledUpiApp(
+        id: id.isNotEmpty ? id : name.toLowerCase(),
+        label: name.isNotEmpty ? name : id,
+      );
+    }
+    if (raw is String) {
+      final String normalized = raw.trim().toLowerCase();
+      for (final InstalledUpiApp app in _knownApps) {
+        if (app.id == normalized) return app;
+      }
+    }
+    return null;
+  }
+
+  @override
+  List<Object?> get props => <Object?>[id, label];
+}
+
 /// Payment methods supported by Razorpay Checkout and displayed in WanderStay's
 /// payment selector bottom sheet.
 enum RazorpayPaymentMethod {
-  /// Google Pay via UPI.
-  googlePayUpi(channel: 'upi', displayLabel: 'Google Pay UPI'),
-
-  /// Paytm via UPI.
-  paytmUpi(channel: 'upi', displayLabel: 'Paytm UPI'),
-
-  /// PhonePe / BHIM UPI.
-  phonePeUpi(channel: 'upi', displayLabel: 'PhonePe / BHIM UPI'),
+  /// Unified UPI payment channel (`upi`), covering Google Pay, PhonePe, Paytm, BHIM & all UPI apps.
+  upi(channel: 'upi', displayLabel: 'UPI Pay'),
 
   /// Visa, Mastercard, or RuPay Credit/Debit card.
   card(channel: 'card', displayLabel: 'Credit or Debit Card'),

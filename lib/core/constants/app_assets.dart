@@ -50,4 +50,12 @@ abstract final class AppAssets {
   /// Custom clear-cart action icon shown in the Cart header.
   static const String clearCartLogo =
       'assets/app_images/wanderstay_clear_cart.png';
+
+  /// Official UPI app logos for the payment method sheet.
+  static const String upiGpayLogo = 'assets/app_images/gpay.png';
+  static const String upiPhonePeLogo = 'assets/app_images/phonepe.png';
+  static const String upiPaytmLogo = 'assets/app_images/paytm.png';
+  static const String upiAmazonLogo = 'assets/app_images/amazon.png';
+  static const String upiAxisLogo = 'assets/app_images/axis.png';
+  static const String upiSbiLogo = 'assets/app_images/sbi.png';
 }

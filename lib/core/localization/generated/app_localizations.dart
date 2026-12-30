@@ -2527,7 +2527,7 @@ abstract class AppLocalizations {
   /// Tax and payment method subtitle inside confirmed booking box
   ///
   /// In en, this message translates to:
-  /// **'Includes {taxes} taxes & charges · Paid with {method}'**
+  /// **'Includes {taxes} taxes & charges\nPaid with {method}'**
   String paymentPaidWithMethod(String taxes, String method);
 
   /// First column header in payment confirmation box
@@ -2557,8 +2557,38 @@ abstract class AppLocalizations {
   /// Primary button opening Razorpay payment methods bottom sheet
   ///
   /// In en, this message translates to:
-  /// **'Ready to pay'**
+  /// **'Confirm & Pay'**
   String get paymentReadyToPayButton;
+
+  /// Row label for guest full name inside payment summary card
+  ///
+  /// In en, this message translates to:
+  /// **'Guest Name'**
+  String get paymentGuestNameLabel;
+
+  /// Row label for guest phone number inside payment summary card
+  ///
+  /// In en, this message translates to:
+  /// **'Guest Phone No'**
+  String get paymentGuestPhoneLabel;
+
+  /// Row label for total number of stays inside payment summary card
+  ///
+  /// In en, this message translates to:
+  /// **'No. of Stays'**
+  String get paymentStaysCountLabel;
+
+  /// Formatted stay count inside payment summary card
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 stay} other{{count} stays}}'**
+  String paymentStayCountValue(int count);
+
+  /// Localized error toast when Razorpay returns no_payment_methods
+  ///
+  /// In en, this message translates to:
+  /// **'This payment method is not available for the selected currency. Please choose another option.'**
+  String get paymentNoMethodsAvailableError;
 
   /// Header inside payment methods bottom sheet
   ///
@@ -2566,11 +2596,35 @@ abstract class AppLocalizations {
   /// **'Bill total: {amount}'**
   String paymentBillTotalHeader(String amount);
 
-  /// Recommended UPI payment methods section title
+  /// Unified UPI payment section title inside Razorpay methods sheet
   ///
   /// In en, this message translates to:
-  /// **'Recommended'**
-  String get paymentSheetCategoryRecommended;
+  /// **'UPI Pay'**
+  String get paymentSheetCategoryUpi;
+
+  /// Primary UPI option title inside Razorpay methods sheet
+  ///
+  /// In en, this message translates to:
+  /// **'Pay via UPI'**
+  String get paymentMethodUpiPayTitle;
+
+  /// Fallback subtitle under Pay via UPI when no UPI app is detected
+  ///
+  /// In en, this message translates to:
+  /// **'Pay via any UPI app or enter UPI ID'**
+  String get paymentMethodUpiPaySubtitle;
+
+  /// Micro-label above detected installed UPI app badges
+  ///
+  /// In en, this message translates to:
+  /// **'Pay via your installed UPI Apps'**
+  String get paymentUpiInstalledLabel;
+
+  /// Warning shown inside UPI Pay card when booking exceeds NPCI 1 lakh UPI limit
+  ///
+  /// In en, this message translates to:
+  /// **'UPI is unavailable for {amount}. Please use Cards or Netbanking.'**
+  String paymentUpiLimitExceededNote(String amount);
 
   /// Credit & debit card payment methods section title
   ///
@@ -2595,24 +2649,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Netbanking'**
   String get paymentSheetCategoryNetbanking;
-
-  /// Google Pay UPI option inside Razorpay sheet
-  ///
-  /// In en, this message translates to:
-  /// **'Google Pay UPI'**
-  String get paymentMethodGooglePayTitle;
-
-  /// Paytm UPI option inside Razorpay sheet
-  ///
-  /// In en, this message translates to:
-  /// **'Paytm UPI'**
-  String get paymentMethodPaytmTitle;
-
-  /// PhonePe or BHIM UPI option inside Razorpay sheet
-  ///
-  /// In en, this message translates to:
-  /// **'PhonePe / BHIM UPI'**
-  String get paymentMethodPhonePeTitle;
 
   /// Card payment option inside Razorpay sheet
   ///
@@ -2740,11 +2776,23 @@ abstract class AppLocalizations {
   /// **'We received your payment and saved your booking offline. It will finish syncing automatically when connected—you will not be charged twice.'**
   String get bookingPendingSyncSubtitle;
 
-  /// Booking attempt reference line on confirmation screen
+  /// Booking ID reference pill on confirmation screen
   ///
   /// In en, this message translates to:
-  /// **'Reference: {attemptId}'**
+  /// **'Booking ID: {attemptId}'**
   String bookingAttemptIdLabel(String attemptId);
+
+  /// Success snackbar displayed with Booking ID upon confirmation
+  ///
+  /// In en, this message translates to:
+  /// **'Your WanderStay booking is confirmed.\nBooking ID: {bookingId}'**
+  String bookingConfirmedToast(String bookingId);
+
+  /// Toast shown after copying Booking ID from confirmation snackbar
+  ///
+  /// In en, this message translates to:
+  /// **'Booking ID copied'**
+  String get bookingIdCopiedToast;
 
   /// Action on confirmation screen returning to Explore root
   ///

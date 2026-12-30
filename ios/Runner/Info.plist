@@ -28,6 +28,15 @@
 		<true/>
 		<key>NSLocationWhenInUseUsageDescription</key>
 		<string>WanderStay uses your country to prefill stay searches and show relevant Booking.com results before you type.</string>
+		<key>LSApplicationQueriesSchemes</key>
+		<array>
+			<string>tez</string>
+			<string>phonepe</string>
+			<string>paytmmp</string>
+			<string>bhim</string>
+			<string>credpay</string>
+			<string>upi</string>
+		</array>
 		<key>UIApplicationSceneManifest</key>
 		<dict>
 			<key>UIApplicationSupportsMultipleScenes</key>

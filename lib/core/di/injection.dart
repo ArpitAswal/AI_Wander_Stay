@@ -30,6 +30,7 @@ import 'package:wanderstay/features/booking/data/datasources/local_pending_booki
 import 'package:wanderstay/features/booking/data/datasources/payment_backend_datasource.dart';
 import 'package:wanderstay/features/booking/data/repositories/booking_repository_impl.dart';
 import 'package:wanderstay/features/booking/data/services/razorpay_payment_service_impl.dart';
+import 'package:wanderstay/features/booking/data/services/upi_app_detector_service.dart';
 import 'package:wanderstay/features/booking/domain/repositories/booking_repository.dart';
 import 'package:wanderstay/features/booking/domain/services/payment_service.dart';
 import 'package:wanderstay/features/booking/presentation/viewmodels/trips_cubit.dart';
@@ -498,6 +499,12 @@ abstract final class Injection {
           sessionCubit:
               getIt.isRegistered<SessionCubit>() ? getIt<SessionCubit>() : null,
         ),
+      );
+    }
+
+    if (!getIt.isRegistered<UpiAppDetectorService>()) {
+      getIt.registerLazySingleton<UpiAppDetectorService>(
+        UpiAppDetectorService.new,
       );
     }
 

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:wanderstay/core/constants/app_constants.dart';
 import 'package:wanderstay/core/di/injection.dart';
@@ -8,7 +9,6 @@ import 'package:wanderstay/core/extensions/app_button_extensions.dart';
 import 'package:wanderstay/core/extensions/app_extensions.dart';
 import 'package:wanderstay/core/localization/app_localization.dart';
 import 'package:wanderstay/core/router/app_routes.dart';
-import 'package:wanderstay/core/utils/date_range_formatter.dart';
 import 'package:wanderstay/core/utils/loading_overlay.dart';
 import 'package:wanderstay/core/utils/price_formatter.dart';
 import 'package:wanderstay/core/utils/status_message.dart';
@@ -28,10 +28,12 @@ import 'package:wanderstay/features/checkin_profile/presentation/viewmodels/chec
 /// Checkout.
 ///
 /// - **Initial state**: Renders one centered booking confirmation container box
-///   plus **`Ready to pay`** (opening Razorpay-supported payment categories) and
-///   **`Explore stays`** (clearing stack back to Explore).
+///   (total, guest name/phone rows, stay count, and full stay names) plus
+///   **`Confirm & Pay`** and **`Explore stays`**.
 /// - **Processing state**: Locks Back (`PopScope(canPop: false)`) and displays
 ///   staged `LoadingOverlay` feedback until Razorpay & Firestore complete.
+/// - **Failures**: Surfaces localized error feedback via `context.showError`
+///   rather than an inline banner so the centered layout stays clean.
 /// - **Confirmed state**: Updates the centered box with confirmed payment
 ///   details and shows **`View my trips`** (with Profile as root) and
 ///   **`Explore stays`**.
@@ -137,10 +139,21 @@ class _BookingPaymentScreenState extends State<BookingPaymentScreen> {
     required double grandTotal,
     required String currencyCode,
   }) async {
+    // Razorpay standard Indian accounts settle INR cleanly across UPI/Cards/Netbanking;
+    // convert non-INR display totals to INR before enforcing the UPI cap & opening sheet.
+    final double gatewayAmount = currencyCode == 'INR'
+        ? grandTotal
+        : PriceFormatter.convertBetweenCurrencies(
+            amount: grandTotal,
+            fromCurrency: currencyCode,
+            toCurrency: 'INR',
+          );
+
     final RazorpayPaymentMethod? selected =
         await RazorpayPaymentMethodSheet.show(
       context,
       formattedTotal: formattedTotal,
+      gatewayAmountInr: gatewayAmount,
     );
     if (!mounted || selected == null) return;
 
@@ -154,8 +167,8 @@ class _BookingPaymentScreenState extends State<BookingPaymentScreen> {
     await _cubit.submitPayment(
       args: args,
       method: selected,
-      amountMinorUnits: (grandTotal * 100).round(),
-      currencyCode: currencyCode,
+      amountMinorUnits: (gatewayAmount * 100).round(),
+      currencyCode: 'INR',
       stayDescription: description,
       themeHexColor: hexColor,
     );
@@ -192,12 +205,39 @@ class _BookingPaymentScreenState extends State<BookingPaymentScreen> {
     return BlocProvider<PaymentCubit>.value(
       value: _cubit,
       child: BlocConsumer<PaymentCubit, PaymentState>(
+        listenWhen: (PaymentState previous, PaymentState current) =>
+            previous.status != current.status ||
+            previous.processingPhase != current.processingPhase ||
+            previous.failureMessage != current.failureMessage,
         listener: (BuildContext context, PaymentState state) {
           _syncOverlay(context, l10n, state);
           if (state.status == PaymentStatus.missingProfile) {
             context.showError(l10n.paymentMissingProfileError);
             if (context.appNavigator.canPop) {
               context.appNavigator.pop();
+            }
+            return;
+          }
+          if (state.status == PaymentStatus.failed) {
+            context.showError(_resolveFailureMessage(l10n, state));
+            return;
+          }
+          if (state.isSuccess) {
+            final String bookingId = (state.orderId?.trim().isNotEmpty == true)
+                ? state.orderId!.trim()
+                : (state.attemptId?.trim() ?? '');
+            if (bookingId.isNotEmpty) {
+              context.showSuccess(
+                l10n.bookingConfirmedToast(bookingId),
+                boldText: bookingId,
+                dur: const Duration(seconds: 5),
+                actionIcon: Icons.copy_rounded,
+                actionTooltip: l10n.bookingIdCopiedToast,
+                onAction: () {
+                  unawaited(Clipboard.setData(ClipboardData(text: bookingId)));
+                  context.showSuccessToast(l10n.bookingIdCopiedToast);
+                },
+              );
             }
           }
         },
@@ -269,26 +309,10 @@ class _BookingPaymentScreenState extends State<BookingPaymentScreen> {
         ? AppConstants.sectionSpacing
         : AppConstants.pagePadding;
 
-    final CheckoutStaySummary leadStay = args.stays.first;
-    final String datesText = DateRangeFormatter.format(
-      context,
-      l10n,
-      arrivalDate: leadStay.item.arrivalDate,
-      departureDate: leadStay.item.departureDate,
-    );
-    final String stayText = args.stays.length == 1
-        ? leadStay.item.listing.name
-        : l10n.paymentMultiStayCount(args.stays.length);
-    final int totalAdults = args.stays.fold<int>(
-      0,
-      (int sum, CheckoutStaySummary s) => sum + s.item.adults,
-    );
-    final int totalRooms = args.stays.fold<int>(
-      0,
-      (int sum, CheckoutStaySummary s) => sum + s.item.roomQty,
-    );
-    final String guestsText =
-        '${l10n.detailMaxGuests(totalAdults)} · ${l10n.detailRoomCountBadge(totalRooms)}';
+    final List<String> stayNames = args.stays
+        .map((CheckoutStaySummary s) => s.item.listing.name.trim())
+        .where((String name) => name.isNotEmpty)
+        .toList(growable: false);
 
     final String methodLabel = state.selectedMethod?.displayLabel ?? '';
     final String taxAndMethodLine = isSuccess && methodLabel.isNotEmpty
@@ -314,14 +338,6 @@ class _BookingPaymentScreenState extends State<BookingPaymentScreen> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
-              if (state.status == PaymentStatus.failed) ...<Widget>[
-                _FailureBanner(
-                  message: _resolveFailureMessage(l10n, state),
-                  backLabel: l10n.checkoutPaymentBackButton,
-                  onBackTap: () => _goBackFromScreen(state),
-                ),
-                const SizedBox(height: AppConstants.sectionSpacing),
-              ],
               _PaymentSummaryCardBox(
                 isSuccess: isSuccess,
                 isPendingSync: isPendingSync,
@@ -330,30 +346,15 @@ class _BookingPaymentScreenState extends State<BookingPaymentScreen> {
                 totalLabel: l10n.paymentTotalLabel,
                 formattedTotal: formattedTotal,
                 taxAndMethodLine: taxAndMethodLine,
-                datesLabel: l10n.paymentColumnDates,
-                datesValue: datesText,
-                stayLabel: l10n.paymentColumnStay,
-                stayValue: stayText,
-                guestsLabel: l10n.paymentColumnGuests,
-                guestsValue: guestsText,
-                guestContact:
-                    args.guestName.isNotEmpty && args.guestPhone.isNotEmpty
-                        ? l10n.checkoutPaymentGuestSummary(
-                            args.guestName,
-                            args.guestPhone,
-                          )
-                        : null,
-                referenceLabel: isSuccess &&
-                        ((state.paymentId?.trim().isNotEmpty == true) ||
-                            (state.attemptId?.trim().isNotEmpty == true))
-                    ? l10n.bookingAttemptIdLabel(
-                        (state.paymentId?.trim().isNotEmpty == true)
-                            ? state.paymentId!
-                            : state.attemptId!,
-                      )
-                    : null,
+                guestNameLabel: l10n.paymentGuestNameLabel,
+                guestName: args.guestName.trim(),
+                guestPhoneLabel: l10n.paymentGuestPhoneLabel,
+                guestPhone: args.guestPhone.trim(),
+                staysCountLabel: l10n.paymentStaysCountLabel,
+                staysCountValue: l10n.paymentStayCountValue(args.stays.length),
+                stayNames: stayNames,
               ),
-              const SizedBox(height: 20),
+              const SizedBox(height: 18),
               if (isSuccess) ...<Widget>[
                 context.themedElevatedButton(
                   label: l10n.bookingViewTripsAction,
@@ -416,6 +417,9 @@ class _BookingPaymentScreenState extends State<BookingPaymentScreen> {
     }
     final String? custom = state.failureMessage?.trim();
     if (custom != null && custom.isNotEmpty) {
+      if (custom.toLowerCase().contains('no_payment_methods')) {
+        return l10n.paymentNoMethodsAvailableError;
+      }
       return custom;
     }
     return l10n.paymentFailedMessage;
@@ -466,65 +470,6 @@ class _BookingPaymentScreenState extends State<BookingPaymentScreen> {
   }
 }
 
-class _FailureBanner extends StatelessWidget {
-  const _FailureBanner({
-    required this.message,
-    required this.backLabel,
-    required this.onBackTap,
-  });
-
-  final String message;
-  final String backLabel;
-  final VoidCallback onBackTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final ColorScheme scheme = context.colorScheme;
-    final TextTheme textTheme = context.textTheme;
-
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: scheme.errorContainer,
-        borderRadius: BorderRadius.circular(14),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: <Widget>[
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: <Widget>[
-              Icon(
-                Icons.error_outline_rounded,
-                color: scheme.onErrorContainer,
-                size: 20,
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Text(
-                  message,
-                  style: textTheme.bodyMedium?.copyWith(
-                    color: scheme.onErrorContainer,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          Align(
-            alignment: AlignmentDirectional.centerEnd,
-            child: context.themedTextButton(
-              label: backLabel,
-              onPressed: onBackTap,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
 class _PaymentSummaryCardBox extends StatelessWidget {
   const _PaymentSummaryCardBox({
     required this.isSuccess,
@@ -534,14 +479,13 @@ class _PaymentSummaryCardBox extends StatelessWidget {
     required this.totalLabel,
     required this.formattedTotal,
     required this.taxAndMethodLine,
-    required this.datesLabel,
-    required this.datesValue,
-    required this.stayLabel,
-    required this.stayValue,
-    required this.guestsLabel,
-    required this.guestsValue,
-    this.guestContact,
-    this.referenceLabel,
+    required this.guestNameLabel,
+    required this.guestName,
+    required this.guestPhoneLabel,
+    required this.guestPhone,
+    required this.staysCountLabel,
+    required this.staysCountValue,
+    required this.stayNames,
   });
 
   final bool isSuccess;
@@ -551,14 +495,13 @@ class _PaymentSummaryCardBox extends StatelessWidget {
   final String totalLabel;
   final String formattedTotal;
   final String taxAndMethodLine;
-  final String datesLabel;
-  final String datesValue;
-  final String stayLabel;
-  final String stayValue;
-  final String guestsLabel;
-  final String guestsValue;
-  final String? guestContact;
-  final String? referenceLabel;
+  final String guestNameLabel;
+  final String guestName;
+  final String guestPhoneLabel;
+  final String guestPhone;
+  final String staysCountLabel;
+  final String staysCountValue;
+  final List<String> stayNames;
 
   @override
   Widget build(BuildContext context) {
@@ -589,7 +532,7 @@ class _PaymentSummaryCardBox extends StatelessWidget {
               ),
             ),
             Padding(
-              padding: const EdgeInsets.all(20),
+              padding: const EdgeInsets.all(18),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 mainAxisSize: MainAxisSize.min,
@@ -598,26 +541,26 @@ class _PaymentSummaryCardBox extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: <Widget>[
                       Container(
-                        width: 48,
-                        height: 48,
+                        width: 44,
+                        height: 44,
                         decoration: BoxDecoration(
                           color: isPendingSync
                               ? scheme.secondaryContainer
                               : scheme.primaryContainer,
-                          borderRadius: BorderRadius.circular(14),
+                          borderRadius: BorderRadius.circular(12),
                           border: Border.all(
                             color: scheme.outlineVariant.withValues(alpha: 0.5),
                           ),
                         ),
                         child: Icon(
                           statusIcon,
-                          size: 24,
+                          size: 22,
                           color: isPendingSync
                               ? scheme.onSecondaryContainer
                               : scheme.primary,
                         ),
                       ),
-                      const SizedBox(width: 14),
+                      const SizedBox(width: 12),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -628,12 +571,12 @@ class _PaymentSummaryCardBox extends StatelessWidget {
                                 fontWeight: FontWeight.w800,
                               ),
                             ),
-                            const SizedBox(height: 4),
+                            const SizedBox(height: 2),
                             Text(
                               subtitle,
                               style: textTheme.bodySmall?.copyWith(
                                 color: scheme.onSurfaceVariant,
-                                height: 1.35,
+                                height: 1.3,
                               ),
                             ),
                           ],
@@ -641,7 +584,7 @@ class _PaymentSummaryCardBox extends StatelessWidget {
                       ),
                     ],
                   ),
-                  const SizedBox(height: 22),
+                  const SizedBox(height: 16),
                   Text(
                     totalLabel,
                     style: textTheme.labelSmall?.copyWith(
@@ -650,7 +593,7 @@ class _PaymentSummaryCardBox extends StatelessWidget {
                       fontWeight: FontWeight.w700,
                     ),
                   ),
-                  const SizedBox(height: 4),
+                  const SizedBox(height: 2),
                   Text(
                     formattedTotal,
                     style: textTheme.displaySmall?.copyWith(
@@ -659,81 +602,61 @@ class _PaymentSummaryCardBox extends StatelessWidget {
                       letterSpacing: -0.5,
                     ),
                   ),
-                  const SizedBox(height: 6),
+                  const SizedBox(height: 4),
                   Text(
                     taxAndMethodLine,
                     style: textTheme.bodySmall?.copyWith(
                       color: scheme.onSurfaceVariant,
                     ),
                   ),
-                  if (guestContact != null) ...<Widget>[
-                    const SizedBox(height: 4),
-                    Text(
-                      guestContact!,
-                      style: textTheme.bodySmall?.copyWith(
-                        color: scheme.onSurfaceVariant,
-                      ),
-                    ),
-                  ],
-                  const SizedBox(height: 18),
+                  const SizedBox(height: 14),
                   Divider(height: 1, color: scheme.outlineVariant),
-                  const SizedBox(height: 16),
-                  IntrinsicHeight(
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: <Widget>[
-                        Expanded(
-                          child: _SummaryMetaColumn(
-                            label: datesLabel,
-                            value: datesValue,
-                          ),
-                        ),
-                        VerticalDivider(
-                          width: 20,
-                          thickness: 1,
-                          color: scheme.outlineVariant,
-                        ),
-                        Expanded(
-                          child: _SummaryMetaColumn(
-                            label: stayLabel,
-                            value: stayValue,
-                          ),
-                        ),
-                        VerticalDivider(
-                          width: 20,
-                          thickness: 1,
-                          color: scheme.outlineVariant,
-                        ),
-                        Expanded(
-                          child: _SummaryMetaColumn(
-                            label: guestsLabel,
-                            value: guestsValue,
-                          ),
-                        ),
-                      ],
+                  const SizedBox(height: 12),
+                  if (guestName.isNotEmpty) ...<Widget>[
+                    _SummaryKeyValueRow(
+                      label: guestNameLabel,
+                      value: guestName,
                     ),
+                    const SizedBox(height: 6),
+                  ],
+                  if (guestPhone.isNotEmpty) ...<Widget>[
+                    _SummaryKeyValueRow(
+                      label: guestPhoneLabel,
+                      value: guestPhone,
+                    ),
+                    const SizedBox(height: 6),
+                  ],
+                  _SummaryKeyValueRow(
+                    label: staysCountLabel,
+                    value: staysCountValue,
                   ),
-                  if (referenceLabel != null) ...<Widget>[
-                    const SizedBox(height: 14),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 6,
+                  if (stayNames.isNotEmpty) ...<Widget>[
+                    const SizedBox(height: 8),
+                    for (int i = 0; i < stayNames.length; i++) ...<Widget>[
+                      if (i > 0) const SizedBox(height: 4),
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: <Widget>[
+                          Padding(
+                            padding: const EdgeInsets.only(top: 2),
+                            child: Icon(
+                              Icons.hotel_outlined,
+                              size: 16,
+                              color: scheme.primary,
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              stayNames[i],
+                              style: textTheme.bodyMedium?.copyWith(
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
-                      decoration: BoxDecoration(
-                        color: scheme.surfaceContainerHighest,
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: Text(
-                        referenceLabel!,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: textTheme.labelSmall?.copyWith(
-                          color: scheme.onSurfaceVariant,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ),
+                    ],
                   ],
                 ],
               ),
@@ -745,8 +668,8 @@ class _PaymentSummaryCardBox extends StatelessWidget {
   }
 }
 
-class _SummaryMetaColumn extends StatelessWidget {
-  const _SummaryMetaColumn({
+class _SummaryKeyValueRow extends StatelessWidget {
+  const _SummaryKeyValueRow({
     required this.label,
     required this.value,
   });
@@ -759,27 +682,24 @@ class _SummaryMetaColumn extends StatelessWidget {
     final ColorScheme scheme = context.colorScheme;
     final TextTheme textTheme = context.textTheme;
 
-    return Column(
+    return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
-      mainAxisSize: MainAxisSize.min,
       children: <Widget>[
         Text(
-          label,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: textTheme.labelSmall?.copyWith(
+          '$label:',
+          style: textTheme.bodySmall?.copyWith(
             color: scheme.onSurfaceVariant,
-            letterSpacing: 0.8,
-            fontWeight: FontWeight.w700,
+            fontWeight: FontWeight.w500,
           ),
         ),
-        const SizedBox(height: 4),
-        Text(
-          value,
-          maxLines: 2,
-          overflow: TextOverflow.ellipsis,
-          style: textTheme.bodyMedium?.copyWith(
-            fontWeight: FontWeight.w700,
+        const SizedBox(width: 8),
+        Expanded(
+          child: Text(
+            value,
+            textAlign: TextAlign.end,
+            style: textTheme.bodyMedium?.copyWith(
+              fontWeight: FontWeight.w600,
+            ),
           ),
         ),
       ],

@@ -1590,7 +1590,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String paymentPaidWithMethod(String taxes, String method) {
-    return '$taxes कर और शुल्क शामिल · $method से भुगतान';
+    return '$taxes कर और शुल्क शामिल\n$method से भुगतान';
   }
 
   @override
@@ -1608,7 +1608,31 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
-  String get paymentReadyToPayButton => 'भुगतान के लिए तैयार';
+  String get paymentReadyToPayButton => 'पुष्टि करें और भुगतान करें';
+
+  @override
+  String get paymentGuestNameLabel => 'अतिथि का नाम';
+
+  @override
+  String get paymentGuestPhoneLabel => 'फ़ोन नंबर';
+
+  @override
+  String get paymentStaysCountLabel => 'आवास की संख्या';
+
+  @override
+  String paymentStayCountValue(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count आवास',
+      one: '1 आवास',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get paymentNoMethodsAvailableError =>
+      'यह भुगतान विधि चयनित मुद्रा के लिए उपलब्ध नहीं है। कृपया कोई अन्य विकल्प चुनें।';
 
   @override
   String paymentBillTotalHeader(String amount) {
@@ -1616,7 +1640,23 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
-  String get paymentSheetCategoryRecommended => 'सुझाए गए विकल्प';
+  String get paymentSheetCategoryUpi => 'UPI भुगतान';
+
+  @override
+  String get paymentMethodUpiPayTitle => 'UPI से भुगतान करें';
+
+  @override
+  String get paymentMethodUpiPaySubtitle =>
+      'किसी भी UPI ऐप या UPI ID से भुगतान करें';
+
+  @override
+  String get paymentUpiInstalledLabel =>
+      'अपने इंस्टॉल किए गए UPI ऐप्स से भुगतान करें';
+
+  @override
+  String paymentUpiLimitExceededNote(String amount) {
+    return '$amount के लिए UPI उपलब्ध नहीं है। कृपया कार्ड या नेटबैंकिंग चुनें।';
+  }
 
   @override
   String get paymentSheetCategoryCards => 'कार्ड';
@@ -1629,15 +1669,6 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get paymentSheetCategoryNetbanking => 'नेटबैंकिंग';
-
-  @override
-  String get paymentMethodGooglePayTitle => 'Google Pay UPI';
-
-  @override
-  String get paymentMethodPaytmTitle => 'Paytm UPI';
-
-  @override
-  String get paymentMethodPhonePeTitle => 'PhonePe / BHIM UPI';
 
   @override
   String get paymentMethodCardTitle => 'क्रेडिट या डेबिट कार्ड';
@@ -1714,8 +1745,16 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String bookingAttemptIdLabel(String attemptId) {
-    return 'संदर्भ: $attemptId';
+    return 'बुकिंग आईडी: $attemptId';
   }
+
+  @override
+  String bookingConfirmedToast(String bookingId) {
+    return 'आपकी WanderStay बुकिंग पक्की हो गई है।\nबुकिंग आईडी: $bookingId';
+  }
+
+  @override
+  String get bookingIdCopiedToast => 'बुकिंग आईडी कॉपी हो गई';
 
   @override
   String get bookingExploreAction => 'आवास खोजें';

@@ -1751,7 +1751,7 @@
       }
     }
   },
-  "paymentPaidWithMethod": "Includes {taxes} taxes & charges · Paid with {method}",
+  "paymentPaidWithMethod": "Includes {taxes} taxes & charges\nPaid with {method}",
   "@paymentPaidWithMethod": {
     "description": "Tax and payment method subtitle inside confirmed booking box",
     "placeholders": {
@@ -1787,9 +1787,35 @@
       }
     }
   },
-  "paymentReadyToPayButton": "Ready to pay",
+  "paymentReadyToPayButton": "Confirm & Pay",
   "@paymentReadyToPayButton": {
     "description": "Primary button opening Razorpay payment methods bottom sheet"
+  },
+  "paymentGuestNameLabel": "Guest Name",
+  "@paymentGuestNameLabel": {
+    "description": "Row label for guest full name inside payment summary card"
+  },
+  "paymentGuestPhoneLabel": "Guest Phone No",
+  "@paymentGuestPhoneLabel": {
+    "description": "Row label for guest phone number inside payment summary card"
+  },
+  "paymentStaysCountLabel": "No. of Stays",
+  "@paymentStaysCountLabel": {
+    "description": "Row label for total number of stays inside payment summary card"
+  },
+  "paymentStayCountValue": "{count, plural, =1{1 stay} other{{count} stays}}",
+  "@paymentStayCountValue": {
+    "description": "Formatted stay count inside payment summary card",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "2"
+      }
+    }
+  },
+  "paymentNoMethodsAvailableError": "This payment method is not available for the selected currency. Please choose another option.",
+  "@paymentNoMethodsAvailableError": {
+    "description": "Localized error toast when Razorpay returns no_payment_methods"
   },
   "paymentBillTotalHeader": "Bill total: {amount}",
   "@paymentBillTotalHeader": {
@@ -1801,9 +1827,31 @@
       }
     }
   },
-  "paymentSheetCategoryRecommended": "Recommended",
-  "@paymentSheetCategoryRecommended": {
-    "description": "Recommended UPI payment methods section title"
+  "paymentSheetCategoryUpi": "UPI Pay",
+  "@paymentSheetCategoryUpi": {
+    "description": "Unified UPI payment section title inside Razorpay methods sheet"
+  },
+  "paymentMethodUpiPayTitle": "Pay via UPI",
+  "@paymentMethodUpiPayTitle": {
+    "description": "Primary UPI option title inside Razorpay methods sheet"
+  },
+  "paymentMethodUpiPaySubtitle": "Pay via any UPI app or enter UPI ID",
+  "@paymentMethodUpiPaySubtitle": {
+    "description": "Fallback subtitle under Pay via UPI when no UPI app is detected"
+  },
+  "paymentUpiInstalledLabel": "Pay via your installed UPI Apps",
+  "@paymentUpiInstalledLabel": {
+    "description": "Micro-label above detected installed UPI app badges"
+  },
+  "paymentUpiLimitExceededNote": "UPI is unavailable for {amount}. Please use Cards or Netbanking.",
+  "@paymentUpiLimitExceededNote": {
+    "description": "Warning shown inside UPI Pay card when booking exceeds NPCI 1 lakh UPI limit",
+    "placeholders": {
+      "amount": {
+        "type": "String",
+        "example": "$1,223 (limit ₹1,00,000)"
+      }
+    }
   },
   "paymentSheetCategoryCards": "Cards",
   "@paymentSheetCategoryCards": {
@@ -1820,18 +1868,6 @@
   "paymentSheetCategoryNetbanking": "Netbanking",
   "@paymentSheetCategoryNetbanking": {
     "description": "Netbanking section title"
-  },
-  "paymentMethodGooglePayTitle": "Google Pay UPI",
-  "@paymentMethodGooglePayTitle": {
-    "description": "Google Pay UPI option inside Razorpay sheet"
-  },
-  "paymentMethodPaytmTitle": "Paytm UPI",
-  "@paymentMethodPaytmTitle": {
-    "description": "Paytm UPI option inside Razorpay sheet"
-  },
-  "paymentMethodPhonePeTitle": "PhonePe / BHIM UPI",
-  "@paymentMethodPhonePeTitle": {
-    "description": "PhonePe or BHIM UPI option inside Razorpay sheet"
   },
   "paymentMethodCardTitle": "Credit or debit card",
   "@paymentMethodCardTitle": {
@@ -1917,15 +1953,29 @@
   "@bookingPendingSyncSubtitle": {
     "description": "Reassurance message explaining pending booking reconciliation"
   },
-  "bookingAttemptIdLabel": "Reference: {attemptId}",
+  "bookingAttemptIdLabel": "Booking ID: {attemptId}",
   "@bookingAttemptIdLabel": {
-    "description": "Booking attempt reference line on confirmation screen",
+    "description": "Booking ID reference pill on confirmation screen",
     "placeholders": {
       "attemptId": {
         "type": "String",
-        "example": "att_1798"
+        "example": "order_1798"
       }
     }
+  },
+  "bookingConfirmedToast": "Your WanderStay booking is confirmed.\nBooking ID: {bookingId}",
+  "@bookingConfirmedToast": {
+    "description": "Success snackbar displayed with Booking ID upon confirmation",
+    "placeholders": {
+      "bookingId": {
+        "type": "String",
+        "example": "order_1798"
+      }
+    }
+  },
+  "bookingIdCopiedToast": "Booking ID copied",
+  "@bookingIdCopiedToast": {
+    "description": "Toast shown after copying Booking ID from confirmation snackbar"
   },
   "bookingExploreAction": "Explore stays",
   "@bookingExploreAction": {

@@ -176,13 +176,7 @@ class RazorpayPaymentServiceImpl implements PaymentService {
         'name': guestName,
         'email': guestEmail,
         if (normalizedPhone.isNotEmpty) 'contact': normalizedPhone,
-      },
-      'method': <String, bool>{
-        'upi': method.channel == 'upi',
-        'card': method.channel == 'card',
-        'wallet': method.channel == 'wallet',
-        'netbanking': method.channel == 'netbanking',
-        'paylater': method.channel == 'paylater',
+        'method': method.channel,
       },
       'notes': <String, String>{
         'attempt_id': attemptId,
