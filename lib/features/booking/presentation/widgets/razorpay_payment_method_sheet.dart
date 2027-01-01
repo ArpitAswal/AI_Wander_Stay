@@ -169,7 +169,7 @@ class _RazorpayPaymentMethodSheetState
                         title: l10n.paymentMethodCardTitle,
                         subtitle: l10n.paymentMethodCardSubtitle,
                         icon: Icons.credit_card_rounded,
-                        actionLabel: l10n.paymentSheetActionPay,
+                        useChevron: true,
                       ),
                     ],
                   ),
@@ -178,41 +178,10 @@ class _RazorpayPaymentMethodSheetState
                     title: l10n.paymentSheetCategoryWallets,
                     options: <_MethodOption>[
                       _MethodOption(
-                        method: RazorpayPaymentMethod.amazonPayWallet,
-                        title: l10n.paymentMethodAmazonPayTitle,
-                        subtitle: l10n.paymentMethodAmazonPaySubtitle,
-                        icon: Icons.wallet_rounded,
-                        actionLabel: l10n.paymentSheetActionPay,
-                      ),
-                      _MethodOption(
-                        method: RazorpayPaymentMethod.mobikwikWallet,
-                        title: l10n.paymentMethodMobikwikTitle,
+                        method: RazorpayPaymentMethod.wallet,
+                        title: l10n.paymentMethodWalletsTitle,
+                        subtitle: l10n.paymentMethodWalletsSubtitle,
                         icon: Icons.account_balance_wallet_outlined,
-                        useChevron: true,
-                      ),
-                      _MethodOption(
-                        method: RazorpayPaymentMethod.freechargeWallet,
-                        title: l10n.paymentMethodFreechargeTitle,
-                        icon: Icons.bolt_rounded,
-                        useChevron: true,
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 14),
-                  _CategoryCard(
-                    title: l10n.paymentSheetCategoryPayLater,
-                    options: <_MethodOption>[
-                      _MethodOption(
-                        method: RazorpayPaymentMethod.lazyPay,
-                        title: l10n.paymentMethodLazyPayTitle,
-                        subtitle: l10n.paymentMethodLazyPaySubtitle,
-                        icon: Icons.schedule_rounded,
-                        actionLabel: l10n.paymentSheetActionPay,
-                      ),
-                      _MethodOption(
-                        method: RazorpayPaymentMethod.simpl,
-                        title: l10n.paymentMethodSimplTitle,
-                        icon: Icons.timelapse_rounded,
                         useChevron: true,
                       ),
                     ],
@@ -230,6 +199,12 @@ class _RazorpayPaymentMethodSheetState
                       ),
                     ],
                   ),
+                  const SizedBox(height: 14),
+                  _PayOnDeliveryCard(
+                    title: l10n.paymentSheetCategoryPayOnDelivery,
+                    rowTitle: l10n.paymentMethodPayOnDeliveryTitle,
+                    notice: l10n.paymentMethodPayOnDeliveryUnavailableNote,
+                  ),
                   const SizedBox(height: 12),
                 ],
               ),
@@ -237,6 +212,89 @@ class _RazorpayPaymentMethodSheetState
           ],
         );
       },
+    );
+  }
+}
+
+class _PayOnDeliveryCard extends StatelessWidget {
+  const _PayOnDeliveryCard({
+    required this.title,
+    required this.rowTitle,
+    required this.notice,
+  });
+
+  final String title;
+  final String rowTitle;
+  final String notice;
+
+  @override
+  Widget build(BuildContext context) {
+    final ColorScheme scheme = context.colorScheme;
+    final TextTheme textTheme = context.textTheme;
+
+    return Container(
+      padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+      decoration: BoxDecoration(
+        color: scheme.surfaceContainerLow,
+        borderRadius: BorderRadius.circular(AppConstants.cardRadius),
+        border: Border.all(color: scheme.outlineVariant),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          Text(
+            title,
+            style: textTheme.titleSmall?.copyWith(
+              fontWeight: FontWeight.w700,
+              color: scheme.onSurfaceVariant,
+            ),
+          ),
+          const SizedBox(height: 10),
+          Row(
+            children: <Widget>[
+              Container(
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(
+                  color: scheme.surfaceContainerHighest,
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(color: scheme.outlineVariant),
+                ),
+                child: Icon(
+                  Icons.payments_outlined,
+                  size: 20,
+                  color: scheme.onSurfaceVariant,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  rowTitle,
+                  style: textTheme.bodyLarge?.copyWith(
+                    fontWeight: FontWeight.w600,
+                    color: scheme.onSurfaceVariant,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+            decoration: BoxDecoration(
+              color: scheme.errorContainer.withValues(alpha: 0.45),
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: Text(
+              notice,
+              style: textTheme.bodySmall?.copyWith(
+                color: scheme.onErrorContainer,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

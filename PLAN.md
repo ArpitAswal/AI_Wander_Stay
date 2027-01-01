@@ -121,11 +121,11 @@
 - [x] Cart screen: list, remove with confirmation (decrementing from 1 + clear-all), empty state, Stitch mobile & 2-column tablet layouts
 - [x] Guest view: "Sign in to see your cart" state
 - [x] Guest "Add to cart" and cart checkout open a sign-in bottom sheet / guard redirect, returning to the same step after sign-in
-### 7.2 Stay detail checkout 🚧
+### 7.2 Stay detail checkout ✅
 - [x] "Add stay" button, synced with the cart icon and cart screen
 - [x] "Checkout" button: adds the stay to the cart if absent, then opens `/explore/listing/:id/checkout` for that stay only (and `/cart/checkout` checks out all cart stays)
-- [ ] Stay is removed from the cart only after successful payment
-### 7.3 Checkout UI, Booking Profiles & Validation 🚧
+- [x] Stay is removed from the cart only after successful payment
+### 7.3 Checkout UI, Booking Profiles, Razorpay Payment & Validation ✅
 - [x] `CheckoutBloc` & adaptive `CheckoutScreen`: booking summary, pre-payment rate re-check via `StayDetailRepository`, and navigation to `/booking/payment` UI handoff (`Book & Pay` CTA with M3 disabled contrast)
 - [x] Verified-account gate (`AppRouteGuard`) + declarative `[Explore, Detail, Checkout]` and `[Explore, Cart, Checkout]` back stacks
 - [x] Persistent **Booking Profile** (`CheckinProfileCubit`, max 2 profiles): Keychain/Keystore encryption (`SecureStorageService`) for raw Govt ID & 4-digit OTP PIN, plus masked & SHA-256 hashed SQLite v3 + Firestore sync
@@ -133,9 +133,10 @@
 - [x] Adaptive **Add/Edit Booking Profile** modal bottom sheet (`CheckinProfileFormScreen.showModal`): `+91` 10-digit phone, read-only Auth email, 4-box masked OTP PIN, Visitor toggle disabling Govt ID with 30% cancellation notice, center-bottom `560dp` tablet sheet & keyboard clearance
 - [x] Adaptive Checkout layout: paired horizontal stay-pair scrolling (`> 2` stays), clean `Price breakdown` (Rooms, Nights, Room subtotal, Taxes & charges), and `SignInFormCard` `readOnly` fix so wrong-password errors keep password editable
 - [x] Migrated Firestore paths to `WanderStay/data/users/{uid}/...` (`FirestorePaths`) and simplified `firestore.rules`
-- [ ] Fake `PaymentService` with success and failure paths (test cards deferred) & payment-in-progress Back lock
-- [ ] `BookingRepository.createBooking`, written to Firestore only after payment success
-- [ ] Confirmation screen, replacing Checkout and linking to Explore / Trips
-### 7.4 Trips (minimum to see the result)
-- [ ] Trips list from `WanderStay/data/users/{uid}/bookings`, entry from Profile
-- [x] English and Hindi strings for Cart, Checkout, and Booking Profile
+- [x] Real `RazorpayPaymentServiceImpl` (`razorpay_flutter`) backed by Vercel `payment_backend` (`createRazorpayOrder` & `HMAC-SHA256` `verifyRazorpayPayment`), attempt-ID idempotency, payment-in-progress Back lock (`PopScope`), and `LoadingOverlay` stages
+- [x] `BookingRepository.commitConfirmedBookings`: atomic Firestore batch writing confirmed bookings to `WanderStay/data/users/{uid}/bookings/{bookingId}` (stay snapshot + masked Booking Profile reference only) while deleting paid cart items, plus SQLite `pending_bookings` offline retry/reconciliation
+- [x] Confirmation UI in `BookingPaymentScreen` (`View my trips` & `Explore stays`) + 5s `MessageUtils.showSuccess` snackbar with bold `Booking ID` and copy action
+- [x] **Extra**: Categorized `RazorpayPaymentMethodSheet` (`UPI Pay`, `Cards` — Visa/Mastercard/RuPay, `Wallets` — Digital wallets, `Netbanking`, and disabled `Pay On Delivery` notice for cash > `$500`), native Android/iOS `upi://pay` app detection with collapsible `Wrap` dropdown and 24×24 PNG logos, non-INR → INR gateway conversion, and NPCI ₹1,00,000 UPI limit warning
+### 7.4 Trips ✅
+- [x] `TripsScreen` listing bookings from `WanderStay/data/users/{uid}/bookings` with status, dates, and stay details, plus **Profile → My trips** row with live trip count
+- [x] English and Hindi strings for Cart, Checkout, Booking Profile, Payment, and Trips

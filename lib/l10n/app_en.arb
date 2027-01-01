@@ -1713,7 +1713,7 @@
   "@checkoutPaymentBackButton": {
     "description": "Button returning from placeholder payment UI back to Checkout"
   },
-  "paymentCreatingOrderOverlay": "Creating payment order...",
+  "paymentCreatingOrderOverlay": "Processing payment...",
   "@paymentCreatingOrderOverlay": {
     "description": "Blocking overlay text while creating Razorpay order on backend"
   },
@@ -1861,9 +1861,17 @@
   "@paymentSheetCategoryWallets": {
     "description": "Digital wallets payment methods section title"
   },
-  "paymentSheetCategoryPayLater": "Pay Later",
-  "@paymentSheetCategoryPayLater": {
-    "description": "Pay Later credit options section title"
+  "paymentSheetCategoryPayOnDelivery": "Pay On Delivery",
+  "@paymentSheetCategoryPayOnDelivery": {
+    "description": "Pay on delivery payment section title"
+  },
+  "paymentMethodPayOnDeliveryTitle": "Pay on Delivery",
+  "@paymentMethodPayOnDeliveryTitle": {
+    "description": "Pay on delivery row title"
+  },
+  "paymentMethodPayOnDeliveryUnavailableNote": "Booking on cash is not available for more than $500.",
+  "@paymentMethodPayOnDeliveryUnavailableNote": {
+    "description": "Notice shown when cash booking is unavailable"
   },
   "paymentSheetCategoryNetbanking": "Netbanking",
   "@paymentSheetCategoryNetbanking": {
@@ -1873,37 +1881,17 @@
   "@paymentMethodCardTitle": {
     "description": "Card payment option inside Razorpay sheet"
   },
-  "paymentMethodCardSubtitle": "Visa, Mastercard, RuPay & Maestro",
+  "paymentMethodCardSubtitle": "Visa, Mastercard & RuPay",
   "@paymentMethodCardSubtitle": {
     "description": "Subtitle for Credit or debit card option"
   },
-  "paymentMethodAmazonPayTitle": "Amazon Pay",
-  "@paymentMethodAmazonPayTitle": {
-    "description": "Amazon Pay wallet option"
+  "paymentMethodWalletsTitle": "Digital wallets",
+  "@paymentMethodWalletsTitle": {
+    "description": "Single wallets row title"
   },
-  "paymentMethodAmazonPaySubtitle": "Pay quickly with your Amazon Pay balance",
-  "@paymentMethodAmazonPaySubtitle": {
-    "description": "Subtitle for Amazon Pay wallet"
-  },
-  "paymentMethodMobikwikTitle": "Mobikwik",
-  "@paymentMethodMobikwikTitle": {
-    "description": "Mobikwik wallet option"
-  },
-  "paymentMethodFreechargeTitle": "Freecharge",
-  "@paymentMethodFreechargeTitle": {
-    "description": "Freecharge wallet option"
-  },
-  "paymentMethodLazyPayTitle": "LazyPay",
-  "@paymentMethodLazyPayTitle": {
-    "description": "LazyPay option"
-  },
-  "paymentMethodLazyPaySubtitle": "Pay in one click and settle later",
-  "@paymentMethodLazyPaySubtitle": {
-    "description": "Subtitle for LazyPay"
-  },
-  "paymentMethodSimplTitle": "Simpl",
-  "@paymentMethodSimplTitle": {
-    "description": "Simpl pay later option"
+  "paymentMethodWalletsSubtitle": "Amazon Pay, Mobikwik & more",
+  "@paymentMethodWalletsSubtitle": {
+    "description": "Supported wallets subtitle"
   },
   "paymentMethodNetbankingTitle": "Netbanking",
   "@paymentMethodNetbankingTitle": {

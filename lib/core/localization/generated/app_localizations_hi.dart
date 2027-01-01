@@ -1562,7 +1562,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get checkoutPaymentBackButton => 'चेकआउट पर वापस जाएं';
 
   @override
-  String get paymentCreatingOrderOverlay => 'भुगतान ऑर्डर बन रहा है...';
+  String get paymentCreatingOrderOverlay => 'भुगतान प्रोसेस हो रहा है...';
 
   @override
   String get paymentProcessingOverlay => 'Razorpay खुल रहा है...';
@@ -1665,7 +1665,14 @@ class AppLocalizationsHi extends AppLocalizations {
   String get paymentSheetCategoryWallets => 'वॉलेट';
 
   @override
-  String get paymentSheetCategoryPayLater => 'बाद में भुगतान';
+  String get paymentSheetCategoryPayOnDelivery => 'डिलीवरी पर भुगतान';
+
+  @override
+  String get paymentMethodPayOnDeliveryTitle => 'डिलीवरी पर भुगतान';
+
+  @override
+  String get paymentMethodPayOnDeliveryUnavailableNote =>
+      '\$500 से अधिक की बुकिंग के लिए नकद भुगतान उपलब्ध नहीं है।';
 
   @override
   String get paymentSheetCategoryNetbanking => 'नेटबैंकिंग';
@@ -1674,30 +1681,13 @@ class AppLocalizationsHi extends AppLocalizations {
   String get paymentMethodCardTitle => 'क्रेडिट या डेबिट कार्ड';
 
   @override
-  String get paymentMethodCardSubtitle => 'Visa, Mastercard, RuPay और अन्य';
+  String get paymentMethodCardSubtitle => 'Visa, Mastercard और RuPay';
 
   @override
-  String get paymentMethodAmazonPayTitle => 'Amazon Pay';
+  String get paymentMethodWalletsTitle => 'डिजिटल वॉलेट';
 
   @override
-  String get paymentMethodAmazonPaySubtitle =>
-      'Amazon Pay वॉलेट से तुरंत भुगतान करें';
-
-  @override
-  String get paymentMethodMobikwikTitle => 'Mobikwik';
-
-  @override
-  String get paymentMethodFreechargeTitle => 'Freecharge';
-
-  @override
-  String get paymentMethodLazyPayTitle => 'LazyPay';
-
-  @override
-  String get paymentMethodLazyPaySubtitle =>
-      'अभी बुक करें और बाद में भुगतान करें';
-
-  @override
-  String get paymentMethodSimplTitle => 'Simpl';
+  String get paymentMethodWalletsSubtitle => 'Amazon Pay, Mobikwik और अन्य';
 
   @override
   String get paymentMethodNetbankingTitle => 'नेटबैंकिंग';

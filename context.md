@@ -45,4 +45,4 @@
 | 2026-12 | Single-source Wishlist (`SavedStaysCubit` + `SavedHeartScope`) | Every card and detail tile watches only its own `stayId` via `BlocSelector` (`SavedHeartButton` / `SavedHeartScope`), updates optimistically with SQLite + Firestore LWW sync (`users/{uid}/saved_stays/{stayId}`), and confirms removals via dialog |
 
 ## Current Focus
-- Phase 5 (Stay Detail & Deep Linking) and Phase 6 (Wishlist tab & Firestore cloud sync) are complete; Phase 7 (Cart & Checkout) is next when prioritized.
+- Phase 5 (Stay Detail & Deep Linking), Phase 6 (Wishlist & Firestore sync), and Phase 7 (Cart, Checkout, Booking Profile, Razorpay Payment & Trips) are complete.

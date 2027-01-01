@@ -90,20 +90,8 @@ enum RazorpayPaymentMethod {
   /// Visa, Mastercard, or RuPay Credit/Debit card.
   card(channel: 'card', displayLabel: 'Credit or Debit Card'),
 
-  /// Amazon Pay wallet.
-  amazonPayWallet(channel: 'wallet', displayLabel: 'Amazon Pay'),
-
-  /// Mobikwik wallet.
-  mobikwikWallet(channel: 'wallet', displayLabel: 'Mobikwik'),
-
-  /// Freecharge wallet.
-  freechargeWallet(channel: 'wallet', displayLabel: 'Freecharge'),
-
-  /// LazyPay Buy Now Pay Later.
-  lazyPay(channel: 'paylater', displayLabel: 'LazyPay'),
-
-  /// Simpl Pay Later.
-  simpl(channel: 'paylater', displayLabel: 'Simpl'),
+  /// Digital wallets (Amazon Pay, Mobikwik, Airtel Payments Bank, etc.).
+  wallet(channel: 'wallet', displayLabel: 'Wallets'),
 
   /// Netbanking across major Indian banks.
   netbanking(channel: 'netbanking', displayLabel: 'Netbanking');

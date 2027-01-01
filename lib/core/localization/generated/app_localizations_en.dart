@@ -1561,7 +1561,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get checkoutPaymentBackButton => 'Back to checkout';
 
   @override
-  String get paymentCreatingOrderOverlay => 'Creating payment order...';
+  String get paymentCreatingOrderOverlay => 'Processing payment...';
 
   @override
   String get paymentProcessingOverlay => 'Opening Razorpay...';
@@ -1663,7 +1663,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get paymentSheetCategoryWallets => 'Wallets';
 
   @override
-  String get paymentSheetCategoryPayLater => 'Pay Later';
+  String get paymentSheetCategoryPayOnDelivery => 'Pay On Delivery';
+
+  @override
+  String get paymentMethodPayOnDeliveryTitle => 'Pay on Delivery';
+
+  @override
+  String get paymentMethodPayOnDeliveryUnavailableNote =>
+      'Booking on cash is not available for more than \$500.';
 
   @override
   String get paymentSheetCategoryNetbanking => 'Netbanking';
@@ -1672,30 +1679,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get paymentMethodCardTitle => 'Credit or debit card';
 
   @override
-  String get paymentMethodCardSubtitle => 'Visa, Mastercard, RuPay & Maestro';
+  String get paymentMethodCardSubtitle => 'Visa, Mastercard & RuPay';
 
   @override
-  String get paymentMethodAmazonPayTitle => 'Amazon Pay';
+  String get paymentMethodWalletsTitle => 'Digital wallets';
 
   @override
-  String get paymentMethodAmazonPaySubtitle =>
-      'Pay quickly with your Amazon Pay balance';
-
-  @override
-  String get paymentMethodMobikwikTitle => 'Mobikwik';
-
-  @override
-  String get paymentMethodFreechargeTitle => 'Freecharge';
-
-  @override
-  String get paymentMethodLazyPayTitle => 'LazyPay';
-
-  @override
-  String get paymentMethodLazyPaySubtitle =>
-      'Pay in one click and settle later';
-
-  @override
-  String get paymentMethodSimplTitle => 'Simpl';
+  String get paymentMethodWalletsSubtitle => 'Amazon Pay, Mobikwik & more';
 
   @override
   String get paymentMethodNetbankingTitle => 'Netbanking';

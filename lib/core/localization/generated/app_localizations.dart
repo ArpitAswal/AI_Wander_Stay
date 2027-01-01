@@ -2479,7 +2479,7 @@ abstract class AppLocalizations {
   /// Blocking overlay text while creating Razorpay order on backend
   ///
   /// In en, this message translates to:
-  /// **'Creating payment order...'**
+  /// **'Processing payment...'**
   String get paymentCreatingOrderOverlay;
 
   /// Blocking overlay text while opening or awaiting Razorpay checkout
@@ -2638,11 +2638,23 @@ abstract class AppLocalizations {
   /// **'Wallets'**
   String get paymentSheetCategoryWallets;
 
-  /// Pay Later credit options section title
+  /// Pay on delivery payment section title
   ///
   /// In en, this message translates to:
-  /// **'Pay Later'**
-  String get paymentSheetCategoryPayLater;
+  /// **'Pay On Delivery'**
+  String get paymentSheetCategoryPayOnDelivery;
+
+  /// Pay on delivery row title
+  ///
+  /// In en, this message translates to:
+  /// **'Pay on Delivery'**
+  String get paymentMethodPayOnDeliveryTitle;
+
+  /// Notice shown when cash booking is unavailable
+  ///
+  /// In en, this message translates to:
+  /// **'Booking on cash is not available for more than \$500.'**
+  String get paymentMethodPayOnDeliveryUnavailableNote;
 
   /// Netbanking section title
   ///
@@ -2659,50 +2671,20 @@ abstract class AppLocalizations {
   /// Subtitle for Credit or debit card option
   ///
   /// In en, this message translates to:
-  /// **'Visa, Mastercard, RuPay & Maestro'**
+  /// **'Visa, Mastercard & RuPay'**
   String get paymentMethodCardSubtitle;
 
-  /// Amazon Pay wallet option
+  /// Single wallets row title
   ///
   /// In en, this message translates to:
-  /// **'Amazon Pay'**
-  String get paymentMethodAmazonPayTitle;
+  /// **'Digital wallets'**
+  String get paymentMethodWalletsTitle;
 
-  /// Subtitle for Amazon Pay wallet
+  /// Supported wallets subtitle
   ///
   /// In en, this message translates to:
-  /// **'Pay quickly with your Amazon Pay balance'**
-  String get paymentMethodAmazonPaySubtitle;
-
-  /// Mobikwik wallet option
-  ///
-  /// In en, this message translates to:
-  /// **'Mobikwik'**
-  String get paymentMethodMobikwikTitle;
-
-  /// Freecharge wallet option
-  ///
-  /// In en, this message translates to:
-  /// **'Freecharge'**
-  String get paymentMethodFreechargeTitle;
-
-  /// LazyPay option
-  ///
-  /// In en, this message translates to:
-  /// **'LazyPay'**
-  String get paymentMethodLazyPayTitle;
-
-  /// Subtitle for LazyPay
-  ///
-  /// In en, this message translates to:
-  /// **'Pay in one click and settle later'**
-  String get paymentMethodLazyPaySubtitle;
-
-  /// Simpl pay later option
-  ///
-  /// In en, this message translates to:
-  /// **'Simpl'**
-  String get paymentMethodSimplTitle;
+  /// **'Amazon Pay, Mobikwik & more'**
+  String get paymentMethodWalletsSubtitle;
 
   /// Netbanking option title
   ///
