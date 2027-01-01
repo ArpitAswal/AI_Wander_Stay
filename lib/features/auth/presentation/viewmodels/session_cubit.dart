@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:wanderstay/core/enums/auth_enums.dart';
+import 'package:wanderstay/core/storage/biometric_credential_store.dart';
 import 'package:wanderstay/core/storage/preferences_service.dart';
 import 'package:wanderstay/core/storage/secure_storage_service.dart';
 import 'package:wanderstay/features/auth/domain/entities/auth_user.dart';
@@ -17,8 +18,10 @@ class SessionCubit extends Cubit<SessionState> {
     this._authRepository,
     this._preferencesService, {
     SecureStorageService? secureStorageService,
+    BiometricCredentialStore? biometricCredentialStore,
     Future<void> Function()? onSignOutCleanup,
   })  : _secureStorageService = secureStorageService,
+        _biometricCredentialStore = biometricCredentialStore,
         _onSignOutCleanup = onSignOutCleanup,
         super(_stateFromUser(_authRepository.currentUser)) {
     _userSub = _authRepository.userChanges.listen(_onUserChanged);
@@ -27,10 +30,23 @@ class SessionCubit extends Cubit<SessionState> {
   final AuthRepository _authRepository;
   final PreferencesService _preferencesService;
   final SecureStorageService? _secureStorageService;
+  final BiometricCredentialStore? _biometricCredentialStore;
   final Future<void> Function()? _onSignOutCleanup;
   StreamSubscription<AuthUser?>? _userSub;
   bool _holdUserChanges = false;
   bool _redirectNextVerifyToSignUp = false;
+  String? _sessionEmailPassword;
+
+  /// Temporarily retains the current session's email password in memory only
+  /// so enabling Biometric Sign-In from Preferences during the same session
+  /// does not require re-entering the password. Cleared on sign-out.
+  String? get sessionEmailPassword => _sessionEmailPassword;
+
+  /// Caches the signed-in user's password strictly in memory for the active session.
+  void cacheSessionEmailPassword(String? password) {
+    _sessionEmailPassword =
+        (password != null && password.isNotEmpty) ? password : null;
+  }
 
   /// Consumes the one-shot post-discard flag instructing `AppRouteGuard`
   /// Rule 3 to redirect `/verify-email` directly to `/auth/sign-up`.
@@ -130,20 +146,38 @@ class SessionCubit extends Cubit<SessionState> {
     }
   }
 
-  /// Signs the current user out and returns the session to [AuthTier.guest].
-  ///
-  /// Invokes [onSignOutCleanup] (future hook for clearing account-only caches
-  /// such as cloud saves or bookings) while leaving onboarding completion intact.
-  Future<void> signOut() async {
+  /// Soft Logout: signs the current user out and returns to [AuthTier.guest]
+  /// while retaining any opted-in Biometric Sign-In credentials in Secure Storage.
+  Future<void> signOut() => _performSignOut(clearBiometricCredentials: false);
+
+  /// Hard Logout: clears stored biometric credentials, remembered login state,
+  /// local user caches, and signs out cleanly. Invoked when deleting an account.
+  Future<void> hardSignOutForAccountDeletion() =>
+      _performSignOut(clearBiometricCredentials: true);
+
+  Future<void> _performSignOut(
+      {required bool clearBiometricCredentials}) async {
     if (state.isSigningOut) return;
     _redirectNextVerifyToSignUp = false;
+    _sessionEmailPassword = null;
     _holdUserChanges = true;
     emit(state.copyWith(isSigningOut: true));
     try {
-      if (_onSignOutCleanup != null) {
-        await _onSignOutCleanup();
-      }
+      // Sign out of Firebase / Google FIRST so any failure leaves local cubits
+      // (Cart, Trips, Check-in Profile, Saved) intact instead of half-wiped.
       await _authRepository.signOut();
+      if (clearBiometricCredentials) {
+        await _biometricCredentialStore?.clearAll();
+        await _clearRememberedCredentials();
+      }
+      if (_onSignOutCleanup != null) {
+        try {
+          await _onSignOutCleanup().timeout(const Duration(seconds: 3));
+        } catch (_) {
+          // Local cache cleanup must never block emitting guest state once
+          // the underlying Firebase/Google session has signed out.
+        }
+      }
       emit(const SessionState(tier: AuthTier.guest, isSigningOut: false));
     } catch (_) {
       emit(state.copyWith(isSigningOut: false));

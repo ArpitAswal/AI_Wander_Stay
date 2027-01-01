@@ -11,6 +11,7 @@ import 'package:wanderstay/core/extensions/app_glass_theme.dart';
 import 'package:wanderstay/core/localization/app_localization.dart';
 import 'package:wanderstay/core/router/app_routes.dart';
 import 'package:wanderstay/core/router/transitions/app_transition.dart';
+import 'package:wanderstay/core/storage/biometric_credential_store.dart';
 import 'package:wanderstay/core/utils/app_validators.dart';
 import 'package:wanderstay/core/utils/loading_overlay.dart';
 import 'package:wanderstay/core/utils/status_message.dart';
@@ -115,6 +116,7 @@ class _SignInViewState extends State<_SignInView> {
     if (!hasInitialEmail && !hasPendingEmail && _signInCubit.state.rememberMe) {
       _restoreRememberedPassword(_signInCubit);
     }
+    _signInCubit.loadQuickBiometricAccount();
   }
 
   Future<void> _restoreRememberedPassword(SignInCubit cubit) async {
@@ -203,6 +205,43 @@ class _SignInViewState extends State<_SignInView> {
     }
   }
 
+  Future<void> _onBiometricTap(
+    AppLocalizations l10n,
+    SignInState state,
+  ) async {
+    final saved = state.savedBiometricAccount;
+    if (saved == null) return;
+    _clearFieldFocus();
+    final OverlayState overlay = Overlay.of(context, rootOverlay: true);
+    final String successMessage = saved.provider == BiometricAuthProvider.google
+        ? l10n.googleSignInSuccessToast
+        : l10n.loginSuccessToast;
+
+    final BiometricSignInOutcome outcome =
+        await _signInCubit.signInWithBiometrics(
+      promptTitle: l10n.biometricPromptTitle,
+      promptSubtitle: l10n.biometricPromptSignInSubtitle(saved.label),
+      cancelLabel: l10n.cancel,
+    );
+    if (!mounted) return;
+    switch (outcome) {
+      case BiometricSignInOutcome.success:
+        if (overlay.mounted) {
+          MessageUtils.showSuccessToastWithOverlay(overlay, successMessage);
+        }
+      case BiometricSignInOutcome.cancelled:
+        context.showWarning(l10n.biometricCancelledNotice);
+      case BiometricSignInOutcome.lockedOut:
+        context.showError(l10n.biometricLockedOutError);
+      case BiometricSignInOutcome.unavailable:
+        context.showError(l10n.biometricUnavailableError);
+      case BiometricSignInOutcome.failed:
+        if (_signInCubit.state.bannerErrorKey == null) {
+          context.showError(l10n.biometricFailedError);
+        }
+    }
+  }
+
   Future<void> _onSubmit(AppLocalizations l10n) async {
     if (!_submittedOnce) {
       setState(() => _submittedOnce = true);
@@ -273,6 +312,7 @@ class _SignInViewState extends State<_SignInView> {
       onRememberMeChanged: (bool value) => _signInCubit.toggleRememberMe(value),
       onForgotPasswordTap: _goToForgotPassword,
       onGoogleTap: () => _onGoogleTap(l10n),
+      onBiometricTap: () => _onBiometricTap(l10n, state),
       onCancelPendingLink: _signInCubit.cancelPendingLink,
       onContactSupport: () => _showDisabledSupportMessage(l10n),
       onGoToSignUp: _goToSignUp,

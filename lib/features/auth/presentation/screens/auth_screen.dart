@@ -9,8 +9,10 @@ import 'package:wanderstay/core/extensions/app_extensions.dart';
 import 'package:wanderstay/core/localization/app_localization.dart';
 import 'package:wanderstay/core/router/app_routes.dart';
 import 'package:wanderstay/core/router/transitions/app_transition.dart';
+import 'package:wanderstay/core/storage/biometric_credential_store.dart';
 import 'package:wanderstay/core/utils/loading_overlay.dart';
 import 'package:wanderstay/core/utils/status_message.dart';
+import 'package:wanderstay/features/auth/presentation/viewmodels/sign_in_cubit.dart';
 import 'package:wanderstay/features/auth/presentation/viewmodels/social_auth_cubit.dart';
 import 'package:wanderstay/features/auth/presentation/viewmodels/social_auth_state.dart';
 import 'package:wanderstay/features/auth/presentation/widgets/auth_brand_header.dart';
@@ -59,6 +61,9 @@ class _AuthViewState extends State<_AuthView> {
 
   late final TapGestureRecognizer _termsRecognizer;
   late final TapGestureRecognizer _privacyRecognizer;
+  SignInCubit? _biometricSignInCubit;
+  SavedBiometricAccount? _savedBiometricAccount;
+  bool _isBiometricBusy = false;
 
   @override
   void initState() {
@@ -67,11 +72,23 @@ class _AuthViewState extends State<_AuthView> {
       ..onTap = () => _openLegal(LegalDocument.terms);
     _privacyRecognizer = TapGestureRecognizer()
       ..onTap = () => _openLegal(LegalDocument.privacy);
+    if (Injection.getIt.isRegistered<SignInCubit>()) {
+      _biometricSignInCubit = Injection.getIt<SignInCubit>();
+      _loadSavedBiometricAccount();
+    }
+  }
+
+  Future<void> _loadSavedBiometricAccount() async {
+    final SavedBiometricAccount? saved =
+        await _biometricSignInCubit?.loadQuickBiometricAccount();
+    if (!mounted || saved == null) return;
+    setState(() => _savedBiometricAccount = saved);
   }
 
   @override
   void dispose() {
     LoadingOverlay.hide();
+    _biometricSignInCubit?.close();
     _termsRecognizer.dispose();
     _privacyRecognizer.dispose();
     super.dispose();
@@ -125,6 +142,48 @@ class _AuthViewState extends State<_AuthView> {
     }
   }
 
+  Future<void> _onBiometricTap(AppLocalizations l10n) async {
+    final SignInCubit? cubit = _biometricSignInCubit;
+    final SavedBiometricAccount? saved = _savedBiometricAccount;
+    if (cubit == null || saved == null || _isBiometricBusy) return;
+
+    setState(() => _isBiometricBusy = true);
+    final OverlayState overlay = Overlay.of(context);
+    final String successMessage = saved.provider == BiometricAuthProvider.google
+        ? l10n.googleSignInSuccessToast
+        : l10n.loginSuccessToast;
+
+    try {
+      final BiometricSignInOutcome outcome = await cubit.signInWithBiometrics(
+        promptTitle: l10n.biometricPromptTitle,
+        promptSubtitle: l10n.biometricPromptSignInSubtitle(saved.label),
+        cancelLabel: l10n.cancel,
+      );
+      if (!mounted) return;
+      switch (outcome) {
+        case BiometricSignInOutcome.success:
+          if (overlay.mounted) {
+            MessageUtils.showSuccessToastWithOverlay(overlay, successMessage);
+          }
+        case BiometricSignInOutcome.cancelled:
+          context.showWarning(l10n.biometricCancelledNotice);
+        case BiometricSignInOutcome.lockedOut:
+          context.showError(l10n.biometricLockedOutError);
+        case BiometricSignInOutcome.unavailable:
+          context.showError(l10n.biometricUnavailableError);
+        case BiometricSignInOutcome.failed:
+          if (cubit.state.savedBiometricAccount == null) {
+            setState(() => _savedBiometricAccount = null);
+          }
+          context.showError(l10n.biometricFailedError);
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _isBiometricBusy = false);
+      }
+    }
+  }
+
   void _showDisabledSupportMessage(AppLocalizations l10n) {
     context.showError(
       l10n.disabledAccountSupportMessage(AppConstants.supportEmail),
@@ -145,6 +204,9 @@ class _AuthViewState extends State<_AuthView> {
       showGuestButton: !_hasFrom,
       isTablet: isTablet,
       onGoogleTap: () => _onGoogleTap(l10n),
+      onBiometricTap: () => _onBiometricTap(l10n),
+      savedBiometricAccount: _savedBiometricAccount,
+      isBiometricBusy: _isBiometricBusy,
       onContactSupport: () => _showDisabledSupportMessage(l10n),
       onEmailTap: () => _continueWithEmail(),
       onCreateAccountTap: _createAccount,

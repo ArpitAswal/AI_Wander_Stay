@@ -1,5 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:wanderstay/core/enums/auth_enums.dart';
+import 'package:wanderstay/core/storage/biometric_credential_store.dart';
+import 'package:wanderstay/features/auth/domain/entities/auth_user.dart';
 import 'package:wanderstay/features/auth/domain/entities/sign_up_params.dart';
 import 'package:wanderstay/features/auth/domain/failures/auth_exception.dart';
 import 'package:wanderstay/features/auth/domain/repositories/auth_repository.dart';
@@ -13,11 +15,16 @@ import 'package:wanderstay/features/auth/presentation/viewmodels/sign_up_state.d
 /// Firestore profile sync, verification email, and reload are complete.
 class SignUpCubit extends Cubit<SignUpState> {
   /// Creates a [SignUpCubit].
-  SignUpCubit(this._authRepository, this._sessionCubit)
-      : super(const SignUpState());
+  SignUpCubit(
+    this._authRepository,
+    this._sessionCubit, {
+    BiometricCredentialStore? biometricCredentialStore,
+  })  : _biometricCredentialStore = biometricCredentialStore,
+        super(const SignUpState());
 
   final AuthRepository _authRepository;
   final SessionCubit _sessionCubit;
+  final BiometricCredentialStore? _biometricCredentialStore;
 
   /// Submits [params] to create a Firebase Auth account and Firestore profile,
   /// returning `true` on success.
@@ -33,7 +40,14 @@ class SignUpCubit extends Cubit<SignUpState> {
         if (languageCode != null && languageCode.isNotEmpty) {
           await _authRepository.setLanguageCode(languageCode);
         }
-        return _authRepository.signUpWithEmail(params);
+        final AuthUser user = await _authRepository.signUpWithEmail(params);
+        _sessionCubit.cacheSessionEmailPassword(params.password);
+        await _biometricCredentialStore?.reconcileManualLogin(
+          user: user,
+          provider: BiometricAuthProvider.email,
+          emailPassword: params.password,
+        );
+        return user;
       });
       if (!isClosed) {
         emit(const SignUpState(status: SignUpStatus.success));

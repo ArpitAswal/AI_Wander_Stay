@@ -5,11 +5,26 @@ import android.content.pm.PackageManager
 import android.content.pm.ResolveInfo
 import android.net.Uri
 import android.os.Build
-import io.flutter.embedding.android.FlutterActivity
+import androidx.biometric.AuthenticationRequest
+import androidx.biometric.AuthenticationResult
+import androidx.biometric.AuthenticationResultLauncher
+import androidx.biometric.BiometricManager
+import androidx.biometric.BiometricPrompt
+import androidx.biometric.registerForAuthenticationResult
+import io.flutter.embedding.android.FlutterFragmentActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 
-class MainActivity : FlutterActivity() {
+class MainActivity : FlutterFragmentActivity() {
+    private var pendingBiometricResult: MethodChannel.Result? = null
+
+    private val authLauncher: AuthenticationResultLauncher =
+        registerForAuthenticationResult { result ->
+            val channelResult = pendingBiometricResult
+            pendingBiometricResult = null
+            channelResult?.success(mapAuthenticationResult(result))
+        }
+
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         MethodChannel(
@@ -21,6 +36,117 @@ class MainActivity : FlutterActivity() {
             } else {
                 result.notImplemented()
             }
+        }
+
+        MethodChannel(
+            flutterEngine.dartExecutor.binaryMessenger,
+            BIOMETRIC_CHANNEL,
+        ).setMethodCallHandler { call, result ->
+            when (call.method) {
+                "canAuthenticate" -> result.success(canAuthenticateStatus())
+                "authenticate" -> handleAuthenticate(
+                    title = call.argument<String>("title") ?: "Biometric Sign-In",
+                    subtitle = call.argument<String>("subtitle"),
+                    negativeButtonText = call.argument<String>("negativeButtonText") ?: "Cancel",
+                    result = result,
+                )
+                else -> result.notImplemented()
+            }
+        }
+    }
+
+    private fun canAuthenticateStatus(): String {
+        val manager = BiometricManager.from(this)
+        val status = manager.canAuthenticate(
+            BiometricManager.Authenticators.BIOMETRIC_STRONG or
+                BiometricManager.Authenticators.BIOMETRIC_WEAK,
+        )
+        return when (status) {
+            BiometricManager.BIOMETRIC_SUCCESS -> "available"
+            BiometricManager.BIOMETRIC_ERROR_NONE_ENROLLED -> "notEnrolled"
+            else -> "unavailable"
+        }
+    }
+
+    private fun handleAuthenticate(
+        title: String,
+        subtitle: String?,
+        negativeButtonText: String,
+        result: MethodChannel.Result,
+    ) {
+        if (pendingBiometricResult != null) {
+            result.success(
+                mapOf(
+                    "status" to "error",
+                    "code" to -1,
+                    "message" to "Authentication already in progress.",
+                ),
+            )
+            return
+        }
+
+        val availability = canAuthenticateStatus()
+        if (availability != "available") {
+            result.success(
+                mapOf(
+                    "status" to availability,
+                    "code" to -1,
+                    "message" to "Biometric authentication is $availability.",
+                ),
+            )
+            return
+        }
+
+        pendingBiometricResult = result
+        try {
+            val request = AuthenticationRequest.biometricRequest(
+                title,
+                AuthenticationRequest.Biometric.Fallback.CustomOption(negativeButtonText),
+            ) {
+                if (!subtitle.isNullOrBlank()) {
+                    setSubtitle(subtitle)
+                }
+                setMinStrength(AuthenticationRequest.Biometric.Strength.Class2)
+            }
+            authLauncher.launch(request)
+        } catch (t: Throwable) {
+            pendingBiometricResult = null
+            result.success(
+                mapOf(
+                    "status" to "error",
+                    "code" to -1,
+                    "message" to (t.message ?: "Failed to launch biometric prompt."),
+                ),
+            )
+        }
+    }
+
+    private fun mapAuthenticationResult(result: AuthenticationResult): Map<String, Any> {
+        return when (result) {
+            is AuthenticationResult.Success -> mapOf("status" to "success")
+            is AuthenticationResult.Error -> {
+                val status = when (result.errorCode) {
+                    BiometricPrompt.ERROR_USER_CANCELED,
+                    BiometricPrompt.ERROR_NEGATIVE_BUTTON,
+                    BiometricPrompt.ERROR_CANCELED -> "cancelled"
+                    BiometricPrompt.ERROR_LOCKOUT,
+                    BiometricPrompt.ERROR_LOCKOUT_PERMANENT -> "lockedOut"
+                    BiometricPrompt.ERROR_NO_BIOMETRICS -> "notEnrolled"
+                    BiometricPrompt.ERROR_HW_NOT_PRESENT,
+                    BiometricPrompt.ERROR_HW_UNAVAILABLE -> "unavailable"
+                    else -> "error"
+                }
+                mapOf(
+                    "status" to status,
+                    "code" to result.errorCode,
+                    "message" to result.errString.toString(),
+                )
+            }
+            is AuthenticationResult.CustomFallbackSelected -> mapOf(
+                "status" to "cancelled",
+                "code" to BiometricPrompt.ERROR_NEGATIVE_BUTTON,
+                "message" to "Fallback selected.",
+            )
         }
     }
 
@@ -94,6 +220,7 @@ class MainActivity : FlutterActivity() {
 
     private companion object {
         const val UPI_CHANNEL = "com.example.wander_stay/upi_apps"
+        const val BIOMETRIC_CHANNEL = "com.example.wander_stay/biometric"
 
         val KNOWN_PACKAGE_IDS = linkedMapOf(
             "com.google.android.apps.nbu.paisa.user" to "gpay",

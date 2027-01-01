@@ -472,7 +472,10 @@ final class FirebaseAuthRepositoryImpl implements AuthRepository {
     _lastLinkWarning = null;
     await _clearLocalProfileSafely();
     if (_googleSignInClient != null) {
-      await _googleSignInClient.signOut();
+      await _googleSignInClient.signOut().timeout(
+            const Duration(seconds: 2),
+            onTimeout: () {},
+          );
     }
     await _firebaseAuth.signOut();
   }

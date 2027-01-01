@@ -2183,5 +2183,85 @@
   "checkinAddBeforePaymentHint": "Add check-in details above to continue",
   "@checkinAddBeforePaymentHint": {
     "description": "Subtitle inside Checkout bottom bar when no Check-in Profile is saved yet"
+  },
+  "biometricSignInToggleTitle": "Biometric Sign-In",
+  "@biometricSignInToggleTitle": {
+    "description": "Preference toggle title for enabling biometric sign-in"
+  },
+  "biometricSignInToggleSubtitle": "Quick sign-in with fingerprint or Face ID",
+  "@biometricSignInToggleSubtitle": {
+    "description": "Preference toggle subtitle for biometric sign-in"
+  },
+  "biometricPromptTitle": "Sign in to WanderStay",
+  "@biometricPromptTitle": {
+    "description": "Native OS biometric prompt title"
+  },
+  "biometricPromptEnableSubtitle": "Verify your identity to enable Biometric Sign-In",
+  "@biometricPromptEnableSubtitle": {
+    "description": "Native OS biometric prompt subtitle when opting in"
+  },
+  "biometricPromptSignInSubtitle": "Verify your identity to sign in as {account}",
+  "@biometricPromptSignInSubtitle": {
+    "description": "Native OS biometric prompt subtitle when signing in",
+    "placeholders": {
+      "account": {
+        "type": "String",
+        "example": "Arpit Aswal"
+      }
+    }
+  },
+  "biometricQuickSignInCta": "Sign in with Biometrics",
+  "@biometricQuickSignInCta": {
+    "description": "Button label for quick biometric login"
+  },
+  "biometricQuickSignInAccount": "Continue as {account}",
+  "@biometricQuickSignInAccount": {
+    "description": "Helper label showing which saved account will unlock",
+    "placeholders": {
+      "account": {
+        "type": "String",
+        "example": "arpit@example.com"
+      }
+    }
+  },
+  "biometricEnabledToast": "Biometric Sign-In enabled",
+  "@biometricEnabledToast": {
+    "description": "Success toast when biometric sign-in is turned on"
+  },
+  "biometricDisabledToast": "Biometric Sign-In disabled",
+  "@biometricDisabledToast": {
+    "description": "Confirmation toast when biometric sign-in is turned off"
+  },
+  "biometricNotEnrolledError": "No fingerprint or Face ID is enrolled on this device.",
+  "@biometricNotEnrolledError": {
+    "description": "Warning shown when device has no enrolled biometrics"
+  },
+  "biometricUnavailableError": "Biometric authentication is unavailable on this device.",
+  "@biometricUnavailableError": {
+    "description": "Error shown when biometric hardware is unavailable"
+  },
+  "biometricLockedOutError": "Too many failed attempts. Biometrics are temporarily locked.",
+  "@biometricLockedOutError": {
+    "description": "Error shown when OS locks biometric verification"
+  },
+  "biometricCancelledNotice": "Biometric sign-in was cancelled.",
+  "@biometricCancelledNotice": {
+    "description": "Warning shown when user cancels the biometric prompt"
+  },
+  "biometricFailedError": "Biometric verification failed. Please sign in manually.",
+  "@biometricFailedError": {
+    "description": "Error shown when biometric or credential restore fails"
+  },
+  "biometricPasswordDialogTitle": "Confirm your password",
+  "@biometricPasswordDialogTitle": {
+    "description": "Title of password confirmation dialog before enabling biometrics"
+  },
+  "biometricPasswordDialogBody": "Enter your password once so it can be encrypted securely for Biometric Sign-In.",
+  "@biometricPasswordDialogBody": {
+    "description": "Explanation inside password confirmation dialog for biometric opt-in"
+  },
+  "biometricPasswordIncorrectError": "Incorrect password. Please try again.",
+  "@biometricPasswordIncorrectError": {
+    "description": "Error shown when entered password fails verification for biometric setup"
   }
 }

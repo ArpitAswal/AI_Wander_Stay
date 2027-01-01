@@ -28,6 +28,8 @@
 		<true/>
 		<key>NSLocationWhenInUseUsageDescription</key>
 		<string>WanderStay uses your country to prefill stay searches and show relevant Booking.com results before you type.</string>
+		<key>NSFaceIDUsageDescription</key>
+		<string>WanderStay uses Face ID to quickly unlock and sign in to your saved account.</string>
 		<key>LSApplicationQueriesSchemes</key>
 		<array>
 			<string>tez</string>

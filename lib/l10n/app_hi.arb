@@ -497,5 +497,22 @@
   "checkinPinInvalidError": "सत्यापन पिन 4 अंकों का होना चाहिए।",
   "checkinSaveFailedError": "अभी चेक-इन विवरण सहेजे नहीं जा सके। कृपया पुनः प्रयास करें।",
   "checkinEditBlockedNote": "चेक-इन विवरण केवल आपकी प्रोफ़ाइल से संपादित या हटाए जा सकते हैं।",
-  "checkinAddBeforePaymentHint": "आगे बढ़ने के लिए ऊपर चेक-इन विवरण जोड़ें"
+  "checkinAddBeforePaymentHint": "आगे बढ़ने के लिए ऊपर चेक-इन विवरण जोड़ें",
+  "biometricSignInToggleTitle": "बायोमेट्रिक साइन-इन",
+  "biometricSignInToggleSubtitle": "फ़िंगरप्रिंट या Face ID से तुरंत साइन-इन करें",
+  "biometricPromptTitle": "WanderStay में साइन-इन करें",
+  "biometricPromptEnableSubtitle": "बायोमेट्रिक साइन-इन चालू करने के लिए अपनी पहचान सत्यापित करें",
+  "biometricPromptSignInSubtitle": "{account} के रूप में साइन-इन करने के लिए पहचान सत्यापित करें",
+  "biometricQuickSignInCta": "बायोमेट्रिक्स से साइन-इन करें",
+  "biometricQuickSignInAccount": "{account} के रूप में जारी रखें",
+  "biometricEnabledToast": "बायोमेट्रिक साइन-इन चालू हो गया",
+  "biometricDisabledToast": "बायोमेट्रिक साइन-इन बंद हो गया",
+  "biometricNotEnrolledError": "इस डिवाइस पर कोई फ़िंगरप्रिंट या Face ID सेट नहीं है।",
+  "biometricUnavailableError": "इस डिवाइस पर बायोमेट्रिक प्रमाणीकरण उपलब्ध नहीं है।",
+  "biometricLockedOutError": "कई असफल प्रयासों के कारण बायोमेट्रिक्स अस्थायी रूप से लॉक हैं।",
+  "biometricCancelledNotice": "बायोमेट्रिक साइन-इन रद्द कर दिया गया।",
+  "biometricFailedError": "बायोमेट्रिक सत्यापन विफल रहा। कृपया मैन्युअल रूप से साइन-इन करें।",
+  "biometricPasswordDialogTitle": "अपना पासवर्ड दर्ज करें",
+  "biometricPasswordDialogBody": "बायोमेट्रिक साइन-इन के लिए इसे सुरक्षित रूप से एन्क्रिप्ट करने हेतु अपना पासवर्ड एक बार दर्ज करें।",
+  "biometricPasswordIncorrectError": "गलत पासवर्ड। कृपया पुनः प्रयास करें।"
 }

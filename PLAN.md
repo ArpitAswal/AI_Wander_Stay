@@ -37,6 +37,7 @@
 - [x] Email verification (`EmailVerificationCubit`, `EmailVerificationScreen`, reload on resume and button, 60 s resend cooldown, 3 min spam hint, discard/sign-out fallback)
 - [x] Legal screen (`LegalDocumentScreen` rendering Terms & Privacy from markdown)
 - [x] Profile sign-out with confirmation dialog (`AppConfirmDialog`)
+- [x] **Native Biometric Sign-In**: `BiometricAuthService` (`androidx.biometric:biometric:1.4.0` on Android + `LocalAuthentication` on iOS), single-active-user `BiometricCredentialStore` (wipes prior user on manual cross-account/cross-provider login), **Preferences → Biometric Sign-In** toggle, quick-login CTAs on Auth/Sign-In, Soft Logout retention vs. Hard Logout clear hook, and timeout-guarded parallel sign-out cleanup
 - [x] Centralized UX primitives (`AppTextField`, `LoadingOverlay`, `MessageUtils`, `AppButtonExtensions`)
 
 ## Phase 2.5: App Settings & Dual-Database User Profile ✅

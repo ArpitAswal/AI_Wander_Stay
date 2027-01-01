@@ -13,6 +13,10 @@ class ProfilePreferencesCard extends StatelessWidget {
     required this.locale,
     required this.onThemeModeChanged,
     required this.onLanguageTap,
+    this.showBiometricToggle = false,
+    this.biometricEnabled = false,
+    this.isBiometricBusy = false,
+    this.onBiometricChanged,
     super.key,
   });
 
@@ -30,6 +34,18 @@ class ProfilePreferencesCard extends StatelessWidget {
 
   /// Invoked when tapping the language row to open the selection bottom sheet.
   final VoidCallback onLanguageTap;
+
+  /// Whether to show the Biometric Sign-In toggle inside Preferences.
+  final bool showBiometricToggle;
+
+  /// Current opt-in value for Biometric Sign-In.
+  final bool biometricEnabled;
+
+  /// Disables switch interaction while verifying credentials or biometrics.
+  final bool isBiometricBusy;
+
+  /// Invoked when the user toggles Biometric Sign-In.
+  final ValueChanged<bool>? onBiometricChanged;
 
   @override
   Widget build(BuildContext context) {
@@ -157,6 +173,16 @@ class ProfilePreferencesCard extends StatelessWidget {
                 ),
                 onTap: onLanguageTap,
               ),
+              if (showBiometricToggle) ...<Widget>[
+                const Divider(height: AppConstants.dividerSpace),
+                SwitchListTile.adaptive(
+                  secondary: const Icon(Icons.fingerprint_rounded),
+                  title: Text(l10n.biometricSignInToggleTitle),
+                  subtitle: Text(l10n.biometricSignInToggleSubtitle),
+                  value: biometricEnabled,
+                  onChanged: isBiometricBusy ? null : onBiometricChanged,
+                ),
+              ],
             ],
           ),
         ),

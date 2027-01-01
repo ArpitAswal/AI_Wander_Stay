@@ -3069,6 +3069,108 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Add check-in details above to continue'**
   String get checkinAddBeforePaymentHint;
+
+  /// Preference toggle title for enabling biometric sign-in
+  ///
+  /// In en, this message translates to:
+  /// **'Biometric Sign-In'**
+  String get biometricSignInToggleTitle;
+
+  /// Preference toggle subtitle for biometric sign-in
+  ///
+  /// In en, this message translates to:
+  /// **'Quick sign-in with fingerprint or Face ID'**
+  String get biometricSignInToggleSubtitle;
+
+  /// Native OS biometric prompt title
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to WanderStay'**
+  String get biometricPromptTitle;
+
+  /// Native OS biometric prompt subtitle when opting in
+  ///
+  /// In en, this message translates to:
+  /// **'Verify your identity to enable Biometric Sign-In'**
+  String get biometricPromptEnableSubtitle;
+
+  /// Native OS biometric prompt subtitle when signing in
+  ///
+  /// In en, this message translates to:
+  /// **'Verify your identity to sign in as {account}'**
+  String biometricPromptSignInSubtitle(String account);
+
+  /// Button label for quick biometric login
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in with Biometrics'**
+  String get biometricQuickSignInCta;
+
+  /// Helper label showing which saved account will unlock
+  ///
+  /// In en, this message translates to:
+  /// **'Continue as {account}'**
+  String biometricQuickSignInAccount(String account);
+
+  /// Success toast when biometric sign-in is turned on
+  ///
+  /// In en, this message translates to:
+  /// **'Biometric Sign-In enabled'**
+  String get biometricEnabledToast;
+
+  /// Confirmation toast when biometric sign-in is turned off
+  ///
+  /// In en, this message translates to:
+  /// **'Biometric Sign-In disabled'**
+  String get biometricDisabledToast;
+
+  /// Warning shown when device has no enrolled biometrics
+  ///
+  /// In en, this message translates to:
+  /// **'No fingerprint or Face ID is enrolled on this device.'**
+  String get biometricNotEnrolledError;
+
+  /// Error shown when biometric hardware is unavailable
+  ///
+  /// In en, this message translates to:
+  /// **'Biometric authentication is unavailable on this device.'**
+  String get biometricUnavailableError;
+
+  /// Error shown when OS locks biometric verification
+  ///
+  /// In en, this message translates to:
+  /// **'Too many failed attempts. Biometrics are temporarily locked.'**
+  String get biometricLockedOutError;
+
+  /// Warning shown when user cancels the biometric prompt
+  ///
+  /// In en, this message translates to:
+  /// **'Biometric sign-in was cancelled.'**
+  String get biometricCancelledNotice;
+
+  /// Error shown when biometric or credential restore fails
+  ///
+  /// In en, this message translates to:
+  /// **'Biometric verification failed. Please sign in manually.'**
+  String get biometricFailedError;
+
+  /// Title of password confirmation dialog before enabling biometrics
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm your password'**
+  String get biometricPasswordDialogTitle;
+
+  /// Explanation inside password confirmation dialog for biometric opt-in
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your password once so it can be encrypted securely for Biometric Sign-In.'**
+  String get biometricPasswordDialogBody;
+
+  /// Error shown when entered password fails verification for biometric setup
+  ///
+  /// In en, this message translates to:
+  /// **'Incorrect password. Please try again.'**
+  String get biometricPasswordIncorrectError;
 }
 
 class _AppLocalizationsDelegate

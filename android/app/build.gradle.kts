@@ -60,3 +60,7 @@ kotlin {
         jvmTarget.set(JvmTarget.JVM_17)
     }
 }
+
+dependencies {
+    implementation("androidx.biometric:biometric:1.4.0")
+}

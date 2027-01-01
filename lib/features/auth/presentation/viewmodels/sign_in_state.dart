@@ -1,5 +1,6 @@
 import 'package:equatable/equatable.dart';
 import 'package:wanderstay/core/enums/auth_enums.dart';
+import 'package:wanderstay/core/storage/biometric_credential_store.dart';
 
 /// Immutable UI state managed by `SignInCubit`.
 class SignInState extends Equatable {
@@ -15,6 +16,8 @@ class SignInState extends Equatable {
     this.isRetryable = false,
     this.isAccountDisabled = false,
     this.rememberMe = false,
+    this.savedBiometricAccount,
+    this.isBiometricAuthenticating = false,
   });
 
   /// Current submission lifecycle state (`idle`, `submitting`, `failure`, `success`).
@@ -49,8 +52,15 @@ class SignInState extends Equatable {
   /// `true` when the user opted to save credentials for subsequent logins.
   final bool rememberMe;
 
+  /// Active biometric quick-login account on this device when opted in & supported.
+  final SavedBiometricAccount? savedBiometricAccount;
+
+  /// `true` while biometric verification or credential restoration is running.
+  final bool isBiometricAuthenticating;
+
   /// `true` while an async sign-in request is running.
-  bool get isSubmitting => status == SignInStatus.submitting;
+  bool get isSubmitting =>
+      status == SignInStatus.submitting || isBiometricAuthenticating;
 
   /// Returns an updated immutable copy of this state.
   SignInState copyWith({
@@ -69,6 +79,9 @@ class SignInState extends Equatable {
     bool? isRetryable,
     bool? isAccountDisabled,
     bool? rememberMe,
+    SavedBiometricAccount? savedBiometricAccount,
+    bool clearSavedBiometricAccount = false,
+    bool? isBiometricAuthenticating,
   }) {
     return SignInState(
       status: status ?? this.status,
@@ -88,6 +101,11 @@ class SignInState extends Equatable {
       isRetryable: isRetryable ?? this.isRetryable,
       isAccountDisabled: isAccountDisabled ?? this.isAccountDisabled,
       rememberMe: rememberMe ?? this.rememberMe,
+      savedBiometricAccount: clearSavedBiometricAccount
+          ? null
+          : (savedBiometricAccount ?? this.savedBiometricAccount),
+      isBiometricAuthenticating:
+          isBiometricAuthenticating ?? this.isBiometricAuthenticating,
     );
   }
 
@@ -103,5 +121,7 @@ class SignInState extends Equatable {
         isRetryable,
         isAccountDisabled,
         rememberMe,
+        savedBiometricAccount,
+        isBiometricAuthenticating,
       ];
 }

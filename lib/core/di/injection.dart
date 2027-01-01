@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
@@ -8,9 +9,11 @@ import 'package:wanderstay/core/router/app_navigator.dart';
 import 'package:wanderstay/core/router/app_router.dart';
 import 'package:wanderstay/core/router/deep_link_coordinator.dart';
 import 'package:wanderstay/core/router/go_router_app_navigator.dart';
+import 'package:wanderstay/core/services/biometric_auth_service.dart';
 import 'package:wanderstay/core/services/location_service.dart';
 import 'package:wanderstay/core/services/share_service.dart';
 import 'package:wanderstay/core/settings/app_settings_cubit.dart';
+import 'package:wanderstay/core/storage/biometric_credential_store.dart';
 import 'package:wanderstay/core/storage/json_cache_service.dart';
 import 'package:wanderstay/core/storage/local_database_service.dart';
 import 'package:wanderstay/core/storage/preferences_service.dart';
@@ -95,6 +98,18 @@ abstract final class Injection {
     if (!getIt.isRegistered<SecureStorageService>()) {
       getIt.registerLazySingleton<SecureStorageService>(
         SecureStorageService.new,
+      );
+    }
+
+    if (!getIt.isRegistered<BiometricAuthService>()) {
+      getIt.registerLazySingleton<BiometricAuthService>(
+        NativeBiometricAuthService.new,
+      );
+    }
+
+    if (!getIt.isRegistered<BiometricCredentialStore>()) {
+      getIt.registerLazySingleton<BiometricCredentialStore>(
+        () => BiometricCredentialStore(getIt<SecureStorageService>()),
       );
     }
 
@@ -226,22 +241,42 @@ abstract final class Injection {
           getIt<AuthRepository>(),
           getIt<PreferencesService>(),
           secureStorageService: getIt<SecureStorageService>(),
+          biometricCredentialStore: getIt<BiometricCredentialStore>(),
           onSignOutCleanup: () async {
-            if (getIt.isRegistered<SavedStaysCubit>()) {
-              await getIt<SavedStaysCubit>().handleSignOut();
+            Future<void> runSafe(
+              String label,
+              Future<void> Function() step,
+            ) async {
+              try {
+                await step().timeout(const Duration(seconds: 2));
+              } catch (err) {
+                if (kDebugMode) {
+                  debugPrint(
+                    '[SessionCubit] Sign-out cleanup ($label) warning: $err',
+                  );
+                }
+              }
             }
-            if (getIt.isRegistered<CartCubit>()) {
-              await getIt<CartCubit>().handleSignOut();
-            }
-            if (getIt.isRegistered<CheckinProfileCubit>()) {
-              await getIt<CheckinProfileCubit>().handleSignOut();
-            }
-            if (getIt.isRegistered<TripsCubit>()) {
-              await getIt<TripsCubit>().handleSignOut();
-            }
-            if (hasProfileRepo) {
-              await getIt<UserProfileRepository>().clearLocalProfile();
-            }
+
+            final List<Future<void>> tasks = <Future<void>>[
+              if (getIt.isRegistered<SavedStaysCubit>())
+                runSafe('saved', getIt<SavedStaysCubit>().handleSignOut),
+              if (getIt.isRegistered<CartCubit>())
+                runSafe('cart', getIt<CartCubit>().handleSignOut),
+              if (getIt.isRegistered<CheckinProfileCubit>())
+                runSafe(
+                  'checkin_profile',
+                  getIt<CheckinProfileCubit>().handleSignOut,
+                ),
+              if (getIt.isRegistered<TripsCubit>())
+                runSafe('trips', getIt<TripsCubit>().handleSignOut),
+              if (hasProfileRepo)
+                runSafe(
+                  'user_profile',
+                  getIt<UserProfileRepository>().clearLocalProfile,
+                ),
+            ];
+            await Future.wait<void>(tasks);
           },
         ),
       );
@@ -269,6 +304,8 @@ abstract final class Injection {
           getIt<SessionCubit>(),
           preferencesService: getIt<PreferencesService>(),
           secureStorageService: getIt<SecureStorageService>(),
+          biometricAuthService: getIt<BiometricAuthService>(),
+          biometricCredentialStore: getIt<BiometricCredentialStore>(),
         ),
       );
     }
@@ -278,6 +315,7 @@ abstract final class Injection {
         () => SignUpCubit(
           getIt<AuthRepository>(),
           getIt<SessionCubit>(),
+          biometricCredentialStore: getIt<BiometricCredentialStore>(),
         ),
       );
     }
@@ -287,6 +325,7 @@ abstract final class Injection {
         () => SocialAuthCubit(
           getIt<AuthRepository>(),
           getIt<SessionCubit>(),
+          biometricCredentialStore: getIt<BiometricCredentialStore>(),
         ),
       );
     }

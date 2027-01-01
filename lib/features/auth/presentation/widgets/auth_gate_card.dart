@@ -4,6 +4,7 @@ import 'package:wanderstay/core/constants/app_constants.dart';
 import 'package:wanderstay/core/extensions/app_button_extensions.dart';
 import 'package:wanderstay/core/extensions/app_extensions.dart';
 import 'package:wanderstay/core/localization/app_localization.dart';
+import 'package:wanderstay/core/storage/biometric_credential_store.dart';
 import 'package:wanderstay/features/auth/presentation/viewmodels/social_auth_state.dart';
 import 'package:wanderstay/features/auth/presentation/widgets/auth_legal_notice.dart';
 import 'package:wanderstay/features/auth/presentation/widgets/social_auth_section.dart';
@@ -27,6 +28,9 @@ class AuthGateCard extends StatelessWidget {
     required this.privacyRecognizer,
     this.showGuestButton = true,
     this.isTablet = false,
+    this.savedBiometricAccount,
+    this.isBiometricBusy = false,
+    this.onBiometricTap,
     super.key,
   });
 
@@ -63,10 +67,19 @@ class AuthGateCard extends StatelessWidget {
   /// Enables tablet typography scale and spacing.
   final bool isTablet;
 
+  /// Saved single-user biometric account for 1-tap quick unlock, if opted in.
+  final SavedBiometricAccount? savedBiometricAccount;
+
+  /// Disables actions while biometric authentication is running.
+  final bool isBiometricBusy;
+
+  /// Triggered when tapping `"Sign in with Biometrics"`.
+  final VoidCallback? onBiometricTap;
+
   @override
   Widget build(BuildContext context) {
     final ColorScheme scheme = context.colorScheme;
-    final bool enabled = !socialState.isBusy;
+    final bool enabled = !socialState.isBusy && !isBiometricBusy;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -95,6 +108,24 @@ class AuthGateCard extends StatelessWidget {
           height:
               isTablet ? AppConstants.pagePadding : AppConstants.sectionSpacing,
         ),
+        if (savedBiometricAccount != null &&
+            savedBiometricAccount!.canQuickSignIn &&
+            onBiometricTap != null) ...<Widget>[
+          context.themedOutlinedButton(
+            onPressed: enabled ? onBiometricTap : null,
+            icon: const Icon(Icons.fingerprint_rounded),
+            label: l10n.biometricQuickSignInCta,
+          ),
+          const SizedBox(height: AppConstants.itemSpacing / 2),
+          Text(
+            l10n.biometricQuickSignInAccount(savedBiometricAccount!.label),
+            textAlign: TextAlign.center,
+            style: context.textTheme.bodySmall?.copyWith(
+              color: scheme.onSurfaceVariant,
+            ),
+          ),
+          const SizedBox(height: AppConstants.itemSpacing * 1.25),
+        ],
         SocialAuthSection(
           l10n: l10n,
           socialState: socialState,

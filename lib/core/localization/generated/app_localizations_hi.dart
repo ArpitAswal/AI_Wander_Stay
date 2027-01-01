@@ -1921,4 +1921,68 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get checkinAddBeforePaymentHint =>
       'आगे बढ़ने के लिए ऊपर चेक-इन विवरण जोड़ें';
+
+  @override
+  String get biometricSignInToggleTitle => 'बायोमेट्रिक साइन-इन';
+
+  @override
+  String get biometricSignInToggleSubtitle =>
+      'फ़िंगरप्रिंट या Face ID से तुरंत साइन-इन करें';
+
+  @override
+  String get biometricPromptTitle => 'WanderStay में साइन-इन करें';
+
+  @override
+  String get biometricPromptEnableSubtitle =>
+      'बायोमेट्रिक साइन-इन चालू करने के लिए अपनी पहचान सत्यापित करें';
+
+  @override
+  String biometricPromptSignInSubtitle(String account) {
+    return '$account के रूप में साइन-इन करने के लिए पहचान सत्यापित करें';
+  }
+
+  @override
+  String get biometricQuickSignInCta => 'बायोमेट्रिक्स से साइन-इन करें';
+
+  @override
+  String biometricQuickSignInAccount(String account) {
+    return '$account के रूप में जारी रखें';
+  }
+
+  @override
+  String get biometricEnabledToast => 'बायोमेट्रिक साइन-इन चालू हो गया';
+
+  @override
+  String get biometricDisabledToast => 'बायोमेट्रिक साइन-इन बंद हो गया';
+
+  @override
+  String get biometricNotEnrolledError =>
+      'इस डिवाइस पर कोई फ़िंगरप्रिंट या Face ID सेट नहीं है।';
+
+  @override
+  String get biometricUnavailableError =>
+      'इस डिवाइस पर बायोमेट्रिक प्रमाणीकरण उपलब्ध नहीं है।';
+
+  @override
+  String get biometricLockedOutError =>
+      'कई असफल प्रयासों के कारण बायोमेट्रिक्स अस्थायी रूप से लॉक हैं।';
+
+  @override
+  String get biometricCancelledNotice =>
+      'बायोमेट्रिक साइन-इन रद्द कर दिया गया।';
+
+  @override
+  String get biometricFailedError =>
+      'बायोमेट्रिक सत्यापन विफल रहा। कृपया मैन्युअल रूप से साइन-इन करें।';
+
+  @override
+  String get biometricPasswordDialogTitle => 'अपना पासवर्ड दर्ज करें';
+
+  @override
+  String get biometricPasswordDialogBody =>
+      'बायोमेट्रिक साइन-इन के लिए इसे सुरक्षित रूप से एन्क्रिप्ट करने हेतु अपना पासवर्ड एक बार दर्ज करें।';
+
+  @override
+  String get biometricPasswordIncorrectError =>
+      'गलत पासवर्ड। कृपया पुनः प्रयास करें।';
 }

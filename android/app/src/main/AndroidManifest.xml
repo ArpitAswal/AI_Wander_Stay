@@ -6,6 +6,9 @@
     <!-- For precise location (GPS tracking, turn-by-turn navigation) -->
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
 
+    <!-- Native AndroidX Biometric 1.4.0 prompt permission -->
+    <uses-permission android:name="android.permission.USE_BIOMETRIC" />
+
     <uses-sdk tools:overrideLibrary="androidx.fragment, androidx.activity, androidx.lifecycle, androidx.savedstate, androidx.core, androidx.window, androidx.lifecycle.livedata, androidx.lifecycle.livedata.core, androidx.lifecycle.viewmodel, androidx.lifecycle.runtime"/>
     <application
         android:label="WanderStay"

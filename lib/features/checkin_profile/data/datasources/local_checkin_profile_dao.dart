@@ -22,13 +22,39 @@ class LocalCheckinProfileDao implements BaseDao {
       StreamController<String>.broadcast();
 
   /// Reactive stream of cached Check-in Profiles for [uid] ordered oldest-first.
-  Stream<List<CheckinProfile>> watchByUid(String uid) async* {
-    yield await getAllByUid(uid);
-    await for (final String changedUid in _changeSignals.stream) {
-      if (changedUid == uid || changedUid == '*') {
-        yield await getAllByUid(uid);
+  Stream<List<CheckinProfile>> watchByUid(String uid) {
+    late final StreamController<List<CheckinProfile>> controller;
+    StreamSubscription<String>? signalSub;
+    var closed = false;
+
+    Future<void> emitCurrent() async {
+      try {
+        final List<CheckinProfile> items = await getAllByUid(uid);
+        if (!closed && !controller.isClosed) {
+          controller.add(items);
+        }
+      } catch (error, stackTrace) {
+        if (!closed && !controller.isClosed) {
+          controller.addError(error, stackTrace);
+        }
       }
     }
+
+    controller = StreamController<List<CheckinProfile>>(
+      onListen: () {
+        unawaited(emitCurrent());
+        signalSub = _changeSignals.stream.listen((String changedUid) {
+          if (changedUid == uid || changedUid == '*') {
+            unawaited(emitCurrent());
+          }
+        });
+      },
+      onCancel: () {
+        closed = true;
+        return signalSub?.cancel();
+      },
+    );
+    return controller.stream;
   }
 
   /// Queries all cached Check-in Profiles for [uid] ordered oldest-first.

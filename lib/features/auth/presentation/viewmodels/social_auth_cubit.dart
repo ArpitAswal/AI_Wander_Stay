@@ -1,5 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:wanderstay/core/enums/auth_enums.dart';
+import 'package:wanderstay/core/storage/biometric_credential_store.dart';
 import 'package:wanderstay/features/auth/domain/entities/social_auth_types.dart';
 import 'package:wanderstay/features/auth/domain/failures/auth_exception.dart';
 import 'package:wanderstay/features/auth/domain/repositories/auth_repository.dart';
@@ -10,11 +11,16 @@ import 'package:wanderstay/features/auth/presentation/viewmodels/social_auth_sta
 /// across `AuthScreen`, `SignInScreen`, and `SignUpScreen`.
 class SocialAuthCubit extends Cubit<SocialAuthState> {
   /// Creates a [SocialAuthCubit].
-  SocialAuthCubit(this._authRepository, this._sessionCubit)
-      : super(const SocialAuthState());
+  SocialAuthCubit(
+    this._authRepository,
+    this._sessionCubit, {
+    BiometricCredentialStore? biometricCredentialStore,
+  })  : _biometricCredentialStore = biometricCredentialStore,
+        super(const SocialAuthState());
 
   final AuthRepository _authRepository;
   final SessionCubit _sessionCubit;
+  final BiometricCredentialStore? _biometricCredentialStore;
 
   /// Triggers interactive Google Sign-In wrapped in [SessionCubit.runAtomicAuth].
   ///
@@ -27,6 +33,10 @@ class SocialAuthCubit extends Cubit<SocialAuthState> {
       await _sessionCubit.runAtomicAuth(() async {
         final SocialSignInResult result =
             await _authRepository.signInWithGoogle();
+        await _biometricCredentialStore?.reconcileManualLogin(
+          user: result.user,
+          provider: BiometricAuthProvider.google,
+        );
         return result.user;
       });
       if (!isClosed) {

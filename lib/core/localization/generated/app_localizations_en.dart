@@ -1918,4 +1918,67 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get checkinAddBeforePaymentHint =>
       'Add check-in details above to continue';
+
+  @override
+  String get biometricSignInToggleTitle => 'Biometric Sign-In';
+
+  @override
+  String get biometricSignInToggleSubtitle =>
+      'Quick sign-in with fingerprint or Face ID';
+
+  @override
+  String get biometricPromptTitle => 'Sign in to WanderStay';
+
+  @override
+  String get biometricPromptEnableSubtitle =>
+      'Verify your identity to enable Biometric Sign-In';
+
+  @override
+  String biometricPromptSignInSubtitle(String account) {
+    return 'Verify your identity to sign in as $account';
+  }
+
+  @override
+  String get biometricQuickSignInCta => 'Sign in with Biometrics';
+
+  @override
+  String biometricQuickSignInAccount(String account) {
+    return 'Continue as $account';
+  }
+
+  @override
+  String get biometricEnabledToast => 'Biometric Sign-In enabled';
+
+  @override
+  String get biometricDisabledToast => 'Biometric Sign-In disabled';
+
+  @override
+  String get biometricNotEnrolledError =>
+      'No fingerprint or Face ID is enrolled on this device.';
+
+  @override
+  String get biometricUnavailableError =>
+      'Biometric authentication is unavailable on this device.';
+
+  @override
+  String get biometricLockedOutError =>
+      'Too many failed attempts. Biometrics are temporarily locked.';
+
+  @override
+  String get biometricCancelledNotice => 'Biometric sign-in was cancelled.';
+
+  @override
+  String get biometricFailedError =>
+      'Biometric verification failed. Please sign in manually.';
+
+  @override
+  String get biometricPasswordDialogTitle => 'Confirm your password';
+
+  @override
+  String get biometricPasswordDialogBody =>
+      'Enter your password once so it can be encrypted securely for Biometric Sign-In.';
+
+  @override
+  String get biometricPasswordIncorrectError =>
+      'Incorrect password. Please try again.';
 }

@@ -24,11 +24,13 @@
 | `lib/core/localization/` | `AppLocalization` + `flutter_localizations` delegates |
 | `lib/core/network/` | `ApiConfig`, `DioClient`, `ApiException`, `BaseDto`, interceptors (`ApiKey`, `ErrorMapping`, `Logging`, `Retry`) |
 | `lib/core/router/` | `AppRouter`, `AppShell` |
-| `lib/core/storage/` | `PreferencesService`, `SecureStorageService`, `BaseDao` |
+| `lib/core/services/` | Platform bridges & OS services (`LocationService`, `ShareService`, `BiometricAuthService`) |
+| `lib/core/storage/` | `PreferencesService`, `SecureStorageService`, `BiometricCredentialStore`, `BaseDao` |
 | `lib/core/theme/` | `AppColors`, `AppTextStyles`, `AppTheme` |
 | `lib/core/utils/` | `AppValidators`, `LoadingOverlay`, `MessageUtils` (`status_message.dart`), `OrientationPolicy` |
 | `lib/core/widgets/` | Shared reusable M3 widgets (`AppTextField`, `AppConfirmDialog`) |
 | `lib/features/<feature>/` | `data/` (datasources, DTOs, DAOs, repos), `domain/` (entities, repo contracts), `presentation/` (views, blocs/cubits, widgets) |
+| `payment_backend/` | Minimal Node.js serverless endpoints keeping `RAZORPAY_KEY_SECRET` off the client |
 
 ## Key Decisions
 | Date | Decision | Rationale |
@@ -43,6 +45,9 @@
 | 2026-12 | Single-fetch Explore curation & local chip filtering | Explore loads `StayCategory.all` once per city/dates and curates Featured/Top Rated/Budget rails locally to protect RapidAPI quota |
 | 2026-12 | Stay Detail (`StayDetailBloc` + `ValueNotifier<int>`) | `/explore/listing/:id` forwards Explore/Search dates & guests into `getHotelDetails`, matches `hotel_id` in cache before falling back to live API (`useCache=false`), and keeps photo-counter updates isolated in `ValueNotifier` |
 | 2026-12 | Single-source Wishlist (`SavedStaysCubit` + `SavedHeartScope`) | Every card and detail tile watches only its own `stayId` via `BlocSelector` (`SavedHeartButton` / `SavedHeartScope`), updates optimistically with SQLite + Firestore LWW sync (`users/{uid}/saved_stays/{stayId}`), and confirms removals via dialog |
+| 2026-12 | Server-verified Razorpay + atomic Firestore batch | Keeps `RAZORPAY_KEY_SECRET` server-side (`payment_backend/`), commits confirmed bookings while removing paid cart items atomically, and queues offline failures in SQLite `pending_bookings` by `attemptId` |
+| 2026-12 | Keychain secrets + masked SQLite/Firestore profiles | Stores raw Govt IDs and 4-digit check-in PINs strictly in platform Keystore/Keychain while syncing only masked identifiers and SHA-256 hashes |
+| 2027-01 | Native Biometric bridge over `local_auth` | Uses `androidx.biometric:biometric:1.4.0` and iOS `LocalAuthentication` directly for typed outcomes, enforcing single-active-user Keystore binding across Soft vs. Hard Logout |
 
 ## Current Focus
 - Phase 5 (Stay Detail & Deep Linking), Phase 6 (Wishlist & Firestore sync), and Phase 7 (Cart, Checkout, Booking Profile, Razorpay Payment & Trips) are complete.

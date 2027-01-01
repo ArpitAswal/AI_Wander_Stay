@@ -544,7 +544,8 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
   ) async {
     final String checkoutLocation = _checkoutReturnPath(details.hotelId, state);
     final bool isGuest =
-        (activeSessionCubit?.state.tier ?? AuthTier.guest) == AuthTier.guest;
+        (activeSessionCubit?.state.tier ?? AuthTier.guest) == AuthTier.guest ||
+            activeSessionCubit?.state.user == null;
     if (isGuest) {
       await CartGuestSignInSheet.show(
         context,
@@ -563,8 +564,15 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
         departureDate: checkoutItem.departureDate,
       );
       if (existing == null || existing.roomQty != checkoutItem.roomQty) {
-        await activeCartCubit.addToCart(checkoutItem);
+        final bool added = await activeCartCubit.addToCart(checkoutItem);
         if (!context.mounted) return;
+        if (!added) {
+          await CartGuestSignInSheet.show(
+            context,
+            returnLocation: checkoutLocation,
+          );
+          return;
+        }
       }
     }
 
