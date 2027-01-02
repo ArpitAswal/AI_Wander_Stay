@@ -231,7 +231,7 @@ class SavedScreen extends StatelessWidget {
                       ],
                     ),
                   ),
-                  if (isGuest)
+                  if (isGuest && count > 0)
                     Padding(
                       padding: EdgeInsets.fromLTRB(
                         horizontalPadding,

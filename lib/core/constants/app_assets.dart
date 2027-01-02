@@ -51,6 +51,9 @@ abstract final class AppAssets {
   static const String clearCartLogo =
       'assets/app_images/wanderstay_clear_cart.png';
 
+  /// Custom destructive icon shown inside the Delete Account confirmation dialog.
+  static const String deleteAccountIcon = 'assets/app_images/delete.png';
+
   /// Official UPI app logos for the payment method sheet.
   static const String upiGpayLogo = 'assets/app_images/gpay.png';
   static const String upiPhonePeLogo = 'assets/app_images/phonepe.png';

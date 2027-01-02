@@ -231,6 +231,14 @@ abstract final class AppRouteNames {
   static const String discardAccountConfirmDialog =
       'discardAccountConfirmDialog';
 
+  /// Modal route name logged by `AppNavigationObserver` for permanent account
+  /// deletion.
+  static const String deleteAccountConfirmDialog = 'deleteAccountConfirmDialog';
+
+  /// Modal route name logged by `AppNavigationObserver` for in-place
+  /// re-authentication before sensitive account actions.
+  static const String reauthConfirmDialog = 'reauthConfirmDialog';
+
   /// Route name for [AppRoutes.bookingSummary].
   static const String bookingSummary = 'bookingSummary';
 

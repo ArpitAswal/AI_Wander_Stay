@@ -49,6 +49,21 @@ abstract interface class AuthRepository {
   /// credentials before deleting the account.
   Future<void> discardUnverifiedAccount();
 
+  /// Re-authenticates the active email/password user in-place using [password].
+  Future<void> reauthenticateWithEmail(String password);
+
+  /// Re-authenticates the active Google user in-place via Google Sign-In.
+  Future<void> reauthenticateWithGoogle();
+
+  /// Permanently deletes the signed-in account after running
+  /// [onBeforeAuthDelete] while `request.auth.uid == uid` is still valid.
+  ///
+  /// Throws [RequiresRecentLoginAuthException] when Firebase requires a fresh
+  /// sign-in before deleting the user.
+  Future<void> deleteAccount({
+    Future<void> Function(String uid)? onBeforeAuthDelete,
+  });
+
   /// Signs in interactively using Google and Firebase Auth.
   Future<SocialSignInResult> signInWithGoogle();
 

@@ -278,6 +278,45 @@ abstract final class Injection {
             ];
             await Future.wait<void>(tasks);
           },
+          onAccountDeleteCleanup: (String uid) async {
+            Future<void> runSafe(
+              String label,
+              Future<void> Function() step,
+            ) async {
+              try {
+                await step().timeout(const Duration(seconds: 4));
+              } catch (err) {
+                if (kDebugMode) {
+                  debugPrint(
+                    '[SessionCubit] Account-delete cleanup ($label) warning: $err',
+                  );
+                }
+              }
+            }
+
+            // Delete user-owned Firestore & local records (wishlist, cart,
+            // Booking Profiles) before FirebaseAuth deletes the user.
+            // Confirmed `bookings` in Firestore are intentionally retained
+            // (must be anonymised server-side for tax/dispute compliance).
+            final List<Future<void>> tasks = <Future<void>>[
+              if (getIt.isRegistered<SavedStaysCubit>())
+                runSafe(
+                  'saved',
+                  getIt<SavedStaysCubit>().deleteAllForAccountDeletion,
+                ),
+              if (getIt.isRegistered<CartCubit>())
+                runSafe('cart', getIt<CartCubit>().clearCart),
+              if (getIt.isRegistered<CheckinProfileCubit>())
+                runSafe(
+                  'checkin_profile',
+                  getIt<CheckinProfileCubit>()
+                      .deleteAllProfilesForAccountDeletion,
+                ),
+              if (getIt.isRegistered<TripsCubit>())
+                runSafe('trips', getIt<TripsCubit>().handleSignOut),
+            ];
+            await Future.wait<void>(tasks);
+          },
         ),
       );
     }

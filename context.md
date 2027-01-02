@@ -47,7 +47,8 @@
 | 2026-12 | Single-source Wishlist (`SavedStaysCubit` + `SavedHeartScope`) | Every card and detail tile watches only its own `stayId` via `BlocSelector` (`SavedHeartButton` / `SavedHeartScope`), updates optimistically with SQLite + Firestore LWW sync (`users/{uid}/saved_stays/{stayId}`), and confirms removals via dialog |
 | 2026-12 | Server-verified Razorpay + atomic Firestore batch | Keeps `RAZORPAY_KEY_SECRET` server-side (`payment_backend/`), commits confirmed bookings while removing paid cart items atomically, and queues offline failures in SQLite `pending_bookings` by `attemptId` |
 | 2026-12 | Keychain secrets + masked SQLite/Firestore profiles | Stores raw Govt IDs and 4-digit check-in PINs strictly in platform Keystore/Keychain while syncing only masked identifiers and SHA-256 hashes |
-| 2027-01 | Native Biometric bridge over `local_auth` | Uses `androidx.biometric:biometric:1.4.0` and iOS `LocalAuthentication` directly for typed outcomes, enforcing single-active-user Keystore binding across Soft vs. Hard Logout |
+| 2027-01 | Native Biometric bridge over `local_auth` | Uses `androidx.biometric:biometric:1.4.0` and iOS `LocalAuthentication` directly for typed outcomes, with single-active-user Keystore/Keychain isolation across Soft vs. Hard Logout (app-gated by native biometric verification) |
+| 2027-01 | In-place account deletion & booking retention | Clears auth-scoped user data (wishlist, cart, Booking Profile) with silent/in-place re-authentication before deleting the Firebase user, while keeping booking records for tax and dispute compliance |
 
 ## Current Focus
 - Phase 5 (Stay Detail & Deep Linking), Phase 6 (Wishlist & Firestore sync), and Phase 7 (Cart, Checkout, Booking Profile, Razorpay Payment & Trips) are complete.

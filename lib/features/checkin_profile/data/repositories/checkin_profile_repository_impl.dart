@@ -156,6 +156,34 @@ class CheckinProfileRepositoryImpl implements CheckinProfileRepository {
   }
 
   @override
+  Future<void> deleteAllForUser(String uid) async {
+    final String normalizedUid = uid.trim();
+    if (normalizedUid.isEmpty) return;
+
+    final Set<String> idsToDelete = <String>{};
+    final List<CheckinProfile> local =
+        await _localDao.getAllByUid(normalizedUid);
+    for (final CheckinProfile profile in local) {
+      idsToDelete.add(profile.id);
+    }
+    if (_remoteDao != null) {
+      try {
+        final List<CheckinProfileDto> remote =
+            await _remoteDao.fetchAll(normalizedUid);
+        for (final CheckinProfileDto dto in remote) {
+          idsToDelete.add(dto.id);
+        }
+      } catch (_) {
+        // Proceed with deleting any known local/remote IDs cleanly.
+      }
+      for (final String profileId in idsToDelete) {
+        await _remoteDao.delete(normalizedUid, profileId);
+      }
+    }
+    await clearLocalData();
+  }
+
+  @override
   Future<void> clearLocalData() async {
     final List<CheckinProfile> profiles = const <CheckinProfile>[];
     // Read all UID rows before clearing SQLite so their Keychain keys are removed.

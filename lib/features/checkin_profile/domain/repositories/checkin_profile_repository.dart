@@ -36,6 +36,10 @@ abstract interface class CheckinProfileRepository {
     required String profileId,
   });
 
+  /// Deletes all Check-in Profiles for [uid] from Cloud Firestore, SQLite, and
+  /// `SecureStorageService` (used during permanent account deletion).
+  Future<void> deleteAllForUser(String uid);
+
   /// Clears all device-local SQLite & secure-storage check-in entries on sign-out.
   Future<void> clearLocalData();
 }

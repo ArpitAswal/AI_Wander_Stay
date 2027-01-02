@@ -7,6 +7,7 @@ import 'package:wanderstay/core/localization/app_localization.dart';
 import 'package:wanderstay/core/storage/biometric_credential_store.dart';
 import 'package:wanderstay/features/auth/presentation/viewmodels/social_auth_state.dart';
 import 'package:wanderstay/features/auth/presentation/widgets/auth_legal_notice.dart';
+import 'package:wanderstay/features/auth/presentation/widgets/biometric_trigger_button.dart';
 import 'package:wanderstay/features/auth/presentation/widgets/social_auth_section.dart';
 
 /// Action card content rendered inside the authentication gate (`AuthScreen`).
@@ -108,24 +109,6 @@ class AuthGateCard extends StatelessWidget {
           height:
               isTablet ? AppConstants.pagePadding : AppConstants.sectionSpacing,
         ),
-        if (savedBiometricAccount != null &&
-            savedBiometricAccount!.canQuickSignIn &&
-            onBiometricTap != null) ...<Widget>[
-          context.themedOutlinedButton(
-            onPressed: enabled ? onBiometricTap : null,
-            icon: const Icon(Icons.fingerprint_rounded),
-            label: l10n.biometricQuickSignInCta,
-          ),
-          const SizedBox(height: AppConstants.itemSpacing / 2),
-          Text(
-            l10n.biometricQuickSignInAccount(savedBiometricAccount!.label),
-            textAlign: TextAlign.center,
-            style: context.textTheme.bodySmall?.copyWith(
-              color: scheme.onSurfaceVariant,
-            ),
-          ),
-          const SizedBox(height: AppConstants.itemSpacing * 1.25),
-        ],
         SocialAuthSection(
           l10n: l10n,
           socialState: socialState,
@@ -139,7 +122,15 @@ class AuthGateCard extends StatelessWidget {
           icon: const Icon(Icons.mail_outline),
           label: l10n.continueWithEmail,
         ),
-        const SizedBox(height: AppConstants.itemSpacing / 2),
+        if (savedBiometricAccount != null &&
+            savedBiometricAccount!.canQuickSignIn &&
+            onBiometricTap != null) ...<Widget>[
+          BiometricTriggerButton(
+            label: l10n.biometricQuickSignInCta,
+            enabled: enabled,
+            onPressed: onBiometricTap!,
+          ),
+        ],
         Wrap(
           alignment: WrapAlignment.center,
           crossAxisAlignment: WrapCrossAlignment.center,
@@ -164,7 +155,6 @@ class AuthGateCard extends StatelessWidget {
             ),
           ],
         ),
-        const SizedBox(height: AppConstants.itemSpacing),
         AuthLegalNotice(
           l10n: l10n,
           termsRecognizer: termsRecognizer,

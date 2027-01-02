@@ -1942,12 +1942,7 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
-  String get biometricQuickSignInCta => 'बायोमेट्रिक्स से साइन-इन करें';
-
-  @override
-  String biometricQuickSignInAccount(String account) {
-    return '$account के रूप में जारी रखें';
-  }
+  String get biometricQuickSignInCta => 'फ़िंगरप्रिंट उपयोग करें';
 
   @override
   String get biometricEnabledToast => 'बायोमेट्रिक साइन-इन चालू हो गया';
@@ -1985,4 +1980,38 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get biometricPasswordIncorrectError =>
       'गलत पासवर्ड। कृपया पुनः प्रयास करें।';
+
+  @override
+  String get deleteAccount => 'खाता हटाएं';
+
+  @override
+  String get deleteAccountDialogTitle => 'क्या आप अपना खाता हटाना चाहते हैं?';
+
+  @override
+  String get deleteAccountDialogBody =>
+      'इससे आपका खाता, विशलिस्ट, कार्ट और बुकिंग प्रोफ़ाइल स्थायी रूप से हट जाएंगे। इसे पूर्ववत नहीं किया जा सकता।';
+
+  @override
+  String get deleteAccountConfirm => 'खाता हटाएं';
+
+  @override
+  String get deletingAccountOverlay => 'खाता हटाया जा रहा है...';
+
+  @override
+  String get deleteAccountSuccessToast => 'आपका खाता हटा दिया गया है।';
+
+  @override
+  String get deleteAccountFailed =>
+      'आपका खाता हटाया नहीं जा सका। कृपया पुनः प्रयास करें।';
+
+  @override
+  String get reauthRequiredTitle => 'अपनी पहचान की पुष्टि करें';
+
+  @override
+  String get reauthPasswordBody =>
+      'आपकी सुरक्षा के लिए, खाता हटाने की पुष्टि करने हेतु अपना पासवर्ड दर्ज करें।';
+
+  @override
+  String get reauthGoogleBody =>
+      'आपकी सुरक्षा के लिए, खाता हटाने की पुष्टि करने हेतु Google से पुनः साइन-इन करें।';
 }

@@ -2210,19 +2210,9 @@
       }
     }
   },
-  "biometricQuickSignInCta": "Sign in with Biometrics",
+  "biometricQuickSignInCta": "USE FINGERPRINT",
   "@biometricQuickSignInCta": {
     "description": "Button label for quick biometric login"
-  },
-  "biometricQuickSignInAccount": "Continue as {account}",
-  "@biometricQuickSignInAccount": {
-    "description": "Helper label showing which saved account will unlock",
-    "placeholders": {
-      "account": {
-        "type": "String",
-        "example": "arpit@example.com"
-      }
-    }
   },
   "biometricEnabledToast": "Biometric Sign-In enabled",
   "@biometricEnabledToast": {
@@ -2263,5 +2253,45 @@
   "biometricPasswordIncorrectError": "Incorrect password. Please try again.",
   "@biometricPasswordIncorrectError": {
     "description": "Error shown when entered password fails verification for biometric setup"
+  },
+  "deleteAccount": "Delete account",
+  "@deleteAccount": {
+    "description": "Destructive action button label for permanently deleting the user account"
+  },
+  "deleteAccountDialogTitle": "Delete your account?",
+  "@deleteAccountDialogTitle": {
+    "description": "Confirmation dialog title before permanent account deletion"
+  },
+  "deleteAccountDialogBody": "This permanently removes your account, wishlist, cart, and Booking Profile. This action cannot be undone.",
+  "@deleteAccountDialogBody": {
+    "description": "Confirmation dialog explanation for permanent account deletion"
+  },
+  "deleteAccountConfirm": "Delete account",
+  "@deleteAccountConfirm": {
+    "description": "Destructive confirmation button label inside delete account dialog"
+  },
+  "deletingAccountOverlay": "Deleting account...",
+  "@deletingAccountOverlay": {
+    "description": "Blocking loading overlay message while deleting account"
+  },
+  "deleteAccountSuccessToast": "Your account has been deleted.",
+  "@deleteAccountSuccessToast": {
+    "description": "Confirmation snackbar/toast shown after account deletion returns to Explore"
+  },
+  "deleteAccountFailed": "Couldn't delete your account. Please try again.",
+  "@deleteAccountFailed": {
+    "description": "Error toast shown when permanent account deletion fails"
+  },
+  "reauthRequiredTitle": "Confirm your identity",
+  "@reauthRequiredTitle": {
+    "description": "Dialog title when Firebase requires recent login before deleting account"
+  },
+  "reauthPasswordBody": "For your security, enter your password to confirm deleting your account.",
+  "@reauthPasswordBody": {
+    "description": "Dialog body asking for password re-authentication before deleting account"
+  },
+  "reauthGoogleBody": "For your security, sign in again with Google to confirm deleting your account.",
+  "@reauthGoogleBody": {
+    "description": "Dialog body asking for Google re-authentication before deleting account"
   }
 }

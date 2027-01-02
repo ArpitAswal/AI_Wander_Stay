@@ -119,7 +119,11 @@ class BiometricCredentialStore {
     return saved != null && saved.enabled && saved.uid == uid;
   }
 
-  /// Reads the encrypted email sign-in password for biometric restore, if stored.
+  /// Reads the Keystore/Keychain-encrypted email sign-in password, if stored.
+  ///
+  /// Encrypted at rest via [SecureStorageService], without OS biometric-key
+  /// locking (`CryptoObject` / `SecAccessControl`); callers must invoke this only
+  /// after [BiometricAuthService.authenticate] returns success.
   Future<String?> readSavedPassword() =>
       _secureStorage.readString(_keyPassword);
 

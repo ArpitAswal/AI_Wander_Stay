@@ -466,6 +466,96 @@ final class FirebaseAuthRepositoryImpl implements AuthRepository {
   }
 
   @override
+  Future<void> reauthenticateWithEmail(String password) async {
+    final User? user = _firebaseAuth.currentUser;
+    final String? email = user?.email;
+    if (user == null || email == null || email.isEmpty) {
+      throw const RequiresRecentLoginAuthException();
+    }
+    try {
+      final AuthCredential credential = EmailAuthProvider.credential(
+        email: email,
+        password: password,
+      );
+      await user.reauthenticateWithCredential(credential);
+    } on FirebaseAuthException catch (e) {
+      throw FirebaseUserMapper.mapException(e);
+    } catch (e) {
+      if (e is AuthException) rethrow;
+      throw const UnknownAuthException();
+    }
+  }
+
+  @override
+  Future<void> reauthenticateWithGoogle() async {
+    final User? user = _firebaseAuth.currentUser;
+    final GoogleSignInClient? googleClient = _googleSignInClient;
+    if (user == null || googleClient == null) {
+      throw const RequiresRecentLoginAuthException();
+    }
+    try {
+      final GoogleSignInPayload account = await googleClient.authenticate();
+      final OAuthCredential credential = GoogleAuthProvider.credential(
+        idToken: account.idToken,
+        accessToken: account.accessToken,
+      );
+      await user.reauthenticateWithCredential(credential);
+    } on FirebaseAuthException catch (e) {
+      throw FirebaseUserMapper.mapException(e);
+    } catch (e) {
+      if (e is AuthException) rethrow;
+      throw const UnknownAuthException();
+    }
+  }
+
+  @override
+  Future<void> deleteAccount({
+    Future<void> Function(String uid)? onBeforeAuthDelete,
+  }) async {
+    final User? user = _firebaseAuth.currentUser;
+    if (user == null) return;
+    try {
+      await user.reload();
+      final User? refreshed = _firebaseAuth.currentUser;
+      if (refreshed == null) {
+        _lastVerificationSentAt = null;
+        return;
+      }
+      final DateTime? lastSignIn = refreshed.metadata.lastSignInTime;
+      if (lastSignIn == null ||
+          _now().difference(lastSignIn) > const Duration(minutes: 4)) {
+        throw const RequiresRecentLoginAuthException();
+      }
+
+      if (onBeforeAuthDelete != null) {
+        await onBeforeAuthDelete(refreshed.uid);
+      }
+      await _deleteProfileSafely(refreshed.uid);
+      await refreshed.delete();
+      _lastVerificationSentAt = null;
+      cancelPendingLink();
+      _lastLinkWarning = null;
+      if (_googleSignInClient != null) {
+        await _googleSignInClient.signOut().timeout(
+              const Duration(seconds: 2),
+              onTimeout: () {},
+            );
+      }
+    } on FirebaseAuthException catch (e) {
+      if (_isSessionTerminatedError(e.code)) {
+        _lastVerificationSentAt = null;
+        await _clearLocalProfileSafely(user.uid);
+        await _firebaseAuth.signOut();
+        return;
+      }
+      throw FirebaseUserMapper.mapException(e);
+    } catch (e) {
+      if (e is AuthException) rethrow;
+      throw const UnknownAuthException();
+    }
+  }
+
+  @override
   Future<void> signOut() async {
     _lastVerificationSentAt = null;
     cancelPendingLink();

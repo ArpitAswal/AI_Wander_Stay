@@ -1939,12 +1939,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get biometricQuickSignInCta => 'Sign in with Biometrics';
-
-  @override
-  String biometricQuickSignInAccount(String account) {
-    return 'Continue as $account';
-  }
+  String get biometricQuickSignInCta => 'USE FINGERPRINT';
 
   @override
   String get biometricEnabledToast => 'Biometric Sign-In enabled';
@@ -1981,4 +1976,38 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get biometricPasswordIncorrectError =>
       'Incorrect password. Please try again.';
+
+  @override
+  String get deleteAccount => 'Delete account';
+
+  @override
+  String get deleteAccountDialogTitle => 'Delete your account?';
+
+  @override
+  String get deleteAccountDialogBody =>
+      'This permanently removes your account, wishlist, cart, and Booking Profile. This action cannot be undone.';
+
+  @override
+  String get deleteAccountConfirm => 'Delete account';
+
+  @override
+  String get deletingAccountOverlay => 'Deleting account...';
+
+  @override
+  String get deleteAccountSuccessToast => 'Your account has been deleted.';
+
+  @override
+  String get deleteAccountFailed =>
+      'Couldn\'t delete your account. Please try again.';
+
+  @override
+  String get reauthRequiredTitle => 'Confirm your identity';
+
+  @override
+  String get reauthPasswordBody =>
+      'For your security, enter your password to confirm deleting your account.';
+
+  @override
+  String get reauthGoogleBody =>
+      'For your security, sign in again with Google to confirm deleting your account.';
 }

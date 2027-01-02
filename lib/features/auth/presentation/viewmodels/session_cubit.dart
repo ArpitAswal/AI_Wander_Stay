@@ -20,9 +20,11 @@ class SessionCubit extends Cubit<SessionState> {
     SecureStorageService? secureStorageService,
     BiometricCredentialStore? biometricCredentialStore,
     Future<void> Function()? onSignOutCleanup,
+    Future<void> Function(String uid)? onAccountDeleteCleanup,
   })  : _secureStorageService = secureStorageService,
         _biometricCredentialStore = biometricCredentialStore,
         _onSignOutCleanup = onSignOutCleanup,
+        _onAccountDeleteCleanup = onAccountDeleteCleanup,
         super(_stateFromUser(_authRepository.currentUser)) {
     _userSub = _authRepository.userChanges.listen(_onUserChanged);
   }
@@ -32,6 +34,7 @@ class SessionCubit extends Cubit<SessionState> {
   final SecureStorageService? _secureStorageService;
   final BiometricCredentialStore? _biometricCredentialStore;
   final Future<void> Function()? _onSignOutCleanup;
+  final Future<void> Function(String uid)? _onAccountDeleteCleanup;
   StreamSubscription<AuthUser?>? _userSub;
   bool _holdUserChanges = false;
   bool _redirectNextVerifyToSignUp = false;
@@ -151,9 +154,72 @@ class SessionCubit extends Cubit<SessionState> {
   Future<void> signOut() => _performSignOut(clearBiometricCredentials: false);
 
   /// Hard Logout: clears stored biometric credentials, remembered login state,
-  /// local user caches, and signs out cleanly. Invoked when deleting an account.
+  /// local user caches, and signs out cleanly.
   Future<void> hardSignOutForAccountDeletion() =>
       _performSignOut(clearBiometricCredentials: true);
+
+  /// Permanently deletes the signed-in user's account, clearing Firestore
+  /// user data (wishlist, cart, Booking Profile, user profile) and local
+  /// credentials/caches, while leaving confirmed booking records untouched.
+  ///
+  /// Attempts silent email re-authentication when a session password is cached
+  /// if Firebase requires a recent login, and rethrows
+  /// [RequiresRecentLoginAuthException] when interactive re-auth is needed.
+  Future<void> deleteCurrentAccount({String? reauthPassword}) async {
+    if (state.isSigningOut) return;
+    final AuthUser? currentUser = state.user ?? _authRepository.currentUser;
+    if (currentUser == null) return;
+
+    _redirectNextVerifyToSignUp = false;
+    _holdUserChanges = true;
+    emit(state.copyWith(isSigningOut: true));
+    try {
+      if (reauthPassword != null && reauthPassword.isNotEmpty) {
+        await _authRepository.reauthenticateWithEmail(reauthPassword);
+      }
+
+      Future<void> runDelete() => _authRepository.deleteAccount(
+            onBeforeAuthDelete: (String uid) async {
+              await _onAccountDeleteCleanup?.call(uid);
+            },
+          );
+
+      try {
+        await runDelete();
+      } on RequiresRecentLoginAuthException {
+        final String? cachedPassword = _sessionEmailPassword ??
+            await _biometricCredentialStore?.readSavedPassword();
+        final bool supportsPassword =
+            currentUser.providers.contains(AuthProviderType.password);
+        if (reauthPassword == null &&
+            supportsPassword &&
+            cachedPassword != null &&
+            cachedPassword.isNotEmpty) {
+          await _authRepository.reauthenticateWithEmail(cachedPassword);
+          await runDelete();
+        } else {
+          rethrow;
+        }
+      }
+
+      _sessionEmailPassword = null;
+      await _biometricCredentialStore?.clearAll();
+      await _clearRememberedCredentials();
+      if (_onSignOutCleanup != null) {
+        try {
+          await _onSignOutCleanup().timeout(const Duration(seconds: 3));
+        } catch (_) {
+          // Local cleanup should not block returning to guest after deletion.
+        }
+      }
+      emit(const SessionState(tier: AuthTier.guest, isSigningOut: false));
+    } catch (_) {
+      emit(state.copyWith(isSigningOut: false));
+      rethrow;
+    } finally {
+      _holdUserChanges = false;
+    }
+  }
 
   Future<void> _performSignOut(
       {required bool clearBiometricCredentials}) async {

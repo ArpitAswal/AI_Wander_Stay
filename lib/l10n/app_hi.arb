@@ -503,8 +503,7 @@
   "biometricPromptTitle": "WanderStay में साइन-इन करें",
   "biometricPromptEnableSubtitle": "बायोमेट्रिक साइन-इन चालू करने के लिए अपनी पहचान सत्यापित करें",
   "biometricPromptSignInSubtitle": "{account} के रूप में साइन-इन करने के लिए पहचान सत्यापित करें",
-  "biometricQuickSignInCta": "बायोमेट्रिक्स से साइन-इन करें",
-  "biometricQuickSignInAccount": "{account} के रूप में जारी रखें",
+  "biometricQuickSignInCta": "फ़िंगरप्रिंट उपयोग करें",
   "biometricEnabledToast": "बायोमेट्रिक साइन-इन चालू हो गया",
   "biometricDisabledToast": "बायोमेट्रिक साइन-इन बंद हो गया",
   "biometricNotEnrolledError": "इस डिवाइस पर कोई फ़िंगरप्रिंट या Face ID सेट नहीं है।",
@@ -514,5 +513,15 @@
   "biometricFailedError": "बायोमेट्रिक सत्यापन विफल रहा। कृपया मैन्युअल रूप से साइन-इन करें।",
   "biometricPasswordDialogTitle": "अपना पासवर्ड दर्ज करें",
   "biometricPasswordDialogBody": "बायोमेट्रिक साइन-इन के लिए इसे सुरक्षित रूप से एन्क्रिप्ट करने हेतु अपना पासवर्ड एक बार दर्ज करें।",
-  "biometricPasswordIncorrectError": "गलत पासवर्ड। कृपया पुनः प्रयास करें।"
+  "biometricPasswordIncorrectError": "गलत पासवर्ड। कृपया पुनः प्रयास करें।",
+  "deleteAccount": "खाता हटाएं",
+  "deleteAccountDialogTitle": "क्या आप अपना खाता हटाना चाहते हैं?",
+  "deleteAccountDialogBody": "इससे आपका खाता, विशलिस्ट, कार्ट और बुकिंग प्रोफ़ाइल स्थायी रूप से हट जाएंगे। इसे पूर्ववत नहीं किया जा सकता।",
+  "deleteAccountConfirm": "खाता हटाएं",
+  "deletingAccountOverlay": "खाता हटाया जा रहा है...",
+  "deleteAccountSuccessToast": "आपका खाता हटा दिया गया है।",
+  "deleteAccountFailed": "आपका खाता हटाया नहीं जा सका। कृपया पुनः प्रयास करें।",
+  "reauthRequiredTitle": "अपनी पहचान की पुष्टि करें",
+  "reauthPasswordBody": "आपकी सुरक्षा के लिए, खाता हटाने की पुष्टि करने हेतु अपना पासवर्ड दर्ज करें।",
+  "reauthGoogleBody": "आपकी सुरक्षा के लिए, खाता हटाने की पुष्टि करने हेतु Google से पुनः साइन-इन करें।"
 }

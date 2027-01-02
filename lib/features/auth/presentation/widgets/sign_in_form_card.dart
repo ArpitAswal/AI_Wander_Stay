@@ -38,7 +38,6 @@ class SignInFormCard extends StatelessWidget {
     required this.onContactSupport,
     required this.onGoToSignUp,
     this.showBookingContextChip = false,
-    this.onBiometricTap,
     this.isTablet = false,
     this.isCompactShort = false,
     super.key,
@@ -100,9 +99,6 @@ class SignInFormCard extends StatelessWidget {
 
   /// Shows `"Log in to continue booking"` chip when opened with a `from` target.
   final bool showBookingContextChip;
-
-  /// Triggered when tapping `"Sign in with Biometrics"` if saved on this device.
-  final VoidCallback? onBiometricTap;
 
   /// Enables tablet typography scale and spacing.
   final bool isTablet;
@@ -318,50 +314,32 @@ class SignInFormCard extends StatelessWidget {
               onPressed: enabled ? onSubmit : null,
               label: l10n.logIn,
             ),
-            if (state.savedBiometricAccount != null &&
-                state.savedBiometricAccount!.canQuickSignIn &&
-                onBiometricTap != null) ...<Widget>[
-              const SizedBox(height: AppConstants.itemSpacing * 1.25),
-              context.themedOutlinedButton(
-                onPressed: enabled ? onBiometricTap : null,
-                icon: const Icon(Icons.fingerprint_rounded),
-                label: l10n.biometricQuickSignInCta,
-              ),
-              const SizedBox(height: AppConstants.itemSpacing / 2),
-              Text(
-                l10n.biometricQuickSignInAccount(
-                  state.savedBiometricAccount!.label,
-                ),
-                textAlign: TextAlign.center,
-                style: context.textTheme.bodySmall?.copyWith(
-                  color: scheme.onSurfaceVariant,
-                ),
-              ),
-            ],
             SizedBox(height: fieldGap),
-            Row(
-              mainAxisSize: MainAxisSize.max,
-              mainAxisAlignment: MainAxisAlignment.center,
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: <Widget>[
-                Icon(
-                  Icons.verified_user_outlined,
-                  size: 16,
-                  color: scheme.onSurfaceVariant,
-                ),
-                const SizedBox(width: AppConstants.itemSpacing),
-                Flexible(
-                  child: Text(
-                    l10n.signInSecurityNote,
-                    style: context.textTheme.bodySmall?.copyWith(
-                      color: scheme.onSurfaceVariant,
-                    ),
-                    textAlign: TextAlign.start,
+            if (state.rememberMe) ...[
+              Row(
+                mainAxisSize: MainAxisSize.max,
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: <Widget>[
+                  Icon(
+                    Icons.verified_user_outlined,
+                    size: 16,
+                    color: scheme.onSurfaceVariant,
                   ),
-                ),
-              ],
-            ),
-            SizedBox(height: fieldGap),
+                  const SizedBox(width: AppConstants.itemSpacing),
+                  Flexible(
+                    child: Text(
+                      l10n.signInSecurityNote,
+                      style: context.textTheme.bodySmall?.copyWith(
+                        color: scheme.onSurfaceVariant,
+                      ),
+                      textAlign: TextAlign.start,
+                    ),
+                  ),
+                ],
+              ),
+              SizedBox(height: fieldGap)
+            ],
             Row(
               children: <Widget>[
                 const Expanded(child: Divider()),

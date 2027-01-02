@@ -3103,14 +3103,8 @@ abstract class AppLocalizations {
   /// Button label for quick biometric login
   ///
   /// In en, this message translates to:
-  /// **'Sign in with Biometrics'**
+  /// **'USE FINGERPRINT'**
   String get biometricQuickSignInCta;
-
-  /// Helper label showing which saved account will unlock
-  ///
-  /// In en, this message translates to:
-  /// **'Continue as {account}'**
-  String biometricQuickSignInAccount(String account);
 
   /// Success toast when biometric sign-in is turned on
   ///
@@ -3171,6 +3165,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Incorrect password. Please try again.'**
   String get biometricPasswordIncorrectError;
+
+  /// Destructive action button label for permanently deleting the user account
+  ///
+  /// In en, this message translates to:
+  /// **'Delete account'**
+  String get deleteAccount;
+
+  /// Confirmation dialog title before permanent account deletion
+  ///
+  /// In en, this message translates to:
+  /// **'Delete your account?'**
+  String get deleteAccountDialogTitle;
+
+  /// Confirmation dialog explanation for permanent account deletion
+  ///
+  /// In en, this message translates to:
+  /// **'This permanently removes your account, wishlist, cart, and Booking Profile. This action cannot be undone.'**
+  String get deleteAccountDialogBody;
+
+  /// Destructive confirmation button label inside delete account dialog
+  ///
+  /// In en, this message translates to:
+  /// **'Delete account'**
+  String get deleteAccountConfirm;
+
+  /// Blocking loading overlay message while deleting account
+  ///
+  /// In en, this message translates to:
+  /// **'Deleting account...'**
+  String get deletingAccountOverlay;
+
+  /// Confirmation snackbar/toast shown after account deletion returns to Explore
+  ///
+  /// In en, this message translates to:
+  /// **'Your account has been deleted.'**
+  String get deleteAccountSuccessToast;
+
+  /// Error toast shown when permanent account deletion fails
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t delete your account. Please try again.'**
+  String get deleteAccountFailed;
+
+  /// Dialog title when Firebase requires recent login before deleting account
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm your identity'**
+  String get reauthRequiredTitle;
+
+  /// Dialog body asking for password re-authentication before deleting account
+  ///
+  /// In en, this message translates to:
+  /// **'For your security, enter your password to confirm deleting your account.'**
+  String get reauthPasswordBody;
+
+  /// Dialog body asking for Google re-authentication before deleting account
+  ///
+  /// In en, this message translates to:
+  /// **'For your security, sign in again with Google to confirm deleting your account.'**
+  String get reauthGoogleBody;
 }
 
 class _AppLocalizationsDelegate

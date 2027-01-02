@@ -148,6 +148,11 @@ class _AuthViewState extends State<_AuthView> {
     if (cubit == null || saved == null || _isBiometricBusy) return;
 
     setState(() => _isBiometricBusy = true);
+    context.showLoading(
+      message: saved.provider == BiometricAuthProvider.google
+          ? l10n.googleSignInLoading
+          : l10n.loggingIn,
+    );
     final OverlayState overlay = Overlay.of(context);
     final String successMessage = saved.provider == BiometricAuthProvider.google
         ? l10n.googleSignInSuccessToast
@@ -160,13 +165,14 @@ class _AuthViewState extends State<_AuthView> {
         cancelLabel: l10n.cancel,
       );
       if (!mounted) return;
+      context.hideLoading();
       switch (outcome) {
         case BiometricSignInOutcome.success:
           if (overlay.mounted) {
             MessageUtils.showSuccessToastWithOverlay(overlay, successMessage);
           }
         case BiometricSignInOutcome.cancelled:
-          context.showWarning(l10n.biometricCancelledNotice);
+          break;
         case BiometricSignInOutcome.lockedOut:
           context.showError(l10n.biometricLockedOutError);
         case BiometricSignInOutcome.unavailable:
@@ -179,7 +185,10 @@ class _AuthViewState extends State<_AuthView> {
       }
     } finally {
       if (mounted) {
+        context.hideLoading();
         setState(() => _isBiometricBusy = false);
+      } else {
+        LoadingOverlay.hide();
       }
     }
   }

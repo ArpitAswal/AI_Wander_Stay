@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:package_info_plus/package_info_plus.dart';
+import 'package:wanderstay/core/constants/app_assets.dart';
 import 'package:wanderstay/core/constants/app_constants.dart';
 import 'package:wanderstay/core/di/injection.dart';
 import 'package:wanderstay/core/enums/auth_enums.dart';
@@ -19,6 +20,7 @@ import 'package:wanderstay/core/storage/biometric_credential_store.dart';
 import 'package:wanderstay/core/storage/preferences_service.dart';
 import 'package:wanderstay/core/storage/secure_storage_service.dart';
 import 'package:wanderstay/core/utils/app_validators.dart';
+import 'package:wanderstay/core/utils/loading_overlay.dart';
 import 'package:wanderstay/core/utils/status_message.dart';
 import 'package:wanderstay/features/auth/domain/entities/auth_user.dart';
 import 'package:wanderstay/features/auth/domain/entities/sign_in_params.dart';
@@ -65,10 +67,19 @@ class _ProfileScreenState extends State<ProfileScreen> {
   static const double _singleColumnMaxWidth = 520.0;
   static const double _twoColumnMaxWidth = 960.0;
 
+  final ScrollController _scrollController = ScrollController();
   bool _biometricHardwareAvailable = false;
   bool _biometricEnabled = false;
   bool _isBiometricBusy = false;
   String? _loadedBiometricUid;
+  String? _lastObservedUid;
+
+  @override
+  void dispose() {
+    LoadingOverlay.hide();
+    _scrollController.dispose();
+    super.dispose();
+  }
 
   BiometricAuthService? get _biometricService =>
       widget.biometricAuthService ??
@@ -212,7 +223,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           setState(() => _biometricEnabled = true);
           context.showSuccessToast(l10n.biometricEnabledToast);
         case BiometricPromptStatus.cancelled:
-          context.showWarning(l10n.biometricCancelledNotice);
+          break;
         case BiometricPromptStatus.notEnrolled:
           context.showWarning(l10n.biometricNotEnrolledError);
         case BiometricPromptStatus.lockedOut:
@@ -285,57 +296,20 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   Future<String?> _promptPasswordConfirmation(
     BuildContext dialogHostContext,
-    AppLocalizations l10n,
-  ) async {
-    final GlobalKey<FormState> formKey = GlobalKey<FormState>();
-    final TextEditingController controller = TextEditingController();
-    final String? confirmed = await showDialog<String>(
+    AppLocalizations l10n, {
+    String? title,
+    String? body,
+    String? confirmLabel,
+  }) {
+    return showDialog<String>(
       context: dialogHostContext,
-      builder: (BuildContext dialogContext) {
-        return AlertDialog(
-          title: Text(l10n.biometricPasswordDialogTitle),
-          content: Form(
-            key: formKey,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: <Widget>[
-                Text(l10n.biometricPasswordDialogBody),
-                const SizedBox(height: AppConstants.sectionSpacing),
-                AppTextField(
-                  controller: controller,
-                  labelText: l10n.passwordLabel,
-                  hintText: l10n.passwordHint,
-                  isPassword: true,
-                  textInputAction: TextInputAction.done,
-                  validator: (String? value) => AppValidators.password(
-                    value,
-                    l10n,
-                    requirePolicy: false,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          actions: <Widget>[
-            TextButton(
-              onPressed: () => Navigator.of(dialogContext).pop(),
-              child: Text(l10n.cancel),
-            ),
-            ElevatedButton(
-              onPressed: () {
-                if (formKey.currentState?.validate() ?? false) {
-                  Navigator.of(dialogContext).pop(controller.text);
-                }
-              },
-              child: Text(l10n.logIn),
-            ),
-          ],
-        );
-      },
+      builder: (_) => _PasswordConfirmDialog(
+        l10n: l10n,
+        title: title ?? l10n.biometricPasswordDialogTitle,
+        body: body ?? l10n.biometricPasswordDialogBody,
+        confirmLabel: confirmLabel ?? l10n.logIn,
+      ),
     );
-    controller.dispose();
-    return confirmed;
   }
 
   Future<void> _onSignOutTap(
@@ -371,10 +345,113 @@ class _ProfileScreenState extends State<ProfileScreen> {
     }
   }
 
-  // Future Delete Account flow (Hard Logout):
-  // Call this when implementing permanent account deletion so all saved
-  // biometric credentials and remembered keys are wiped from SecureStorageService:
-  // await context.read<SessionCubit>().hardSignOutForAccountDeletion();
+  Future<void> _onDeleteAccountTap(
+    BuildContext context,
+    AppLocalizations l10n,
+    AuthUser user,
+  ) async {
+    final SessionCubit sessionCubit = context.read<SessionCubit>();
+    if (sessionCubit.state.isSigningOut) return;
+
+    final ColorScheme scheme = context.colorScheme;
+    final bool confirmed = await AppConfirmDialog.show(
+      context,
+      routeName: AppRouteNames.deleteAccountConfirmDialog,
+      icon: Image.asset(
+        AppAssets.deleteAccountIcon,
+        width: 36,
+        height: 36,
+        fit: BoxFit.contain,
+      ),
+      title: l10n.deleteAccountDialogTitle,
+      message: l10n.deleteAccountDialogBody,
+      cancelLabel: l10n.cancel,
+      confirmLabel: l10n.deleteAccountConfirm,
+      confirmBackgroundColor: scheme.error,
+      confirmForegroundColor: scheme.onError,
+    );
+    if (!confirmed || !context.mounted) return;
+
+    final OverlayState overlay = Overlay.of(context, rootOverlay: true);
+    final String deletedToast = l10n.deleteAccountSuccessToast;
+
+    context.showLoading(message: l10n.deletingAccountOverlay);
+    try {
+      await sessionCubit.deleteCurrentAccount();
+    } on RequiresRecentLoginAuthException {
+      if (!context.mounted) return;
+      context.hideLoading();
+      final bool isGooglePrimary =
+          user.providers.contains(AuthProviderType.google) &&
+              !user.providers.contains(AuthProviderType.password);
+
+      if (isGooglePrimary) {
+        final bool reauthOk = await AppConfirmDialog.show(
+          context,
+          routeName: AppRouteNames.reauthConfirmDialog,
+          title: l10n.reauthRequiredTitle,
+          message: l10n.reauthGoogleBody,
+          cancelLabel: l10n.cancel,
+          confirmLabel: l10n.continueWithGoogle,
+        );
+        if (!reauthOk || !context.mounted) return;
+        context.showLoading(message: l10n.deletingAccountOverlay);
+        try {
+          await Injection.getIt<AuthRepository>().reauthenticateWithGoogle();
+          await sessionCubit.deleteCurrentAccount();
+        } on CancelledAuthException {
+          if (context.mounted) context.hideLoading();
+          return;
+        } catch (_) {
+          if (!context.mounted) return;
+          context.hideLoading();
+          context.showError(l10n.deleteAccountFailed);
+          return;
+        }
+      } else {
+        final String? password = await _promptPasswordConfirmation(
+          context,
+          l10n,
+          title: l10n.reauthRequiredTitle,
+          body: l10n.reauthPasswordBody,
+          confirmLabel: l10n.deleteAccountConfirm,
+        );
+        if (password == null || password.isEmpty || !context.mounted) return;
+        context.showLoading(message: l10n.deletingAccountOverlay);
+        try {
+          await sessionCubit.deleteCurrentAccount(reauthPassword: password);
+        } on InvalidCredentialsAuthException {
+          if (!context.mounted) return;
+          context.hideLoading();
+          context.showError(l10n.biometricPasswordIncorrectError);
+          return;
+        } catch (_) {
+          if (!context.mounted) return;
+          context.hideLoading();
+          context.showError(l10n.deleteAccountFailed);
+          return;
+        }
+      }
+    } catch (_) {
+      if (!context.mounted) return;
+      context.hideLoading();
+      context.showError(l10n.deleteAccountFailed);
+      return;
+    }
+
+    if (context.mounted) {
+      context.hideLoading();
+      if (overlay.mounted) {
+        MessageUtils.showSuccessToastWithOverlay(overlay, deletedToast);
+      }
+      context.appNavigator.go(
+        AppRouteNames.explore,
+        transition: const AppFadeTransition(),
+      );
+    } else {
+      LoadingOverlay.hide();
+    }
+  }
 
   void _openCart(BuildContext context) {
     context.appNavigator.push<void>(AppRouteNames.cart);
@@ -538,14 +615,30 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 
-  Widget _buildSignOutButton(
+  Widget _buildAccountActions(
     BuildContext context,
     AppLocalizations l10n,
+    AuthUser user,
     bool isSigningOut,
   ) {
-    return context.themedOutlinedButton(
-      onPressed: isSigningOut ? null : () => _onSignOutTap(context, l10n),
-      label: l10n.signOut,
+    final ColorScheme scheme = context.colorScheme;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: <Widget>[
+        context.themedOutlinedButton(
+          onPressed: isSigningOut ? null : () => _onSignOutTap(context, l10n),
+          label: l10n.signOut,
+        ),
+        const SizedBox(height: AppConstants.itemSpacing),
+        context.themedTextButton(
+          onPressed: isSigningOut
+              ? null
+              : () => _onDeleteAccountTap(context, l10n, user),
+          label: l10n.deleteAccount,
+          foregroundColor: scheme.error,
+        ),
+      ],
     );
   }
 
@@ -569,7 +662,18 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
     final AppLocalizations l10n = AppLocalization.of(context);
     final bool isAuthenticated = tier != AuthTier.guest && user != null;
-    if ((isAuthenticated ? user.uid : null) != _loadedBiometricUid) {
+    final String? activeUid = isAuthenticated ? user.uid : null;
+    if (activeUid != _lastObservedUid) {
+      _lastObservedUid = activeUid;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted &&
+            _scrollController.hasClients &&
+            _scrollController.offset > 0) {
+          _scrollController.jumpTo(0);
+        }
+      });
+    }
+    if (activeUid != _loadedBiometricUid) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) _syncBiometricState(isAuthenticated ? user : null);
       });
@@ -610,6 +714,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     return Scaffold(
       body: SafeArea(
         child: SingleChildScrollView(
+          controller: _scrollController,
           physics: const ClampingScrollPhysics(),
           padding: EdgeInsets.symmetric(
             horizontal: horizontalPadding,
@@ -647,9 +752,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                 const SizedBox(
                                   height: AppConstants.pagePadding,
                                 ),
-                                _buildSignOutButton(
+                                _buildAccountActions(
                                   context,
                                   l10n,
+                                  user,
                                   isSigningOut,
                                 ),
                               ],
@@ -663,18 +769,20 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             mainAxisSize: MainAxisSize.min,
                             children: <Widget>[
                               preferencesSection,
-                              const SizedBox(
-                                height: AppConstants.pagePadding,
-                              ),
-                              tripsSection,
-                              const SizedBox(
-                                height: AppConstants.pagePadding,
-                              ),
-                              checkinDetailsSection,
-                              const SizedBox(
-                                height: AppConstants.pagePadding,
-                              ),
-                              cartSection,
+                              if (isAuthenticated) ...<Widget>[
+                                const SizedBox(
+                                  height: AppConstants.pagePadding,
+                                ),
+                                tripsSection,
+                                const SizedBox(
+                                  height: AppConstants.pagePadding,
+                                ),
+                                checkinDetailsSection,
+                                const SizedBox(
+                                  height: AppConstants.pagePadding,
+                                ),
+                                cartSection,
+                              ],
                               const SizedBox(
                                 height: AppConstants.pagePadding,
                               ),
@@ -692,19 +800,21 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     identitySection,
                     const SizedBox(height: AppConstants.pagePadding),
                     preferencesSection,
-                    const SizedBox(height: AppConstants.pagePadding),
-                    tripsSection,
-                    const SizedBox(height: AppConstants.pagePadding),
-                    checkinDetailsSection,
-                    const SizedBox(height: AppConstants.pagePadding),
-                    cartSection,
+                    if (isAuthenticated) ...<Widget>[
+                      const SizedBox(height: AppConstants.pagePadding),
+                      tripsSection,
+                      const SizedBox(height: AppConstants.pagePadding),
+                      checkinDetailsSection,
+                      const SizedBox(height: AppConstants.pagePadding),
+                      cartSection,
+                    ],
                     const SizedBox(height: AppConstants.pagePadding),
                     legalSection,
                     const SizedBox(height: AppConstants.sectionSpacing),
                     versionFooter,
                     if (isAuthenticated) ...<Widget>[
                       const SizedBox(height: AppConstants.sectionSpacing),
-                      _buildSignOutButton(context, l10n, isSigningOut),
+                      _buildAccountActions(context, l10n, user, isSigningOut),
                     ],
                   ],
                 ],
@@ -713,6 +823,78 @@ class _ProfileScreenState extends State<ProfileScreen> {
           ),
         ),
       ),
+    );
+  }
+}
+
+class _PasswordConfirmDialog extends StatefulWidget {
+  const _PasswordConfirmDialog({
+    required this.l10n,
+    required this.title,
+    required this.body,
+    required this.confirmLabel,
+  });
+
+  final AppLocalizations l10n;
+  final String title;
+  final String body;
+  final String confirmLabel;
+
+  @override
+  State<_PasswordConfirmDialog> createState() => _PasswordConfirmDialogState();
+}
+
+class _PasswordConfirmDialogState extends State<_PasswordConfirmDialog> {
+  final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
+  final TextEditingController _controller = TextEditingController();
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: Text(widget.title),
+      content: Form(
+        key: _formKey,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            Text(widget.body),
+            const SizedBox(height: AppConstants.sectionSpacing),
+            AppTextField(
+              controller: _controller,
+              labelText: widget.l10n.passwordLabel,
+              hintText: widget.l10n.passwordHint,
+              isPassword: true,
+              textInputAction: TextInputAction.done,
+              validator: (String? value) => AppValidators.password(
+                value,
+                widget.l10n,
+                requirePolicy: false,
+              ),
+            ),
+          ],
+        ),
+      ),
+      actions: <Widget>[
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: Text(widget.l10n.cancel),
+        ),
+        ElevatedButton(
+          onPressed: () {
+            if (_formKey.currentState?.validate() ?? false) {
+              Navigator.of(context).pop(_controller.text);
+            }
+          },
+          child: Text(widget.confirmLabel),
+        ),
+      ],
     );
   }
 }

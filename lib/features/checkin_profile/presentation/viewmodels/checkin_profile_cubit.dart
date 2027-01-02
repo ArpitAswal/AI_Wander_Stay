@@ -194,6 +194,22 @@ class CheckinProfileCubit extends Cubit<CheckinProfileState> {
     _resetToEmpty();
   }
 
+  /// Deletes all Check-in Profiles from Cloud Firestore, SQLite, and Keychain
+  /// for the active user before permanent account deletion.
+  Future<void> deleteAllProfilesForAccountDeletion() async {
+    final String? uid = _activeUid;
+    _syncGeneration++;
+    _activeUid = null;
+    await _localSub?.cancel();
+    _localSub = null;
+    if (uid != null && uid.isNotEmpty) {
+      await _repository.deleteAllForUser(uid);
+    } else {
+      await _repository.clearLocalData();
+    }
+    _resetToEmpty();
+  }
+
   void _resetToEmpty() {
     if (!isClosed) {
       emit(const CheckinProfileState());

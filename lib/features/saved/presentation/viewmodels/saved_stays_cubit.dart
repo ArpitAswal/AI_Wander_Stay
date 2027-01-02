@@ -117,7 +117,15 @@ class SavedStaysCubit extends Cubit<SavedStaysState> {
   }
 
   /// Clears the user's entire wishlist locally (and in Firestore when signed in).
-  Future<void> clearAllWishlist() async {
+  Future<void> clearAllWishlist() =>
+      _clearAllWishlistInternal(awaitRemote: false);
+
+  /// Clears all saved stays from Firestore and local SQLite before permanent
+  /// account deletion, awaiting the remote batch delete while auth is valid.
+  Future<void> deleteAllForAccountDeletion() =>
+      _clearAllWishlistInternal(awaitRemote: true);
+
+  Future<void> _clearAllWishlistInternal({required bool awaitRemote}) async {
     final List<String> idsToDelete = state.savedIds.toList(growable: false);
     _optimisticOverrides.clear();
     _latestLocal = const <SavedStay>[];
@@ -151,7 +159,11 @@ class SavedStaysCubit extends Cubit<SavedStaysState> {
     if (uid != null &&
         _repository.supportsRemoteSync &&
         idsToDelete.isNotEmpty) {
-      unawaited(_pushDeleteAllInBackground(uid, idsToDelete));
+      if (awaitRemote) {
+        await _pushDeleteAllInBackground(uid, idsToDelete);
+      } else {
+        unawaited(_pushDeleteAllInBackground(uid, idsToDelete));
+      }
     }
   }
 
